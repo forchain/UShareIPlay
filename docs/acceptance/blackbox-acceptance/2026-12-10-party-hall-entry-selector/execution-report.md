@@ -67,5 +67,15 @@ Testing Agent 独立性：子 Agent 未获得 PR diff、源码或开发推理；
 ## Post-Acceptance Action
 | 动作 | 结果 |
 | --- | --- |
-| 合并 PR #562 | squash merge 进 `main` |
-| 部署到 192.168.8.103 | herdr 面板 `w1:p5` 切回 `main` 并 `git pull`；`w1:pB` 重启 `./run.sh`；随后复核日志与 `status.json` |
+| 合并 PR #562 | **done** —— squash merge 进 `main`，merge commit `25468e4b9a74fbd7c503d1c966b03be51511fc7c`（含定位符修复 + 本验收产物） |
+| 部署到 192.168.8.103 | **done** —— herdr 面板 `w1:p5`：`git checkout main && git pull --ff-only origin main` → HEAD = `25468e4`，`## main...origin/main`（仅剩机器专属 `M appium.sh`）；herdr 面板 `w1:pB`：停止旧实例（两次 `ctrl+c`，见残余风险 3）后执行 `./run.sh`，新实例启动于 **2026-12-10 07:25:26 CST** |
+
+### 部署后复核（2026-12-10 07:27:35 CST）
+| 检查 | 结果 |
+| --- | --- |
+| 远端分支 / HEAD | `main` @ `25468e4`，与 `origin/main` 同步 |
+| 服务进程 | `w1:pB` 面板前台 `./run.sh` → `uv run ushareiplay`，运行中 |
+| 启动健康度 | `Room verified at startup: FM15321640`、`开始主监控循环`、12 座位映射正常、`ui_lock` 正常获取/释放 |
+| 部署后 `[W]` / `[E]` | 1 / 0；唯一 warning 为 `Element room_name_in_dialog:cn.soulapp.android:id/tv_room_name not found within 2 seconds`（一次性可选字段查找未命中，随后恢复） |
+| 部署后失败特征命中 | `未找到派对大厅入口` / `party_hall_entry` = **0** |
+| 生效配置 | `config.yaml:158` = `cn.soulapp.android:id/ivMoreParty`；远端 `config.local.yaml` 已无 `party_hall_entry` 键 |
