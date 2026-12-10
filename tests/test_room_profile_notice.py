@@ -89,24 +89,21 @@ class _NoticeTextFinder:
     端口只建模抽屉的物理动作；「读一次当前公告文案好判断它是不是被系统冲掉了」
     是一次探测，本文件因此给 handler 配一个最小替身。
 
-    写成功之后抽屉里读回来的就是刚写进去的那段 —— 所以替身默认把「最后写进去的
-    文本」当成当前公告；测试要模拟「写进去了但 App 没发出去」时，用
-    `published_text` 显式钉住抽屉里仍然是旧文案。
+    这一读回的是**抽屉打开那一刻渲染的那一版**（真机 2026-12-10 17:26：写完
+    之后开着读到的还是上一版文案，重开抽屉才是新的）—— 所以它问驱动要当前
+    显示的那一版，而不是「最后写进去的那段」。
     """
 
-    def __init__(self, text="", driver=None, published_text=None):
+    def __init__(self, text="", driver=None):
         self.text = text
         self.driver = driver
-        self.published_text = published_text
 
     def try_find_element(self, key, log=False):
         return object() if key == 'chat_room_notice' else None
 
     def get_element_text(self, element):
-        if self.published_text is not None:
-            return self.published_text
-        if self.driver is not None and self.driver.typed:
-            return self.driver.typed[-1][1]
+        if self.driver is not None:
+            return self.driver.read_notice_text()
         return self.text
 
 
@@ -114,12 +111,12 @@ class _Handler:
     """公告只需要：抽屉（走端口）、配置、以及审计那一次文本读。"""
 
     def __init__(
-        self, notice_text="", config=None, can_switch=True, driver=None, published_text=None
+        self, notice_text="", config=None, can_switch=True, driver=None
     ):
         self.logger = MagicMock()
         self.key_actions = MagicMock()
         self.key_actions.switch_to_app.return_value = can_switch
-        self.element_finder = _NoticeTextFinder(notice_text, driver, published_text)
+        self.element_finder = _NoticeTextFinder(notice_text, driver)
         self.config = ConfigSectionView("soul", {} if config is None else config)
         self.controller = SimpleNamespace(message_dispatch=_DISPATCH)
 
@@ -130,11 +127,10 @@ def _profile(
     config=None,
     notice_text="",
     room_state=None,
-    published_text=None,
 ):
     profile = RoomProfileManager(
         handler=handler
-        or _Handler(notice_text, config, driver=driver, published_text=published_text),
+        or _Handler(notice_text, config, driver=driver),
         drawer_driver=driver,
         room_state=room_state if room_state is not None else RoomStateService(),
     )
@@ -241,7 +237,8 @@ def test_update_notice_writes_through_when_the_budget_is_free():
     result = profile.update_notice()
 
     assert result == {"success": "Notice restored to: 今晚八点开播"}
-    assert driver.opened_entries == ["chat_room_title"]
+    # 写一次 + 核对那次重开一次：核对要读一个写完之后才打开的抽屉。
+    assert driver.opened_entries == ["chat_room_title", "chat_room_title"]
     assert driver.typed == [("edit_notice_input", "今晚八点开播")]
 
 
@@ -345,7 +342,8 @@ def test_the_notice_opens_the_drawer_through_the_default_entries():
 
     profile.update_notice()
 
-    assert driver.opened_entries == ["chat_room_title"]
+    # 写入一次、核对重开一次，两次都走抽屉默认入口。
+    assert driver.opened_entries == ["chat_room_title", "chat_room_title"]
 
 
 def test_the_custom_button_is_the_same_whether_it_says_customize_or_modify():
@@ -528,8 +526,8 @@ def test_a_write_that_did_not_take_effect_is_not_reported_as_success(screen_mess
     报成功之后草稿就被清掉，这条公告再也不会有人去补 —— 宁可当失败，等下一轮
     冷却再来一次。
     """
-    driver = _driver()
-    profile = _profile(driver, published_text="上一版公告")
+    driver = _driver(notice_text="上一版公告", publishes=False)
+    profile = _profile(driver)
     profile.set_notice("今晚八点开播")
 
     result = profile.update_notice()
@@ -538,6 +536,41 @@ def test_a_write_that_did_not_take_effect_is_not_reported_as_success(screen_mess
     assert profile.drafts.pending("notice") == "今晚八点开播", "没写进去的草稿要留着"
     assert screen_messages == [], "没写进去不能往公屏报成功"
     profile.logger.warning.assert_called()
+
+
+def test_the_notice_is_verified_against_a_drawer_opened_after_the_write():
+    """核对必须回一个**写完之后才打开**的抽屉去读。
+
+    抽屉里公告那一行是打开时渲染的：写完之后它不会自己刷新（真机 2026-12-10
+    17:26：明明写成功了，在写之前打开的抽屉里读到的还是上一版文案）。拿那一版
+    判失败，就是把一次真成功的写入判成失败。
+    """
+    driver = _driver(notice_text="上一版公告")
+    profile = _profile(driver)
+    profile.set_notice("今晚八点开播")
+
+    result = profile.update_notice()
+
+    assert result == {"success": "Notice restored to: 今晚八点开播"}
+    # 写入那次开一次，核对那次再开一次 —— 读到的必须是写完之后的那一版。
+    assert driver.opened_entries == ["chat_room_title", "chat_room_title"]
+    assert driver.read_notice_text() == "今晚八点开播"
+
+
+def test_a_write_that_reuses_an_open_drawer_is_not_judged_by_the_stale_row():
+    """外层会话还开着抽屉时的写入 → 不拿旧文案判失败。
+
+    抽屉开着的时候，里面那一行是写之前渲染的（真机 2026-12-10 17:26）：核不了
+    就核不了，核不了不判失败 —— 宁可放过，也不能把一次真成功的写入判成失败。
+    """
+    driver = _driver(drawer_open=True, notice_text="上一版公告")
+    profile = _profile(driver)
+    profile.set_notice("今晚八点开播")
+
+    result = profile.update_notice()
+
+    assert result == {"success": "Notice restored to: 今晚八点开播"}
+    assert driver.opened_entries == [], "外层开的抽屉原样留给外层"
 
 def test_the_notice_path_never_sends_a_blind_back_press():
     """公告这条路上不存在任何「盲按返回」—— 正常路径一次都不按。"""
@@ -573,15 +606,18 @@ def test_the_notice_path_never_sends_a_blind_back_press():
 
 
 def test_the_notice_path_presses_back_exactly_once_when_the_drawer_will_not_close():
-    """正规关窗失效时才退化到保底返回键 —— 一次。"""
+    """正规关窗失效时才退化到保底返回键 —— 每个会话一次。
+
+    写入一次、核对一次，两个会话各自最多按一次返回键。
+    """
     driver = _driver(close_drawer_works=False)
     profile = _profile(driver)
     profile.set_notice("今晚八点开播")
 
     profile.update_notice()
 
-    assert driver.close_attempts == 1
-    assert driver.back_presses == 1
+    assert driver.close_attempts == 2
+    assert driver.back_presses == 2
 
 
 def test_a_drawer_the_outer_flow_opened_is_neither_closed_nor_backed_out_of():
@@ -871,11 +907,8 @@ def test_a_normal_notice_is_left_alone_by_the_title_change(monkeypatch):
 
 
 def test_the_audit_restores_a_notice_the_system_wiped():
-    driver = _driver(drawer_open=True)
-    profile = _profile(
-        driver,
-        handler=_Handler("蹲一个人 蹲了那么久", config=CONFIG, driver=driver),
-    )
+    driver = _driver(drawer_open=True, notice_text="蹲一个人 蹲了那么久")
+    profile = _profile(driver, handler=_Handler(config=CONFIG, driver=driver))
 
     result = profile._audit_notice_in_open_window()
 
@@ -886,8 +919,8 @@ def test_the_audit_restores_a_notice_the_system_wiped():
 
 
 def test_the_audit_leaves_a_normal_notice_alone():
-    driver = _driver(drawer_open=True)
-    profile = _profile(driver, handler=_Handler("今晚八点开播", config=CONFIG))
+    driver = _driver(drawer_open=True, notice_text="今晚八点开播")
+    profile = _profile(driver, handler=_Handler(config=CONFIG, driver=driver))
 
     result = profile._audit_notice_in_open_window()
 
@@ -896,10 +929,8 @@ def test_the_audit_leaves_a_normal_notice_alone():
 
 
 def test_the_audit_skips_when_the_edit_entry_is_not_visible():
-    driver = _driver(drawer_open=True, present=('slide_drawer',))
-    profile = _profile(
-        driver, handler=_Handler("蹲一个人", config=CONFIG, driver=driver)
-    )
+    driver = _driver(drawer_open=True, present=('slide_drawer',), notice_text="蹲一个人")
+    profile = _profile(driver, handler=_Handler(config=CONFIG, driver=driver))
 
     result = profile._audit_notice_in_open_window()
 
@@ -910,10 +941,8 @@ def test_the_audit_skips_when_the_edit_entry_is_not_visible():
 def test_the_audit_writes_inside_the_window_the_audit_already_opened():
     """「核对并修正」必须发生在同一次抽屉会话里，不额外开窗。"""
     journal = []
-    driver = _driver(journal=journal)
-    profile = _profile(
-        driver, handler=_Handler("蹲一个人", config=CONFIG, driver=driver)
-    )
+    driver = _driver(journal=journal, notice_text="蹲一个人")
+    profile = _profile(driver, handler=_Handler(config=CONFIG, driver=driver))
 
     results = profile.audit_and_repair()
 

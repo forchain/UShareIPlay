@@ -54,6 +54,11 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
             `is_open()` 因此探测不到抽屉（真机 2026-12-10 08:34 的编辑层截图里
             只有 `et_input_message`/`tvConfim`/`imgBack`）。置 True 时 `is_open()`
             按这条真机规则回答：抽屉元素在屏上才算开着。
+        notice_text: App 里当前生效的公告文案（抽屉还没开时它就在那儿）。
+        publish_key: 点哪个 key 算「发布」。真机上「确认提交」＝发布（真机
+            2026-12-10 16:17：点完它，关掉底板重开抽屉，读到的就是新文案）。
+        publishes: False = 点「确认提交」之后 App 并没有真的发布（App 侧 15 分钟
+            修改锁 / 提交被拒）。这时抽屉里读到的永远是旧文案。
 
     Attributes:
         opened_entries: 每次尝试过的入口 key，按顺序。`[]` 就是「一个打开动作
@@ -81,6 +86,9 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         world_after_back=None,
         layer_hides_drawer=False,
         stale_after_click=None,
+        notice_text="",
+        publish_key="edit_notice_confirm",
+        publishes=True,
     ):
         self.drawer_open = bool(drawer_open)
         self.fail_for = set(fail_for)
@@ -88,6 +96,14 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         self.back_closes = back_closes
         self.journal = journal
         self.layer_hides_drawer = layer_hides_drawer
+        #: App 里当前生效的公告文案。
+        self.notice_text = notice_text
+        #: 抽屉里「公告」那一行显示的文案 —— **抽屉打开的那一刻渲染，之后不会
+        #: 自己刷新**（真机 2026-12-10 17:26：写完之后在同一个抽屉里读到的还是
+        #: 上一版文案，重开抽屉才读得到新的）。
+        self.drawer_notice = notice_text
+        self.publish_key = publish_key
+        self.publishes = publishes
         #: `{"<key>": (<第几次点击>, ...)}` —— 这几次点击会「stale 掉」：点不动
         #: （返回 False）、屏幕也不变。真机 2026-12-10 17:05：点「关闭公告」时
         #: 网页容器正在收掉，元素 stale、点击没落地 —— 这一步必须再点一次。
@@ -141,6 +157,8 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         if entry_key in self.world_after_open:
             # 真机上抽屉是滑出来的：屏幕换成抽屉里的那些元素。
             self.present = set(self.world_after_open[entry_key])
+        # 抽屉里的公告那一行是**打开这一刻**渲染的：重开抽屉才读得到新的文案。
+        self.drawer_notice = self.notice_text
         return {"success": True}
 
     def close_drawer(self) -> bool:
@@ -173,6 +191,7 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         world = self._world_after_click(key)
         if world is not None:
             self.present = set(world)
+        self._publish_if_confirm(key)
         return True
 
     def _is_stale(self, key: str) -> bool:
@@ -213,6 +232,7 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         world = self._world_after_click(key)
         if world is not None:
             self.present = set(world)
+        self._publish_if_confirm(key)
         return True
 
     def wait_for_any(self, keys, *, timeout: int = 10):
@@ -234,6 +254,21 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         self.typed.append((key, text))
         self._record(f"element:type:{key}")
         return True
+
+    def _publish_if_confirm(self, key: str) -> None:
+        """点「确认提交」＝发布：App 里的生效公告换成刚写进去的那段。
+
+        发布只改 App 那边；**开着的那一屏不会跟着刷新** —— 抽屉里公告那一行
+        是打开时渲染的（真机 2026-12-10 17:26）。
+        """
+        if not self.publishes or key != self.publish_key:
+            return
+        if self.typed:
+            self.notice_text = self.typed[-1][1]
+
+    def read_notice_text(self) -> str:
+        """抽屉里当前显示的公告文案（打开那一刻渲染的那一版）。"""
+        return self.drawer_notice
 
     def _record(self, event: str) -> None:
         if self.journal is not None:

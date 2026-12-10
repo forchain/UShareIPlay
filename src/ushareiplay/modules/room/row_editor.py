@@ -343,6 +343,11 @@ class RowEditor:
         话题事故、10:08 的公告事故都是这么来的）。
 
         异常一律收敛成 `RENDER_FAILED` —— 走失败的记账分支，保留草稿重试。
+
+        核对（`verify_text`）在**抽屉会话结束之后**做：抽屉里的那一行是打开时
+        渲染的，写完不会自己刷新 —— 在写之前打开的抽屉里读到的还是上一版
+        （真机 2026-12-10 17:26：写完之后读到的还是上一版文案）。抽屉还开着
+        （外层会话没结束）就核不了：拿旧文案判失败是误判，那种场合不核。
         """
         skipped = self.guard(skin.guard_log)
         if skipped is not None:
@@ -351,6 +356,7 @@ class RowEditor:
         if skin.write_log:
             self._manager.logger.info(skin.write_log.format(text=text))
 
+        outcome: WriteResult
         try:
             with self._manager.with_window_open(
                 skin.drawer_entry_keys, skin.open_error
@@ -402,7 +408,7 @@ class RowEditor:
                 if settle:
                     time.sleep(settle)
 
-                return self._classify(skin, text)
+                outcome = self._classify(skin, text)
 
         except Exception:
             self._manager.logger.error(
@@ -411,9 +417,26 @@ class RowEditor:
             self._close_layer(skin)
             if skin.after_failure is not None:
                 skin.after_failure(self._manager, text)
-            return WriteResult(
+            outcome = WriteResult(
                 WriteOutcome.RENDER_FAILED, reason=skin.exception_error.format(text=text)
             )
+
+        # 核对：写进去的到底是不是这段文案。没写进去就不能报成功 —— 报告成功
+        # 之后草稿就被清掉，这条公告再也不会有人去补。
+        #
+        # 核对要读**写完之后才打开**的抽屉：抽屉里那一行是打开时渲染的，写完
+        # 不会自己刷新（真机 2026-12-10 17:26：开着读到的还是上一版文案）。
+        # 所以只在抽屉已经关着的时候核对 —— 那是唯一能拿到新鲜读的时候；抽屉
+        # 还开着（外层会话没结束）就核不了，拿旧文案判失败是误判，宁可不核。
+        if outcome.outcome is WriteOutcome.SUCCESS and skin.verify_text is not None:
+            if not self._manager.is_open():
+                if not skin.verify_text(self._manager, text):
+                    self._close_layer(skin)
+                    return WriteResult(
+                        WriteOutcome.RENDER_FAILED, reason=skin.verify_error
+                    )
+
+        return outcome
 
     def _close_layer(self, skin: RowSkin) -> None:
         """把本行的编辑层收掉。
@@ -539,15 +562,6 @@ class RowEditor:
             driver.click_element(skin.close_after_confirm)
             if skin.after_close_log:
                 self._manager.logger.info(skin.after_close_log)
-
-        # 核对：写进去的到底是不是这段文案。没写进去就不能报成功 —— 报告成功
-        # 之后草稿就被清掉，这条公告再也不会有人去补。
-        if outcome.outcome is WriteOutcome.SUCCESS and skin.verify_text is not None:
-            if not skin.verify_text(self._manager, text):
-                self._close_layer(skin)
-                return WriteResult(
-                    WriteOutcome.RENDER_FAILED, reason=skin.verify_error
-                )
 
         if outcome.outcome is WriteOutcome.SUCCESS and skin.after_success is not None:
             skin.after_success(self._manager, text)

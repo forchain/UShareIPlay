@@ -296,16 +296,27 @@ def _normalize_notice(text: str) -> str:
 
 
 def _notice_text_matches(manager, text: str) -> bool:
-    """抽屉里读回来的公告，是不是就是刚写进去的那段。
+    """回抽屉读一次当前公告，核对是不是刚写进去的那段。
 
-    「确认提交」之后 App 才把它发出去（真机 2026-12-10 16:17：写完之后抽屉里
+    「确认提交」之后 App 才把它发出去（真机 2026-12-10 16:17：写完之后重开抽屉
     读到的就是新文案）。发没发出去，抽屉里那一行说了算 —— 读回来还是旧文案，
     就说明这次没写进去，不能报成功：报成功之后草稿就被清掉，这条公告再也不会
     有人去补。
+
+    要**重开**抽屉读：抽屉里那一行是打开时渲染的，写完之后它不会自己刷新
+    （真机 2026-12-10 17:26：写完之后读到的还是上一版文案）。开着读到的永远是
+    写之前那一版 —— 所以进来时抽屉必须是关着的（调用方保证），这里重新打开读
+    一次，读完由这次会话自己关掉。
     """
     current = ''
     for _ in range(NOTICE_VERIFY_ATTEMPTS):
-        current = manager._read_notice_text_from_ui()
+        with manager.with_window_open(
+            DEFAULT_ENTRY_KEYS, 'Failed to open room info window'
+        ) as open_error:
+            if open_error:
+                time.sleep(NOTICE_VERIFY_INTERVAL)
+                continue
+            current = manager._read_notice_text_from_ui()
         if _normalize_notice(current) == _normalize_notice(text):
             return True
         time.sleep(NOTICE_VERIFY_INTERVAL)
