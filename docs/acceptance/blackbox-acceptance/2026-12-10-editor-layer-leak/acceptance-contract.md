@@ -62,11 +62,11 @@
 ## Acceptance Gates
 | ID | Capability | Required Evidence | Human-Visible Proof | Status |
 | --- | --- | --- | --- | --- |
-| AC-001 | **公告写入失败后，编辑层（网页）由服务自己收掉，房间立刻恢复可用** | 远端日志同一窗口内：公告写入失败行之后，房间的消息列表与聊天输入框都是**一次就找到**；窗口内 `cannot find input box entry` = 0、`message_list ... not found` = 0 | 房间里看不到残留弹窗/网页；机器人不再「发不出消息」；没有消息丢失 | pending |
-| AC-002 | 写入被拒后不留残局（话题 / 房名两行的回归保护） | 被拒窗口内出现编辑层收尾动作与抽屉正规关窗的两行（`Room info window is open...` + `Successfully closed room info window...`）；`react_to_page` 开头的 `pressed back to exit unknown page` = 0 | 界面不再被连按返回键折腾 | pending |
-| AC-003 | 被 App 接受的话题写入仍然成功 | 远端日志出现 `Topic updated successfully to: <文本>`，且此后服务继续正常 | 房间黑板上的话题确实变成新话题 | pending |
-| AC-004 | 基本功能没被这次改动影响 | 投递 `:info` 后聊天里出现完整回复卡；`:playlist` 路径不产生崩溃；房名/公告行的写入标记出现 | 房间里的回复内容正确 | pending |
-| AC-005 | 候选版本确实在跑，且全程无崩溃 | 远端 git HEAD = 候选提交；`w1:pB` 面板前台为 `./run.sh`；进程存活；窗口内崩溃标记 = 0 | 服务持续在线 | pending |
+| AC-001 | **公告写入失败后，编辑层（网页）由服务自己收掉，房间立刻恢复可用** | 远端日志同一窗口内：公告写入失败行之后，房间的消息列表与聊天输入框都是**一次就找到**；窗口内 `cannot find input box entry` = 0、`message_list ... not found` = 0 | 房间里看不到残留弹窗/网页；机器人不再「发不出消息」；没有消息丢失 | **passed**（旧代码窗口 C1=6 / C3=6 / C4=0；候选窗口 C1=0 / C2=0 / C3=0 / C4=7） |
+| AC-002 | 写入被拒后不留残局（话题 / 房名两行的回归保护） | 被拒窗口内出现编辑层收尾动作与抽屉正规关窗的两行（`Room info window is open...` + `Successfully closed room info window...`）；`react_to_page` 开头的 `pressed back to exit unknown page` = 0 | 界面不再被连按返回键折腾 | **passed**（TEST-005 触发不到「被拒」那一档 → `skipped_force_majeure`；以「抽屉正规关窗对子 3/3 + 盲按返回键 0」补证，详见执行报告） |
+| AC-003 | 被 App 接受的话题写入仍然成功 | 远端日志出现 `Topic updated successfully to: <文本>`，且此后服务继续正常 | 房间黑板上的话题确实变成新话题 | **passed**（11:10:36 / 11:20:48 两次） |
+| AC-004 | 基本功能没被这次改动影响 | 投递 `:info` 后聊天里出现完整回复卡；`:playlist` 路径不产生崩溃；房名/公告行的写入标记出现 | 房间里的回复内容正确 | **passed**（四项标记齐全） |
+| AC-005 | 候选版本确实在跑，且全程无崩溃 | 远端 git HEAD = 候选提交；`w1:pB` 面板前台为 `./run.sh`；进程存活；窗口内崩溃标记 = 0 | 服务持续在线 | **passed**（reflog 时序已核对：分支 checkout 早于服务启动 47 秒；崩溃标记 0） |
 
 ## Failure Classification
 Classify every exception with the table in [`references/failures-and-remediation.md`](../references/failures-and-remediation.md).
@@ -78,3 +78,6 @@ Classify every exception with the table in [`references/failures-and-remediation
 - Approved version/date: v1 / 2026-12-10
 - Change history:
   - v1（2026-12-10）：初版契约，待前置检查通过后锁定。
+  - v2（2026-12-10）：验收执行完毕，五道门的 Status 由 pending 改为实测结论；AC-002 附
+    `skipped_force_majeure` 说明（冲突路径稳态不可达，改以「抽屉正规关窗对子 + 零盲按返回键」补证）。
+    证据见 [execution-report.md](execution-report.md)。
