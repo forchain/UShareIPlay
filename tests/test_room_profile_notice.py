@@ -28,6 +28,7 @@ from ushareiplay.adapters.outbound.appium.soul.message_dispatch import MessageDi
 from tests.room_profile_support import RoomProfileManager
 from tests.fakes.in_memory_room_profile_drawer import InMemoryRoomProfileDrawerDriver
 from ushareiplay.modules.room.use_cases import RoomStateService
+from ushareiplay.modules.room import room_profile as room_profile_module
 from ushareiplay.modules.room.room_profile import (
     NOTICE_CLOSE_SHEET_X_RATIO,
     NOTICE_CLOSE_SHEET_Y_RATIO,
@@ -43,6 +44,12 @@ _DISPATCH = MessageDispatch()
 # 底板里的文字（「发送」「关闭公告」「自定义」）在原生可访问性树里一个都没有
 # （真机 2026-12-10 15:33 那一帧的树：只有 webview_soul）。原生树里找得到的
 # 只有网页容器自己 —— 「自定义」那个按钮只能按比例点它。
+NOTICE_DRAWER_LAYER = (
+    # 抽屉本体：公告那一行 + 它的「编辑」入口。底板还没开。
+    'edit_notice_entry',
+    'chat_room_notice',
+)
+# 点开「编辑」之后：公告板设置底板（网页容器）在屏上。
 NOTICE_SHEET_LAYER = (
     'edit_notice_entry',
     'soul_webview',
@@ -55,6 +62,11 @@ NOTICE_EDITOR_LAYER = (
     'soul_webview',
     'edit_notice_input',
     'edit_notice_confirm',
+)
+# 底板被「关闭公告」收掉之后：网页容器不在屏上了，抽屉又露出来。
+NOTICE_SHEET_CLOSED_LAYER = (
+    'edit_notice_entry',
+    'chat_room_notice',
 )
 # 抽屉本体（`with_window_open` 的开关标志）。
 DRAWER_LAYER = ('slide_drawer',)
@@ -77,33 +89,56 @@ class _NoticeTextFinder:
 
     端口只建模抽屉的物理动作；「读一次当前公告文案好判断它是不是被系统冲掉了」
     是一次探测，本文件因此给 handler 配一个最小替身。
+
+    这一读回的是**抽屉打开那一刻渲染的那一版**（真机 2026-12-10 17:26：写完
+    之后开着读到的还是上一版文案，重开抽屉才是新的）—— 所以它问驱动要当前
+    显示的那一版，而不是「最后写进去的那段」。
     """
 
-    def __init__(self, text=""):
+    def __init__(self, text="", driver=None):
         self.text = text
+        self.driver = driver
 
     def try_find_element(self, key, log=False):
         return object() if key == 'chat_room_notice' else None
 
     def get_element_text(self, element):
+        if self.driver is not None:
+            return self.driver.read_notice_text()
         return self.text
 
 
 class _Handler:
     """公告只需要：抽屉（走端口）、配置、以及审计那一次文本读。"""
 
-    def __init__(self, notice_text="", config=None, can_switch=True):
+    def __init__(
+        self, notice_text="", config=None, can_switch=True, driver=None
+    ):
         self.logger = MagicMock()
         self.key_actions = MagicMock()
         self.key_actions.switch_to_app.return_value = can_switch
-        self.element_finder = _NoticeTextFinder(notice_text)
+        self.element_finder = _NoticeTextFinder(notice_text, driver)
         self.config = ConfigSectionView("soul", {} if config is None else config)
         self.controller = SimpleNamespace(message_dispatch=_DISPATCH)
 
 
-def _profile(driver=None, handler=None, config=None, notice_text="", room_state=None):
+#: 核对窗口：测试里不等 App 同步（0 = 读一次就下结论）。要验「App 只是慢、
+#: 等一会儿就同步上了」的那条用例会自己给一个窗口。
+NOTICE_VERIFY_TIMEOUT = 0
+
+
+def _profile(
+    driver=None,
+    handler=None,
+    config=None,
+    notice_text="",
+    room_state=None,
+):
+    soul_config = {"notice_verify_timeout_seconds": NOTICE_VERIFY_TIMEOUT}
+    soul_config.update(config or {})
     profile = RoomProfileManager(
-        handler=handler or _Handler(notice_text, config),
+        handler=handler
+        or _Handler(notice_text, soul_config, driver=driver),
         drawer_driver=driver,
         room_state=room_state if room_state is not None else RoomStateService(),
     )
@@ -111,11 +146,19 @@ def _profile(driver=None, handler=None, config=None, notice_text="", room_state=
 
 
 def _driver(**kwargs):
-    kwargs.setdefault("present", NOTICE_SHEET_LAYER)
+    kwargs.setdefault("present", NOTICE_DRAWER_LAYER)
     kwargs.setdefault(
         "world_after_click",
-        # 真机上「点网页里的『自定义』」就是一步换一页。
-        {"soul_webview": NOTICE_EDITOR_LAYER},
+        {
+            # 点抽屉里的「编辑」→ 公告板设置底板（网页）打开。
+            "edit_notice_entry": NOTICE_SHEET_LAYER,
+            # 底板里的「自定义」与「关闭公告」是同一个网页容器上的两个位置：
+            # 先点开自定义输入页，再点掉底板。
+            "soul_webview": (
+                NOTICE_EDITOR_LAYER,
+                NOTICE_SHEET_CLOSED_LAYER,
+            ),
+        },
     )
     return InMemoryRoomProfileDrawerDriver(**kwargs)
 
@@ -202,7 +245,8 @@ def test_update_notice_writes_through_when_the_budget_is_free():
     result = profile.update_notice()
 
     assert result == {"success": "Notice restored to: 今晚八点开播"}
-    assert driver.opened_entries == ["chat_room_title"]
+    # 写一次 + 核对那次重开一次：核对要读一个写完之后才打开的抽屉。
+    assert driver.opened_entries == ["chat_room_title", "chat_room_title"]
     assert driver.typed == [("edit_notice_input", "今晚八点开播")]
 
 
@@ -306,7 +350,8 @@ def test_the_notice_opens_the_drawer_through_the_default_entries():
 
     profile.update_notice()
 
-    assert driver.opened_entries == ["chat_room_title"]
+    # 写入一次、核对重开一次，两次都走抽屉默认入口。
+    assert driver.opened_entries == ["chat_room_title", "chat_room_title"]
 
 
 def test_the_custom_button_is_the_same_whether_it_says_customize_or_modify():
@@ -349,7 +394,7 @@ def test_a_drawer_that_will_not_open_is_reported_without_typing_anything():
         (
             ('edit_notice_entry', 'soul_webview'),
             {},
-            'Notice custom input not opened',
+            'Failed to open notice custom input',
         ),
         (
             ('edit_notice_entry', 'soul_webview', 'edit_notice_confirm'),
@@ -388,7 +433,7 @@ def test_a_customization_that_does_not_open_hides_the_notice_sheet_before_giving
 
     result = profile.update_notice()
 
-    assert result == {"error": "Notice custom input not opened"}
+    assert result == {"error": "Failed to open notice custom input"}
     assert (
         "soul_webview",
         NOTICE_CLOSE_SHEET_X_RATIO,
@@ -411,6 +456,234 @@ def test_a_ui_layer_that_raises_becomes_an_error_dict_rather_than_an_exception()
 
     assert result == {"error": "Failed to update notice to 今晚八点开播"}
 
+
+def test_a_customize_click_that_lands_empty_is_retried_until_the_editor_opens():
+    """底板刚打开时网页容器的高度还在变，第一次点可能点空 —— 要再点一次。
+
+    真机 2026-12-10 15:58：按旧高度算出来的位置偏了 46px，点在空处，底板留在
+    屏上挡住整个房间。所以这一步是「点 → 看输入页有没有出来 → 没出来就再点」。
+    """
+    driver = _driver(
+        world_after_click={
+            # 点抽屉里的「编辑」→ 底板打开。
+            "edit_notice_entry": NOTICE_SHEET_LAYER,
+            # 第一次点「自定义」点空了（什么都没变），第二次才开出来。
+            "soul_webview": (
+                NOTICE_SHEET_LAYER,
+                NOTICE_EDITOR_LAYER,
+                NOTICE_SHEET_CLOSED_LAYER,
+            ),
+        },
+    )
+    profile = _profile(driver)
+    profile.set_notice("今晚八点开播")
+
+    result = profile.update_notice()
+
+    assert result == {"success": "Notice restored to: 今晚八点开播"}
+    customize_clicks = [
+        point
+        for point in driver.coordinate_click_points
+        if point[1] == NOTICE_CUSTOMIZE_X_RATIO
+    ]
+    assert len(customize_clicks) == 2, "点空了要再点一次，而不是当失败"
+
+
+def test_a_sheet_that_will_not_close_is_reported_as_a_failure():
+    """底板收不掉（每次都点空）→ 报失败，不能把残局当成功留在屏上。"""
+    driver = _driver(
+        world_after_click={
+            "edit_notice_entry": NOTICE_SHEET_LAYER,
+            # 底板永远收不掉：点多少次，网页容器都还在屏上。
+            "soul_webview": NOTICE_EDITOR_LAYER,
+        },
+    )
+    profile = _profile(driver)
+    profile.set_notice("今晚八点开播")
+
+    result = profile.update_notice()
+
+    assert result == {"error": "Failed to close notice sheet"}
+    assert profile.drafts.pending("notice") == "今晚八点开播", "没写完的草稿要留着"
+
+
+def test_a_close_click_that_goes_stale_is_retried_until_the_sheet_is_gone():
+    """点「关闭公告」时元素 stale（那一层正在收）→ 点不动，要再点一次。
+
+    真机 2026-12-10 17:05：网页容器正好在收掉，元素 stale、点击没落地。点不动
+    不等于失败 —— 要是就此收手，底板就留在屏上挡住房间。
+    """
+    driver = _driver(stale_after_click={"soul_webview": (2,)})
+    profile = _profile(driver)
+    profile.set_notice("今晚八点开播")
+
+    result = profile.update_notice()
+
+    assert result == {"success": "Notice restored to: 今晚八点开播"}
+    close_points = [
+        point
+        for point in driver.coordinate_click_points
+        if point[1] == NOTICE_CLOSE_SHEET_X_RATIO
+    ]
+    assert len(close_points) == 2, "stale 掉了要再点一次，而不是当失败"
+
+
+def test_a_write_that_did_not_take_effect_is_not_reported_as_success(screen_messages):
+    """写进去了但 App 没发出去（抽屉里读回来还是旧文案）→ 不能报成功。
+
+    报成功之后草稿就被清掉，这条公告再也不会有人去补 —— 宁可当失败，等下一轮
+    冷却再来一次。
+    """
+    driver = _driver(notice_text="上一版公告", publishes=False)
+    profile = _profile(driver)
+    profile.set_notice("今晚八点开播")
+
+    result = profile.update_notice()
+
+    assert result == {
+        "error": "App did not publish the notice: the drawer still shows "
+        "'上一版公告' instead of '今晚八点开播'"
+    }
+    assert profile.drafts.pending("notice") == "今晚八点开播", "没写进去的草稿要留着"
+    assert screen_messages == [], "没写进去不能往公屏报成功"
+    profile.logger.warning.assert_called()
+
+
+def test_a_notice_the_app_reset_is_reported_as_a_rejection(screen_messages):
+    """房间公告被系统重置成 Soul 自己的默认公告 → 报错要说清是「App 拒了」。
+
+    读回来的那条是系统默认公告，说明这次写入没被 App 接受、房间还是系统给
+    的那条。这跟「App 只是还没同步上」必须分得开：后者等一等就变成新文案，
+    前者等多久都不会变。
+    """
+    driver = _driver(
+        notice_text="蹲一个人 蹲了那么久，终于等到你！如果你符合群主的要求，请主动上麦吧",
+        publishes=False,
+    )
+    profile = _profile(driver)
+    profile.set_notice("今晚八点开播")
+
+    result = profile.update_notice()
+
+    assert result == {
+        "error": "App rejected the notice: the room notice is back to the system "
+        "default '蹲一个人 蹲了那么久，终于等到你！如果你符合群主的要求，请主动上麦吧'"
+    }
+    assert profile.drafts.pending("notice") == "今晚八点开播", "没写进去的草稿要留着"
+    assert screen_messages == [], "没写进去不能往公屏报成功"
+
+
+def test_a_notice_the_app_is_slow_to_publish_is_still_a_success(monkeypatch):
+    """App 接受得慢 → 核对窗口里等到了 → 算成功。
+
+    真机 2026-12-10 17:45：写入其实被 App 接受了，1.5 秒的核对窗口没等到 App
+    把新公告推到抽屉里，于是把一次真成功的写入判成了失败。窗口够长就没事。
+    """
+    monkeypatch.setattr(room_profile_module, "NOTICE_VERIFY_INTERVAL_SECONDS", 0)
+    driver = _driver(notice_text="上一版公告", publish_delay_opens=1)
+    profile = _profile(driver, config={"notice_verify_timeout_seconds": 5})
+    profile.set_notice("今晚八点开播")
+
+    result = profile.update_notice()
+
+    assert result == {"success": "Notice restored to: 今晚八点开播"}
+    assert profile.drafts.pending("notice") is None, "写成功了草稿要清掉"
+    # 核对至少读了两次：第一次还是旧文案，第二次才同步上。
+    assert driver.opened_entries == [
+        "chat_room_title",
+        "chat_room_title",
+        "chat_room_title",
+    ]
+
+
+def test_a_notice_that_mentions_a_system_default_is_not_called_a_rejection():
+    """写进去的文案本身含系统默认词 → 不能判成「被系统重置了」。
+
+    判「重置」看的是抽屉里那条**不是**我们写进去的文案；我们写的文案里恰好
+    有「蹲一个人」不算。
+    """
+    driver = _driver(notice_text="蹲一个人 蹲了那么久", publishes=False)
+    profile = _profile(driver)
+    profile.set_notice("今天蹲一个人来听歌")
+
+    result = profile.update_notice()
+
+    assert "App rejected" not in result["error"]
+    assert result == {
+        "error": "App did not publish the notice: the drawer still shows "
+        "'蹲一个人 蹲了那么久' instead of '今天蹲一个人来听歌'"
+    }
+
+
+class _DrawerGoneAfterTheWrite(InMemoryRoomProfileDrawerDriver):
+    """写完之后抽屉就再也打不开了 —— 核对读不回来。"""
+
+    def open_drawer(self, entry_key, *, error_message):
+        if len(self.opened_entries) >= 1:
+            return {"error": error_message}
+        return super().open_drawer(entry_key, error_message=error_message)
+
+
+def test_a_notice_that_cannot_be_read_back_is_not_judged_a_failure():
+    """抽屉根本打不开 → 核不了 → 核不了不判失败。
+
+    写入已经发生（发布按钮点过了），读不回来只是读不回来 —— 宁可放过，也不
+    要把一次可能真成功的写入判成失败。
+    """
+    driver = _DrawerGoneAfterTheWrite(
+        present=NOTICE_DRAWER_LAYER,
+        notice_text="上一版公告",
+        publishes=False,
+        world_after_click={
+            "edit_notice_entry": NOTICE_SHEET_LAYER,
+            "soul_webview": (
+                NOTICE_EDITOR_LAYER,
+                NOTICE_SHEET_CLOSED_LAYER,
+            ),
+        },
+    )
+    profile = _profile(driver)
+    profile.set_notice("今晚八点开播")
+
+    result = profile.update_notice()
+
+    assert result == {"success": "Notice restored to: 今晚八点开播"}
+    assert profile.drafts.pending("notice") is None
+
+
+def test_the_notice_is_verified_against_a_drawer_opened_after_the_write():
+    """核对必须回一个**写完之后才打开**的抽屉去读。
+
+    抽屉里公告那一行是打开时渲染的：写完之后它不会自己刷新（真机 2026-12-10
+    17:26：明明写成功了，在写之前打开的抽屉里读到的还是上一版文案）。拿那一版
+    判失败，就是把一次真成功的写入判成失败。
+    """
+    driver = _driver(notice_text="上一版公告")
+    profile = _profile(driver)
+    profile.set_notice("今晚八点开播")
+
+    result = profile.update_notice()
+
+    assert result == {"success": "Notice restored to: 今晚八点开播"}
+    # 写入那次开一次，核对那次再开一次 —— 读到的必须是写完之后的那一版。
+    assert driver.opened_entries == ["chat_room_title", "chat_room_title"]
+    assert driver.read_notice_text() == "今晚八点开播"
+
+
+def test_a_write_that_reuses_an_open_drawer_is_not_judged_by_the_stale_row():
+    """外层会话还开着抽屉时的写入 → 不拿旧文案判失败。
+
+    抽屉开着的时候，里面那一行是写之前渲染的（真机 2026-12-10 17:26）：核不了
+    就核不了，核不了不判失败 —— 宁可放过，也不能把一次真成功的写入判成失败。
+    """
+    driver = _driver(drawer_open=True, notice_text="上一版公告")
+    profile = _profile(driver)
+    profile.set_notice("今晚八点开播")
+
+    result = profile.update_notice()
+
+    assert result == {"success": "Notice restored to: 今晚八点开播"}
+    assert driver.opened_entries == [], "外层开的抽屉原样留给外层"
 
 def test_the_notice_path_never_sends_a_blind_back_press():
     """公告这条路上不存在任何「盲按返回」—— 正常路径一次都不按。"""
@@ -446,15 +719,18 @@ def test_the_notice_path_never_sends_a_blind_back_press():
 
 
 def test_the_notice_path_presses_back_exactly_once_when_the_drawer_will_not_close():
-    """正规关窗失效时才退化到保底返回键 —— 一次。"""
+    """正规关窗失效时才退化到保底返回键 —— 每个会话一次。
+
+    写入一次、核对一次，两个会话各自最多按一次返回键。
+    """
     driver = _driver(close_drawer_works=False)
     profile = _profile(driver)
     profile.set_notice("今晚八点开播")
 
     profile.update_notice()
 
-    assert driver.close_attempts == 1
-    assert driver.back_presses == 1
+    assert driver.close_attempts == 2
+    assert driver.back_presses == 2
 
 
 def test_a_drawer_the_outer_flow_opened_is_neither_closed_nor_backed_out_of():
@@ -496,7 +772,7 @@ def test_a_failed_write_keeps_the_draft_so_the_next_cooldown_can_retry(
 
     result = profile.update_notice()
 
-    assert result == {"error": "Notice custom input not opened"}
+    assert result == {"error": "Failed to open notice custom input"}
     assert profile.drafts.pending("notice") == "今晚八点开播"
     assert screen_messages == [], "没写成功就不能往公屏报成功"
 
@@ -629,7 +905,7 @@ def test_a_failed_restore_keeps_the_previous_text_queued():
 
     result = profile.restore_notice(DEFAULT_NOTICE)
 
-    assert result == {"error": "Notice custom input not opened"}
+    assert result == {"error": "Failed to open notice custom input"}
     assert profile.drafts.pending("notice") == DEFAULT_NOTICE
 
 
@@ -744,11 +1020,8 @@ def test_a_normal_notice_is_left_alone_by_the_title_change(monkeypatch):
 
 
 def test_the_audit_restores_a_notice_the_system_wiped():
-    driver = _driver(drawer_open=True)
-    profile = _profile(
-        driver,
-        handler=_Handler("蹲一个人 蹲了那么久", config=CONFIG),
-    )
+    driver = _driver(drawer_open=True, notice_text="蹲一个人 蹲了那么久")
+    profile = _profile(driver, handler=_Handler(config=CONFIG, driver=driver))
 
     result = profile._audit_notice_in_open_window()
 
@@ -759,8 +1032,8 @@ def test_the_audit_restores_a_notice_the_system_wiped():
 
 
 def test_the_audit_leaves_a_normal_notice_alone():
-    driver = _driver(drawer_open=True)
-    profile = _profile(driver, handler=_Handler("今晚八点开播", config=CONFIG))
+    driver = _driver(drawer_open=True, notice_text="今晚八点开播")
+    profile = _profile(driver, handler=_Handler(config=CONFIG, driver=driver))
 
     result = profile._audit_notice_in_open_window()
 
@@ -769,8 +1042,8 @@ def test_the_audit_leaves_a_normal_notice_alone():
 
 
 def test_the_audit_skips_when_the_edit_entry_is_not_visible():
-    driver = _driver(drawer_open=True, present=('slide_drawer',))
-    profile = _profile(driver, handler=_Handler("蹲一个人", config=CONFIG))
+    driver = _driver(drawer_open=True, present=('slide_drawer',), notice_text="蹲一个人")
+    profile = _profile(driver, handler=_Handler(config=CONFIG, driver=driver))
 
     result = profile._audit_notice_in_open_window()
 
@@ -781,8 +1054,8 @@ def test_the_audit_skips_when_the_edit_entry_is_not_visible():
 def test_the_audit_writes_inside_the_window_the_audit_already_opened():
     """「核对并修正」必须发生在同一次抽屉会话里，不额外开窗。"""
     journal = []
-    driver = _driver(journal=journal)
-    profile = _profile(driver, handler=_Handler("蹲一个人", config=CONFIG))
+    driver = _driver(journal=journal, notice_text="蹲一个人")
+    profile = _profile(driver, handler=_Handler(config=CONFIG, driver=driver))
 
     results = profile.audit_and_repair()
 

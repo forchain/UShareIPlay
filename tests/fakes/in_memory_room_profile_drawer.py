@@ -42,7 +42,7 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         present: 屏幕当前存在哪些 selector key（可点击即存在）。默认空。
         world_after_click: `{"<被点的 key>": ("<点击后存在的 key>", ...)}`，
             用于脚本化「点确认之后编辑层消失」这类界面切换。未列出的点击不影响
-            屏幕。
+            屏幕。值是**一串**屏幕时，表示同一个按钮点多次、每次之后屏幕不同。
         world_after_open: `{"<被点的入口 key>": ("<抽屉打开后存在的 key>", ...)}`，
             用于脚本化「点黑板标题 → 房间资料抽屉滑出来」这一步。
         world_after_back: 按返回键之后屏幕变成什么样（一个 key 元组）。真机上
@@ -54,6 +54,14 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
             `is_open()` 因此探测不到抽屉（真机 2026-12-10 08:34 的编辑层截图里
             只有 `et_input_message`/`tvConfim`/`imgBack`）。置 True 时 `is_open()`
             按这条真机规则回答：抽屉元素在屏上才算开着。
+        notice_text: App 里当前生效的公告文案（抽屉还没开时它就在那儿）。
+        publish_key: 点哪个 key 算「发布」。真机上「确认提交」＝发布（真机
+            2026-12-10 16:17：点完它，关掉底板重开抽屉，读到的就是新文案）。
+        publishes: False = 点「确认提交」之后 App 并没有真的发布（App 侧 15 分钟
+            修改锁 / 提交被拒）。这时抽屉里读到的永远是旧文案。
+        publish_delay_opens: 发布之后要再开几次抽屉，新公告才出现在抽屉里。
+            0 = 立刻可见；1 = 第一次开抽屉还是旧文案，第二次才是新的 —— 用来
+            脚本化「App 接受得慢，核对要多等一会儿」。
 
     Attributes:
         opened_entries: 每次尝试过的入口 key，按顺序。`[]` 就是「一个打开动作
@@ -80,6 +88,11 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         world_after_open=None,
         world_after_back=None,
         layer_hides_drawer=False,
+        stale_after_click=None,
+        notice_text="",
+        publish_key="edit_notice_confirm",
+        publishes=True,
+        publish_delay_opens=0,
     ):
         self.drawer_open = bool(drawer_open)
         self.fail_for = set(fail_for)
@@ -87,10 +100,32 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         self.back_closes = back_closes
         self.journal = journal
         self.layer_hides_drawer = layer_hides_drawer
+        #: App 里当前生效的公告文案。
+        self.notice_text = notice_text
+        #: 抽屉里「公告」那一行显示的文案 —— **抽屉打开的那一刻渲染，之后不会
+        #: 自己刷新**（真机 2026-12-10 17:26：写完之后在同一个抽屉里读到的还是
+        #: 上一版文案，重开抽屉才读得到新的）。
+        self.drawer_notice = notice_text
+        self.publish_key = publish_key
+        self.publishes = publishes
+        #: App 接受写入之后，要再开几次抽屉，新公告才出现在抽屉里。0 = 立刻
+        #: 可见（真机 2026-12-10 17:45：写入被接受了，新公告隔了一段时间才推
+        #: 到抽屉里 —— 核对窗口太短会把这种「App 只是慢」判成失败）。
+        self.publish_delay_opens = publish_delay_opens
+        #: `{"<key>": (<第几次点击>, ...)}` —— 这几次点击会「stale 掉」：点不动
+        #: （返回 False）、屏幕也不变。真机 2026-12-10 17:05：点「关闭公告」时
+        #: 网页容器正在收掉，元素 stale、点击没落地 —— 这一步必须再点一次。
+        self.stale_after_click = {
+            key: tuple(value) for key, value in (stale_after_click or {}).items()
+        }
         self.present = set(present)
         self.world_after_click = {
             key: tuple(value) for key, value in (world_after_click or {}).items()
         }
+        #: 每个 key 点过几次（含 stale 掉的）—— 用来判定「这次会不会 stale」。
+        self.click_counts = {}
+        #: 每个 key **真正换过几次屏**（stale 掉的点击不算，它没落地）。
+        self.world_counts = {}
         self.world_after_open = {
             key: tuple(value) for key, value in (world_after_open or {}).items()
         }
@@ -108,6 +143,9 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         self.coordinate_click_points = []
         self.typed = []
         self.waits = []
+        #: 已发布但还没推到抽屉里的那段公告。
+        self._pending_notice = None
+        self._publish_delay_left = 0
 
     def is_open(self) -> bool:
         self.is_open_calls += 1
@@ -130,7 +168,24 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         if entry_key in self.world_after_open:
             # 真机上抽屉是滑出来的：屏幕换成抽屉里的那些元素。
             self.present = set(self.world_after_open[entry_key])
+        # 抽屉里的公告那一行是**打开这一刻**渲染的：重开抽屉才读得到新的文案。
+        self.drawer_notice = self._current_notice()
         return {"success": True}
+
+    def _current_notice(self) -> str:
+        """此刻抽屉里该显示哪一条公告。
+
+        App 接受写入之后不是立刻就把新公告推到抽屉里 —— 还要等
+        `publish_delay_opens` 次开抽屉。没到的时候，抽屉里显示的还是原来那条。
+        """
+        if self._pending_notice is None:
+            return self.notice_text
+        if self._publish_delay_left > 0:
+            self._publish_delay_left -= 1
+            return self.notice_text
+        self.notice_text = self._pending_notice
+        self._pending_notice = None
+        return self.notice_text
 
     def close_drawer(self) -> bool:
         self.close_attempts += 1
@@ -155,9 +210,35 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
             return False
         self.clicks.append(key)
         self._record(f"element:click:{key}")
-        if key in self.world_after_click:
-            self.present = set(self.world_after_click[key])
+        self.click_counts[key] = self.click_counts.get(key, 0) + 1
+        if self._is_stale(key):
+            # 元素 stale：点击没落地，屏幕也不变。
+            return False
+        world = self._world_after_click(key)
+        if world is not None:
+            self.present = set(world)
+        self._publish_if_confirm(key)
         return True
+
+    def _is_stale(self, key: str) -> bool:
+        """这一次点击是不是 stale 掉了（点不动，屏幕也不变）。"""
+        return self.click_counts.get(key, 0) in self.stale_after_click.get(key, ())
+
+    def _world_after_click(self, key: str):
+        """点完这个 key 之后的屏幕。
+
+        `world_after_click[key]` 是**一串**屏幕时，表示同一个按钮每点一次换一屏，
+        按完这串从头再来（真机：公告板设置底板里的「自定义」与「关闭公告」是同一
+        个网页容器上的两个位置 —— 一开一收，来回循环）。
+        """
+        value = self.world_after_click.get(key)
+        if value is None:
+            return None
+        if value and isinstance(value[0], (tuple, list)):
+            index = self.world_counts.get(key, 0)
+            self.world_counts[key] = index + 1
+            return tuple(value[index % len(value)])
+        return tuple(value)
 
     def click_element_at(
         self, key: str, *, y_ratio: float, timeout: int = 10, x_ratio: float = 0.5
@@ -170,8 +251,14 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         self.coordinate_click_points.append((key, x_ratio, y_ratio))
         self.clicks.append(key)
         self._record(f"element:click-at:{key}:{y_ratio}")
-        if key in self.world_after_click:
-            self.present = set(self.world_after_click[key])
+        self.click_counts[key] = self.click_counts.get(key, 0) + 1
+        if self._is_stale(key):
+            # 元素 stale：点击没落地，屏幕也不变。
+            return False
+        world = self._world_after_click(key)
+        if world is not None:
+            self.present = set(world)
+        self._publish_if_confirm(key)
         return True
 
     def wait_for_any(self, keys, *, timeout: int = 10):
@@ -193,6 +280,23 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         self.typed.append((key, text))
         self._record(f"element:type:{key}")
         return True
+
+    def _publish_if_confirm(self, key: str) -> None:
+        """点「确认提交」＝发布：App 那边开始把刚写进去的那段当生效公告。
+
+        发布只改 App 那边；**开着的那一屏不会跟着刷新** —— 抽屉里公告那一行
+        是打开时渲染的（真机 2026-12-10 17:26）。新公告推到抽屉里还要再开
+        `publish_delay_opens` 次抽屉。
+        """
+        if not self.publishes or key != self.publish_key:
+            return
+        if self.typed:
+            self._pending_notice = self.typed[-1][1]
+            self._publish_delay_left = self.publish_delay_opens
+
+    def read_notice_text(self) -> str:
+        """抽屉里当前显示的公告文案（打开那一刻渲染的那一版）。"""
+        return self.drawer_notice
 
     def _record(self, event: str) -> None:
         if self.journal is not None:

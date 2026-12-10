@@ -24,6 +24,7 @@ async 会打断剩下的同步调用点（`party_manager` 等），因此不做�
 
 import asyncio
 import logging
+import time
 import traceback
 from datetime import datetime, timedelta
 from contextlib import contextmanager
@@ -56,6 +57,7 @@ from ushareiplay.modules.room.row_editor import (
     RowStep,
     WriteOutcome,
     WriteResult,
+    click_until,
 )
 from ushareiplay.modules.shared.config import ConfigSectionView
 
@@ -78,10 +80,6 @@ TOPIC_CLOSE_KEY = 'edit_topic_close'
 #: 确认提交之后等 Appium 落地的静默时间（秒）。离线测试把它置 0。
 TOPIC_SETTLE_SECONDS = 1.0
 
-#: 抽屉里「自定义公告」的两种皮肤：新建时是「自定义」，改已有公告时是「修改自定义」。
-NOTICE_CUSTOMIZE_ENTRY_KEYS = ('customize_notice_button', 'modify_notice_button')
-#: 关闭公告编辑层的按钮（不是关抽屉）。既用它判断编辑层是否弹出，也用它收尾。
-NOTICE_CLOSE_KEY = 'close_notice'
 #: 抽屉里公告那一行的入口与输入/提交。
 NOTICE_EDIT_ENTRY_KEY = 'edit_notice_entry'
 NOTICE_INPUT_KEY = 'edit_notice_input'
@@ -269,16 +267,116 @@ def _close_notice_layer(manager) -> None:
 
     返回键收不掉它：网页有焦点时返回键被网页吃掉，按了它还在屏上（真机
     2026-12-10 15:21）；而且盲目按返回键会把派对房间按没了。
+
+    点「关闭公告」要一直点到底板真的不在屏上为止：底板刚长出新条目时网页容器
+    的高度会变，用旧高度算出来的点会点空（真机 2026-12-10 15:58），底板留在
+    屏上就把整个房间挡住了。
     """
     driver = manager.drawer_driver
     if driver.try_find_any((NOTICE_EDITOR_BACK_KEY,)):
         driver.click_element(NOTICE_EDITOR_BACK_KEY, timeout=2)
-    if driver.try_find_any((SOUL_WEBVIEW_KEY,)):
-        driver.click_element_at(
-            SOUL_WEBVIEW_KEY,
-            x_ratio=NOTICE_CLOSE_SHEET_X_RATIO,
-            y_ratio=NOTICE_CLOSE_SHEET_Y_RATIO,
+    click_until(
+        driver,
+        key=SOUL_WEBVIEW_KEY,
+        x_ratio=NOTICE_CLOSE_SHEET_X_RATIO,
+        y_ratio=NOTICE_CLOSE_SHEET_Y_RATIO,
+        until_key=SOUL_WEBVIEW_KEY,
+        until='gone',
+        attempts=NOTICE_SHEET_RETRY_ATTEMPTS,
+    )
+
+
+def _normalize_notice(text: str) -> str:
+    """公告文案的比较口径：空白（含换行）折叠成单个空格再比。
+
+    默认公告是 `U Share I Play\\n分享音乐 享受快乐`，抽屉里那一行读回来的换行
+    会被渲染成空格 —— 按原样比会判成「没写进去」。
+    """
+    return ' '.join((text or '').split())
+
+
+def _notice_text_matches(manager, text: str) -> Optional[str]:
+    """回抽屉核对刚写进去的公告。返回 None = 核对通过；返回一段话 = 没通过的理由。
+
+    「确认提交」之后 App 才把它发出去（真机 2026-12-10 16:17：写完之后重开抽屉
+    读到的就是新文案）。发没发出去，抽屉里那一行说了算 —— 读回来还是旧文案，
+    就说明这次没写进去，不能报成功：报成功之后草稿就被清掉，这条公告再也不会
+    有人去补。
+
+    要**重开**抽屉读：抽屉里那一行是打开时渲染的，写完之后它不会自己刷新
+    （真机 2026-12-10 17:26：写完之后读到的还是上一版文案）。开着读到的永远是
+    写之前那一版 —— 所以进来时抽屉必须是关着的（调用方保证），这里重新打开读
+    一次，读完由这次会话自己关掉。
+
+    读回来还是旧文案时，有两种可能，**一次读分辨不出来**：
+
+    - App 还在同步：写入其实被接受了，新文案还没推到抽屉里。
+    - App 拒了：这次写入压根没被接受（App 侧 15 分钟修改锁 / 提交被拒），房间里
+      还是原来那条。
+
+    只有「等下去看它有没有自己变成新文案」才能分开：变了 = App 只是慢（等到即
+    算成功）；一直不变 = App 拒了。所以这里在核对窗口里反复重开抽屉读。
+    （真机 2026-12-10 18:48：App 接受之后新公告**一次采样就读到了**。）
+    """
+    target = _normalize_notice(text)
+    started = time.monotonic()
+    deadline = started + manager.get_notice_verify_timeout()
+    current = ''
+    reads = 0
+    while True:
+        with manager.with_window_open(
+            DEFAULT_ENTRY_KEYS, 'Failed to open room info window'
+        ) as open_error:
+            if not open_error:
+                current = manager._read_notice_text_from_ui()
+                reads += 1
+                if _normalize_notice(current) == target:
+                    if reads > 1:
+                        manager.logger.info(
+                            f'Notice published after {time.monotonic() - started:.0f}s '
+                            f'(the App took a while to sync it): {text}'
+                        )
+                    return None
+        if time.monotonic() >= deadline:
+            break
+        time.sleep(NOTICE_VERIFY_INTERVAL_SECONDS)
+    return _notice_not_published_reason(manager, text, current, reads)
+
+
+def _notice_not_published_reason(
+    manager, text: str, current: str, reads: int
+) -> Optional[str]:
+    """核对窗口耗尽仍没看到新文案 —— 说清楚是「App 拒了」还是「核不了」。
+
+    读回来的那条要么是 Soul 自己的系统默认公告（房间被系统重置了），要么是
+    上一条自定义公告（App 没接受这次写入，房间还是原来那条）。两种都是
+    「App 拒了」；App 只是慢的写法在窗口里就变成新文案了，走不到这里。
+    """
+    if reads == 0:
+        # 一次都没读到：抽屉根本打不开，核不了 —— 核不了不判失败（宁可放过，
+        # 也不要把一次真成功的写入判成失败）。
+        manager.logger.warning(
+            f'Notice written but not verified: the room info window could not be '
+            f'reopened to read the notice back: {text}'
         )
+        return None
+
+    system_notices = manager.get_system_default_notices()
+    target_is_default = any(marker in text for marker in system_notices)
+    if not current:
+        reason = 'App rejected the notice: the room has no notice'
+    elif not target_is_default and any(marker in current for marker in system_notices):
+        reason = (
+            "App rejected the notice: the room notice is back to the system "
+            f"default '{current}'"
+        )
+    else:
+        reason = (
+            f"App did not publish the notice: the drawer still shows '{current}' "
+            f"instead of '{text}'"
+        )
+    manager.logger.warning(reason)
+    return reason
 
 
 #: 话题那一行：入口 -> 编辑层（两种皮肤）-> 输入 -> 提交 -> 判结果。
@@ -334,6 +432,21 @@ NOTICE_CUSTOMIZE_Y_RATIO = 0.9580
 #: 底板还开着 —— 点它把它收掉，别把整个房间挡在后面。
 NOTICE_CLOSE_SHEET_X_RATIO = 0.2639
 NOTICE_CLOSE_SHEET_Y_RATIO = 0.9580
+#: 点网页里的按钮最多点几次：底板长出新条目时网页容器的高度会变，按旧高度
+#: 算出来的点会点空 —— 点了没到位就再点（真机 2026-12-10 15:58 偏了 46px）。
+NOTICE_SHEET_RETRY_ATTEMPTS = 4
+#: 写完之后回抽屉核对公告文案：核对窗口多长（秒）、两次核对隔多久（秒）。
+#:
+#: 抽屉里公告那一行是**打开时**渲染的，写完不会自己刷新，所以每次核对都得重开
+#: 一次抽屉。而「读到旧文案」这件事**一次读分不出来**：App 可能只是还没把新
+#: 公告推下来（慢），也可能压根没接受这次写入（拒）。只有等下去看它有没有自己
+#: 变成新文案才能分开 —— 变了就算成功（慢而已），一直不变才判成被拒。
+#:
+#: 实测（真机 2026-12-10 18:48）：App 接受之后新公告**一次采样就读到了** ——
+#: 发布到核对通过约 16 秒，绝大部分是抽屉开关与等文本的时间。60 秒的窗口绰绰
+#: 有余。窗口长度可以用 `soul.notice_verify_timeout_seconds` 覆盖。
+NOTICE_VERIFY_TIMEOUT_SECONDS = 60
+NOTICE_VERIFY_INTERVAL_SECONDS = 5
 
 #: 公告那一行：抽屉 -> 「编辑」-> 底板 -> 「自定义」-> 输入 -> 确认（= 发布）
 #: -> 「关闭公告」收底板。
@@ -351,39 +464,46 @@ NOTICE_SKIN = RowSkin(
         # 公告编辑层是**网页**（真机 2026-12-10 15:33：那一帧的可访问性树里
         # 只有 webview_soul，网页里的文字一个都没有）。所以「自定义」那个按钮
         # 没有选择器可点 —— 它在网页里，只能按网页容器的比例点它。
+        # 点到自定义输入页真的出来为止：底板刚打开时网页容器的高度还在变，
+        # 按旧高度算出来的点会点空（真机 2026-12-10 15:58 那次「发送」偏了
+        # 46px 就是这么来的）。
         RowStep(
-            action='click_at',
+            action='click_at_until',
             key=SOUL_WEBVIEW_KEY,
             x_ratio=NOTICE_CUSTOMIZE_X_RATIO,
             y_ratio=NOTICE_CUSTOMIZE_Y_RATIO,
+            until='appear',
+            until_key=NOTICE_CONFIRM_KEY,
+            attempts=NOTICE_SHEET_RETRY_ATTEMPTS,
             error='Failed to open notice custom input',
             log='点击了自定义按钮',
-        ),
-        # 自定义输入页的内容**是**暴露的（原生 EditText + 「确认提交」）：
-        # 看见「确认提交」就说明这一页真的开了；没开就早失败早收层。
-        RowStep(
-            action='wait_marker',
-            key=NOTICE_CONFIRM_KEY,
-            error='Notice custom input not opened',
         ),
     ),
     input_key=NOTICE_INPUT_KEY,
     input_error='Failed to find notice input',
     confirm_key=NOTICE_CONFIRM_KEY,
     confirm_error='Failed to find confirm button',
-    # 「确认提交」**就是发布**（真机 2026-12-10 15:40：点完它，关掉底板重开
-    # 抽屉，读到的就是新文案）。发完底板还开着 —— 点它左下角「关闭公告」收掉。
+    # 「确认提交」**就是发布**（真机 2026-12-10 16:17：点完它，关掉底板重开
+    # 抽屉，读到的就是新文案）。发完底板还开着 —— 点它左下角「关闭公告」收掉，
+    # 点到底板真的不在屏上为止。
     after_confirm_step=RowStep(
-        action='click_at',
+        action='click_at_until',
         key=SOUL_WEBVIEW_KEY,
         x_ratio=NOTICE_CLOSE_SHEET_X_RATIO,
         y_ratio=NOTICE_CLOSE_SHEET_Y_RATIO,
+        until='gone',
+        until_key=SOUL_WEBVIEW_KEY,
+        attempts=NOTICE_SHEET_RETRY_ATTEMPTS,
         error='Failed to close notice sheet',
         log='点击了关闭公告按钮',
     ),
-    # 公告没有探测：点完确认（= 发布）就收尾。
+    # 公告没有探测：点完确认（= 发布）就收尾。收尾之后回抽屉核对一遍文案 ——
+    # 报成功之后草稿就被清掉，没写进去也得说出来。核对回一个写完之后才打开
+    # 的抽屉，并且在核对窗口里等 App 把新公告推下来：App 只是慢 → 算成功；
+    # App 拒了 → 报错文案里说清是哪一种。
     probe_keys=(),
     unknown_outcome=WriteOutcome.SUCCESS,
+    verify_text=_notice_text_matches,
     # 公告编辑层是网页：写砸了它会留在屏上挡住整个房间（真机 2026-12-10 10:08）。
     # 抽屉会话的收尾阶梯看不见网页 —— 这一行只能自己把它收掉。
     close_layer=_close_notice_layer,
@@ -1097,6 +1217,14 @@ class RoomProfileManager:
         if notices is not None:
             return list(notices)
         return list(SYSTEM_DEFAULT_NOTICES_FALLBACK)
+
+    def get_notice_verify_timeout(self) -> float:
+        """核对窗口多长（秒）：要盖住 App 把新公告推到抽屉里的那段时间。"""
+        return float(
+            self._config.value(
+                'notice_verify_timeout_seconds', NOTICE_VERIFY_TIMEOUT_SECONDS
+            )
+        )
 
     def get_default_notice(self) -> str:
         """默认公告文案，被系统重置后恢复成它。"""

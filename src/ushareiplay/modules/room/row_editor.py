@@ -35,6 +35,12 @@ from dataclasses import dataclass, field as dc_field
 from enum import Enum
 from typing import Any, Callable, Dict, Optional, Tuple
 
+#: 反复点同一个位置时，两次之间交给端口等的秒数。真机上等 App 落地，
+#: 离线替身瞬时返回 —— 测试不因此变慢。
+CLICK_RETRY_INTERVAL = 1.0
+#: 点不动（元素 stale）之后留给它重绘的秒数 —— 立刻再点会落在重绘完成之前。
+CLICK_STALE_SETTLE = 1.0
+
 
 
 class WriteOutcome(Enum):
@@ -76,16 +82,21 @@ class WriteResult:
 class RowStep:
     """走到编辑层路上的一步。
 
-    动作只有四种，认不出来时的报错文案、要不要先收掉这一层、成功之后打哪句
+    动作只有五种，认不出来时的报错文案、要不要先收掉这一层、成功之后打哪句
     日志都在这里 —— 一行抽屉的「怎么进编辑层」因此是一段**数据**，不是一段
     分支。
 
     Attributes:
-        action: 这一步做什么：`click` / `click_at` / `wait_any_click` / `wait_marker`。
+        action: 这一步做什么：`click` / `click_at` / `click_at_until` /
+            `wait_any_click` / `wait_marker`。
         key: 这一步要点的那个 key。
         keys: 有多个皮肤时的候选（`wait_any_click` 用）。
-        x_ratio: 点元素的横向比例（`click_at` 用；缺省是居中）。
-        y_ratio: 点元素的上缘而不是中心（`click_at` 用）。
+        x_ratio: 点元素的横向比例（`click_at` / `click_at_until` 用；缺省是居中）。
+        y_ratio: 点元素的上缘而不是中心（`click_at` / `click_at_until` 用）。
+        until: `click_at_until` 用：`appear` = 点到 `until_key` 出现为止，
+            `gone` = 点到 `until_key` 消失为止。
+        until_key: `click_at_until` 用：约定要出现 / 消失的那个元素。
+        attempts: `click_at_until` 用：最多点几次。
         timeout: 等这一层出现的超时秒数。
         error: 找不到时对外的报错文案。
         close_on_missing: 找不到时先收掉这一层（底部抽屉挡住「自定义」时用）。
@@ -98,6 +109,9 @@ class RowStep:
     keys: Tuple[str, ...] = ()
     x_ratio: Optional[float] = None
     y_ratio: Optional[float] = None
+    until: str = ''
+    until_key: str = ''
+    attempts: int = 1
     timeout: Optional[int] = None
     error: str = ''
     close_on_missing: Optional[str] = None
@@ -144,6 +158,10 @@ class RowSkin:
         after_confirm_step: 确认（`confirm_key`）之后还要做的一步（公告：点底板
             左下角的「关闭公告」把底板收掉 —— 那也是网页里的按钮，只能按比例
             点）。`None` = 确认就是最后一步。
+        verify_text: 提交之后读一次 UI，核对写进去的文案是不是就是它。返回 None
+            = 核对通过；返回一段话 = 没通过的理由（不能报成功 —— 公告：抽屉里
+            那一行读回来还是旧文案）。理由直接当成这次写入的报错文案，所以
+            「App 还没同步上」和「App 拒了」得在话里分得开。
         write_log: 这一次写入开始时打的日志（公告：准备设置notice）。
         before_type_log: 写进输入框之前打的日志（房名：写进去的完整房名）。
         after_type_log: 写进输入框之后打的日志（公告：输入了notice内容）。
@@ -189,6 +207,7 @@ class RowSkin:
     close_layer: Optional[Callable[[Any], None]] = None
     close_after_confirm: Optional[str] = None
     after_confirm_step: Optional[RowStep] = None
+    verify_text: Optional[Callable[[Any, str], Optional[str]]] = None
     write_log: str = ''
     before_type_log: str = ''
     after_type_log: str = ''
@@ -221,6 +240,60 @@ def guest_room_blocks_edit(room_state) -> bool:
     资格改任何一行。
     """
     return room_state is not None and room_state.is_guest_room
+
+
+def click_until(
+    driver,
+    *,
+    key: str,
+    x_ratio: float,
+    y_ratio: float,
+    until_key: str,
+    until: str,
+    attempts: int,
+) -> bool:
+    """点某个位置，点到约定的元素出现（或消失）为止。
+
+    网页层的几何会动：公告板设置底板在「确认提交」之后会长出一条新条目，网页
+    容器（`webview_soul`）的高度随之变化 —— 用旧高度算出来的比例点会点空
+    （真机 2026-12-10 15:58：按旧高度算出的位置偏了 46px，点在空处，底板留在
+    屏上挡住整个房间）。所以这一步是「点 → 看约定的到不到位 → 没到位就再点」。
+
+    两点之间交给端口自己等（`wait_for_any`）：真机上等 App 落地，离线替身
+    瞬时返回 —— 测试不因此变慢。
+
+    「点不动」不一定是失败：真机 2026-12-10 17:05 点「关闭公告」时，网页容器
+    正好在收掉 —— 元素 stale，点击没落地，但**底板其实已经关了**。所以点不动
+    之后还要回头再看一眼状态，达标就算成功。
+
+    Args:
+        driver: 抽屉驱动端口。
+        key: 要点的那个 key。
+        x_ratio: 点它的横向比例。
+        y_ratio: 点它的纵向比例。
+        until_key: 约定要出现 / 消失的那个元素。
+        until: `appear` = 等它出现；`gone` = 等它消失。
+        attempts: 最多点几次。
+
+    Returns:
+        约定达成返回 True；点够了还没达成返回 False。
+    """
+
+    def reached() -> bool:
+        found = driver.try_find_any((until_key,)) is not None
+        return found == (until == 'appear')
+
+    for _ in range(attempts):
+        if reached():
+            return True
+        if driver.click_element_at(key, x_ratio=x_ratio, y_ratio=y_ratio):
+            driver.wait_for_any((until_key,), timeout=CLICK_RETRY_INTERVAL)
+        else:
+            # 点不动：多半是元素 stale —— 那一层正在收。给它一点沉降时间再点，
+            # 不然连点都落在重绘完成之前（真机 2026-12-10 17:05：两次点击之间
+            # 隔了 2 秒）。
+            time.sleep(CLICK_STALE_SETTLE)
+    return reached()
 
 
 class RowEditor:
@@ -270,6 +343,11 @@ class RowEditor:
         话题事故、10:08 的公告事故都是这么来的）。
 
         异常一律收敛成 `RENDER_FAILED` —— 走失败的记账分支，保留草稿重试。
+
+        核对（`verify_text`）在**抽屉会话结束之后**做：抽屉里的那一行是打开时
+        渲染的，写完不会自己刷新 —— 在写之前打开的抽屉里读到的还是上一版
+        （真机 2026-12-10 17:26：写完之后读到的还是上一版文案）。抽屉还开着
+        （外层会话没结束）就核不了：拿旧文案判失败是误判，那种场合不核。
         """
         skipped = self.guard(skin.guard_log)
         if skipped is not None:
@@ -278,6 +356,7 @@ class RowEditor:
         if skin.write_log:
             self._manager.logger.info(skin.write_log.format(text=text))
 
+        outcome: WriteResult
         try:
             with self._manager.with_window_open(
                 skin.drawer_entry_keys, skin.open_error
@@ -329,7 +408,7 @@ class RowEditor:
                 if settle:
                     time.sleep(settle)
 
-                return self._classify(skin, text)
+                outcome = self._classify(skin, text)
 
         except Exception:
             self._manager.logger.error(
@@ -338,9 +417,25 @@ class RowEditor:
             self._close_layer(skin)
             if skin.after_failure is not None:
                 skin.after_failure(self._manager, text)
-            return WriteResult(
+            outcome = WriteResult(
                 WriteOutcome.RENDER_FAILED, reason=skin.exception_error.format(text=text)
             )
+
+        # 核对：写进去的到底是不是这段文案。没写进去就不能报成功 —— 报告成功
+        # 之后草稿就被清掉，这条公告再也不会有人去补。
+        #
+        # 核对要读**写完之后才打开**的抽屉：抽屉里那一行是打开时渲染的，写完
+        # 不会自己刷新（真机 2026-12-10 17:26：开着读到的还是上一版文案）。
+        # 所以只在抽屉已经关着的时候核对 —— 那是唯一能拿到新鲜读的时候；抽屉
+        # 还开着（外层会话没结束）就核不了，拿旧文案判失败是误判，宁可不核。
+        if outcome.outcome is WriteOutcome.SUCCESS and skin.verify_text is not None:
+            if not self._manager.is_open():
+                reason = skin.verify_text(self._manager, text)
+                if reason is not None:
+                    self._close_layer(skin)
+                    return WriteResult(WriteOutcome.RENDER_FAILED, reason=reason)
+
+        return outcome
 
     def _close_layer(self, skin: RowSkin) -> None:
         """把本行的编辑层收掉。
@@ -382,6 +477,20 @@ class RowEditor:
                 step.key,
                 y_ratio=step.y_ratio,
                 x_ratio=step.x_ratio if step.x_ratio is not None else 0.5,
+            ):
+                return WriteResult(
+                    WriteOutcome.RENDER_FAILED, reason=step.error
+                )
+            hit = step.key
+        elif step.action == 'click_at_until':
+            if not click_until(
+                driver,
+                key=step.key,
+                x_ratio=step.x_ratio if step.x_ratio is not None else 0.5,
+                y_ratio=step.y_ratio,
+                until_key=step.until_key,
+                until=step.until,
+                attempts=step.attempts,
             ):
                 return WriteResult(
                     WriteOutcome.RENDER_FAILED, reason=step.error
