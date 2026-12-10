@@ -92,5 +92,16 @@ Testing Agent 独立性：子 Agent 未获得 PR diff、源码、单元测试实
 ## Post-Acceptance Action
 | 动作 | 结果 |
 | --- | --- |
-| 合并 PR #563 | pending |
-| 部署到 192.168.8.103（合并后的 `main`） | pending |
+| 合并 PR #563 | **done** —— squash merge 进 `main`，merge commit `ef1d4e5c619a3303a6990912135eb37f538afd38`（含读序修复 + 本验收产物，2 个提交挤压为 1 个） |
+| 部署到 192.168.8.103（合并后的 `main`） | **done** —— herdr 面板 `w1:p5`：`git checkout main && git pull --ff-only origin main` → HEAD = `ef1d4e5c`，`## main...origin/main`（仅剩机器专属 `M appium.sh`）；herdr 面板 `w1:pB`：停止旧实例（两次 `ctrl+c`，见残余风险 5）后执行 `./run.sh`，新实例启动于 **2026-12-10 08:32:09 CST** |
+
+### 部署后复核（2026-12-10 08:35:33 CST）
+| 检查 | 结果 |
+| --- | --- |
+| 远端分支 / HEAD | `main` @ `ef1d4e5c`，与 `origin/main` 同步 |
+| 服务进程 | `w1:pB` 面板前台 `cd /home/tony/github.com/forchain/UShareIPlay && ./run.sh` → `uv run ushareiplay`，pid 133984 运行中 |
+| 启动健康度 | `Room verified at startup: FM15321640`、33 个定时器加载、`开始主监控循环`、12 座位映射正常、`ui_lock` 正常获取/释放 |
+| 部署后 `[W]` / `[E]` / `[C]` | **0 / 0 / 0**（窗口 08:32:09→08:33:39 共 94 行：`[I]`=80 `[D]`=14） |
+| 部署后失败特征命中 | `Failed to play playlist` / `Failed to play singer` / `StaleObjectException` / `StaleElementReferenceException` / `failed on first attempt` 全部 = **0** |
+| 运行实例确为修复后代码 | 日志行号位移可证：`_playlist_enter` 的「Selected playlist tab」仍在 1143，「Selected playlist result」由 1153 → **1160**（修复在 `_playlist_enter` 内插入 3 行注释并把读文案提到点击之前）；`_singer_from_tab` 的「已点开歌手」由 1368 → **1375** |
+| 部署后端到端复验 | 注入 `:playlist Jazz 官方`（08:33:50）→ `Selected playlist result`(08:34:11) → `Found 4 songs in playlist`(08:34:25) → `Playlist name set to: Jazz \| 即兴的华彩`(08:34:33) → `Topic 即兴的华彩 queued`(08:34:34) → `Playback started: mode=playlist`(08:34:34)。`Failed to play playlist` = 0，`StaleObjectException` = 0 |
