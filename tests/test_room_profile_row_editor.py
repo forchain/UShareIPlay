@@ -66,13 +66,17 @@ SCREENS = {
         # 网页里，原生可访问性树里一个都没有，只能按网页容器的比例点它。
         'present': ('edit_notice_entry', 'soul_webview'),
         'world_after_click': {
-            # 点网页里的「自定义」= 一步换到自定义输入页。那一页的内容**是**
-            # 暴露的：原生 EditText + 「确认提交」。
+            # 底板里的「自定义」与「关闭公告」是同一个网页容器上的两个位置：
+            # 第一次点开自定义输入页（那一页的内容**是**暴露的：原生 EditText +
+            # 「确认提交」），第二次点掉底板 —— 网页容器从屏上消失。
             'soul_webview': (
-                'edit_notice_entry',
-                'soul_webview',
-                'edit_notice_input',
-                'edit_notice_confirm',
+                (
+                    'edit_notice_entry',
+                    'soul_webview',
+                    'edit_notice_input',
+                    'edit_notice_confirm',
+                ),
+                ('edit_notice_entry', 'chat_room_notice'),
             ),
             # 点完「确认提交」（= 发布）回到底板。
             'edit_notice_confirm': ('edit_notice_entry', 'soul_webview'),
@@ -102,9 +106,10 @@ FIELDS = ('topic', 'notice', 'title')
 class _RoomTextFinder:
     """判定读（房名 / 公告），与 `test_room_profile_title.py` 同一个形状。"""
 
-    def __init__(self, room_title_text='听歌｜晚安', notice_text=''):
+    def __init__(self, room_title_text='听歌｜晚安', notice_text='', driver=None):
         self.room_title_text = room_title_text
         self.notice_text = notice_text
+        self.driver = driver
         self.room_title_element = object()
         self.notice_element = object()
 
@@ -119,6 +124,9 @@ class _RoomTextFinder:
 
     def get_element_text(self, element):
         if element is self.notice_element:
+            # 写成功之后抽屉里读回来的就是刚写进去的那段
+            if not self.notice_text and self.driver is not None and self.driver.typed:
+                return self.driver.typed[-1][1]
             return self.notice_text
         return self.room_title_text
 
@@ -126,11 +134,11 @@ class _RoomTextFinder:
 class _Handler:
     """话题只需要切前台；房名还要那两次判定读。"""
 
-    def __init__(self, room_title_text='听歌｜晚安', notice_text=''):
+    def __init__(self, room_title_text='听歌｜晚安', notice_text='', driver=None):
         self.logger = MagicMock()
         self.key_actions = MagicMock()
         self.key_actions.switch_to_app.return_value = True
-        self.element_finder = _RoomTextFinder(room_title_text, notice_text)
+        self.element_finder = _RoomTextFinder(room_title_text, notice_text, driver)
         self.config = CONFIG
 
     def log_error(self, _message):
@@ -139,7 +147,7 @@ class _Handler:
 
 def _profile(driver=None, handler=None):
     profile = RoomProfileManager(
-        handler=handler or _Handler(),
+        handler=handler or _Handler(driver=driver),
         drawer_driver=driver,
         room_state=RoomStateService(),
     )
@@ -362,7 +370,7 @@ def test_the_notice_webview_left_on_screen_must_be_dismissed():
 
     result = profile.update_notice()
 
-    assert result['error'] == 'Notice custom input not opened'
+    assert result['error'] == 'Failed to open notice custom input'
     assert (
         'soul_webview',
         NOTICE_CLOSE_SHEET_X_RATIO,
@@ -484,7 +492,7 @@ MISSING_CONTROL_CASES = (
     (
         'notice',
         ('edit_notice_entry', 'soul_webview'),
-        'Notice custom input not opened',
+        'Failed to open notice custom input',
         {},
     ),
     (

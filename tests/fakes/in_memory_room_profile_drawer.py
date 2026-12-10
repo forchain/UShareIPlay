@@ -42,7 +42,7 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         present: 屏幕当前存在哪些 selector key（可点击即存在）。默认空。
         world_after_click: `{"<被点的 key>": ("<点击后存在的 key>", ...)}`，
             用于脚本化「点确认之后编辑层消失」这类界面切换。未列出的点击不影响
-            屏幕。
+            屏幕。值是**一串**屏幕时，表示同一个按钮点多次、每次之后屏幕不同。
         world_after_open: `{"<被点的入口 key>": ("<抽屉打开后存在的 key>", ...)}`，
             用于脚本化「点黑板标题 → 房间资料抽屉滑出来」这一步。
         world_after_back: 按返回键之后屏幕变成什么样（一个 key 元组）。真机上
@@ -91,6 +91,8 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         self.world_after_click = {
             key: tuple(value) for key, value in (world_after_click or {}).items()
         }
+        #: 每个 key 点过几次 —— 同一个按钮点多次、每次之后屏幕不同时用。
+        self.click_counts = {}
         self.world_after_open = {
             key: tuple(value) for key, value in (world_after_open or {}).items()
         }
@@ -155,9 +157,26 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
             return False
         self.clicks.append(key)
         self._record(f"element:click:{key}")
-        if key in self.world_after_click:
-            self.present = set(self.world_after_click[key])
+        world = self._world_after_click(key)
+        if world is not None:
+            self.present = set(world)
         return True
+
+    def _world_after_click(self, key: str):
+        """点完这个 key 之后的屏幕。
+
+        `world_after_click[key]` 是**一串**屏幕时，表示同一个按钮每点一次换一屏，
+        按完这串从头再来（真机：公告板设置底板里的「自定义」与「关闭公告」是同一
+        个网页容器上的两个位置 —— 一开一收，来回循环）。
+        """
+        value = self.world_after_click.get(key)
+        if value is None:
+            return None
+        if value and isinstance(value[0], (tuple, list)):
+            index = self.click_counts.get(key, 0)
+            self.click_counts[key] = index + 1
+            return tuple(value[index % len(value)])
+        return tuple(value)
 
     def click_element_at(
         self, key: str, *, y_ratio: float, timeout: int = 10, x_ratio: float = 0.5
@@ -170,8 +189,9 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         self.coordinate_click_points.append((key, x_ratio, y_ratio))
         self.clicks.append(key)
         self._record(f"element:click-at:{key}:{y_ratio}")
-        if key in self.world_after_click:
-            self.present = set(self.world_after_click[key])
+        world = self._world_after_click(key)
+        if world is not None:
+            self.present = set(world)
         return True
 
     def wait_for_any(self, keys, *, timeout: int = 10):

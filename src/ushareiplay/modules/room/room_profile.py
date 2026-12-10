@@ -24,6 +24,7 @@ async 会打断剩下的同步调用点（`party_manager` 等），因此不做�
 
 import asyncio
 import logging
+import time
 import traceback
 from datetime import datetime, timedelta
 from contextlib import contextmanager
@@ -56,6 +57,7 @@ from ushareiplay.modules.room.row_editor import (
     RowStep,
     WriteOutcome,
     WriteResult,
+    click_until,
 )
 from ushareiplay.modules.shared.config import ConfigSectionView
 
@@ -78,10 +80,6 @@ TOPIC_CLOSE_KEY = 'edit_topic_close'
 #: 确认提交之后等 Appium 落地的静默时间（秒）。离线测试把它置 0。
 TOPIC_SETTLE_SECONDS = 1.0
 
-#: 抽屉里「自定义公告」的两种皮肤：新建时是「自定义」，改已有公告时是「修改自定义」。
-NOTICE_CUSTOMIZE_ENTRY_KEYS = ('customize_notice_button', 'modify_notice_button')
-#: 关闭公告编辑层的按钮（不是关抽屉）。既用它判断编辑层是否弹出，也用它收尾。
-NOTICE_CLOSE_KEY = 'close_notice'
 #: 抽屉里公告那一行的入口与输入/提交。
 NOTICE_EDIT_ENTRY_KEY = 'edit_notice_entry'
 NOTICE_INPUT_KEY = 'edit_notice_input'
@@ -269,16 +267,52 @@ def _close_notice_layer(manager) -> None:
 
     返回键收不掉它：网页有焦点时返回键被网页吃掉，按了它还在屏上（真机
     2026-12-10 15:21）；而且盲目按返回键会把派对房间按没了。
+
+    点「关闭公告」要一直点到底板真的不在屏上为止：底板刚长出新条目时网页容器
+    的高度会变，用旧高度算出来的点会点空（真机 2026-12-10 15:58），底板留在
+    屏上就把整个房间挡住了。
     """
     driver = manager.drawer_driver
     if driver.try_find_any((NOTICE_EDITOR_BACK_KEY,)):
         driver.click_element(NOTICE_EDITOR_BACK_KEY, timeout=2)
-    if driver.try_find_any((SOUL_WEBVIEW_KEY,)):
-        driver.click_element_at(
-            SOUL_WEBVIEW_KEY,
-            x_ratio=NOTICE_CLOSE_SHEET_X_RATIO,
-            y_ratio=NOTICE_CLOSE_SHEET_Y_RATIO,
-        )
+    click_until(
+        driver,
+        key=SOUL_WEBVIEW_KEY,
+        x_ratio=NOTICE_CLOSE_SHEET_X_RATIO,
+        y_ratio=NOTICE_CLOSE_SHEET_Y_RATIO,
+        until_key=SOUL_WEBVIEW_KEY,
+        until='gone',
+        attempts=NOTICE_SHEET_RETRY_ATTEMPTS,
+    )
+
+
+def _normalize_notice(text: str) -> str:
+    """公告文案的比较口径：空白（含换行）折叠成单个空格再比。
+
+    默认公告是 `U Share I Play\\n分享音乐 享受快乐`，抽屉里那一行读回来的换行
+    会被渲染成空格 —— 按原样比会判成「没写进去」。
+    """
+    return ' '.join((text or '').split())
+
+
+def _notice_text_matches(manager, text: str) -> bool:
+    """抽屉里读回来的公告，是不是就是刚写进去的那段。
+
+    「确认提交」之后 App 才把它发出去（真机 2026-12-10 16:17：写完之后抽屉里
+    读到的就是新文案）。发没发出去，抽屉里那一行说了算 —— 读回来还是旧文案，
+    就说明这次没写进去，不能报成功：报成功之后草稿就被清掉，这条公告再也不会
+    有人去补。
+    """
+    current = ''
+    for _ in range(NOTICE_VERIFY_ATTEMPTS):
+        current = manager._read_notice_text_from_ui()
+        if _normalize_notice(current) == _normalize_notice(text):
+            return True
+        time.sleep(NOTICE_VERIFY_INTERVAL)
+    manager.logger.warning(
+        f"Notice was not published: drawer still shows '{current}' instead of '{text}'"
+    )
+    return False
 
 
 #: 话题那一行：入口 -> 编辑层（两种皮肤）-> 输入 -> 提交 -> 判结果。
@@ -334,6 +368,12 @@ NOTICE_CUSTOMIZE_Y_RATIO = 0.9580
 #: 底板还开着 —— 点它把它收掉，别把整个房间挡在后面。
 NOTICE_CLOSE_SHEET_X_RATIO = 0.2639
 NOTICE_CLOSE_SHEET_Y_RATIO = 0.9580
+#: 点网页里的按钮最多点几次：底板长出新条目时网页容器的高度会变，按旧高度
+#: 算出来的点会点空 —— 点了没到位就再点（真机 2026-12-10 15:58 偏了 46px）。
+NOTICE_SHEET_RETRY_ATTEMPTS = 4
+#: 写完之后回抽屉核对公告文案：最多读几次、每次隔多久（秒）。
+NOTICE_VERIFY_ATTEMPTS = 3
+NOTICE_VERIFY_INTERVAL = 0.5
 
 #: 公告那一行：抽屉 -> 「编辑」-> 底板 -> 「自定义」-> 输入 -> 确认（= 发布）
 #: -> 「关闭公告」收底板。
@@ -351,39 +391,45 @@ NOTICE_SKIN = RowSkin(
         # 公告编辑层是**网页**（真机 2026-12-10 15:33：那一帧的可访问性树里
         # 只有 webview_soul，网页里的文字一个都没有）。所以「自定义」那个按钮
         # 没有选择器可点 —— 它在网页里，只能按网页容器的比例点它。
+        # 点到自定义输入页真的出来为止：底板刚打开时网页容器的高度还在变，
+        # 按旧高度算出来的点会点空（真机 2026-12-10 15:58 那次「发送」偏了
+        # 46px 就是这么来的）。
         RowStep(
-            action='click_at',
+            action='click_at_until',
             key=SOUL_WEBVIEW_KEY,
             x_ratio=NOTICE_CUSTOMIZE_X_RATIO,
             y_ratio=NOTICE_CUSTOMIZE_Y_RATIO,
+            until='appear',
+            until_key=NOTICE_CONFIRM_KEY,
+            attempts=NOTICE_SHEET_RETRY_ATTEMPTS,
             error='Failed to open notice custom input',
             log='点击了自定义按钮',
-        ),
-        # 自定义输入页的内容**是**暴露的（原生 EditText + 「确认提交」）：
-        # 看见「确认提交」就说明这一页真的开了；没开就早失败早收层。
-        RowStep(
-            action='wait_marker',
-            key=NOTICE_CONFIRM_KEY,
-            error='Notice custom input not opened',
         ),
     ),
     input_key=NOTICE_INPUT_KEY,
     input_error='Failed to find notice input',
     confirm_key=NOTICE_CONFIRM_KEY,
     confirm_error='Failed to find confirm button',
-    # 「确认提交」**就是发布**（真机 2026-12-10 15:40：点完它，关掉底板重开
-    # 抽屉，读到的就是新文案）。发完底板还开着 —— 点它左下角「关闭公告」收掉。
+    # 「确认提交」**就是发布**（真机 2026-12-10 16:17：点完它，关掉底板重开
+    # 抽屉，读到的就是新文案）。发完底板还开着 —— 点它左下角「关闭公告」收掉，
+    # 点到底板真的不在屏上为止。
     after_confirm_step=RowStep(
-        action='click_at',
+        action='click_at_until',
         key=SOUL_WEBVIEW_KEY,
         x_ratio=NOTICE_CLOSE_SHEET_X_RATIO,
         y_ratio=NOTICE_CLOSE_SHEET_Y_RATIO,
+        until='gone',
+        until_key=SOUL_WEBVIEW_KEY,
+        attempts=NOTICE_SHEET_RETRY_ATTEMPTS,
         error='Failed to close notice sheet',
         log='点击了关闭公告按钮',
     ),
-    # 公告没有探测：点完确认（= 发布）就收尾。
+    # 公告没有探测：点完确认（= 发布）就收尾。收尾之后回抽屉核对一遍文案 ——
+    # 报成功之后草稿就被清掉，没写进去也得说出来。
     probe_keys=(),
     unknown_outcome=WriteOutcome.SUCCESS,
+    verify_text=_notice_text_matches,
+    verify_error='Failed to verify notice text',
     # 公告编辑层是网页：写砸了它会留在屏上挡住整个房间（真机 2026-12-10 10:08）。
     # 抽屉会话的收尾阶梯看不见网页 —— 这一行只能自己把它收掉。
     close_layer=_close_notice_layer,

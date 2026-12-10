@@ -185,8 +185,6 @@ soul:
     edit_topic_close: "cn.soulapp.android:id/imgBack" # 编辑层（自定义主题）自己的返回箭头
     little_assistant: "cn.soulapp.android:id/ivLittleAssistant"
     edit_notice_entry: "cn.soulapp.android:id/tv_notice_edit"
-    customize_notice_button: '//android.widget.TextView[@text="自定义"]'
-    modify_notice_button: '//android.widget.TextView[@text="修改自定义"]'
     edit_notice_input: "//android.widget.EditText"
     edit_notice_confirm: '//android.widget.TextView[@text="确认提交"]'
     soul_webview: "cn.soulapp.android:id/webview_soul" # Soul 里的网页容器（公告编辑层就是它）
@@ -268,7 +266,6 @@ soul:
     user_container: "cn.soulapp.android:id/userContainer"
     online_user: "cn.soulapp.android:id/tvName" # Outlier
     follow_state: "cn.soulapp.android:id/followState" # 密友， 我关注的，关注了我
-    close_notice: '//android.widget.TextView[@text="关闭公告"]'
     search_back: "cn.soulapp.android:id/ivSearchBack"
     close_chat: "cn.soulapp.android:id/tv_btn_close" # 先不聊了
     close_more_menu: "cn.soulapp.android:id/ivBack" # more_menu, reload_more 的关闭按钮
