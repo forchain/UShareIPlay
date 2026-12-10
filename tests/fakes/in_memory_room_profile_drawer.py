@@ -103,6 +103,9 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         self.is_open_calls = 0
         self.clicks = []
         self.coordinate_clicks = []
+        #: 坐标点击的完整位置（key, 横向比例, 纵向比例）—— 公告那两个网页按钮
+        #: 的横坐标不同，只记纵向比例分不出谁是谁。
+        self.coordinate_click_points = []
         self.typed = []
         self.waits = []
 
@@ -156,12 +159,15 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
             self.present = set(self.world_after_click[key])
         return True
 
-    def click_element_at(self, key: str, *, y_ratio: float, timeout: int = 10) -> bool:
+    def click_element_at(
+        self, key: str, *, y_ratio: float, timeout: int = 10, x_ratio: float = 0.5
+    ) -> bool:
         """坐标点击。语义与 `click_element` 完全一致，另外把比例记进
         `coordinate_clicks`，好断言「房名编辑入口点的是 0.25 高度而不是中心」。"""
         if key not in self.present:
             return False
         self.coordinate_clicks.append((key, y_ratio))
+        self.coordinate_click_points.append((key, x_ratio, y_ratio))
         self.clicks.append(key)
         self._record(f"element:click-at:{key}:{y_ratio}")
         if key in self.world_after_click:

@@ -754,7 +754,7 @@ def test_the_in_memory_driver_will_not_tap_a_coordinate_it_cannot_see():
 
 
 def test_the_production_adapter_passes_the_ratio_through_to_the_gesture_handler():
-    """端到端：0.25 必须一路走到 `gesture_handler.click_element_at`。"""
+    """端到端：比例必须一路走到 `gesture_handler.click_element_at`。"""
     taps = []
 
     class _Element:
@@ -765,8 +765,8 @@ def test_the_production_adapter_passes_the_ratio_through_to_the_gesture_handler(
             return _Element() if key == "title_edit_entry" else None
 
     class _Gestures:
-        def click_element_at(self, element, y_ratio=0.5):
-            taps.append((element, y_ratio))
+        def click_element_at(self, element, x_ratio=0.5, y_ratio=0.5):
+            taps.append((element, x_ratio, y_ratio))
             return True
 
     driver = SoulDrawerDriver(
@@ -774,7 +774,11 @@ def test_the_production_adapter_passes_the_ratio_through_to_the_gesture_handler(
     )
 
     assert driver.click_element_at("title_edit_entry", y_ratio=0.25) is True
-    assert [ratio for _element, ratio in taps] == [0.25], "0.25 没有传到真实手势层"
+    assert [ratio for _element, _x, ratio in taps] == [0.25], "0.25 没有传到真实手势层"
+
+    # 公告那两个网页按钮靠横向比例定位 —— 横坐标也必须原样传下去。
+    assert driver.click_element_at("title_edit_entry", x_ratio=0.7347, y_ratio=0.958) is True
+    assert taps[-1][1] == 0.7347, "横向比例没有传到真实手势层"
 
 
 def test_the_production_adapter_reports_a_failed_coordinate_tap_as_false():
@@ -788,7 +792,7 @@ def test_the_production_adapter_reports_a_failed_coordinate_tap_as_false():
             return _Element() if key == "title_edit_entry" else None
 
     class _Gestures:
-        def click_element_at(self, element, y_ratio=0.5):
+        def click_element_at(self, element, x_ratio=0.5, y_ratio=0.5):
             return False
 
     driver = SoulDrawerDriver(

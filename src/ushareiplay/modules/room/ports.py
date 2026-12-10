@@ -637,8 +637,14 @@ class RoomProfileDrawerDriverPort(ABC):
         """点一个可点击元素的中心；等不到就返回 False。"""
 
     @abstractmethod
-    def click_element_at(self, key: str, *, y_ratio: float, timeout: int = 10) -> bool:
-        """点元素内某个纵向比例的位置（房名编辑入口的 0.25 高度点击）。"""
+    def click_element_at(
+        self, key: str, *, y_ratio: float, timeout: int = 10, x_ratio: float = 0.5
+    ) -> bool:
+        """点元素内某个位置（纵向比例 `y_ratio` + 横向比例 `x_ratio`）。
+
+        房名编辑入口点的是 0.25 高度（`x_ratio` 取默认的居中）；公告自定义按钮
+        在网页里，只能按网页容器的横向比例点它。
+        """
 
     @abstractmethod
     def wait_for_any(self, keys: Sequence[str], *, timeout: int = 10) -> Optional[str]:

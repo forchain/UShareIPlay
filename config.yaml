@@ -190,6 +190,7 @@ soul:
     edit_notice_input: "//android.widget.EditText"
     edit_notice_confirm: '//android.widget.TextView[@text="确认提交"]'
     soul_webview: "cn.soulapp.android:id/webview_soul" # Soul 里的网页容器（公告编辑层就是它）
+    notice_editor_back: "cn.soulapp.android:id/h5_title_back" # 公告自定义输入页自己的原生返回箭头
     empty_seat: "cn.soulapp.android:id/leftTvDefaultName"
     up_seat: '//android.widget.TextView[@resource-id="cn.soulapp.android:id/tvOperation" and @text="上座"]'
     apply_seat: '//android.widget.TextView[@text="点击入座"]'
