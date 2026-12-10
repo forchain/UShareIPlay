@@ -336,7 +336,7 @@ async def _async_ok():
 
 def _full_drawer_screen():
     return _Screen(
-        DRAWER_SCREEN + ("title_edit_entry", "edit_notice_entry", "close_notice"),
+        DRAWER_SCREEN + ("title_edit_entry", "edit_notice_entry", "h5_back"),
         {
             "party_recommendation_status": OPEN_TEXT,
             "party_room_type_option": CHAT_TYPE_TEXT,

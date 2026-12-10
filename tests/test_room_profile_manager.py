@@ -742,7 +742,7 @@ def test_the_in_memory_driver_records_the_coordinate_tap_ratio():
     driver = InMemoryRoomProfileDrawerDriver(present=("title_edit_entry",))
 
     assert driver.click_element_at("title_edit_entry", y_ratio=0.25) is True
-    assert driver.coordinate_clicks == [("title_edit_entry", 0.25)]
+    assert driver.coordinate_clicks == [("title_edit_entry", 0.5, 0.25)]
     # 坐标点击同样是一次点击，顺序断言对它照旧成立。
     assert driver.clicks == ["title_edit_entry"]
 
@@ -765,8 +765,8 @@ def test_the_production_adapter_passes_the_ratio_through_to_the_gesture_handler(
             return _Element() if key == "title_edit_entry" else None
 
     class _Gestures:
-        def click_element_at(self, element, y_ratio=0.5):
-            taps.append((element, y_ratio))
+        def click_element_at(self, element, x_ratio=0.5, y_ratio=0.5):
+            taps.append((element, x_ratio, y_ratio))
             return True
 
     driver = SoulDrawerDriver(
@@ -774,7 +774,7 @@ def test_the_production_adapter_passes_the_ratio_through_to_the_gesture_handler(
     )
 
     assert driver.click_element_at("title_edit_entry", y_ratio=0.25) is True
-    assert [ratio for _element, ratio in taps] == [0.25], "0.25 没有传到真实手势层"
+    assert [ratio for _element, _x, ratio in taps] == [0.25], "0.25 没有传到真实手势层"
 
 
 def test_the_production_adapter_reports_a_failed_coordinate_tap_as_false():
@@ -788,7 +788,7 @@ def test_the_production_adapter_reports_a_failed_coordinate_tap_as_false():
             return _Element() if key == "title_edit_entry" else None
 
     class _Gestures:
-        def click_element_at(self, element, y_ratio=0.5):
+        def click_element_at(self, element, x_ratio=0.5, y_ratio=0.5):
             return False
 
     driver = SoulDrawerDriver(

@@ -59,11 +59,13 @@ SCREENS = {
     'notice': {
         'present': (
             'edit_notice_entry',
-            'close_notice',
-            'customize_notice_button',
+            'soul_webview',
             'edit_notice_input',
             'edit_notice_confirm',
+            'h5_back',
         ),
+        # 「确认提交」之后回到面板（网页还在），要点「发送」才真的发出去。
+        'world_after_click': {'edit_notice_confirm': ('soul_webview',)},
     },
     'title': {
         'present': (
@@ -322,23 +324,18 @@ def test_the_topic_conflict_must_close_its_own_edit_layer_because_the_ladder_can
 
 
 def test_the_notice_webview_left_on_screen_must_be_dismissed():
-    """真机 2026-12-10 10:08 的事故：公告编辑层是**网页**。
+    """真机 2026-12-10 15:05 的事故：公告板设置是 **H5 网页**。
 
-    抽屉里点公告那一行的铅笔 → Soul 弹出一个网页（那一帧的可访问性树里只有
-    webview_soul，房间与抽屉的元素一个都没有）。「关闭公告」那个 TextView 活在
-    网页里，原生树里根本找不到 —— 于是这一次写入必然认不出来。
+    抽屉里点公告那一行的铅笔 → Soul 弹出一个网页面板（那一帧的可访问性树里
+    只有 webview_soul，网页里的字一个都没有）。写砸了这一层就留在屏上挡住整个
+    房间 —— 抽屉会话的收尾阶梯（finally → ensure_closed）看不见它，一步也不走。
 
-    认不出来就返回，网页却留在屏幕上。抽屉会话的收尾阶梯（finally →
-    ensure_closed）看不见它，一步也不走：房间被这个网页挡住，聊天补扫找不到
-    message_list、发消息找不到 input_box_entry，各等满 10 秒后失败（消息丢了），
-    最后靠主监控循环盲按返回键才救回来。
-
-    所以公告这一行必须自己把这一层收掉。
+    所以公告这一行必须自己把这一层收掉：输入页有自己的原生返回箭头，面板只能
+    靠返回键收掉 —— 而返回键只在网页确实在屏上时才按。
     """
     driver = InMemoryRoomProfileDrawerDriver(
         present=('chat_room_title',),
-        world_after_open={'chat_room_title': ('edit_notice_entry',)},
-        world_after_click={'edit_notice_entry': ('soul_webview',)},
+        world_after_open={'chat_room_title': ('edit_notice_entry', 'soul_webview')},
         world_after_back=('edit_notice_entry',),
         layer_hides_drawer=True,
     )
@@ -347,7 +344,7 @@ def test_the_notice_webview_left_on_screen_must_be_dismissed():
 
     result = profile.update_notice()
 
-    assert result['error'] == 'Close notice not found', '原生树里找不到「关闭公告」'
+    assert result['error'] == 'Notice custom input not opened', '自定义输入页没开起来'
     assert driver.back_presses == 1, '网页编辑层必须被收掉，否则整个房间被它挡住'
     assert driver.close_attempts == 1, '收掉网页之后，抽屉会话要把它自己打开的那次收掉'
 
@@ -372,6 +369,7 @@ def test_the_notice_row_must_not_press_back_when_no_webview_is_on_screen():
     (
         ('topic', 'edit_topic_close'),
         ('title', 'go_back'),
+        ('notice', 'h5_back'),
     ),
 )
 def test_a_failed_write_never_leaves_the_edit_layer_on_screen(field, close_key):
@@ -415,10 +413,12 @@ def test_the_title_row_closes_its_edit_layer_before_restoring_the_notice():
 
 
 def test_the_notice_row_has_no_conflict_probe_at_all():
-    """公告那条路没有「被拒」这一档：点完确认就收尾（既有行为）。"""
+    """公告那条路没有「被拒」这一档：点完确认再点「发送」，就当写成了（既有行为）。"""
     driver = _driver(
         'notice',
-        world_after_click={'edit_notice_confirm': ('edit_notice_confirm',)},
+        world_after_click={
+            'edit_notice_confirm': ('soul_webview', 'edit_notice_confirm'),
+        },
     )
     profile = _profile(driver)
     profile.set_notice('今晚八点开播')
@@ -452,27 +452,17 @@ MISSING_CONTROL_CASES = (
         ('slide_drawer', 'title_edit_entry', 'title_edit_input'),
         'Failed to find confirm button',
     ),
-    ('notice', ('close_notice',), 'Failed to find edit notice entry'),
-    ('notice', ('edit_notice_entry',), 'Close notice not found'),
+    ('notice', ('soul_webview', 'edit_notice_confirm'), 'Failed to find edit notice entry'),
+    ('notice', ('edit_notice_entry',), 'Failed to open notice custom input'),
     (
         'notice',
-        ('edit_notice_entry', 'close_notice'),
-        'Failed to find customize notice button',
+        ('edit_notice_entry', 'soul_webview'),
+        'Notice custom input not opened',
     ),
     (
         'notice',
-        ('edit_notice_entry', 'close_notice', 'customize_notice_button'),
+        ('edit_notice_entry', 'soul_webview', 'edit_notice_confirm'),
         'Failed to find notice input',
-    ),
-    (
-        'notice',
-        (
-            'edit_notice_entry',
-            'close_notice',
-            'customize_notice_button',
-            'edit_notice_input',
-        ),
-        'Failed to find confirm button',
     ),
 )
 

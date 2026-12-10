@@ -78,14 +78,22 @@ TOPIC_CLOSE_KEY = 'edit_topic_close'
 #: 确认提交之后等 Appium 落地的静默时间（秒）。离线测试把它置 0。
 TOPIC_SETTLE_SECONDS = 1.0
 
-#: 抽屉里「自定义公告」的两种皮肤：新建时是「自定义」，改已有公告时是「修改自定义」。
-NOTICE_CUSTOMIZE_ENTRY_KEYS = ('customize_notice_button', 'modify_notice_button')
-#: 关闭公告编辑层的按钮（不是关抽屉）。既用它判断编辑层是否弹出，也用它收尾。
-NOTICE_CLOSE_KEY = 'close_notice'
 #: 抽屉里公告那一行的入口与输入/提交。
 NOTICE_EDIT_ENTRY_KEY = 'edit_notice_entry'
 NOTICE_INPUT_KEY = 'edit_notice_input'
 NOTICE_CONFIRM_KEY = 'edit_notice_confirm'
+#: 收掉公告编辑层的按钮（不是关抽屉）。自定义输入页是 H5 网页，它自带一个
+#: 原生返回箭头 —— 那才是退回面板的办法。
+NOTICE_CLOSE_KEY = 'h5_back'
+#: 公告板设置面板里「自定义 / 修改自定义」按钮的位置（相对网页容器的比例）。
+#: 真机 2026-12-10 15:44 截图：720x1480 屏上按钮中心 ≈ (529, 1420)，网页容器
+#: webview_soul 的 bounds 是 [0,54][720,1480]。按钮行永远贴着面板底 ——
+#: 公告条目再多，面板也是那个高度（列表自己滚）。
+NOTICE_CUSTOMIZE_X_RATIO = 0.7347
+NOTICE_CUSTOMIZE_Y_RATIO = 0.9579
+#: 面板右上角「发送」的位置（同一张截图：中心 ≈ (659, 830)）。
+NOTICE_SEND_X_RATIO = 0.9153
+NOTICE_SEND_Y_RATIO = 0.5442
 #: 抽屉里显示当前公告文案的元素（只有审计读它）。
 NOTICE_TEXT_KEY = 'chat_room_notice'
 #: 没有配置时的兜底，与旧 `NoticeManager.get_default_notice` 逐字一致。
@@ -109,9 +117,9 @@ TITLE_SETTLE_SECONDS = 1.0
 DEFAULT_THEME_FALLBACK = '听歌'
 DEFAULT_TITLE_FALLBACK = '听歌'
 
-#: Soul 里的网页容器。公告编辑层是**网页**（真机 2026-12-10 10:08：那一帧的
-#: 可访问性树里只有 webview_soul，房间与抽屉的元素一个都没有）—— 「关闭公告」
-#: 那个 TextView 活在网页里，原生树里根本找不到，只有返回键能收掉它。
+#: Soul 里的网页容器。公告板设置面板与自定义输入页都是网页（真机 2026-12-10
+#: 15:44：面板开着时连采 8 秒，网页里的字一个都不在可访问性树里）。房间页没有
+#: 它 —— 所以「我们自己把网页打开了」这件事是判得准的。
 SOUL_WEBVIEW_KEY = 'soul_webview'
 
 #: 抽屉里「派对类型」那一行；被纠正的源类型文案。
@@ -260,11 +268,19 @@ def _close_title_layer(manager) -> None:
 def _close_notice_layer(manager) -> None:
     """收掉公告的编辑层。
 
-    公告编辑层是**网页**：它没有可点的原生关闭按钮 —— 「关闭公告」那个 TextView
-    活在网页里，原生树里根本找不到。只有返回键能收掉它，但返回键只有在网页
-    确实在屏上时才按：否则会把派对房间按没了。
+    公告板设置是 H5 网页，它有两层：面板（公告板设置）与自定义输入页。
+
+    - 输入页自带一个原生返回箭头（`h5_title_back`）：点它退回面板。返回键在
+      这里**不行** —— 网页有焦点时返回键被网页吃掉，那一层就留在屏上挡住整个
+      房间（真机 2026-12-10 15:05 复现：press_back 之后编辑层一直在屏上，
+      15:21 还在）。
+    - 面板是网页里的浮层，没有可点的原生按钮：只能按返回键收掉。只在网页确实
+      在屏上时才按 —— 房间页没有 `webview_soul`，所以判得准；判不准就退出去
+      会把派对房间按没了。
     """
     driver = manager.drawer_driver
+    if driver.try_find_any((NOTICE_CLOSE_KEY,)):
+        driver.click_element(NOTICE_CLOSE_KEY, timeout=2)
     if driver.try_find_any((SOUL_WEBVIEW_KEY,)):
         driver.press_back()
 
@@ -312,7 +328,7 @@ TOPIC_SKIN = RowSkin(
     announce=lambda manager, text: manager._announce_topic(text),
 )
 
-#: 公告那一行：入口 -> 等公告层弹出 -> 自定义（两种皮肤）-> 输入 -> 提交 -> 收层。
+#: 公告那一行：入口 -> 等 H5 编辑器弹出 -> 输入 -> 提交 -> 收层。
 NOTICE_SKIN = RowSkin(
     field='notice',
     drawer_entry_keys=DEFAULT_ENTRY_KEYS,
@@ -324,34 +340,46 @@ NOTICE_SKIN = RowSkin(
             error='Failed to find edit notice entry',
             log='点击了编辑notice入口',
         ),
-        # 公告编辑层弹出后一定有「关闭公告」按钮；没有说明弹的不是这一层。
+        # 公告板设置是**网页**：它里面的字一个都不在可访问性树里（真机 2026-12-10
+        # 15:44 连采 8 秒，text 一个都没有）。所以「自定义 / 修改自定义」没有
+        # 选择器可点 —— 只能按它在网页里的位置点。
+        RowStep(
+            action='click_at',
+            key=SOUL_WEBVIEW_KEY,
+            x_ratio=NOTICE_CUSTOMIZE_X_RATIO,
+            y_ratio=NOTICE_CUSTOMIZE_Y_RATIO,
+            error='Failed to open notice custom input',
+            log='点击了自定义按钮',
+        ),
+        # 自定义输入页的内容**是**暴露的：看见「确认提交」就说明这一页真的开了。
         RowStep(
             action='wait_marker',
-            key=NOTICE_CLOSE_KEY,
-            error='Close notice not found',
-        ),
-        RowStep(
-            action='wait_any_click',
-            keys=NOTICE_CUSTOMIZE_ENTRY_KEYS,
-            error='Failed to find customize notice button',
-            # 底部抽屉挡住了「自定义」：先把公告层点掉，不能留在屏幕上。
-            close_on_missing=NOTICE_CLOSE_KEY,
-            missing_log=(
-                'Bottom drawer is open, notice customization is disabled, hiding...'
-            ),
-            log='点击了自定义按钮 {key}',
+            key=NOTICE_CONFIRM_KEY,
+            error='Notice custom input not opened',
         ),
     ),
     input_key=NOTICE_INPUT_KEY,
     input_error='Failed to find notice input',
     confirm_key=NOTICE_CONFIRM_KEY,
     confirm_error='Failed to find confirm button',
-    # 公告没有探测：点完确认就收起公告层。
+    # 「确认提交」只是把文案存成一条自定义公告；真正发出去要点面板右上角的
+    # 「发送」—— 那也是网页里的按钮，只能按位置点（真机 2026-12-10 15:44）。
+    post_confirm_steps=(
+        RowStep(
+            action='click_at',
+            key=SOUL_WEBVIEW_KEY,
+            x_ratio=NOTICE_SEND_X_RATIO,
+            y_ratio=NOTICE_SEND_Y_RATIO,
+            error='Failed to send notice',
+            log='点击了发送按钮',
+        ),
+    ),
+    # 公告没有探测：点完发送就收尾（发送成功后面板自己关掉了）。
     probe_keys=(),
     unknown_outcome=WriteOutcome.SUCCESS,
-    close_after_confirm=NOTICE_CLOSE_KEY,
-    # 公告编辑层是网页：写砸了它会留在屏上挡住整个房间（真机 2026-12-10 10:08）。
-    # 抽屉会话的收尾阶梯看不见网页 —— 这一行只能自己把它收掉。
+    # 公告编辑层是 H5 网页：写砸了它会留在屏上挡住整个房间（真机 2026-12-10
+    # 15:05：press_back 收不掉它，15:21 它还在屏上）。抽屉会话的收尾阶梯看不见
+    # 网页 —— 这一行只能自己把它收掉。
     close_layer=_close_notice_layer,
     write_log='准备设置notice: {text}',
     after_type_log='输入了notice内容: {text}',
@@ -1108,25 +1136,11 @@ class RoomProfileManager:
                 f"restoring default notice: {default_notice}"
             )
 
-            driver.click_element(NOTICE_EDIT_ENTRY_KEY)
-            self.logger.info("Clicked edit_notice_entry in room info window")
-
-            if driver.wait_for_any([NOTICE_CLOSE_KEY], timeout=3) is None:
-                return {'error': 'close_notice not found'}
-
-            customize = driver.wait_for_any(NOTICE_CUSTOMIZE_ENTRY_KEYS, timeout=3)
-            if customize is None:
-                driver.click_element(NOTICE_CLOSE_KEY)
-                self.logger.warning('Bottom drawer is open, notice customization is disabled')
-                return {'error': 'Failed to find customize notice button'}
-
-            driver.click_element(customize)
-
-            if not driver.replace_text(NOTICE_INPUT_KEY, default_notice, timeout=3):
-                return {'error': 'Failed to find notice input'}
-
-            driver.click_element(NOTICE_CONFIRM_KEY, timeout=3)
-            driver.click_element(NOTICE_CLOSE_KEY, timeout=3)
+            # 写入走公告那一行自己的皮肤（抽屉行编辑器）：公告板设置面板是网页，
+            # 「自定义」「发送」都要按位置点 —— 这些细节只有一处该有。
+            outcome = self._edit_row(NOTICE_SKIN, default_notice)
+            if outcome.outcome is not WriteOutcome.SUCCESS:
+                return {'error': outcome.reason}
 
             self.drafts.mark_attempted('notice')
             self.drafts.clear('notice')

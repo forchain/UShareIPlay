@@ -49,10 +49,10 @@ BACK_TO_DRAWER = ('slide_drawer', 'title_edit_entry')
 # 抽屉里的公告那一行（房名写入后要就地恢复被冲掉的公告）。
 NOTICE_LAYER = (
     'edit_notice_entry',
-    'close_notice',
-    'customize_notice_button',
+    'soul_webview',
     'edit_notice_input',
     'edit_notice_confirm',
+    'h5_back',
 )
 DEFAULT_THEME = "听歌"
 DEFAULT_TITLE = "听歌"
@@ -525,10 +525,9 @@ def _title_change_with_notice(notice_text):
     """跑一次真实的房名写入（抽屉里公告那一行也在屏幕上），返回 `(driver, profile)`。"""
     present = TITLE_DRAWER + (
         'edit_notice_entry',
-        'close_notice',
-        'customize_notice_button',
         'edit_notice_input',
         'edit_notice_confirm',
+        'h5_back',
     )
     driver = InMemoryRoomProfileDrawerDriver(
         present=present,
@@ -741,7 +740,7 @@ def test_the_title_entry_is_tapped_at_the_quarter_height_the_legacy_manager_used
 
     profile.update_title()
 
-    assert driver.coordinate_clicks == [("title_edit_entry", 0.25)], (
+    assert driver.coordinate_clicks == [("title_edit_entry", 0.5, 0.25)], (
         "标题编辑入口必须沿用 0.25 高度那次点击，不得退化成中心点击"
     )
 
@@ -753,4 +752,4 @@ def test_only_the_title_entry_uses_the_coordinate_tap():
 
     profile.update_title()
 
-    assert [key for key, _ratio in driver.coordinate_clicks] == ["title_edit_entry"]
+    assert [key for key, _x, _ratio in driver.coordinate_clicks] == ["title_edit_entry"]

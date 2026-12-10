@@ -43,10 +43,9 @@ DRAWER_SCREEN = (
     'title_edit_input',
     'title_edit_confirm',
     'edit_notice_entry',
-    'close_notice',
-    'customize_notice_button',
     'edit_notice_input',
     'edit_notice_confirm',
+    'h5_back',
 )
 DEFAULT_NOTICE = "U Share I Play\n分享音乐 享受快乐"
 CONFIG = {

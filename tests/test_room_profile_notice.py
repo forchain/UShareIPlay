@@ -34,13 +34,21 @@ from ushareiplay.modules.shared.config import ConfigSectionView
 _DISPATCH = MessageDispatch()
 
 # 公告编辑层打开时抽屉里有的东西（`config.yaml` 的 elements key）。
+# 公告板设置是 H5 网页：点开抽屉里的铅笔弹出来的是**面板**（公告板设置），
+# 面板里的「自定义 / 修改自定义」「发送」都在网页里，一个都不在可访问性树里
+# （真机 2026-12-10 15:44 连采 8 秒，text 一个都没有）—— 只能按位置点。
+# 自定义输入页的内容是暴露的：输入框、「确认提交」、还有它自己的返回箭头。
 NOTICE_EDIT_LAYER = (
     'edit_notice_entry',
-    'close_notice',
-    'customize_notice_button',
+    'soul_webview',
     'edit_notice_input',
     'edit_notice_confirm',
+    'h5_back',
 )
+# 「自定义 / 修改自定义」在网页里的位置（真机截图：720x1480 屏上中心 ≈ (529, 1420)）。
+CUSTOMIZE_CLICK = ('soul_webview', 0.7347, 0.9579)
+# 面板右上角「发送」的位置（同一张截图：中心 ≈ (659, 830)）。
+SEND_CLICK = ('soul_webview', 0.9153, 0.5442)
 # 抽屉本体（`with_window_open` 的开关标志）。
 DRAWER_LAYER = ('slide_drawer',)
 
@@ -97,6 +105,8 @@ def _profile(driver=None, handler=None, config=None, notice_text="", room_state=
 
 def _driver(**kwargs):
     kwargs.setdefault("present", NOTICE_EDIT_LAYER)
+    # 真机上返回键收掉的是**盖在抽屉上面的那一层**（网页），抽屉还在。
+    kwargs.setdefault("world_after_back", ('edit_notice_entry',))
     return InMemoryRoomProfileDrawerDriver(**kwargs)
 
 
@@ -266,10 +276,11 @@ def test_the_notice_click_sequence_runs_through_the_driver_port():
 
     assert driver.clicks == [
         "edit_notice_entry",
-        "customize_notice_button",
+        "soul_webview",
         "edit_notice_confirm",
-        "close_notice",
+        "soul_webview",
     ]
+    assert driver.coordinate_clicks == [CUSTOMIZE_CLICK, SEND_CLICK]
     assert driver.typed == [("edit_notice_input", "今晚八点开播")]
 
 
@@ -284,23 +295,43 @@ def test_the_notice_opens_the_drawer_through_the_default_entries():
     assert driver.opened_entries == ["chat_room_title"]
 
 
-def test_the_modify_notice_skin_is_used_when_customize_is_absent():
-    driver = _driver(
-        present=(
-            'edit_notice_entry',
-            'close_notice',
-            'modify_notice_button',
-            'edit_notice_input',
-            'edit_notice_confirm',
-        )
-    )
+def test_the_notice_publishes_through_the_board_panel():
+    """公告要走完公告板设置面板：铅笔 -> 自定义 -> 输入 -> 确认提交 -> 发送。
+
+    「确认提交」只是把文案存成一条自定义公告；真正发出去要点面板右上角的
+    「发送」—— 少了这一步，房间里的公告不会变（真机 2026-12-10 15:44 截图）。
+    """
+    driver = _driver()
     profile = _profile(driver)
     profile.set_notice("今晚八点开播")
 
     result = profile.update_notice()
 
     assert result == {"success": "Notice restored to: 今晚八点开播"}
-    assert driver.clicks[1] == "modify_notice_button"
+    assert driver.clicks == [
+        "edit_notice_entry",
+        "soul_webview",
+        "edit_notice_confirm",
+        "soul_webview",
+    ]
+
+
+def test_the_notice_editor_is_closed_with_the_h5_back_arrow():
+    """写砸了要把 H5 编辑层收掉 —— 靠它自己的返回箭头，不靠返回键。
+
+    返回键收不掉输入页：网页有焦点时返回键被网页吃掉，那一层就留在屏上挡住
+    整个房间（真机 2026-12-10 15:05 复现：press_back 之后编辑层一直在屏上）。
+    """
+    driver = _driver(
+        present=('edit_notice_entry', 'soul_webview', 'edit_notice_confirm', 'h5_back'),
+    )
+    profile = _profile(driver)
+    profile.set_notice("今晚八点开播")
+
+    result = profile.update_notice()
+
+    assert result == {"error": "Failed to find notice input"}
+    assert "h5_back" in driver.clicks, "H5 编辑层要用它自己的返回箭头收掉"
 
 
 def test_a_drawer_that_will_not_open_is_reported_without_typing_anything():
@@ -318,24 +349,15 @@ def test_a_drawer_that_will_not_open_is_reported_without_typing_anything():
 @pytest.mark.parametrize(
     "present, expected_error",
     [
-        (('close_notice', 'customize_notice_button'), 'Failed to find edit notice entry'),
-        (('edit_notice_entry',), 'Close notice not found'),
+        (('soul_webview', 'edit_notice_confirm'), 'Failed to find edit notice entry'),
+        (('edit_notice_entry',), 'Failed to open notice custom input'),
         (
-            ('edit_notice_entry', 'close_notice'),
-            'Failed to find customize notice button',
+            ('edit_notice_entry', 'soul_webview'),
+            'Notice custom input not opened',
         ),
         (
-            ('edit_notice_entry', 'close_notice', 'customize_notice_button'),
+            ('edit_notice_entry', 'soul_webview', 'edit_notice_confirm'),
             'Failed to find notice input',
-        ),
-        (
-            (
-                'edit_notice_entry',
-                'close_notice',
-                'customize_notice_button',
-                'edit_notice_input',
-            ),
-            'Failed to find confirm button',
         ),
     ],
 )
@@ -350,19 +372,33 @@ def test_a_missing_step_reports_its_own_error_and_unwinds_the_drawer(
 
     assert result == {"error": expected_error}
     assert driver.close_attempts == 1, "用自己的正规关窗收回抽屉"
-    assert driver.back_presses == 0
 
 
-def test_a_disabled_customization_hides_the_notice_layer_before_giving_up():
-    """底部抽屉挡住了「自定义」时，公告层必须被点掉，不能留在屏幕上。"""
-    driver = _driver(present=('edit_notice_entry', 'close_notice'))
+def test_a_failed_publish_reports_its_own_error():
+    """「发送」点不到就是没发出去 —— 不能说成功。"""
+    driver = _driver(
+        present=('edit_notice_entry', 'soul_webview', 'edit_notice_input',
+                 'edit_notice_confirm'),
+        world_after_click={'edit_notice_confirm': ('edit_notice_entry',)},
+    )
     profile = _profile(driver)
     profile.set_notice("今晚八点开播")
 
     result = profile.update_notice()
 
-    assert result == {"error": "Failed to find customize notice button"}
-    assert "close_notice" in driver.clicks
+    assert result == {"error": "Failed to send notice"}
+
+
+def test_a_failed_notice_write_still_closes_the_h5_layer():
+    """写砸了也要把 H5 编辑层收掉，不能留在屏幕上挡住房间。"""
+    driver = _driver(present=('edit_notice_entry', 'soul_webview', 'h5_back'))
+    profile = _profile(driver)
+    profile.set_notice("今晚八点开播")
+
+    result = profile.update_notice()
+
+    assert result == {"error": "Notice custom input not opened"}
+    assert "h5_back" in driver.clicks
     assert driver.close_attempts == 1
 
 
@@ -382,21 +418,18 @@ def test_a_ui_layer_that_raises_becomes_an_error_dict_rather_than_an_exception()
 
 
 def test_the_notice_path_never_sends_a_blind_back_press():
-    """公告这条路上不存在任何「盲按返回」—— 正常路径一次都不按。"""
+    """公告这条路上不存在任何「盲按返回」—— 正常路径一次都不按。
+
+    网页（公告板设置面板）不在屏上时，返回键会把派对房间按没了：房间页没有
+    `webview_soul`，所以「网页是我们自己打开的」这件事是判得准的。
+    """
     outcomes = [
         ("healthy", _driver()),
-        ("missing edit entry", _driver(present=('close_notice',))),
-        ("missing close button", _driver(present=('edit_notice_entry',))),
-        ("missing customize", _driver(present=('edit_notice_entry', 'close_notice'))),
+        ("missing edit entry", _driver(present=('edit_notice_confirm', 'h5_back'))),
+        ("no web page on screen", _driver(present=('edit_notice_entry',))),
         (
             "missing input",
-            _driver(
-                present=(
-                    'edit_notice_entry',
-                    'close_notice',
-                    'customize_notice_button',
-                )
-            ),
+            _driver(present=('edit_notice_entry', 'edit_notice_confirm')),
         ),
         ("drawer will not open", _driver(fail_for=("chat_room_title",))),
         ("driver explodes", _driver()),
@@ -412,6 +445,21 @@ def test_the_notice_path_never_sends_a_blind_back_press():
         profile.update_notice()
 
         assert driver.back_presses == 0, f"{label}: 公告路径不允许盲按返回键"
+
+
+def test_the_notice_path_closes_the_web_page_with_one_guarded_back_press():
+    """网页在屏上时，收掉它最多按一次返回键 —— 且只在网页确实在屏上时才按。
+
+    公告板设置面板是网页里的浮层，没有可点的原生按钮：输入页有自己的返回箭头
+    （`h5_title_back`），面板只能靠返回键收掉。
+    """
+    driver = _driver(present=('edit_notice_entry', 'soul_webview'))
+    profile = _profile(driver)
+    profile.set_notice("今晚八点开播")
+
+    profile.update_notice()
+
+    assert driver.back_presses == 1, "网页在屏上就收掉它，只按一次"
 
 
 def test_the_notice_path_presses_back_exactly_once_when_the_drawer_will_not_close():
@@ -459,20 +507,20 @@ def test_a_successful_write_clears_the_draft_and_announces_it_once(screen_messag
 def test_a_failed_write_keeps_the_draft_so_the_next_cooldown_can_retry(
     screen_messages,
 ):
-    driver = _driver(present=('edit_notice_entry', 'close_notice'))
+    driver = _driver(present=('edit_notice_entry',))
     profile = _profile(driver)
     profile.set_notice("今晚八点开播")
 
     result = profile.update_notice()
 
-    assert result == {"error": "Failed to find customize notice button"}
+    assert result == {"error": "Failed to open notice custom input"}
     assert profile.drafts.pending("notice") == "今晚八点开播"
     assert screen_messages == [], "没写成功就不能往公屏报成功"
 
 
 def test_the_cooldown_clock_advances_even_when_the_write_fails():
     """失败也算一次尝试：否则 `:notice` 会变成紧循环重试。"""
-    driver = _driver(present=('edit_notice_entry', 'close_notice'))
+    driver = _driver(present=('edit_notice_entry',))
     profile = _profile(driver)
     profile.set_notice("今晚八点开播")
 
@@ -590,12 +638,12 @@ def test_restore_notice_queues_the_text_while_the_cooldown_is_running():
 
 
 def test_a_failed_restore_keeps_the_previous_text_queued():
-    driver = _driver(present=('edit_notice_entry', 'close_notice'))
+    driver = _driver(present=('edit_notice_entry',))
     profile = _profile(driver)
 
     result = profile.restore_notice(DEFAULT_NOTICE)
 
-    assert result == {"error": "Failed to find customize notice button"}
+    assert result == {"error": "Failed to open notice custom input"}
     assert profile.drafts.pending("notice") == DEFAULT_NOTICE
 
 
