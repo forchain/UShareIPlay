@@ -81,9 +81,10 @@ class RowStep:
     分支。
 
     Attributes:
-        action: `click` / `click_at` / `wait_any_click` / `wait_marker`。
+        action: 这一步做什么：`click` / `click_at` / `wait_any_click` / `wait_marker`。
         key: 这一步要点的那个 key。
         keys: 有多个皮肤时的候选（`wait_any_click` 用）。
+        x_ratio: 点元素的横向比例（`click_at` 用；缺省是居中）。
         y_ratio: 点元素的上缘而不是中心（`click_at` 用）。
         timeout: 等这一层出现的超时秒数。
         error: 找不到时对外的报错文案。
@@ -95,6 +96,7 @@ class RowStep:
     action: str
     key: str = ''
     keys: Tuple[str, ...] = ()
+    x_ratio: Optional[float] = None
     y_ratio: Optional[float] = None
     timeout: Optional[int] = None
     error: str = ''
@@ -139,6 +141,9 @@ class RowSkin:
             监控循环盲按返回键救回来。写砸了（被拒 / 认不出结果 / 抛异常）都
             要收 —— 那一层可能正开着。
         close_after_confirm: 提交成功后收掉编辑层要点的那个 key（公告）。
+        after_confirm_step: 确认（`confirm_key`）之后还要做的一步（公告：点底板
+            左下角的「关闭公告」把底板收掉 —— 那也是网页里的按钮，只能按比例
+            点）。`None` = 确认就是最后一步。
         write_log: 这一次写入开始时打的日志（公告：准备设置notice）。
         before_type_log: 写进输入框之前打的日志（房名：写进去的完整房名）。
         after_type_log: 写进输入框之后打的日志（公告：输入了notice内容）。
@@ -183,6 +188,7 @@ class RowSkin:
     conflict_log: str = ''
     close_layer: Optional[Callable[[Any], None]] = None
     close_after_confirm: Optional[str] = None
+    after_confirm_step: Optional[RowStep] = None
     write_log: str = ''
     before_type_log: str = ''
     after_type_log: str = ''
@@ -313,6 +319,12 @@ class RowEditor:
                 if skin.after_confirm_log:
                     self._manager.logger.info(skin.after_confirm_log)
 
+                if skin.after_confirm_step is not None:
+                    failed = self._run_step(skin.after_confirm_step)
+                    if failed is not None:
+                        self._close_layer(skin)
+                        return failed
+
                 settle = skin.settle_seconds(self._manager) if skin.settle_seconds else 0
                 if settle:
                     time.sleep(settle)
@@ -349,45 +361,56 @@ class RowEditor:
 
     def _open_entry(self, skin: RowSkin) -> Optional[WriteResult]:
         """走进这一行的编辑层。找不到就返回失败结果。"""
+        for step in skin.entry_steps:
+            failed = self._run_step(step)
+            if failed is not None:
+                return failed
+        return None
+
+    def _run_step(self, step: RowStep) -> Optional[WriteResult]:
+        """走一步。失败返回结果，成功返回 None。"""
         driver = self._manager.drawer_driver
 
-        for step in skin.entry_steps:
-            if step.action == 'click':
-                if not driver.click_element(step.key):
-                    return WriteResult(
-                        WriteOutcome.RENDER_FAILED, reason=step.error
-                    )
-                hit = step.key
-            elif step.action == 'click_at':
-                if not driver.click_element_at(step.key, y_ratio=step.y_ratio):
-                    return WriteResult(
-                        WriteOutcome.RENDER_FAILED, reason=step.error
-                    )
-                hit = step.key
-            elif step.action == 'wait_any_click':
-                found = self._wait_for_any(step.keys, step.timeout)
-                if found is None:
-                    # 底部抽屉挡住了入口：先把这一层点掉，不能留在屏幕上。
-                    if step.close_on_missing:
-                        driver.click_element(step.close_on_missing)
-                    if step.missing_log:
-                        self._manager.logger.warning(step.missing_log)
-                    return WriteResult(
-                        WriteOutcome.RENDER_FAILED, reason=step.error
-                    )
-                driver.click_element(found)
-                hit = found
-            elif step.action == 'wait_marker':
-                if self._wait_for_any((step.key,), step.timeout) is None:
-                    return WriteResult(
-                        WriteOutcome.RENDER_FAILED, reason=step.error
-                    )
-                hit = step.key
-            else:  # pragma: no cover - 皮肤写错了才会走到这里
-                raise ValueError(f'unknown row step action: {step.action!r}')
+        if step.action == 'click':
+            if not driver.click_element(step.key):
+                return WriteResult(
+                    WriteOutcome.RENDER_FAILED, reason=step.error
+                )
+            hit = step.key
+        elif step.action == 'click_at':
+            if not driver.click_element_at(
+                step.key,
+                y_ratio=step.y_ratio,
+                x_ratio=step.x_ratio if step.x_ratio is not None else 0.5,
+            ):
+                return WriteResult(
+                    WriteOutcome.RENDER_FAILED, reason=step.error
+                )
+            hit = step.key
+        elif step.action == 'wait_any_click':
+            found = self._wait_for_any(step.keys, step.timeout)
+            if found is None:
+                # 底部抽屉挡住了入口：先把这一层点掉，不能留在屏幕上。
+                if step.close_on_missing:
+                    driver.click_element(step.close_on_missing)
+                if step.missing_log:
+                    self._manager.logger.warning(step.missing_log)
+                return WriteResult(
+                    WriteOutcome.RENDER_FAILED, reason=step.error
+                )
+            driver.click_element(found)
+            hit = found
+        elif step.action == 'wait_marker':
+            if self._wait_for_any((step.key,), step.timeout) is None:
+                return WriteResult(
+                    WriteOutcome.RENDER_FAILED, reason=step.error
+                )
+            hit = step.key
+        else:  # pragma: no cover - 皮肤写错了才会走到这里
+            raise ValueError(f'unknown row step action: {step.action!r}')
 
-            if step.log:
-                self._manager.logger.info(step.log.format(key=hit))
+        if step.log:
+            self._manager.logger.info(step.log.format(key=hit))
 
         return None
 

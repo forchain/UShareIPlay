@@ -33,6 +33,10 @@ from ushareiplay.modules.room.row_editor import (
     RowStep,
     WriteOutcome,
 )
+from ushareiplay.modules.room.room_profile import (
+    NOTICE_CLOSE_SHEET_X_RATIO,
+    NOTICE_CLOSE_SHEET_Y_RATIO,
+)
 from tests.fakes.in_memory_room_profile_drawer import InMemoryRoomProfileDrawerDriver
 
 PKG = pathlib.Path(__file__).resolve().parents[1] / 'src/ushareiplay/modules/room'
@@ -57,13 +61,22 @@ SCREENS = {
         'world_after_click': {'edit_topic_confirm': ('input_box_entry',)},
     },
     'notice': {
-        'present': (
-            'edit_notice_entry',
-            'close_notice',
-            'customize_notice_button',
-            'edit_notice_input',
-            'edit_notice_confirm',
-        ),
+        # 真机 2026-12-10 15:33/15:40：公告编辑层是**网页**。抽屉里的「编辑」
+        # 点开的是「公告板设置」底板 —— 底板里的「自定义」「关闭公告」都活在
+        # 网页里，原生可访问性树里一个都没有，只能按网页容器的比例点它。
+        'present': ('edit_notice_entry', 'soul_webview'),
+        'world_after_click': {
+            # 点网页里的「自定义」= 一步换到自定义输入页。那一页的内容**是**
+            # 暴露的：原生 EditText + 「确认提交」。
+            'soul_webview': (
+                'edit_notice_entry',
+                'soul_webview',
+                'edit_notice_input',
+                'edit_notice_confirm',
+            ),
+            # 点完「确认提交」（= 发布）回到底板。
+            'edit_notice_confirm': ('edit_notice_entry', 'soul_webview'),
+        },
     },
     'title': {
         'present': (
@@ -138,7 +151,8 @@ def _profile(driver=None, handler=None):
 
 def _driver(field='topic', **kwargs):
     kwargs.setdefault('present', SCREENS[field]['present'])
-    kwargs.setdefault('world_after_click', SCREENS[field].get('world_after_click'))
+    if kwargs.get('world_after_click') is None:
+        kwargs['world_after_click'] = SCREENS[field].get('world_after_click')
     return InMemoryRoomProfileDrawerDriver(**kwargs)
 
 
@@ -325,21 +339,22 @@ def test_the_notice_webview_left_on_screen_must_be_dismissed():
     """真机 2026-12-10 10:08 的事故：公告编辑层是**网页**。
 
     抽屉里点公告那一行的铅笔 → Soul 弹出一个网页（那一帧的可访问性树里只有
-    webview_soul，房间与抽屉的元素一个都没有）。「关闭公告」那个 TextView 活在
-    网页里，原生树里根本找不到 —— 于是这一次写入必然认不出来。
+    webview_soul，房间与抽屉的元素一个都没有）。网页里的按钮在原生树里根本
+    找不到 —— 只能按网页容器的比例点它。
 
-    认不出来就返回，网页却留在屏幕上。抽屉会话的收尾阶梯（finally →
+    写砸了就返回，网页却留在屏幕上。抽屉会话的收尾阶梯（finally →
     ensure_closed）看不见它，一步也不走：房间被这个网页挡住，聊天补扫找不到
     message_list、发消息找不到 input_box_entry，各等满 10 秒后失败（消息丢了），
     最后靠主监控循环盲按返回键才救回来。
 
-    所以公告这一行必须自己把这一层收掉。
+    所以公告这一行必须自己把这一层收掉 —— 而且只能按比例点网页里的
+    「关闭公告」：真机 2026-12-10 15:21 验过，网页吃掉返回键，按了它还在屏上；
+    盲按返回键还有把派对房间按没了的风险。
     """
     driver = InMemoryRoomProfileDrawerDriver(
         present=('chat_room_title',),
         world_after_open={'chat_room_title': ('edit_notice_entry',)},
         world_after_click={'edit_notice_entry': ('soul_webview',)},
-        world_after_back=('edit_notice_entry',),
         layer_hides_drawer=True,
     )
     profile = _profile(driver)
@@ -347,9 +362,13 @@ def test_the_notice_webview_left_on_screen_must_be_dismissed():
 
     result = profile.update_notice()
 
-    assert result['error'] == 'Close notice not found', '原生树里找不到「关闭公告」'
-    assert driver.back_presses == 1, '网页编辑层必须被收掉，否则整个房间被它挡住'
-    assert driver.close_attempts == 1, '收掉网页之后，抽屉会话要把它自己打开的那次收掉'
+    assert result['error'] == 'Notice custom input not opened'
+    assert (
+        'soul_webview',
+        NOTICE_CLOSE_SHEET_X_RATIO,
+        NOTICE_CLOSE_SHEET_Y_RATIO,
+    ) in driver.coordinate_click_points, '网页底板必须被收掉，否则整个房间被它挡住'
+    assert driver.back_presses == 0, '不得盲按返回键：网页吃掉它，而且会按没派对房间'
 
 
 def test_the_notice_row_must_not_press_back_when_no_webview_is_on_screen():
@@ -416,10 +435,7 @@ def test_the_title_row_closes_its_edit_layer_before_restoring_the_notice():
 
 def test_the_notice_row_has_no_conflict_probe_at_all():
     """公告那条路没有「被拒」这一档：点完确认就收尾（既有行为）。"""
-    driver = _driver(
-        'notice',
-        world_after_click={'edit_notice_confirm': ('edit_notice_confirm',)},
-    )
+    driver = _driver('notice')
     profile = _profile(driver)
     profile.set_notice('今晚八点开播')
 
@@ -427,6 +443,12 @@ def test_the_notice_row_has_no_conflict_probe_at_all():
 
     assert result == {'success': 'Notice restored to: 今晚八点开播'}
     assert profile.drafts.pending('notice') is None
+    # 「确认提交」= 发布：发布完底板还开着，点它左下角的「关闭公告」收掉。
+    assert (
+        'soul_webview',
+        NOTICE_CLOSE_SHEET_X_RATIO,
+        NOTICE_CLOSE_SHEET_Y_RATIO,
+    ) in driver.coordinate_click_points, '发完公告必须把底板收掉'
 
 
 # --------------------------------------------------------------------------
@@ -434,54 +456,55 @@ def test_the_notice_row_has_no_conflict_probe_at_all():
 # --------------------------------------------------------------------------
 
 MISSING_CONTROL_CASES = (
-    ('topic', ('edit_topic_input', 'edit_topic_confirm'), 'Failed to find edit topic entry'),
-    ('topic', ('edit_topic_entry', 'edit_topic_confirm'), 'Failed to find topic input'),
-    ('topic', ('edit_topic_entry', 'edit_topic_input'), 'Failed to find confirm button'),
+    ('topic', ('edit_topic_input', 'edit_topic_confirm'), 'Failed to find edit topic entry', None),
+    ('topic', ('edit_topic_entry', 'edit_topic_confirm'), 'Failed to find topic input', None),
+    ('topic', ('edit_topic_entry', 'edit_topic_input'), 'Failed to find confirm button', None),
     (
         'title',
         ('slide_drawer', 'title_edit_input', 'title_edit_confirm'),
         'Failed to find edit title entry',
+        None,
     ),
     (
         'title',
         ('slide_drawer', 'title_edit_entry', 'title_edit_confirm'),
         'Failed to find title input',
+        None,
     ),
     (
         'title',
         ('slide_drawer', 'title_edit_entry', 'title_edit_input'),
         'Failed to find confirm button',
+        None,
     ),
-    ('notice', ('close_notice',), 'Failed to find edit notice entry'),
-    ('notice', ('edit_notice_entry',), 'Close notice not found'),
+    # 公告那一行的屏幕要连着给：网页里的「自定义」是按比例点的，点了才会
+    # 换到「自定义」那一页（那一页的内容是暴露的：原生 EditText + 「确认提交」）。
+    ('notice', ('soul_webview',), 'Failed to find edit notice entry', None),
+    ('notice', ('edit_notice_entry',), 'Failed to open notice custom input', None),
     (
         'notice',
-        ('edit_notice_entry', 'close_notice'),
-        'Failed to find customize notice button',
+        ('edit_notice_entry', 'soul_webview'),
+        'Notice custom input not opened',
+        {},
     ),
     (
         'notice',
-        ('edit_notice_entry', 'close_notice', 'customize_notice_button'),
+        ('edit_notice_entry', 'soul_webview'),
         'Failed to find notice input',
+        {'soul_webview': ('edit_notice_entry', 'soul_webview', 'edit_notice_confirm')},
     ),
-    (
-        'notice',
-        (
-            'edit_notice_entry',
-            'close_notice',
-            'customize_notice_button',
-            'edit_notice_input',
-        ),
-        'Failed to find confirm button',
-    ),
+    # 「确认提交」既是「编辑器开好了」的标记，又是提交按钮：它不在，这一行
+    # 就在标记那一步失败 —— 没有「找不到确认按钮」这一档。
 )
 
 
-@pytest.mark.parametrize('field, present, expected_error', MISSING_CONTROL_CASES)
+@pytest.mark.parametrize(
+    'field, present, expected_error, world_after_click', MISSING_CONTROL_CASES
+)
 def test_a_missing_control_reports_its_own_error_and_keeps_the_draft(
-    field, present, expected_error
+    field, present, expected_error, world_after_click
 ):
-    driver = _driver(field, present=present)
+    driver = _driver(field, present=present, world_after_click=world_after_click)
     profile = _profile(driver)
     _queue(profile, field, '夜曲')
 

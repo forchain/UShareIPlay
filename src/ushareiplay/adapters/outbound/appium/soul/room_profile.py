@@ -86,13 +86,17 @@ class SoulDrawerDriver(RoomProfileDrawerDriverPort):
         element.click()
         return True
 
-    def click_element_at(self, key: str, *, y_ratio: float, timeout: int = 10) -> bool:
-        """点元素内某个纵向比例的位置（房名编辑入口的 0.25 高度点击）。"""
+    def click_element_at(
+        self, key: str, *, y_ratio: float, timeout: int = 10, x_ratio: float = 0.5
+    ) -> bool:
+        """点元素内某个位置（房名编辑入口的 0.25 高度点击；公告自定义按钮按横向比例）。"""
         handler = self._require_handler()
         element = handler.element_finder.wait_for_element_clickable(key, timeout=timeout)
         if not element:
             return False
-        return bool(handler.gesture_handler.click_element_at(element, y_ratio=y_ratio))
+        return bool(
+            handler.gesture_handler.click_element_at(element, x_ratio=x_ratio, y_ratio=y_ratio)
+        )
 
     def wait_for_any(self, keys, *, timeout: int = 10) -> Optional[str]:
         key, _element = self._require_handler().element_finder.wait_for_any_element(
