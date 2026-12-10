@@ -105,3 +105,22 @@ Testing Agent 独立性：子 Agent 未获得 PR diff、源码、单元测试实
 | 部署后失败特征命中 | `Failed to play playlist` / `Failed to play singer` / `StaleObjectException` / `StaleElementReferenceException` / `failed on first attempt` 全部 = **0** |
 | 运行实例确为修复后代码 | 日志行号位移可证：`_playlist_enter` 的「Selected playlist tab」仍在 1143，「Selected playlist result」由 1153 → **1160**（修复在 `_playlist_enter` 内插入 3 行注释并把读文案提到点击之前）；`_singer_from_tab` 的「已点开歌手」由 1368 → **1375** |
 | 部署后端到端复验 | 注入 `:playlist Jazz 官方`（08:33:50）→ `Selected playlist result`(08:34:11) → `Found 4 songs in playlist`(08:34:25) → `Playlist name set to: Jazz \| 即兴的华彩`(08:34:33) → `Topic 即兴的华彩 queued`(08:34:34) → `Playback started: mode=playlist`(08:34:34)。`Failed to play playlist` = 0，`StaleObjectException` = 0 |
+| 部署后 warning 归一化分类 | 12 类，最大重复 = 4（`react_to_page: No events triggered, pressed back to exit unknown page`，08:35:22 / 08:35:24 / 08:35:26 / 08:36:22）。其余最大重复 = 2（`wait_for_element_clickable` 2 次、`_read_playlist_items` 2 次）。`[E]` 4 条分 3 类，`[C]` 1 条 |
+
+#### 关于部署后 `react_to_page` 重复 4 次的说明（既有行为，非本次回归）
+
+该类 warning 出现在 QQ Music 正在前台播放期间 —— Soul 界面此时不在已识别的房间页上，主监控循环按设计按一次返回。该模式在**修复前**的实例里同样存在，与本次读序改动无关：
+
+```text
+# 修复前实例 UShareIPlay_2026-12-10_05-46-24.log（21 次）
+12-10 01:00:39 [W]react_to_page:548 - No events triggered, pressed back to exit unknown page
+12-10 01:00:41 [I]query_music:279 - Switched to QQ Music app      ← 紧接着切到 QQ Music
+12-10 01:02:01 [I]execute:386 - Playback started: mode=singer
+12-10 01:15:56 [W]react_to_page:548 - ...                        ← 播放开始之后
+12-10 01:31:15 [W]react_to_page:548 - ...
+12-10 01:46:31 [W]react_to_page:548 - ...
+```
+
+各实例历史计数：05:46 实例 21 次、06:15 实例 2 次、07:10 实例 1 次、08:16:31 实例（修复前）0 次、08:31:28 实例 1 次、本次部署实例 4 次 —— 波动与「当天是否发生过点歌播放」同步，与代码改动无关。
+
+因此 AC-002 的判定维持：本次验收窗口（TEST-002，08:17:27→08:25:09）内最大 warning 重复为 **1**；部署后窗口的 4 次 `react_to_page` 属于**播放期间 QQ Music 前台**这一既有机制，不属于 stale 读引发的告警风暴，与被测缺陷无关。
