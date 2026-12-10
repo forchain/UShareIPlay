@@ -832,6 +832,25 @@ def test_the_guest_room_tick_writes_nothing_and_keeps_the_draft_and_the_budget(
     assert screen_messages == [], "跳过不能当成写成功了往公屏播报"
 
 
+def test_the_guest_room_tick_never_logs_anything():
+    """别人房间里的心跳一个 INFO 都不许打 —— 与话题那条纵切同一个次序。
+
+    真机 2026-12-11 03:01 起刷屏的正是这条共用路径：守卫问在预算之后，
+    跳过的分支照样打日志，草稿又永远留在队列里。
+    """
+    driver = _driver()
+    profile = _profile(driver)
+    profile.set_notice("今晚八点开播")
+
+    levels = _levels(profile)
+    with _guest_room(profile.room_state):
+        for _ in range(3):
+            assert profile.update_notice() == {"skipped": True, "reason": "guest_room"}
+
+    for level in levels:
+        assert getattr(profile.logger, level).call_count == 0, f"{level} 在别人房间里刷屏了"
+
+
 def test_the_guest_room_restore_keeps_the_draft_and_the_budget_too(screen_messages):
     room_state = RoomStateService()
     with _guest_room(room_state):

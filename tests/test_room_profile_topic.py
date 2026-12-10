@@ -554,6 +554,31 @@ def test_a_guest_room_skip_does_not_bookkeep_the_topic_write(monkeypatch):
     assert driver.opened_entries == [], "别人房间里一次点击都不该有"
 
 
+def test_a_guest_room_tick_never_logs_anything():
+    """别人房间里的心跳一个 INFO 都不许打 —— 刷屏属于缺陷而不是信息。
+
+    真机 2026-12-11 03:01:46 起：机器人在别人的房间里每 2 秒刷一屏
+    「Attempting to update topic to …」+「In guest room, skip topic UI update」。
+    守卫问在了预算之后，跳过的分支照样打日志 —— 而草稿又永远留在队列里，
+    下一拍再试一次。
+    """
+    room_state = RoomStateService()
+    room_state.is_guest_room = True
+    driver = _driver()
+    profile = _topic_profile(driver, room_state=room_state)
+    profile.set_topic("夜曲")
+
+    levels = ("debug", "info", "warning", "error")
+    for level in levels:
+        getattr(profile.logger, level).reset_mock()
+
+    for _ in range(3):
+        assert profile.update_topic() == {"skipped": "guest_room"}
+
+    for level in levels:
+        assert getattr(profile.logger, level).call_count == 0, f"{level} 在别人房间里刷屏了"
+
+
 def test_the_idle_topic_skip_branches_stay_silent(monkeypatch):
     """日志铁律：没有行为触发的跳过分支一个 INFO 都不打。
 
