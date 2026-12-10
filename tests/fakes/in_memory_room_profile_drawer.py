@@ -20,7 +20,7 @@
 是一次界面切换，这里用 `world_after_click` 把那次切换写成数据。
 """
 
-from ushareiplay.modules.room.ports import RoomProfileDrawerDriverPort
+from ushareiplay.modules.room.ports import DIALOG_KEYS, RoomProfileDrawerDriverPort
 
 
 class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
@@ -41,6 +41,13 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         world_after_click: `{"<被点的 key>": ("<点击后存在的 key>", ...)}`，
             用于脚本化「点确认之后编辑层消失」这类界面切换。未列出的点击不影响
             屏幕。
+        world_after_open: `{"<被点的入口 key>": ("<抽屉打开后存在的 key>", ...)}`，
+            用于脚本化「点黑板标题 → 房间资料抽屉滑出来」这一步。
+        layer_hides_drawer: 编辑层是不是挡住抽屉的弹窗。真机上编辑层（自定义主题
+            这一层）是独立的窗口：它在屏上时抽屉的元素一个都不在可访问性树里，
+            `is_open()` 因此探测不到抽屉（真机 2026-12-10 08:34 的编辑层截图里
+            只有 `et_input_message`/`tvConfim`/`imgBack`）。置 True 时 `is_open()`
+            按这条真机规则回答：抽屉元素在屏上才算开着。
 
     Attributes:
         opened_entries: 每次尝试过的入口 key，按顺序。`[]` 就是「一个打开动作
@@ -64,15 +71,21 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         journal=None,
         present=(),
         world_after_click=None,
+        world_after_open=None,
+        layer_hides_drawer=False,
     ):
         self.drawer_open = bool(drawer_open)
         self.fail_for = set(fail_for)
         self.close_drawer_works = close_drawer_works
         self.back_closes = back_closes
         self.journal = journal
+        self.layer_hides_drawer = layer_hides_drawer
         self.present = set(present)
         self.world_after_click = {
             key: tuple(value) for key, value in (world_after_click or {}).items()
+        }
+        self.world_after_open = {
+            key: tuple(value) for key, value in (world_after_open or {}).items()
         }
         self.opened_entries = []
         self.close_attempts = 0
@@ -85,7 +98,14 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
 
     def is_open(self) -> bool:
         self.is_open_calls += 1
+        if self.layer_hides_drawer and not self._drawer_on_screen():
+            # 编辑层这个弹窗把抽屉整个挡住了：探测不到抽屉 —— 真机就是这样。
+            return False
         return self.drawer_open
+
+    def _drawer_on_screen(self) -> bool:
+        """抽屉的元素还在不在屏上（与真机 `is_open()` 同一套判据）。"""
+        return any(key in self.present for key in DIALOG_KEYS)
 
     def open_drawer(self, entry_key: str, *, error_message: str) -> dict:
         self.opened_entries.append(entry_key)
@@ -94,6 +114,9 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
             # 抽屉没有被点开 —— 下一个入口还有机会。
             return {"error": error_message}
         self.drawer_open = True
+        if entry_key in self.world_after_open:
+            # 真机上抽屉是滑出来的：屏幕换成抽屉里的那些元素。
+            self.present = set(self.world_after_open[entry_key])
         return {"success": True}
 
     def close_drawer(self) -> bool:

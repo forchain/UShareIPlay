@@ -182,6 +182,7 @@ soul:
     edit_topic_bg_entry: "cn.soulapp.android:id/bgCustomTopic"
     edit_topic_input: "cn.soulapp.android:id/et_input_message"
     edit_topic_confirm: "cn.soulapp.android:id/tvConfim"
+    edit_topic_close: "cn.soulapp.android:id/imgBack" # 编辑层（自定义主题）自己的返回箭头
     little_assistant: "cn.soulapp.android:id/ivLittleAssistant"
     edit_notice_entry: "cn.soulapp.android:id/tv_notice_edit"
     customize_notice_button: '//android.widget.TextView[@text="自定义"]'

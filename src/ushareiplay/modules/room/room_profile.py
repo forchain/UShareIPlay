@@ -71,6 +71,10 @@ TOPIC_ENTRY_KEYS = ('room_topic',)
 TOPIC_EDIT_ENTRY_KEYS = ('edit_topic_entry', 'edit_topic_bg_entry')
 #: 提交后用来判断结果的屏幕：编辑层还在 = 改得太频繁；聊天框回来了 = 成功。
 TOPIC_SUBMIT_PROBE_KEYS = ('input_box_entry', 'edit_topic_confirm')
+#: 提交被拒时收掉编辑层的按钮（只关编辑层，抽屉本身由 with_window_open 收尾）。
+#: 编辑层是弹窗：它在屏上时抽屉的元素一个都不在可访问性树里，`is_open()`
+#: 探测不到抽屉，抽屉会话的收尾阶梯根本不会跑 —— 这一行只能自己收掉编辑层。
+TOPIC_CLOSE_KEY = 'edit_topic_close'
 #: 确认提交之后等 Appium 落地的静默时间（秒）。离线测试把它置 0。
 TOPIC_SETTLE_SECONDS = 1.0
 
@@ -252,9 +256,9 @@ TOPIC_SKIN = RowSkin(
     unknown_outcome=WriteOutcome.SUCCESS,
     conflict_error='update topic too frequently',
     conflict_log='Update topic too frequently, hide edit topic dialog',
-    # 话题没有自己的「收掉编辑层」按钮：被拒之后编辑层由抽屉会话自己的收尾
-    # 阶梯带走（与既有行为一致）。
-    conflict_close_key=None,
+    # 被拒时编辑层还开着，而它是盖住抽屉的弹窗：抽屉会话的收尾阶梯看不到它，
+    # 只能由这一行自己点它自己的返回箭头收掉。
+    conflict_close_key=TOPIC_CLOSE_KEY,
     exception_log='Error changing topic: {traceback}',
     exception_error='Failed to update topic: {text}',
     after_success=_topic_after_success,

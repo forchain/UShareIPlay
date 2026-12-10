@@ -215,8 +215,20 @@ def test_a_guest_room_skip_keeps_the_other_fields_budgets_intact(field):
 #: 提交之后编辑层还在（风险提示盖住主界面）= 改得太频繁。
 CONFLICT_SCREENS = {
     'topic': {
-        'present': ('edit_topic_entry', 'edit_topic_input', 'edit_topic_confirm'),
-        'world_after_click': {'edit_topic_confirm': ('edit_topic_confirm',)},
+        # 真机 2026-12-10 08:34 的那一次事故：
+        #   - 房间页上点黑板标题 → 房间资料抽屉滑出来；
+        #   - 点抽屉里的话题那一行 → 「自定义主题」这一层弹出来，它**盖住**抽屉
+        #     （那一帧的可访问性树里只有 et_input_message/tvConfim/imgBack，
+        #     一个抽屉元素都没有）；
+        #   - 提交被拒 → 这一层留在屏幕上。
+        # 这一层自带一个返回箭头（imgBack），那是收掉它唯一的那把钥匙。
+        'present': ('room_topic',),
+        'world_after_open': {'room_topic': ('slide_drawer', 'edit_topic_entry')},
+        'world_after_click': {
+            'edit_topic_entry': ('edit_topic_input', 'edit_topic_confirm', 'edit_topic_close'),
+            'edit_topic_confirm': ('edit_topic_input', 'edit_topic_confirm', 'edit_topic_close'),
+            'edit_topic_close': ('slide_drawer', 'edit_topic_entry'),
+        },
     },
     'title': {
         'present': (
@@ -242,6 +254,12 @@ CONFLICT_ERRORS = {
     'title': 'Update failed - still in cooldown period',
 }
 
+#: 两行各自收掉编辑层用的那把钥匙：话题是它自己那层的返回箭头，房名是 iv_back。
+CONFLICT_CLOSE_KEYS = {
+    'topic': 'edit_topic_close',
+    'title': 'go_back',
+}
+
 
 @pytest.mark.parametrize('field', ('topic', 'title'))
 def test_a_conflict_keeps_the_draft_and_advances_only_that_field_s_clock(field):
@@ -262,18 +280,39 @@ def test_a_conflict_keeps_the_draft_and_advances_only_that_field_s_clock(field):
 @pytest.mark.parametrize('field', ('topic', 'title'))
 def test_a_conflict_never_leaves_the_edit_layer_on_screen(field):
     """提交被拒时编辑层还开着：它必须被收掉，不能留在用户的屏幕上。"""
-    driver = _driver(field, **CONFLICT_SCREENS[field])
+    driver = _driver(field, **CONFLICT_SCREENS[field], layer_hides_drawer=True)
     profile = _profile(driver)
     _queue(profile, field, '夜曲')
 
     _flush(profile, field)
 
-    if field == 'title':
-        # 房名那一行还要把公告补回去，抽屉会话得留着，因此显式收掉编辑层。
-        assert 'go_back' in driver.clicks, '编辑层没收起来'
-    else:
-        # 话题那一行没有自己的收尾按钮：编辑层由抽屉会话自己的收尾阶梯带走。
-        assert driver.close_attempts == 1, '抽屉会话要把它自己打开的那次收掉'
+    # 两行都自己把编辑层收掉。编辑层是弹窗：它在屏上时抽屉整个不在可访问性
+    # 树里，抽屉会话的收尾阶梯（with_window_open 的 finally）根本不会跑 ——
+    # 指望阶梯收编辑层，只会把这一层留在用户的屏幕上。
+    assert CONFLICT_CLOSE_KEYS[field] in driver.clicks, '编辑层没收起来'
+    assert driver.close_attempts == 1, '收掉编辑层之后，抽屉会话要把它自己打开的那次收掉'
+    assert driver.back_presses == 0, '不得盲按返回键'
+
+
+def test_the_topic_conflict_must_close_its_own_edit_layer_because_the_ladder_cannot_see_it():
+    """真机 2026-12-10 08:34 的事故：话题提交被拒后，编辑层被留在屏幕上。
+
+    编辑层是弹窗：它在屏上时抽屉的元素一个都不在可访问性树里，`is_open()`
+    因此探测不到抽屉 —— 真机那一轮没有出现「Room info window is open,
+    attempting to close via close_drawer UI action」。编辑层留在屏幕上，聊天
+    补扫与发消息各等满 10 秒后失败（`cannot find input box entry`），最后靠
+    主监控循环连按三次返回键才把界面救回来。
+
+    所以话题这一行必须像房名那一行一样，自己把编辑层收掉。
+    """
+    driver = _driver('topic', **CONFLICT_SCREENS['topic'], layer_hides_drawer=True)
+    profile = _profile(driver)
+    _queue(profile, 'topic', '夜曲')
+
+    result = _flush(profile, 'topic')
+
+    assert result == {'error': 'update topic too frequently'}
+    assert 'edit_topic_close' in driver.clicks, '被拒时必须自己把编辑层收掉'
     assert driver.back_presses == 0, '不得盲按返回键'
 
 
