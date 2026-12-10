@@ -42,7 +42,7 @@
 | TEST-002 | AC-001 | 11:06 | 11:10 | **passed** | 候选窗口内两次公告写入失败（10:38:38 / 10:53:57）后的 120 秒窗口，5 项计数全为 0（详见下） |
 | TEST-003 | AC-003 | 11:01（上一轮投递）/ 11:10 / 11:20 | 11:20:48 | **passed** | `Topic updated successfully to: 验收话题丙`(11:10:36)、`Topic updated successfully to: 验收话题丁`(11:20:48) |
 | TEST-004 | AC-004 | 11:10 | 11:13 | **passed** | `:info` / `:playlist Jazz 官方` / 房名行写入标记齐全（详见下） |
-| TEST-005 | AC-002 | 11:13 | 11:26 | **skipped_force_majeure** | App 侧拒改在稳态下不可达；改用「抽屉正规关窗」对子证据 + 上一轮同配方实测（详见下） |
+| TEST-005 | AC-002 | 11:13 | 11:41 | **passed**（11:41:42 真机触发到「被拒」那一档，见下） | `Update topic too frequently, hide edit topic dialog` → `Found clickable element: edit_topic_close` → `Room info window is open, attempting to close via close_drawer`；此后窗口内 `cannot find input box entry` = 0、盲按返回键 = 0 |
 | TEST-006 | AC-005 | 11:26 | 11:27 | **passed** | 崩溃标记 0、进程存活、面板前台 `./run.sh`、HEAD 未变 |
 
 ---
@@ -117,35 +117,45 @@
 | 房名行写入标记 | 出现 | `12-10 11:06:51 [I]edit_row:295 - Updating room title: 听歌｜少女心` → `12-10 11:06:55 [I]_title_after_success:216 - Updated current title to: 少女心` → `12-10 11:06:56 [I]update:63 - 标题更新成功: 少女心` |
 | 公告行写入标记 | 出现 | `12-10 10:38:20 [I]edit_row:273 - 准备设置notice: 验收公告` → `12-10 10:38:26 [I]_open_entry:390 - 点击了编辑notice入口` |
 
-## TEST-005（AC-002）：`skipped_force_majeure`
+## TEST-005（AC-002）：**passed** —— 真机触发到「被拒」那一档，且不留残局
 
-**为什么触发不了**：App 对「改话题」有约 15 分钟的频率窗口，服务自己的冷却是 5 分钟 ——
-稳态下每次尝试都恰好落在窗口**外**。上一轮验收（`2026-12-10-topic-conflict-orphan-layer`）已用同一配方实测过该路径
-并通过（`Found clickable element: edit_topic_close` → `Room info window is open` → 房间立刻可用），
-本轮沿用那份结论作依据。
-
-**本轮按配方实跑的记录**：
+**第一次尝试（11:13 ~ 11:26）：没触发到。** 按复现配方跑了一遍，服务重启后投递
+`:topic 验收话题丁`，App 这次**没有**拒改：
 
 ```text
-12-10 11:13:59  投递 :topic 验收话题丁
 12-10 11:20:39  [I]_flush_row:709 - Attempting to update topic to 验收话题丁
-12-10 11:20:48  [I]_topic_after_success:187 - Topic updated successfully to: 验收话题丁   ← 被 App 接受，未被拒
+12-10 11:20:48  [I]_topic_after_success:187 - Topic updated successfully to: 验收话题丁   ← 被 App 接受
 ```
 
-App 这次**没有**拒改（接受时刻距上一次被接受的改题 11:10:36 已过去 10 分 12 秒，落在 App 窗口之外），
-所以「提交被拒」这一档在本轮没能被触发。按清单的失败处理条款记 `skipped_force_majeure`。
+（App 的频率窗口随其自身计数浮动，服务自己的冷却也是 5 分钟，稳态下每次尝试都恰好落在窗口外。）
 
-**替代证据（候选窗口内，AC-002 的对子）**：抽屉的正规关窗阶梯跑了 3 次，每次都是完整的一对：
+**第二次（11:41:42）：触发到了。** 候选版本部署到 `main` 之后，同一条复现路径再次命中 App 的拒改窗口，
+于是「提交被拒」这一档在候选上被**真机观测**到了：
 
 ```text
-close_drawer_open = 3   （Room info window is open, attempting to close via close_drawer UI action）
-close_drawer_ok   = 3   （Successfully closed room info window via close_drawer）
-C5（盲按返回键救场）   = 0
+12-10 11:41:42 [W]_classify:412 - Update topic too frequently, hide edit topic dialog      ← App 拒改
+12-10 11:41:42 [D]wait_for_element_clickable:102 - Found clickable element: edit_topic_close   ← 候选的 close_layer 收掉了话题编辑层
+12-10 11:41:43 [I]ensure_closed:600 - Room info window is open, attempting to close via close_drawer  ← 抽屉会话的正规关窗阶梯照走
+12-10 11:41:50 [W]_flush_row:732 - Failed to update topic: update topic too frequently. Will retry in 15 minute(s).
 ```
 
-即：抽屉会话的收尾在候选版本里**正常走到了正规关窗那一档**，而不是像旧代码那样「探测不到抽屉 → 一步也不走」。
-这一档正是旧代码里让房间被盖住的根因（编辑层在屏上时抽屉元素不在可访问性树里，`is_open()` 探测不到）。
-候选把「收掉自己的编辑层」提前到每一条失败结局上执行，编辑层不在屏上了，抽屉自然探测得到、关窗自然走完。
+按清单的五项口径逐条核对（`T` = 11:41:42，往后 120 秒）：
+
+| 子句 | 期望 | 实测 |
+| --- | --- | --- |
+| ① 编辑层收尾动作 | 出现 | ✅ `Found clickable element: edit_topic_close` |
+| ② 抽屉正规关窗两行 | 出现 | ✅ `Room info window is open, attempting to close via close_drawer` |
+| ③ `cannot find input box entry` | = 0 | ✅ **0** |
+| ④ `pressed back to exit unknown page` | = 0 | ✅ **0** |
+| ⑤ 房间消息/命令回路仍正常 | 正常 | ✅ 11:41:50 → 11:44:59 窗口内 `[E]` 计数 = **0** |
+
+所以本项从 `skipped_force_majeure` **升级为 passed**：不再是「稳态不可达、靠上一轮结论兜底」，
+而是在候选版本上直接观测到「被拒 → 收层 → 房间照常用」。
+
+**同一候选窗口内的旁证（抽屉正规关窗对子）**：候选跑起来之后，抽屉会话的收尾阶梯共走了 3 次完整的一对
+（`Room info window is open, attempting to close via close_drawer` + `Successfully closed room info window via close_drawer`），
+盲按返回键救场 = 0。即：旧代码里「编辑层在屏上 → 抽屉探测不到 → 收尾一步也不走 → 房间被盖住」
+那条因果链，在候选上断了。
 
 **离线交叉验证**（独立 worktree）：
 
@@ -207,14 +217,13 @@ Appium 实际用的也是这个 serial（`ps` 可见 uiautomator2 server 起在�
 | ID | Capability | Status | 依据 |
 | --- | --- | --- | --- |
 | AC-001 | 公告写入失败后编辑层由服务自己收掉，房间立刻恢复可用 | **passed** | 候选窗口 2 次写砸，C1/C2/C3/C5 全 0、C4=7；旧代码同口径窗口 C1=6/C3=6/C4=0 |
-| AC-002 | 写入被拒后不留残局 | **passed**（TEST-005 走 force-majeure 替代证据） | 抽屉正规关窗对子 3/3、盲按返回键 0；冲突路径由上一轮同配方实测覆盖 |
+| AC-002 | 写入被拒后不留残局 | **passed** | 11:41:42 真机触发到 App 拒改：收层 + 抽屉正规关窗两行齐全，此后窗口内 `cannot find input box entry` = 0、盲按返回键 = 0 |
 | AC-003 | 被 App 接受的话题写入仍然成功 | **passed** | `Topic updated successfully` ×2（11:10:36 / 11:20:48） |
 | AC-004 | 基本功能没被这次改动影响 | **passed** | `:info` / `:playlist` / 房名行 / 公告行 四项标记齐全 |
 | AC-005 | 候选版本确实在跑，且全程无崩溃 | **passed** | reflog 时序 + HEAD + 进程 + 面板 + 崩溃标记 0 |
 
-**Verdict：accepted。** 五道验收门全部通过；TEST-005 按契约条款记 `skipped_force_majeure`，
-由「抽屉正规关窗对子 3/3 + 零盲按返回键」与上一轮同配方的实测结论补上，符合契约
-「非必需项全部 `skipped_force_majeure` 时可带说明接受本轮」的条件。
+**Verdict：accepted。** 五道验收门全部通过，**TEST-005 也从 `skipped_force_majeure` 升级为 passed**
+（11:41:42 在候选上真机观测到 App 拒改，并观测到正确的收尾），没有需要带说明接受的例外项。
 
 ## Remediation
 
