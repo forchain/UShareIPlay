@@ -38,6 +38,8 @@ from typing import Any, Callable, Dict, Optional, Tuple
 #: 反复点同一个位置时，两次之间交给端口等的秒数。真机上等 App 落地，
 #: 离线替身瞬时返回 —— 测试不因此变慢。
 CLICK_RETRY_INTERVAL = 1.0
+#: 点不动（元素 stale）之后留给它重绘的秒数 —— 立刻再点会落在重绘完成之前。
+CLICK_STALE_SETTLE = 1.0
 
 
 
@@ -286,6 +288,11 @@ def click_until(
             return True
         if driver.click_element_at(key, x_ratio=x_ratio, y_ratio=y_ratio):
             driver.wait_for_any((until_key,), timeout=CLICK_RETRY_INTERVAL)
+        else:
+            # 点不动：多半是元素 stale —— 那一层正在收。给它一点沉降时间再点，
+            # 不然连点都落在重绘完成之前（真机 2026-12-10 17:05：两次点击之间
+            # 隔了 2 秒）。
+            time.sleep(CLICK_STALE_SETTLE)
     return reached()
 
 
