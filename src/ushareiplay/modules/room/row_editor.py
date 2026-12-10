@@ -130,7 +130,14 @@ class RowSkin:
         unknown_log: 认不出来时打的告警。
         conflict_error: 提交被拒时的报错文案。
         conflict_log: 提交被拒时打的告警。
-        conflict_close_key: 提交被拒时收掉编辑层要点的那个 key。
+        close_layer: 把本行的编辑层收掉。编辑层是盖住抽屉的弹窗 / 网页：它在
+            屏上时抽屉的元素一个都不在可访问性树里，`is_open()` 因此探测不到
+            抽屉 —— 抽屉会话的收尾阶梯（`with_window_open` 的 finally →
+            `ensure_closed`）一步也不走。这一行必须自己把编辑层收掉，否则房间
+            被它挡住：聊天补扫找不到 `message_list`、发消息找不到
+            `input_box_entry`，各等满 10 秒后失败（消息丢了），最后只能靠主
+            监控循环盲按返回键救回来。写砸了（被拒 / 认不出结果 / 抛异常）都
+            要收 —— 那一层可能正开着。
         close_after_confirm: 提交成功后收掉编辑层要点的那个 key（公告）。
         write_log: 这一次写入开始时打的日志（公告：准备设置notice）。
         before_type_log: 写进输入框之前打的日志（房名：写进去的完整房名）。
@@ -174,7 +181,7 @@ class RowSkin:
     unknown_log: str = 'Unknown key: {probe}'
     conflict_error: str = ''
     conflict_log: str = ''
-    conflict_close_key: Optional[str] = None
+    close_layer: Optional[Callable[[Any], None]] = None
     close_after_confirm: Optional[str] = None
     write_log: str = ''
     before_type_log: str = ''
@@ -251,6 +258,11 @@ class RowEditor:
         自己打开的就先点遮罩关；只有遮罩关不掉才退化为一次保底返回键。按多了
         会直接退出派对房间（spec 用户故事 #12）。
 
+        写砸了先把**本行自己的编辑层**收掉（`close_layer`）再交出结局：编辑层
+        是盖住抽屉的弹窗 / 网页，它在屏上时抽屉会话的收尾阶梯看不见它，阶梯一步
+        也不走 —— 编辑层会被留在屏幕上挡住整个房间（真机 2026-12-10 08:34 的
+        话题事故、10:08 的公告事故都是这么来的）。
+
         异常一律收敛成 `RENDER_FAILED` —— 走失败的记账分支，保留草稿重试。
         """
         skipped = self.guard(skin.guard_log)
@@ -275,6 +287,7 @@ class RowEditor:
 
                 failed = self._open_entry(skin)
                 if failed is not None:
+                    self._close_layer(skin)
                     return failed
 
                 typed = skin.compose(self._manager, text) if skin.compose else text
@@ -283,6 +296,7 @@ class RowEditor:
 
                 driver = self._manager.drawer_driver
                 if not driver.replace_text(skin.input_key, typed):
+                    self._close_layer(skin)
                     return WriteResult(
                         WriteOutcome.RENDER_FAILED, reason=skin.input_error
                     )
@@ -291,6 +305,7 @@ class RowEditor:
                     self._manager.logger.info(skin.after_type_log.format(text=typed))
 
                 if not driver.click_element(skin.confirm_key):
+                    self._close_layer(skin)
                     return WriteResult(
                         WriteOutcome.RENDER_FAILED, reason=skin.confirm_error
                     )
@@ -308,11 +323,25 @@ class RowEditor:
             self._manager.logger.error(
                 skin.exception_log.format(traceback=traceback.format_exc())
             )
+            self._close_layer(skin)
             if skin.after_failure is not None:
                 skin.after_failure(self._manager, text)
             return WriteResult(
                 WriteOutcome.RENDER_FAILED, reason=skin.exception_error.format(text=text)
             )
+
+    def _close_layer(self, skin: RowSkin) -> None:
+        """把本行的编辑层收掉。
+
+        收不掉也不许把异常抛出去：这一步是「不让残局留在屏幕上」的兜底，
+        失败时抽屉会话的收尾阶梯还会再走一遍。
+        """
+        if skin.close_layer is None:
+            return
+        try:
+            skin.close_layer(self._manager)
+        except Exception as e:
+            self._manager.logger.warning(f"Failed to close the edit layer: {e}")
 
     # ------------------------------------------------------------------
     # 内部步骤
@@ -381,8 +410,7 @@ class RowEditor:
             if kind is WriteOutcome.CONFLICT:
                 # 提交被拒（改得太频繁）：编辑层还开着，先把它收起，别留在屏幕上。
                 self._manager.logger.warning(skin.conflict_log)
-                if skin.conflict_close_key:
-                    driver.click_element(skin.conflict_close_key)
+                self._close_layer(skin)
                 if skin.after_conflict is not None:
                     skin.after_conflict(self._manager, text)
                 return WriteResult(WriteOutcome.CONFLICT, reason=skin.conflict_error)
@@ -390,6 +418,7 @@ class RowEditor:
                 outcome = WriteResult(WriteOutcome.SUCCESS, text=text)
             else:
                 self._manager.logger.warning(skin.unknown_log.format(probe=probe))
+                self._close_layer(skin)
                 if skin.after_failure is not None:
                     skin.after_failure(self._manager, text)
                 outcome = WriteResult(
