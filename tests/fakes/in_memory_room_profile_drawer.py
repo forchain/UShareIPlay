@@ -80,6 +80,7 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         world_after_open=None,
         world_after_back=None,
         layer_hides_drawer=False,
+        stale_after_click=None,
     ):
         self.drawer_open = bool(drawer_open)
         self.fail_for = set(fail_for)
@@ -87,12 +88,20 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         self.back_closes = back_closes
         self.journal = journal
         self.layer_hides_drawer = layer_hides_drawer
+        #: `{"<key>": (<第几次点击>, ...)}` —— 这几次点击会「stale 掉」：点不动
+        #: （返回 False）、屏幕也不变。真机 2026-12-10 17:05：点「关闭公告」时
+        #: 网页容器正在收掉，元素 stale、点击没落地 —— 这一步必须再点一次。
+        self.stale_after_click = {
+            key: tuple(value) for key, value in (stale_after_click or {}).items()
+        }
         self.present = set(present)
         self.world_after_click = {
             key: tuple(value) for key, value in (world_after_click or {}).items()
         }
-        #: 每个 key 点过几次 —— 同一个按钮点多次、每次之后屏幕不同时用。
+        #: 每个 key 点过几次（含 stale 掉的）—— 用来判定「这次会不会 stale」。
         self.click_counts = {}
+        #: 每个 key **真正换过几次屏**（stale 掉的点击不算，它没落地）。
+        self.world_counts = {}
         self.world_after_open = {
             key: tuple(value) for key, value in (world_after_open or {}).items()
         }
@@ -157,10 +166,18 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
             return False
         self.clicks.append(key)
         self._record(f"element:click:{key}")
+        self.click_counts[key] = self.click_counts.get(key, 0) + 1
+        if self._is_stale(key):
+            # 元素 stale：点击没落地，屏幕也不变。
+            return False
         world = self._world_after_click(key)
         if world is not None:
             self.present = set(world)
         return True
+
+    def _is_stale(self, key: str) -> bool:
+        """这一次点击是不是 stale 掉了（点不动，屏幕也不变）。"""
+        return self.click_counts.get(key, 0) in self.stale_after_click.get(key, ())
 
     def _world_after_click(self, key: str):
         """点完这个 key 之后的屏幕。
@@ -173,8 +190,8 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         if value is None:
             return None
         if value and isinstance(value[0], (tuple, list)):
-            index = self.click_counts.get(key, 0)
-            self.click_counts[key] = index + 1
+            index = self.world_counts.get(key, 0)
+            self.world_counts[key] = index + 1
             return tuple(value[index % len(value)])
         return tuple(value)
 
@@ -189,6 +206,10 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         self.coordinate_click_points.append((key, x_ratio, y_ratio))
         self.clicks.append(key)
         self._record(f"element:click-at:{key}:{y_ratio}")
+        self.click_counts[key] = self.click_counts.get(key, 0) + 1
+        if self._is_stale(key):
+            # 元素 stale：点击没落地，屏幕也不变。
+            return False
         world = self._world_after_click(key)
         if world is not None:
             self.present = set(world)

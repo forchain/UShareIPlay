@@ -501,6 +501,27 @@ def test_a_sheet_that_will_not_close_is_reported_as_a_failure():
     assert profile.drafts.pending("notice") == "今晚八点开播", "没写完的草稿要留着"
 
 
+def test_a_close_click_that_goes_stale_is_retried_until_the_sheet_is_gone():
+    """点「关闭公告」时元素 stale（那一层正在收）→ 点不动，要再点一次。
+
+    真机 2026-12-10 17:05：网页容器正好在收掉，元素 stale、点击没落地。点不动
+    不等于失败 —— 要是就此收手，底板就留在屏上挡住房间。
+    """
+    driver = _driver(stale_after_click={"soul_webview": (2,)})
+    profile = _profile(driver)
+    profile.set_notice("今晚八点开播")
+
+    result = profile.update_notice()
+
+    assert result == {"success": "Notice restored to: 今晚八点开播"}
+    close_points = [
+        point
+        for point in driver.coordinate_click_points
+        if point[1] == NOTICE_CLOSE_SHEET_X_RATIO
+    ]
+    assert len(close_points) == 2, "stale 掉了要再点一次，而不是当失败"
+
+
 def test_a_write_that_did_not_take_effect_is_not_reported_as_success(screen_messages):
     """写进去了但 App 没发出去（抽屉里读回来还是旧文案）→ 不能报成功。
 

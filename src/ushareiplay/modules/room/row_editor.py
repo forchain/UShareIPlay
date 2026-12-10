@@ -260,6 +260,10 @@ def click_until(
     两点之间交给端口自己等（`wait_for_any`）：真机上等 App 落地，离线替身
     瞬时返回 —— 测试不因此变慢。
 
+    「点不动」不一定是失败：真机 2026-12-10 17:05 点「关闭公告」时，网页容器
+    正好在收掉 —— 元素 stale，点击没落地，但**底板其实已经关了**。所以点不动
+    之后还要回头再看一眼状态，达标就算成功。
+
     Args:
         driver: 抽屉驱动端口。
         key: 要点的那个 key。
@@ -270,17 +274,19 @@ def click_until(
         attempts: 最多点几次。
 
     Returns:
-        约定达成返回 True；点不动或点够了还没达成返回 False。
+        约定达成返回 True；点够了还没达成返回 False。
     """
-    for _ in range(attempts):
+
+    def reached() -> bool:
         found = driver.try_find_any((until_key,)) is not None
-        if found == (until == 'appear'):
+        return found == (until == 'appear')
+
+    for _ in range(attempts):
+        if reached():
             return True
-        if not driver.click_element_at(key, x_ratio=x_ratio, y_ratio=y_ratio):
-            return False
-        driver.wait_for_any((until_key,), timeout=CLICK_RETRY_INTERVAL)
-    found = driver.try_find_any((until_key,)) is not None
-    return found == (until == 'appear')
+        if driver.click_element_at(key, x_ratio=x_ratio, y_ratio=y_ratio):
+            driver.wait_for_any((until_key,), timeout=CLICK_RETRY_INTERVAL)
+    return reached()
 
 
 class RowEditor:
