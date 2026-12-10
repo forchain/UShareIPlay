@@ -109,6 +109,11 @@ TITLE_SETTLE_SECONDS = 1.0
 DEFAULT_THEME_FALLBACK = '听歌'
 DEFAULT_TITLE_FALLBACK = '听歌'
 
+#: Soul 里的网页容器。公告编辑层是**网页**（真机 2026-12-10 10:08：那一帧的
+#: 可访问性树里只有 webview_soul，房间与抽屉的元素一个都没有）—— 「关闭公告」
+#: 那个 TextView 活在网页里，原生树里根本找不到，只有返回键能收掉它。
+SOUL_WEBVIEW_KEY = 'soul_webview'
+
 #: 抽屉里「派对类型」那一行；被纠正的源类型文案。
 ROOM_TYPE_OPTION_KEY = 'party_room_type_option'
 CHAT_PARTY_TYPE_TEXT = '闲聊唠嗑'
@@ -229,6 +234,41 @@ def _title_after_failure(manager, _text: str) -> None:
     manager._clear_notice_restore()
 
 
+# --------------------------------------------------------------------------
+# 收掉本行的编辑层
+# --------------------------------------------------------------------------
+#
+# 编辑层是盖住抽屉的弹窗 / 网页：它在屏上时抽屉的元素一个都不在可访问性树里，
+# `is_open()` 因此探测不到抽屉 —— 抽屉会话的收尾阶梯（`with_window_open` 的
+# finally → `ensure_closed`）一步也不走。编辑层留在屏幕上，房间就被它挡住：
+# 聊天补扫找不到 message_list、发消息找不到 input_box_entry，各等满 10 秒后
+# 失败（消息丢了），最后只能靠主监控循环盲按返回键救回来。
+#
+# 所以每一行都得自己把编辑层收掉（真机 2026-12-10 08:34 的话题事故、10:08 的
+# 公告事故都是这么来的）。
+
+def _close_topic_layer(manager) -> None:
+    """收掉话题的编辑层：它自带一个返回箭头（imgBack）。"""
+    manager.drawer_driver.click_element(TOPIC_CLOSE_KEY, timeout=2)
+
+
+def _close_title_layer(manager) -> None:
+    """收掉房名的编辑层：它自带一个返回箭头（iv_back）。"""
+    manager.drawer_driver.click_element(TITLE_CLOSE_KEY, timeout=2)
+
+
+def _close_notice_layer(manager) -> None:
+    """收掉公告的编辑层。
+
+    公告编辑层是**网页**：它没有可点的原生关闭按钮 —— 「关闭公告」那个 TextView
+    活在网页里，原生树里根本找不到。只有返回键能收掉它，但返回键只有在网页
+    确实在屏上时才按：否则会把派对房间按没了。
+    """
+    driver = manager.drawer_driver
+    if driver.try_find_any((SOUL_WEBVIEW_KEY,)):
+        driver.press_back()
+
+
 #: 话题那一行：入口 -> 编辑层（两种皮肤）-> 输入 -> 提交 -> 判结果。
 TOPIC_SKIN = RowSkin(
     field='topic',
@@ -256,9 +296,9 @@ TOPIC_SKIN = RowSkin(
     unknown_outcome=WriteOutcome.SUCCESS,
     conflict_error='update topic too frequently',
     conflict_log='Update topic too frequently, hide edit topic dialog',
-    # 被拒时编辑层还开着，而它是盖住抽屉的弹窗：抽屉会话的收尾阶梯看不到它，
-    # 只能由这一行自己点它自己的返回箭头收掉。
-    conflict_close_key=TOPIC_CLOSE_KEY,
+    # 编辑层是弹窗：它在屏上时抽屉的元素一个都不在可访问性树里，抽屉会话的
+    # 收尾阶梯看不见它 —— 这一行只能自己把编辑层收掉。
+    close_layer=_close_topic_layer,
     exception_log='Error changing topic: {traceback}',
     exception_error='Failed to update topic: {text}',
     after_success=_topic_after_success,
@@ -310,6 +350,9 @@ NOTICE_SKIN = RowSkin(
     probe_keys=(),
     unknown_outcome=WriteOutcome.SUCCESS,
     close_after_confirm=NOTICE_CLOSE_KEY,
+    # 公告编辑层是网页：写砸了它会留在屏上挡住整个房间（真机 2026-12-10 10:08）。
+    # 抽屉会话的收尾阶梯看不见网页 —— 这一行只能自己把它收掉。
+    close_layer=_close_notice_layer,
     write_log='准备设置notice: {text}',
     after_type_log='输入了notice内容: {text}',
     after_confirm_log='点击了确认按钮',
@@ -358,9 +401,9 @@ TITLE_SKIN = RowSkin(
     unknown_error='Failed to update title, unknown error',
     conflict_error='Update failed - still in cooldown period',
     conflict_log='Update title too frequently, hide edit title dialog',
-    # 被拒时编辑层还开着，而抽屉会话还要留着（要把公告补回去），因此这里
-    # 显式收掉编辑层。
-    conflict_close_key=TITLE_CLOSE_KEY,
+    # 编辑层是弹窗：它在屏上时抽屉的元素一个都不在可访问性树里，抽屉会话的
+    # 收尾阶梯看不见它 —— 这一行只能自己把编辑层收掉。
+    close_layer=_close_title_layer,
     before_type_log='Updating room title: {text}',
     exception_log='Error in title update: {traceback}',
     exception_error='Failed to update title: {text}',

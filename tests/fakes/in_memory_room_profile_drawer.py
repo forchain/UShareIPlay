@@ -20,6 +20,8 @@
 是一次界面切换，这里用 `world_after_click` 把那次切换写成数据。
 """
 
+from typing import Optional
+
 from ushareiplay.modules.room.ports import DIALOG_KEYS, RoomProfileDrawerDriverPort
 
 
@@ -43,6 +45,10 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
             屏幕。
         world_after_open: `{"<被点的入口 key>": ("<抽屉打开后存在的 key>", ...)}`，
             用于脚本化「点黑板标题 → 房间资料抽屉滑出来」这一步。
+        world_after_back: 按返回键之后屏幕变成什么样（一个 key 元组）。真机上
+            返回键收掉的是**盖在上面的那一层**（公告编辑层是网页），抽屉还在
+            —— 所以它不改变 `drawer_open`，只换屏。留空 = 返回键按老规矩把
+            抽屉关上。
         layer_hides_drawer: 编辑层是不是挡住抽屉的弹窗。真机上编辑层（自定义主题
             这一层）是独立的窗口：它在屏上时抽屉的元素一个都不在可访问性树里，
             `is_open()` 因此探测不到抽屉（真机 2026-12-10 08:34 的编辑层截图里
@@ -72,6 +78,7 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         present=(),
         world_after_click=None,
         world_after_open=None,
+        world_after_back=None,
         layer_hides_drawer=False,
     ):
         self.drawer_open = bool(drawer_open)
@@ -87,6 +94,9 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         self.world_after_open = {
             key: tuple(value) for key, value in (world_after_open or {}).items()
         }
+        self.world_after_back = (
+            tuple(world_after_back) if world_after_back is not None else None
+        )
         self.opened_entries = []
         self.close_attempts = 0
         self.back_presses = 0
@@ -130,6 +140,10 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
     def press_back(self) -> None:
         self.back_presses += 1
         self._record("drawer:back")
+        if self.world_after_back is not None:
+            # 返回键收掉的是**盖在上面的那一层**（网页 / 弹窗），抽屉还在。
+            self.present = set(self.world_after_back)
+            return
         if self.back_closes:
             self.drawer_open = False
 
@@ -156,6 +170,12 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
 
     def wait_for_any(self, keys, *, timeout: int = 10):
         self.waits.append(tuple(keys))
+        for key in keys:
+            if key in self.present:
+                return key
+        return None
+
+    def try_find_any(self, keys) -> Optional[str]:
         for key in keys:
             if key in self.present:
                 return key

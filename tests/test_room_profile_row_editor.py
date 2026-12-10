@@ -316,6 +316,104 @@ def test_the_topic_conflict_must_close_its_own_edit_layer_because_the_ladder_can
     assert driver.back_presses == 0, '不得盲按返回键'
 
 
+# --------------------------------------------------------------------------
+# 写砸了也一样要收编辑层（真机 2026-12-10 10:08 的公告事故）
+# --------------------------------------------------------------------------
+
+
+def test_the_notice_webview_left_on_screen_must_be_dismissed():
+    """真机 2026-12-10 10:08 的事故：公告编辑层是**网页**。
+
+    抽屉里点公告那一行的铅笔 → Soul 弹出一个网页（那一帧的可访问性树里只有
+    webview_soul，房间与抽屉的元素一个都没有）。「关闭公告」那个 TextView 活在
+    网页里，原生树里根本找不到 —— 于是这一次写入必然认不出来。
+
+    认不出来就返回，网页却留在屏幕上。抽屉会话的收尾阶梯（finally →
+    ensure_closed）看不见它，一步也不走：房间被这个网页挡住，聊天补扫找不到
+    message_list、发消息找不到 input_box_entry，各等满 10 秒后失败（消息丢了），
+    最后靠主监控循环盲按返回键才救回来。
+
+    所以公告这一行必须自己把这一层收掉。
+    """
+    driver = InMemoryRoomProfileDrawerDriver(
+        present=('chat_room_title',),
+        world_after_open={'chat_room_title': ('edit_notice_entry',)},
+        world_after_click={'edit_notice_entry': ('soul_webview',)},
+        world_after_back=('edit_notice_entry',),
+        layer_hides_drawer=True,
+    )
+    profile = _profile(driver)
+    profile.set_notice('今晚八点开播')
+
+    result = profile.update_notice()
+
+    assert result['error'] == 'Close notice not found', '原生树里找不到「关闭公告」'
+    assert driver.back_presses == 1, '网页编辑层必须被收掉，否则整个房间被它挡住'
+    assert driver.close_attempts == 1, '收掉网页之后，抽屉会话要把它自己打开的那次收掉'
+
+
+def test_the_notice_row_must_not_press_back_when_no_webview_is_on_screen():
+    """网页不在屏上时不得按返回键：否则会把派对房间按没了。"""
+    driver = InMemoryRoomProfileDrawerDriver(
+        present=('chat_room_title',),
+        world_after_open={'chat_room_title': ('edit_notice_entry',)},
+        layer_hides_drawer=True,
+    )
+    profile = _profile(driver)
+    profile.set_notice('今晚八点开播')
+
+    profile.update_notice()
+
+    assert driver.back_presses == 0, '没有网页就不许按返回键'
+
+
+@pytest.mark.parametrize(
+    'field,close_key',
+    (
+        ('topic', 'edit_topic_close'),
+        ('title', 'go_back'),
+    ),
+)
+def test_a_failed_write_never_leaves_the_edit_layer_on_screen(field, close_key):
+    """写砸了也要收编辑层 —— 不只是「被拒」那一种结局。
+
+    编辑层在屏上时抽屉整个不在可访问性树里，抽屉会话的收尾阶梯根本不会跑。
+    只在「被拒」时收层，别的失败结局（输入框找不到、确认键找不到、提交后的
+    屏幕认不出来）照样会把这一层留在用户的屏幕上挡住整个房间。
+    """
+    driver = InMemoryRoomProfileDrawerDriver(
+        present=('edit_topic_entry', 'edit_topic_input', 'edit_topic_confirm',
+                 'title_edit_entry', 'title_edit_input', close_key),
+        layer_hides_drawer=True,
+    )
+    profile = _profile(driver)
+    _queue(profile, field, '夜曲')
+
+    _flush(profile, field)
+
+    assert close_key in driver.clicks, '写砸了也要把自己那层编辑层收掉'
+
+
+def test_the_title_row_closes_its_edit_layer_before_restoring_the_notice():
+    """房名被拒时的顺序不能变：先收编辑层，再把公告补回去。
+
+    编辑层还开着的时候抽屉被它盖住，公告那一步根本进不去 —— 真机上这就是
+    「公告恢复失败 → 房间被网页挡住 → 聊天全废」那条链的起点。
+    """
+    driver = InMemoryRoomProfileDrawerDriver(
+        present=('slide_drawer', 'title_edit_entry', 'title_edit_input',
+                 'title_edit_confirm', 'go_back'),
+        world_after_click={'title_edit_confirm': ('title_edit_confirm', 'go_back')},
+        layer_hides_drawer=True,
+    )
+    profile = _profile(driver)
+    profile.set_title('验收房名')
+
+    profile.update_title()
+
+    assert 'go_back' in driver.clicks, '被拒时房名这一行要自己收掉编辑层'
+
+
 def test_the_notice_row_has_no_conflict_probe_at_all():
     """公告那条路没有「被拒」这一档：点完确认就收尾（既有行为）。"""
     driver = _driver(
@@ -467,7 +565,7 @@ SLOGAN_SKIN = RowSkin(
     unknown_error='Failed to update slogan, unknown error',
     conflict_error='Update failed - still in cooldown period',
     conflict_log='Update slogan too frequently, hide edit slogan dialog',
-    conflict_close_key='go_back',
+    close_layer=lambda manager: manager.drawer_driver.click_element('go_back', timeout=2),
     exception_log='Error in slogan update: {traceback}',
     exception_error='Failed to update slogan: {text}',
     no_pending_result={'skipped': 'no pending slogan'},

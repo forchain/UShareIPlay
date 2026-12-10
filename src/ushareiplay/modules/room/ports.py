@@ -645,6 +645,14 @@ class RoomProfileDrawerDriverPort(ABC):
         """按 `keys` 的顺序等任意一个元素出现，返回命中的那个 key。"""
 
     @abstractmethod
+    def try_find_any(self, keys: Sequence[str]) -> Optional[str]:
+        """不等待地查任意一个元素在不在页面上，返回命中的那个 key。
+
+        与 `wait_for_any` 的区别是**不等待**：查不到就是查到了，不该为一个
+        「这一层在不在屏上」的判定付出等待与一条超时错误日志。
+        """
+
+    @abstractmethod
     def replace_text(self, key: str, text: str, *, timeout: int = 10) -> bool:
         """清空输入框并键入 `text`；元素等不到则返回 False。"""
 

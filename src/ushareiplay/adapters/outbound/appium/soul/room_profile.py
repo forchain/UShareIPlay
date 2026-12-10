@@ -100,6 +100,12 @@ class SoulDrawerDriver(RoomProfileDrawerDriverPort):
         )
         return key
 
+    def try_find_any(self, keys) -> Optional[str]:
+        key, _element = self._require_handler().element_finder.try_find_any_element(
+            list(keys)
+        )
+        return key
+
     def replace_text(self, key: str, text: str, *, timeout: int = 10) -> bool:
         element = self._require_handler().element_finder.wait_for_element_clickable(
             key, timeout=timeout
