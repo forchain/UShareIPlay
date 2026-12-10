@@ -853,6 +853,15 @@ class RoomProfileManager:
             skin: 这一行的皮肤（字段名、对外形状、日志文案都在里面）。
             text: 这一次要写进去的文字。
         """
+        # 别人房间里一个点击都不许发生。守卫问在**预算之前**（预算没到就轮询，
+        # 草稿永远留在队列里，下一拍再试一次）且**不打日志** —— 这一条被心跳
+        # 反复走到，刷屏属于缺陷而不是信息（真机 2026-12-11 03:01:46 起的
+        # 「Attempting to update topic to …」+「In guest room, skip topic UI
+        # update」刷屏就是它）。
+        skipped = self._row_editor().guard()
+        if skipped is not None:
+            return skin.to_result(self, skipped)
+
         # 表面正热就别去开这个头：一次被拒要罚一整个字段周期，多等 60 秒买得到。
         try:
             self.drafts.require_can_start(skin.field)
