@@ -17,6 +17,7 @@ K歌入口只在「更多」菜单里那条要滚动着找的路。
 from types import SimpleNamespace
 
 import pytest
+from selenium.common import StaleElementReferenceException
 
 from ushareiplay.modules.playback.domain import (
     ACCOMPANIMENT_DISABLED_ERROR,
@@ -758,6 +759,31 @@ class _TextElement(_Element):
         self.text = text
 
 
+class _StaleAfterClickElement(_Element):
+    """点一下就跳页、跳页之后自己就过期了的结果卡片。
+
+    线上症状：`click()` 成功返回，下一句读文案就抛
+    `StaleElementReferenceException` —— 页面已经换掉了，这张卡片不在了。
+    """
+
+    def __init__(self, text):
+        super().__init__()
+        self._text = text
+        self.clicked = False
+
+    def click(self):
+        super().click()
+        self.clicked = True
+
+    @property
+    def text(self):
+        if self.clicked:
+            raise StaleElementReferenceException(
+                "Message: androidx.test.uiautomator.StaleObjectException"
+            )
+        return self._text
+
+
 @pytest.fixture
 def lyrics_tab(initialized_test_singletons):
     """歌词分类 tab 的选择结果由 handler 自己记账，这里只提供记录本。"""
@@ -1073,6 +1099,30 @@ def test_driver_reports_a_missing_match_instead_of_starting_anything(
     assert outcome.ok is False
     assert "不存在的歌单" in outcome.error
     assert handler.play_button.clicks == 0
+
+
+def test_driver_reads_the_playlist_name_before_the_card_navigates_away(
+    initialized_test_singletons, playlist_tab
+):
+    """歌单名必须在点击之前读走：点开卡片会跳详情页，跳页之后卡片就过期了。
+
+    线上复现（12-10 定时歌单）：`:playlist Jazz 官方` 每一次都失败，日志里
+    `_playlist_enter` 停在「Selected playlist result」之后，报
+    `StaleElementReferenceException` —— 过期的是刚点过的那张搜索结果卡片。
+    专辑那条路一直读在点击之前，因此它一次都没失败过。
+    """
+    handler = _PlaylistHandler()
+    handler.select_tab = playlist_tab
+    handler.result_card = _StaleAfterClickElement(handler.playlist_name)
+
+    outcome = QQMusicUIDriver(handler).start_playback(
+        _playlist_request("学习", requester="小明")
+    )
+
+    assert outcome.ok is True
+    assert handler.result_card.clicks == 1
+    assert outcome.playlist == "学习|英语"
+    assert (outcome.title, outcome.topic) == ("学习", "英语")
 
 
 def test_driver_reports_a_missing_play_all_button(initialized_test_singletons, playlist_tab):

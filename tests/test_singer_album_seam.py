@@ -12,6 +12,7 @@ fixture 脚本化：驱动只看到 True/False，记录与注入都在 fixture �
 from types import SimpleNamespace
 
 import pytest
+from selenium.common import StaleElementReferenceException
 
 from ushareiplay.modules.playback.domain import (
     PlaybackMode,
@@ -52,6 +53,35 @@ class _Element:
 
     def get_attribute(self, name):
         return self.attrs.get(name)
+
+
+class _StaleAfterClickElement:
+    """点一下就跳页、跳页之后自己就过期了的结果卡片。
+
+    线上症状：`click()` 成功返回，下一句读文案就抛
+    `StaleElementReferenceException` —— 页面已经换掉了，这张卡片不在了。
+    """
+
+    def __init__(self, text="", attrs=None):
+        self._text = text
+        self.clicks = 0
+        self.clicked = False
+        self.attrs = dict(attrs or {})
+
+    def click(self):
+        self.clicks += 1
+        self.clicked = True
+
+    def get_attribute(self, name):
+        return self.attrs.get(name)
+
+    @property
+    def text(self):
+        if self.clicked:
+            raise StaleElementReferenceException(
+                "Message: androidx.test.uiautomator.StaleObjectException"
+            )
+        return self._text
 
 
 class _Row:
@@ -360,6 +390,25 @@ def test_driver_reports_a_missing_singer_result_instead_of_playing(
 
     assert outcome.ok is False
     assert handler.play_button.clicks == 0
+
+
+def test_driver_reads_the_singer_name_before_the_card_navigates_away(
+    initialized_test_singletons, category_tab
+):
+    """歌手名必须在点击之前读走：点开结果卡片会跳详情页，跳页之后卡片就过期了。
+
+    线上复现（12-03 定时歌手）：`:singer Lofi Girl` 报
+    `StaleElementReferenceException` —— 过期的是刚点过的那张分类页结果卡片。
+    专辑那条路一直读在点击之前，因此它一次都没失败过。
+    """
+    handler = _SingerAlbumHandler(shortcut=False)
+    handler.singer_result = _StaleAfterClickElement(handler.singer_result_text)
+
+    outcome = QQMusicUIDriver(handler).start_playback(_singer_request("张天赋"))
+
+    assert outcome.ok is True
+    assert handler.singer_result.clicks == 1
+    assert outcome.title == "张天赋"
 
 
 def test_driver_reports_a_missing_singer_play_all_button(
