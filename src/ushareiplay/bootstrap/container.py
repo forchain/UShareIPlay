@@ -540,6 +540,7 @@ class AppContainer:
             self.command_manager.controller = self
             self.command_manager.configure_runtime(self.command_runtime_context)
             self.message_manager.configure_command_manager(self.command_manager)
+            self.message_manager.configure_message_dispatch(self.message_dispatch)
 
             self.playback_broadcaster = PlaybackBroadcaster(
                 self.soul_handler,

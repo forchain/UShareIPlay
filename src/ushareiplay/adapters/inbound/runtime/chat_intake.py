@@ -351,6 +351,19 @@ def strip_quoted_segment(line: str) -> str:
     return split_quoted_message(line)[0]
 
 
+def strip_sender_wrapper(line: str) -> str:
+    """Return the text a chat line carries, without the ``souler[X]说：`` wrapper.
+
+    A line the wrapper does not cover keeps its whole text.
+
+    The wrapper names the *speaker*, and for the bot's own bubble the app puts
+    the mentioned user's name there — so only the body says what was actually
+    written.
+    """
+    match = _CHAT_LINE_PATTERN.match(line or "")
+    return match.group(2) if match else (line or "")
+
+
 def format_quoted_message(content: str, quoted: str) -> str:
     """Compose the canonical Quoted Message representation of a chat line.
 

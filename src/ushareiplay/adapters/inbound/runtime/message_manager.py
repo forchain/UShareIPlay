@@ -25,6 +25,7 @@ from ushareiplay.adapters.inbound.runtime.chat_intake import (
     build_message_batch,
     classify_chat_line,
     strip_quoted_segment,
+    strip_sender_wrapper,
 )
 from ushareiplay.modules.shared.message_info import MessageInfo
 from ushareiplay.modules.shared.roles import RolePolicy
@@ -81,6 +82,7 @@ class MessageManager:
         self._chat_logger = None
         self._keyword_use_cases = None
         self._playback_muting = None
+        self._message_dispatch = None
 
         self.previous_messages = {}
         self._recent = deque(maxlen=self.RECENT_MAXLEN)
@@ -96,6 +98,10 @@ class MessageManager:
     def configure_command_manager(self, command_manager) -> None:
         """组合根注入命令管理器，供事件回调通知使用。"""
         self._command_manager = command_manager
+
+    def configure_message_dispatch(self, message_dispatch) -> None:
+        """组合根注入公屏发送口，供识别机器人自己的发言使用。"""
+        self._message_dispatch = message_dispatch
 
     @property
     def handler(self):
@@ -132,6 +138,21 @@ class MessageManager:
     def _get_seat_manager(self):
         controller = getattr(self._handler, "controller", None) if self._handler else None
         return getattr(controller, "seat_service", None) if controller else None
+
+    def _is_own_message(self, content: str) -> bool:
+        """这条聊天行是不是机器人自己发出去的那一条？
+
+        App 把机器人自己的气泡记在被 @ 的用户名下，所以扫回来的行看着像是
+        用户说的 —— 只有正文能认出它是自己说的那条。这条守卫挡住的就是这个
+        自回声：机器人执行自己刚发出去的确认消息，又生成一条同样形状的确认
+        消息，于是循环自己养活自己。
+        """
+        if self._message_dispatch is None:
+            return False
+        # 先摘掉引用段，再摘发送者包裹：App 把被引用的历史拼在正文前面，
+        # 剩下的正文才是这条气泡真正写的话。
+        body = strip_sender_wrapper(strip_quoted_segment(content))
+        return self._message_dispatch.is_own_message(body)
 
     async def resolve_room_owner(self) -> str | None:
         """房间房主名：配置优先（走 ADR-0008 的 RolePolicy），否则回落到库里的房主。
@@ -298,6 +319,10 @@ class MessageManager:
         results: list[ChatIntakeResult] = []
 
         for content in lines:
+            if self._is_own_message(content):
+                chat_logger.info(content)
+                self.handler.logger.info(f"Own message skipped, not dispatched: {content}")
+                continue
             result = classify_chat_line(content, room_owner=room_owner)
             results.append(result)
             kind = result.kind
