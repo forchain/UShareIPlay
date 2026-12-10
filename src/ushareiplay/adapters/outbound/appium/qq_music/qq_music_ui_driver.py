@@ -1149,12 +1149,16 @@ class QQMusicUIDriver(MusicUIDriverPort):
             self.logger.warning(f"Failed to find playlist result with query {query}")
             return f"Failed to find playlist with query {query}"
 
+        # 歌单名先整份留住：解析只用来切房名/话题，写进房间的「当前歌单」必须是
+        # 卡片上的原文，拆过之后就再也拼不回去了。
+        # 读文案必须在点击之前 —— 点开卡片会跳歌单详情页，跳页之后这张搜索结果卡片
+        # 就过期了，过期后再读会抛 StaleElementReferenceException，整条歌单播放跟着
+        # 失败。专辑那条路一直读在点击之前，因此它一次都没失败过。
+        playlist_name = result.text or ""
+
         result.click()
         self.logger.info("Selected playlist result")
 
-        # 歌单名先整份留住：解析只用来切房名/话题，写进房间的「当前歌单」必须是
-        # 卡片上的原文，拆过之后就再也拼不回去了。
-        playlist_name = result.text or ""
         subject, topic = PlaylistParser().parse_playlist_name(playlist_name)
         song_name, singer_name = self._read_first_track()
 
@@ -1363,8 +1367,11 @@ class QQMusicUIDriver(MusicUIDriverPort):
             self.logger.warning(f"not found singer with query {query}")
             return f"not found singer with query {query}", UNKNOWN_SINGER_NAME
 
-        element.click()
+        # 歌手名必须在点击之前读走：点开卡片会跳歌手详情页，跳页之后这张分类页
+        # 结果卡片就过期了，过期后再读会抛 StaleElementReferenceException，整条
+        # 歌手播放跟着失败。
         singer_name = (element.text or "").strip() or UNKNOWN_SINGER_NAME
+        element.click()
         self.logger.info(f"已点开歌手: {singer_name}")
         return None, singer_name
 
