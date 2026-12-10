@@ -21,6 +21,11 @@ from ushareiplay.modules.room.ports import (
     RoomProfileSurfacePort,
 )
 
+#: 抽屉里公告那一行的文本要等滑入动画走完才绑上：最多等这么久、每 0.3 秒
+#: 探一次（真机 2026-12-10 18:30：点开房名后 0.6 秒读到空串，1.4 秒才有文本）。
+NOTICE_TEXT_SETTLE_SECONDS = 3.0
+NOTICE_TEXT_POLL_SECONDS = 0.3
+
 
 class SoulDrawerDriver(RoomProfileDrawerDriverPort):
     """驱动真实 Soul App 抽屉的生产适配器。
@@ -241,16 +246,28 @@ class SoulRoomProfileSurface(RoomProfileSurfacePort):
             return None
 
     def read_notice_text(self) -> str:
+        """读抽屉里当前公告的文案。
+
+        抽屉是滑出来的：**公告那一行的元素立刻就在屏上，但它的文本要等滑入
+        动画走完才绑上**（真机 2026-12-10 18:30：点开房名后 0.6 秒读到的是
+        空串，1.4 秒才变成真文案）。读到空串就当「房间没有公告」，会把一次
+        **真成功**的写入判成失败 —— 那一次的写入其实成功了，房间里的公告就是
+        写进去的那段。所以这里等文本出来，最多等 `NOTICE_TEXT_SETTLE_SECONDS`。
+        """
         handler = self._handler
         if handler is None:
             return ""
         finder = handler.element_finder
-        element = finder.try_find_element('chat_room_notice', log=False)
-        if element:
-            text = (finder.get_element_text(element) or "").strip()
-            if text and text != "编辑":
-                return text
-        return ""
+        deadline = time.monotonic() + NOTICE_TEXT_SETTLE_SECONDS
+        while True:
+            element = finder.try_find_element('chat_room_notice', log=False)
+            if element:
+                text = (finder.get_element_text(element) or "").strip()
+                if text and text != "编辑":
+                    return text
+            if time.monotonic() >= deadline:
+                return ""
+            time.sleep(NOTICE_TEXT_POLL_SECONDS)
 
     def read_row_text(self, key: str, *, wait: bool = False) -> str:
         handler = self._handler

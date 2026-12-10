@@ -607,6 +607,60 @@ def test_the_production_adapter_maps_the_port_onto_the_real_handler():
     assert keys.back_presses == 1
 
 
+def test_the_notice_read_waits_for_the_text_to_be_bound():
+    """抽屉刚滑开时公告那一行的文本还没绑上 —— 读之前要等它。
+
+    真机 2026-12-10 18:30：点开房名后 0.6 秒读到的是空串，1.4 秒才变成真
+    文案。读到空串就当「房间没有公告」，会把一次**真成功**的写入判成失败 ——
+    那一次的写入其实成功了，房间里的公告就是写进去的那段。
+    """
+    from ushareiplay.adapters.outbound.appium.soul.room_profile import (
+        SoulRoomProfileSurface,
+    )
+
+    class _Finder:
+        def __init__(self):
+            self.reads = 0
+
+        def try_find_element(self, key, log=False):
+            return object() if key == 'chat_room_notice' else None
+
+        def get_element_text(self, element):
+            self.reads += 1
+            # 前两次读还没绑上文本（抽屉滑入动画期间）。
+            return '' if self.reads <= 2 else '巡检核对复验 1830'
+
+    finder = _Finder()
+    surface = SoulRoomProfileSurface(SimpleNamespace(element_finder=finder))
+
+    assert surface.read_notice_text() == '巡检核对复验 1830'
+    assert finder.reads == 3, '文本没出来之前要接着探，不能一次读空就当没有公告'
+
+
+def test_the_notice_read_gives_up_when_the_room_really_has_no_notice(monkeypatch):
+    """房间里确实没有公告 → 等到沉降窗口走完就返回空串，别一直等。"""
+    from ushareiplay.adapters.outbound.appium.soul import room_profile as adapter
+
+    monkeypatch.setattr(adapter, 'NOTICE_TEXT_SETTLE_SECONDS', 0.2)
+
+    class _Finder:
+        def __init__(self):
+            self.reads = 0
+
+        def try_find_element(self, key, log=False):
+            return object() if key == 'chat_room_notice' else None
+
+        def get_element_text(self, element):
+            self.reads += 1
+            return ''
+
+    finder = _Finder()
+    surface = adapter.SoulRoomProfileSurface(SimpleNamespace(element_finder=finder))
+
+    assert surface.read_notice_text() == ''
+    assert finder.reads >= 2, '空文本要再探几次，不能一读空就下结论'
+
+
 def test_every_dialog_marker_alone_counts_as_an_open_drawer():
     """窗口开着的证据是「任一弹窗标志命中」—— 逐个标志都得认。
 

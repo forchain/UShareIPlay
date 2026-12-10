@@ -676,7 +676,11 @@ class RoomProfileSurfacePort(ABC):
 
     @abstractmethod
     def read_notice_text(self) -> str:
-        """读一次抽屉里当前公告的文案；读不到返回空串。"""
+        """读一次抽屉里当前公告的文案；读不到返回空串。
+
+        抽屉刚滑开时公告那一行的文本还没绑上，实现要等它 —— 否则会把一次
+        **真成功**的写入读成「房间没有公告」。
+        """
 
     @abstractmethod
     def read_row_text(self, key: str, *, wait: bool = False) -> str:
