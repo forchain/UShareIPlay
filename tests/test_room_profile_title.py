@@ -47,10 +47,16 @@ DRAWER_ONLY = ('slide_drawer', 'title_edit_entry')
 # 提交成功之后编辑层消失，抽屉回到带铅笔的那一层。
 BACK_TO_DRAWER = ('slide_drawer', 'title_edit_entry')
 # 抽屉里的公告那一行（房名写入后要就地恢复被冲掉的公告）。
+# 真机 2026-12-10 15:33/15:40：公告编辑层是**网页** —— 底板里的「自定义」与
+# 「关闭公告」在原生可访问性树里一个都没有，只能按网页容器的比例点它。
 NOTICE_LAYER = (
     'edit_notice_entry',
-    'close_notice',
-    'customize_notice_button',
+    'soul_webview',
+)
+# 按比例点开「自定义」之后的那一页：内容是**暴露的**（原生 EditText +「确认提交」）。
+NOTICE_EDITOR_LAYER = (
+    'edit_notice_entry',
+    'soul_webview',
     'edit_notice_input',
     'edit_notice_confirm',
 )
@@ -523,19 +529,14 @@ def test_a_kept_room_name_does_not_queue_anything_extra():
 
 def _title_change_with_notice(notice_text):
     """跑一次真实的房名写入（抽屉里公告那一行也在屏幕上），返回 `(driver, profile)`。"""
-    present = TITLE_DRAWER + (
-        'edit_notice_entry',
-        'close_notice',
-        'customize_notice_button',
-        'edit_notice_input',
-        'edit_notice_confirm',
-    )
+    present = TITLE_DRAWER + NOTICE_LAYER
     driver = InMemoryRoomProfileDrawerDriver(
         present=present,
         world_after_click={
             # 提交之后抽屉还在，公告那一行照旧可点。
             "title_edit_confirm": BACK_TO_DRAWER + NOTICE_LAYER,
-            "edit_notice_confirm": ('edit_notice_entry',),
+            # 真机上点网页里的「自定义」就是一步换一页。
+            "soul_webview": NOTICE_EDITOR_LAYER,
         },
     )
     handler = _Handler(room_title_text="听歌｜晚安", notice_text=notice_text)
