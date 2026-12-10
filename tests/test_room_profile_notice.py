@@ -28,6 +28,7 @@ from ushareiplay.adapters.outbound.appium.soul.message_dispatch import MessageDi
 from tests.room_profile_support import RoomProfileManager
 from tests.fakes.in_memory_room_profile_drawer import InMemoryRoomProfileDrawerDriver
 from ushareiplay.modules.room.use_cases import RoomStateService
+from ushareiplay.modules.room import room_profile as room_profile_module
 from ushareiplay.modules.room.room_profile import (
     NOTICE_CLOSE_SHEET_X_RATIO,
     NOTICE_CLOSE_SHEET_Y_RATIO,
@@ -121,6 +122,11 @@ class _Handler:
         self.controller = SimpleNamespace(message_dispatch=_DISPATCH)
 
 
+#: 核对窗口：测试里不等 App 同步（0 = 读一次就下结论）。要验「App 只是慢、
+#: 等一会儿就同步上了」的那条用例会自己给一个窗口。
+NOTICE_VERIFY_TIMEOUT = 0
+
+
 def _profile(
     driver=None,
     handler=None,
@@ -128,9 +134,11 @@ def _profile(
     notice_text="",
     room_state=None,
 ):
+    soul_config = {"notice_verify_timeout_seconds": NOTICE_VERIFY_TIMEOUT}
+    soul_config.update(config or {})
     profile = RoomProfileManager(
         handler=handler
-        or _Handler(notice_text, config, driver=driver),
+        or _Handler(notice_text, soul_config, driver=driver),
         drawer_driver=driver,
         room_state=room_state if room_state is not None else RoomStateService(),
     )
@@ -532,10 +540,115 @@ def test_a_write_that_did_not_take_effect_is_not_reported_as_success(screen_mess
 
     result = profile.update_notice()
 
-    assert result == {"error": "Failed to verify notice text"}
+    assert result == {
+        "error": "App did not publish the notice: the drawer still shows "
+        "'上一版公告' instead of '今晚八点开播'"
+    }
     assert profile.drafts.pending("notice") == "今晚八点开播", "没写进去的草稿要留着"
     assert screen_messages == [], "没写进去不能往公屏报成功"
     profile.logger.warning.assert_called()
+
+
+def test_a_notice_the_app_reset_is_reported_as_a_rejection(screen_messages):
+    """房间公告被系统重置成 Soul 自己的默认公告 → 报错要说清是「App 拒了」。
+
+    读回来的那条是系统默认公告，说明这次写入没被 App 接受、房间还是系统给
+    的那条。这跟「App 只是还没同步上」必须分得开：后者等一等就变成新文案，
+    前者等多久都不会变。
+    """
+    driver = _driver(
+        notice_text="蹲一个人 蹲了那么久，终于等到你！如果你符合群主的要求，请主动上麦吧",
+        publishes=False,
+    )
+    profile = _profile(driver)
+    profile.set_notice("今晚八点开播")
+
+    result = profile.update_notice()
+
+    assert result == {
+        "error": "App rejected the notice: the room notice is back to the system "
+        "default '蹲一个人 蹲了那么久，终于等到你！如果你符合群主的要求，请主动上麦吧'"
+    }
+    assert profile.drafts.pending("notice") == "今晚八点开播", "没写进去的草稿要留着"
+    assert screen_messages == [], "没写进去不能往公屏报成功"
+
+
+def test_a_notice_the_app_is_slow_to_publish_is_still_a_success(monkeypatch):
+    """App 接受得慢 → 核对窗口里等到了 → 算成功。
+
+    真机 2026-12-10 17:45：写入其实被 App 接受了，1.5 秒的核对窗口没等到 App
+    把新公告推到抽屉里，于是把一次真成功的写入判成了失败。窗口够长就没事。
+    """
+    monkeypatch.setattr(room_profile_module, "NOTICE_VERIFY_INTERVAL_SECONDS", 0)
+    driver = _driver(notice_text="上一版公告", publish_delay_opens=1)
+    profile = _profile(driver, config={"notice_verify_timeout_seconds": 5})
+    profile.set_notice("今晚八点开播")
+
+    result = profile.update_notice()
+
+    assert result == {"success": "Notice restored to: 今晚八点开播"}
+    assert profile.drafts.pending("notice") is None, "写成功了草稿要清掉"
+    # 核对至少读了两次：第一次还是旧文案，第二次才同步上。
+    assert driver.opened_entries == [
+        "chat_room_title",
+        "chat_room_title",
+        "chat_room_title",
+    ]
+
+
+def test_a_notice_that_mentions_a_system_default_is_not_called_a_rejection():
+    """写进去的文案本身含系统默认词 → 不能判成「被系统重置了」。
+
+    判「重置」看的是抽屉里那条**不是**我们写进去的文案；我们写的文案里恰好
+    有「蹲一个人」不算。
+    """
+    driver = _driver(notice_text="蹲一个人 蹲了那么久", publishes=False)
+    profile = _profile(driver)
+    profile.set_notice("今天蹲一个人来听歌")
+
+    result = profile.update_notice()
+
+    assert "App rejected" not in result["error"]
+    assert result == {
+        "error": "App did not publish the notice: the drawer still shows "
+        "'蹲一个人 蹲了那么久' instead of '今天蹲一个人来听歌'"
+    }
+
+
+class _DrawerGoneAfterTheWrite(InMemoryRoomProfileDrawerDriver):
+    """写完之后抽屉就再也打不开了 —— 核对读不回来。"""
+
+    def open_drawer(self, entry_key, *, error_message):
+        if len(self.opened_entries) >= 1:
+            return {"error": error_message}
+        return super().open_drawer(entry_key, error_message=error_message)
+
+
+def test_a_notice_that_cannot_be_read_back_is_not_judged_a_failure():
+    """抽屉根本打不开 → 核不了 → 核不了不判失败。
+
+    写入已经发生（发布按钮点过了），读不回来只是读不回来 —— 宁可放过，也不
+    要把一次可能真成功的写入判成失败。
+    """
+    driver = _DrawerGoneAfterTheWrite(
+        present=NOTICE_DRAWER_LAYER,
+        notice_text="上一版公告",
+        publishes=False,
+        world_after_click={
+            "edit_notice_entry": NOTICE_SHEET_LAYER,
+            "soul_webview": (
+                NOTICE_EDITOR_LAYER,
+                NOTICE_SHEET_CLOSED_LAYER,
+            ),
+        },
+    )
+    profile = _profile(driver)
+    profile.set_notice("今晚八点开播")
+
+    result = profile.update_notice()
+
+    assert result == {"success": "Notice restored to: 今晚八点开播"}
+    assert profile.drafts.pending("notice") is None
 
 
 def test_the_notice_is_verified_against_a_drawer_opened_after_the_write():

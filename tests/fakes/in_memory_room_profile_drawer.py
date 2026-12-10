@@ -59,6 +59,9 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
             2026-12-10 16:17：点完它，关掉底板重开抽屉，读到的就是新文案）。
         publishes: False = 点「确认提交」之后 App 并没有真的发布（App 侧 15 分钟
             修改锁 / 提交被拒）。这时抽屉里读到的永远是旧文案。
+        publish_delay_opens: 发布之后要再开几次抽屉，新公告才出现在抽屉里。
+            0 = 立刻可见；1 = 第一次开抽屉还是旧文案，第二次才是新的 —— 用来
+            脚本化「App 接受得慢，核对要多等一会儿」。
 
     Attributes:
         opened_entries: 每次尝试过的入口 key，按顺序。`[]` 就是「一个打开动作
@@ -89,6 +92,7 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         notice_text="",
         publish_key="edit_notice_confirm",
         publishes=True,
+        publish_delay_opens=0,
     ):
         self.drawer_open = bool(drawer_open)
         self.fail_for = set(fail_for)
@@ -104,6 +108,10 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         self.drawer_notice = notice_text
         self.publish_key = publish_key
         self.publishes = publishes
+        #: App 接受写入之后，要再开几次抽屉，新公告才出现在抽屉里。0 = 立刻
+        #: 可见（真机 2026-12-10 17:45：写入被接受了，新公告隔了一段时间才推
+        #: 到抽屉里 —— 核对窗口太短会把这种「App 只是慢」判成失败）。
+        self.publish_delay_opens = publish_delay_opens
         #: `{"<key>": (<第几次点击>, ...)}` —— 这几次点击会「stale 掉」：点不动
         #: （返回 False）、屏幕也不变。真机 2026-12-10 17:05：点「关闭公告」时
         #: 网页容器正在收掉，元素 stale、点击没落地 —— 这一步必须再点一次。
@@ -135,6 +143,9 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         self.coordinate_click_points = []
         self.typed = []
         self.waits = []
+        #: 已发布但还没推到抽屉里的那段公告。
+        self._pending_notice = None
+        self._publish_delay_left = 0
 
     def is_open(self) -> bool:
         self.is_open_calls += 1
@@ -158,8 +169,23 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
             # 真机上抽屉是滑出来的：屏幕换成抽屉里的那些元素。
             self.present = set(self.world_after_open[entry_key])
         # 抽屉里的公告那一行是**打开这一刻**渲染的：重开抽屉才读得到新的文案。
-        self.drawer_notice = self.notice_text
+        self.drawer_notice = self._current_notice()
         return {"success": True}
+
+    def _current_notice(self) -> str:
+        """此刻抽屉里该显示哪一条公告。
+
+        App 接受写入之后不是立刻就把新公告推到抽屉里 —— 还要等
+        `publish_delay_opens` 次开抽屉。没到的时候，抽屉里显示的还是原来那条。
+        """
+        if self._pending_notice is None:
+            return self.notice_text
+        if self._publish_delay_left > 0:
+            self._publish_delay_left -= 1
+            return self.notice_text
+        self.notice_text = self._pending_notice
+        self._pending_notice = None
+        return self.notice_text
 
     def close_drawer(self) -> bool:
         self.close_attempts += 1
@@ -256,15 +282,17 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         return True
 
     def _publish_if_confirm(self, key: str) -> None:
-        """点「确认提交」＝发布：App 里的生效公告换成刚写进去的那段。
+        """点「确认提交」＝发布：App 那边开始把刚写进去的那段当生效公告。
 
         发布只改 App 那边；**开着的那一屏不会跟着刷新** —— 抽屉里公告那一行
-        是打开时渲染的（真机 2026-12-10 17:26）。
+        是打开时渲染的（真机 2026-12-10 17:26）。新公告推到抽屉里还要再开
+        `publish_delay_opens` 次抽屉。
         """
         if not self.publishes or key != self.publish_key:
             return
         if self.typed:
-            self.notice_text = self.typed[-1][1]
+            self._pending_notice = self.typed[-1][1]
+            self._publish_delay_left = self.publish_delay_opens
 
     def read_notice_text(self) -> str:
         """抽屉里当前显示的公告文案（打开那一刻渲染的那一版）。"""

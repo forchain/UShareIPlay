@@ -158,9 +158,10 @@ class RowSkin:
         after_confirm_step: 确认（`confirm_key`）之后还要做的一步（公告：点底板
             左下角的「关闭公告」把底板收掉 —— 那也是网页里的按钮，只能按比例
             点）。`None` = 确认就是最后一步。
-        verify_text: 提交之后读一次 UI，核对写进去的文案是不是就是它。返回 False
-            = 没写进去，不能报成功（公告：抽屉里那一行读回来还是旧文案）。
-        verify_error: 核对没过时的报错文案。
+        verify_text: 提交之后读一次 UI，核对写进去的文案是不是就是它。返回 None
+            = 核对通过；返回一段话 = 没通过的理由（不能报成功 —— 公告：抽屉里
+            那一行读回来还是旧文案）。理由直接当成这次写入的报错文案，所以
+            「App 还没同步上」和「App 拒了」得在话里分得开。
         write_log: 这一次写入开始时打的日志（公告：准备设置notice）。
         before_type_log: 写进输入框之前打的日志（房名：写进去的完整房名）。
         after_type_log: 写进输入框之后打的日志（公告：输入了notice内容）。
@@ -206,8 +207,7 @@ class RowSkin:
     close_layer: Optional[Callable[[Any], None]] = None
     close_after_confirm: Optional[str] = None
     after_confirm_step: Optional[RowStep] = None
-    verify_text: Optional[Callable[[Any, str], bool]] = None
-    verify_error: str = ''
+    verify_text: Optional[Callable[[Any, str], Optional[str]]] = None
     write_log: str = ''
     before_type_log: str = ''
     after_type_log: str = ''
@@ -430,11 +430,10 @@ class RowEditor:
         # 还开着（外层会话没结束）就核不了，拿旧文案判失败是误判，宁可不核。
         if outcome.outcome is WriteOutcome.SUCCESS and skin.verify_text is not None:
             if not self._manager.is_open():
-                if not skin.verify_text(self._manager, text):
+                reason = skin.verify_text(self._manager, text)
+                if reason is not None:
                     self._close_layer(skin)
-                    return WriteResult(
-                        WriteOutcome.RENDER_FAILED, reason=skin.verify_error
-                    )
+                    return WriteResult(WriteOutcome.RENDER_FAILED, reason=reason)
 
         return outcome
 
