@@ -1,4 +1,5 @@
 import traceback
+from collections import deque
 
 from ushareiplay.core.command_silence import is_command_silent
 from ushareiplay.modules.shared.ports import RoomMessenger
@@ -7,10 +8,17 @@ from ushareiplay.modules.shared.ports import RoomMessenger
 class MessageDispatch(RoomMessenger):
     """Route outbound chat messages through one observable application seam."""
 
+    #: How many of the bot's own room messages stay remembered as its own.
+    #: A command's echo comes back within seconds, so a short memory is enough —
+    #: and it keeps a user who happens to type the very same line from being
+    #: swallowed as an echo.
+    OWN_MESSAGE_MEMORY = 50
+
     def __init__(self, handler=None, user_manager=None):
         self._handler = handler
         self._user_manager = user_manager
         self._runtime = None
+        self._own_messages: deque[str] = deque(maxlen=self.OWN_MESSAGE_MEMORY)
 
     def configure_runtime(self, runtime):
         self._runtime = runtime
@@ -66,11 +74,26 @@ class MessageDispatch(RoomMessenger):
                 {"message_len": len(message), "sent": False},
             )
             raise
+        sent = not isinstance(result, dict) or "error" not in result
+        if sent:
+            # 记住自己发出去的原文：App 会把这条气泡记在被 @ 的用户名下，
+            # 扫回来时只有正文能认出它是我们自己说的。
+            self._own_messages.append(message.strip())
         self._emit(
             "message.dispatch.screen",
-            {"message_len": len(message), "sent": not isinstance(result, dict) or "error" not in result},
+            {"message_len": len(message), "sent": sent},
         )
         return result
+
+    def is_own_message(self, text: str) -> bool:
+        """True when *text* is a room message this bot sent itself.
+
+        The Soul app files the bot's own bubble under the mentioned user's name,
+        so the scanner hands the bot's own words back as if that user had said
+        them. Matching against what this process sent is what tells the two
+        apart.
+        """
+        return (text or "").strip() in self._own_messages
 
     async def send_private_message(self, nickname: str, message: str) -> bool:
         """Send a private reply and record its outcome without logging its contents."""
