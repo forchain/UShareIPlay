@@ -969,6 +969,37 @@ async def test_read_occupant_without_a_handler_returns_none():
     assert await SeatPanelDriver(None).read_occupant(object(), "left", 9) is None
 
 
+async def test_avatar_card_warns_when_the_card_is_on_screen_but_the_name_did_not_render():
+    """名片已经在屏上、昵称还没渲染出来：可恢复的慢渲染，只留一条 WARNING。"""
+    handler = make_panel_handler(popup_name=None)
+    handler.element_finder.popup_open = True
+    driver = SeatPanelDriver(handler)
+    desk = build_desk_wrapper(handler, left="", right="10", left_occupied=True)
+
+    async with driver.avatar_card(desk, "left", 9) as card:
+        assert card.opened is True
+        assert card.name is None
+
+    warnings = [call.args[0] for call in handler.logger.warning.call_args_list]
+    errors = [call.args[0] for call in handler.logger.error.call_args_list]
+    assert any("nickname had not rendered" in message for message in warnings)
+    assert not any("did not open a seat card" in message for message in errors)
+
+
+async def test_avatar_card_errors_when_tapping_the_avatar_opened_nothing():
+    """点头像之后什么都没弹出来：这才是真正的 ERROR。"""
+    handler = make_panel_handler(popup_name=None)
+    driver = SeatPanelDriver(handler)
+    desk = build_desk_wrapper(handler, left="", right="10", left_occupied=True)
+
+    async with driver.avatar_card(desk, "left", 9) as card:
+        assert card.opened is False
+        assert card.name is None
+
+    errors = [call.args[0] for call in handler.logger.error.call_args_list]
+    assert any("did not open a seat card" in message for message in errors)
+
+
 # ---------------------------------------------------------------------------
 # 铁律：press_back 的次数只能由「按下那一刻屏幕上有没有卡片」决定
 # ---------------------------------------------------------------------------

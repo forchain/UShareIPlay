@@ -283,6 +283,7 @@ def _close_notice_layer(manager) -> None:
         until_key=SOUL_WEBVIEW_KEY,
         until='gone',
         attempts=NOTICE_SHEET_RETRY_ATTEMPTS,
+        logger=manager.logger,
     )
 
 

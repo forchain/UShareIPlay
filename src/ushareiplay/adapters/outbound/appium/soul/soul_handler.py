@@ -138,6 +138,11 @@ class SoulHandler(AppHandler):
 
         self.key_actions.switch_to_app()
 
+        # 暂停期间 UI 等待会主动返回 None（`!stop` 的语义）。那不是「找不到
+        # 输入框」，别把它打成 ERROR。
+        if self.element_finder.is_interrupted():
+            return {'error': 'runtime paused, message not sent'}
+
         # 预防性检查：若聊天窗口已打开，先将其关闭以保证 input_box_entry 能被正常定位
         if self.is_chat_window_open():
             self.logger.warning("Chat window was already open at start of send_message, closing it first")

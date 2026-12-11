@@ -261,7 +261,7 @@ class InMemoryRoomProfileDrawerDriver(RoomProfileDrawerDriverPort):
         self._publish_if_confirm(key)
         return True
 
-    def wait_for_any(self, keys, *, timeout: int = 10):
+    def wait_for_any(self, keys, *, timeout: int = 10, quiet: bool = False):
         self.waits.append(tuple(keys))
         for key in keys:
             if key in self.present:

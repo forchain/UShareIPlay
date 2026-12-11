@@ -290,7 +290,7 @@ class FakeElementFinder:
             return SimpleNamespace(text=self.popup_name or "")
         return None
 
-    def wait_for_any_element(self, element_keys, timeout=10):
+    def wait_for_any_element(self, element_keys, timeout=10, quiet=False):
         self.wait_calls += 1
         if self.on_wait:
             self.on_wait()
