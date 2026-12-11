@@ -11,6 +11,7 @@ controller 用真实的 ui_session 异步上下文管理器，元素 key 取自�
 from unittest.mock import MagicMock
 
 import pytest
+from selenium.common.exceptions import StaleElementReferenceException
 
 from tests.seat_fixtures import (
     ClickableNode,
@@ -331,6 +332,116 @@ async def test_expand_and_find_desks_gives_up_when_the_panel_never_yields_six_de
 
     assert await driver.expand_and_find_desks() is None
     assert finder.scans > 1
+
+
+class _VanishingButtonFinder(PanelButtonFinder):
+    """展开之后面板按钮就没了：房间被在线用户抽屉盖住时座位控件整个不在页面上。"""
+
+    def __init__(self, elements, button_text=EXPAND_LABEL, visible_reads=2, **kwargs):
+        super().__init__(elements, button_text=button_text, **kwargs)
+        self.visible_reads = visible_reads
+
+    def try_find_element(self, element_key, log=False, clickable=False):
+        if element_key == EXPAND_SEATS_KEY:
+            self.expand_lookups += 1
+            if self.expand_lookups > self.visible_reads:
+                return None
+            return self.button
+        return super().try_find_element(element_key, log=log, clickable=clickable)
+
+
+async def test_expand_and_find_desks_reports_the_real_cause_when_the_panel_button_disappears():
+    """座位控件整个不在页面上时要如实报失败，不能把「控件够不着」误报成「找不到桌位」。
+
+    真机 12-11 09:04：座位命令在房间被在线用户抽屉盖住时执行，面板按钮读不到，
+    驱动拿缓存的「已展开」当真，扫满 4 轮一张桌位都没扫到，最后报的却是
+    「Failed to find seat desks」—— 用户看到的是「Failed to apply for seat, because ...」。
+    """
+    handler = make_panel_handler(button_text=EXPAND_LABEL, desks=[])
+    finder = _VanishingButtonFinder(handler.element_finder.elements, visible_reads=2)
+    handler.element_finder = finder
+    driver = SeatPanelDriver(handler)
+
+    assert await driver.expand_and_find_desks() is None
+
+    errors = [call.args[0] for call in handler.logger.error.call_args_list]
+    assert any("座位面板按钮不在页面上" in msg for msg in errors)
+    assert not any("Failed to find seat desks" in msg for msg in errors)
+
+
+async def test_the_scan_failure_reason_reaches_the_caller():
+    """扫描失败的原因要能传给调用方：房间里的用户得看到真实原因，不是「找不到桌位」。
+
+    12-11 10:47 黑盒验收反证：内部 [E] 改成了真话，对外那句
+    「Failed to apply for seat, because Failed to find seat desks」却与改前逐字相同。
+    """
+    handler = make_panel_handler(button_text=EXPAND_LABEL, desks=[])
+    finder = _VanishingButtonFinder(handler.element_finder.elements, visible_reads=2)
+    handler.element_finder = finder
+    driver = SeatPanelDriver(handler)
+
+    assert await driver.expand_and_find_desks() is None
+    assert driver.last_failure_reason == (
+        "座位面板按钮不在页面上，房间可能被抽屉或弹窗盖住，无法重扫桌位"
+    )
+
+
+async def test_the_scan_failure_reason_is_cleared_by_a_successful_scan():
+    """上一次失败的原因不能赖在后面：扫成功了就该清掉。"""
+    handler = make_panel_handler(button_text=EXPAND_LABEL, desks=make_desks())
+    finder = _VanishingButtonFinder(handler.element_finder.elements, visible_reads=2)
+    handler.element_finder = finder
+    driver = SeatPanelDriver(handler)
+
+    assert await driver.expand_and_find_desks() is None
+    assert driver.last_failure_reason is not None
+
+    finder.visible_reads = 99
+    finder.desks = make_desks()
+    assert await driver.expand_and_find_desks() is not None
+    assert driver.last_failure_reason is None
+
+
+class _StaleDesk:
+    """读几何时被界面重绘顶掉的桌位节点（真机座位面板是 RecyclerView，会重绑）。"""
+
+    def __init__(self):
+        self._location = {"x": MOCK_DESK_X, "y": LIVE_DESK_ORIGIN[1]}
+        self.size = {"width": MOCK_DESK_WIDTH, "height": MOCK_DESK_HEIGHT}
+        self.location_reads = 0
+
+    @property
+    def location(self):
+        self.location_reads += 1
+        if self.location_reads == 1:
+            raise StaleElementReferenceException("cached element does not exist in DOM anymore")
+        return self._location
+
+    def find_element(self, _by, value):
+        raise KeyError(value)
+
+
+def test_snapshot_desks_refinds_the_desks_when_a_node_goes_stale():
+    """桌位节点在读几何时被界面重绘顶掉：要就地重找再读，别让整轮重扫崩掉。
+
+    真机 12-11 07:23 与 07:45：座位面板刚展开，桌位节点就被重绘换掉，读几何时
+    抛 StaleElementReferenceException，整轮展开重扫因此报错中止，座位账本停在旧值。
+    """
+    handler = make_panel_handler(button_text=EXPAND_LABEL, desks=make_desks())
+    stale = _StaleDesk()
+    calls = {"n": 0}
+
+    def find_elements(element_key):
+        calls["n"] += 1
+        return make_desks()
+
+    handler.element_finder.find_elements = find_elements
+    driver = SeatPanelDriver(handler)
+
+    snapshots = driver.snapshot_desks([stale])
+
+    assert len(snapshots) == 6
+    assert calls["n"] == 1  # 就地重找过一次
 
 
 # ---------------------------------------------------------------------------

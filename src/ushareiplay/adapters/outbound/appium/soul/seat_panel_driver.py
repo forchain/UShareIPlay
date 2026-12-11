@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from typing import Any, Dict, List, Optional, Tuple
 
 from lxml import etree
+from selenium.common.exceptions import StaleElementReferenceException
 
 from ushareiplay.adapters.outbound.appium.locator import Locator
 from ushareiplay.adapters.outbound.appium.soul.seat_panel_reader import SeatPanelReader
@@ -37,6 +38,8 @@ PANEL_SETTLE_SECONDS = 0.5
 EXPECTED_DESK_COUNT = 6
 # 重扫桌位的尝试次数：4 次 = 1 次展开 + 1 次重新展开 + 2 次渲染跟上的余量。
 DESK_SCAN_MAX_ATTEMPTS = 4
+# 桌位节点在读几何时被界面重绘顶掉的，就地重找后重读的次数。
+DESK_SNAPSHOT_MAX_ATTEMPTS = 2
 # 点头像后等弹窗渲染出来的上限。
 SEAT_CARD_TIMEOUT = 1.5
 # 点头像后的渲染延迟。
@@ -61,7 +64,13 @@ class SeatPanelDriver(SeatPanelPort):
         self._panel_reader = panel_reader
         self._lease = lease
         self._desk_registry: Dict[str, Any] = {}
+        self._last_failure_reason: Optional[str] = None
         self.handler = handler
+
+    @property
+    def last_failure_reason(self) -> Optional[str]:
+        """最近一次座位扫描失败的真实原因（给调用方对外报错用）。"""
+        return self._last_failure_reason
 
     @property
     def handler(self):
@@ -125,10 +134,29 @@ class SeatPanelDriver(SeatPanelPort):
         return desk_or_id
 
     def snapshot_desks(self, raw_desks: list) -> List[DeskSnapshot]:
+        """把桌位节点读成快照。
+
+        座位面板的桌位是 RecyclerView 的子节点：界面一重绘（头像换绑、房间刷新），
+        刚拿到的节点就没了，读几何时会抛 StaleElementReferenceException。这种时候
+        就地重找一次再读，别让整轮重扫崩掉。
+        """
         if not raw_desks:
             return []
         if len(self._desk_registry) > 256:
             self._desk_registry.clear()
+        for attempt in range(DESK_SNAPSHOT_MAX_ATTEMPTS):
+            try:
+                return self._snapshot_desks(raw_desks)
+            except StaleElementReferenceException:
+                if attempt + 1 >= DESK_SNAPSHOT_MAX_ATTEMPTS:
+                    raise
+                self.logger.debug("座位桌位节点已被界面重绘顶掉，就地重找后重读")
+                raw_desks = self._find_raw_desks()
+                if not raw_desks:
+                    raise
+        return []
+
+    def _snapshot_desks(self, raw_desks: list) -> List[DeskSnapshot]:
         snapshots: List[DeskSnapshot] = []
         for desk in raw_desks:
             if isinstance(desk, DeskSnapshot):
@@ -161,15 +189,17 @@ class SeatPanelDriver(SeatPanelPort):
             )
         return snapshots
 
-    def find_on_screen_desks(self) -> List[DeskSnapshot]:
+    def _find_raw_desks(self) -> list:
         finder = getattr(self.handler, "element_finder", None)
         if finder is None or not hasattr(finder, "find_elements"):
             return []
         try:
-            raw = list(finder.find_elements(SEAT_DESK_KEY) or [])
+            return list(finder.find_elements(SEAT_DESK_KEY) or [])
         except Exception:
             return []
-        return self.snapshot_desks(raw)
+
+    def find_on_screen_desks(self) -> List[DeskSnapshot]:
+        return self.snapshot_desks(self._find_raw_desks())
 
     def read_page_source_desks(self, page_source: Optional[str] = None) -> List[DeskSnapshot]:
         if page_source is None:
@@ -290,36 +320,56 @@ class SeatPanelDriver(SeatPanelPort):
         return True
 
     async def expand_and_find_desks(self) -> Optional[list]:
+        self._last_failure_reason = None
         if not await self.expand():
+            self._last_failure_reason = self._last_failure_reason or "座位面板展开失败：面板按钮不可用"
             return None
 
         finder = getattr(self.handler, "element_finder", None)
         if finder is None:
+            self._last_failure_reason = "element_finder 缺席，无法重扫桌位"
             self.logger.error("element_finder 缺席，无法重扫桌位")
             return None
 
         desks = []
+        widget_unreachable = False
         for _ in range(DESK_SCAN_MAX_ATTEMPTS):
             await asyncio.sleep(PANEL_SETTLE_SECONDS)
             try:
                 desks = finder.find_elements(SEAT_DESK_KEY)
             except Exception as e:
+                self._last_failure_reason = f"重扫座位桌位失败: {e}"
                 self.logger.error(f"重扫座位桌位失败: {e}")
                 return None
             if len(desks) == EXPECTED_DESK_COUNT:
                 return desks
-            if not self.is_expanded():
-                self.logger.info("座位面板被其它流程收起，重新展开后重扫桌位")
-                if not await self.expand():
-                    return None
+            # 面板开合必须「即用即查」：按钮读不到就不能拿缓存状态当真。
+            button = self._expand_button()
+            if button is None:
+                # 座位控件整个不在页面上（房间被抽屉/资料卡盖住，或页面已切走）：
+                # 面板开合无从判定，只能等界面自己恢复，不能拿缓存状态当真。
+                widget_unreachable = True
+                continue
+            if EXPAND_LABEL not in (getattr(button, "text", "") or ""):
+                continue
+            self.logger.info("座位面板被其它流程收起，重新展开后重扫桌位")
+            if not await self.expand():
+                self._last_failure_reason = self._last_failure_reason or "座位面板重新展开失败"
+                return None
 
-        if not desks:
-            self.logger.error("Failed to find seat desks after expanding the panel")
+        if widget_unreachable:
+            self._last_failure_reason = "座位面板按钮不在页面上，房间可能被抽屉或弹窗盖住，无法重扫桌位"
+            self.logger.error(self._last_failure_reason)
             return None
-        self.logger.error(
+        if not desks:
+            self._last_failure_reason = "Failed to find seat desks after expanding the panel"
+            self.logger.error(self._last_failure_reason)
+            return None
+        self._last_failure_reason = (
             f"seat panel expansion incomplete: found {len(desks)} desks, "
             f"expected {EXPECTED_DESK_COUNT}"
         )
+        self.logger.error(self._last_failure_reason)
         return None
 
     async def expand_and_find_desk_snapshots(self) -> Optional[List[DeskSnapshot]]:
