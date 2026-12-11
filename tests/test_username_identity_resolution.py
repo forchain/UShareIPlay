@@ -147,7 +147,7 @@ class DummySeatHandler:
     def wait_for_element_clickable(self, key, *args, **kwargs):
         return self.confirm if key == "confirm_seat" else None
 
-    def wait_for_any_element(self, keys, timeout=10):
+    def wait_for_any_element(self, keys, timeout=10, quiet=False):
         if not self.popup_name:
             return None, None
         return keys[0], DummyElement(self.popup_name)

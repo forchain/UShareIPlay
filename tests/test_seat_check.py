@@ -201,7 +201,7 @@ class _CardHandler(DummyHandler):
         assert key == "seat_off"
         return _CardElement(self.dom, "seat_off")
 
-    def wait_for_any_element(self, keys, timeout=10):
+    def wait_for_any_element(self, keys, timeout=10, quiet=False):
         return "souler_name", _CardElement(self.dom, "souler_name", text=self.OCCUPANT)
 
 

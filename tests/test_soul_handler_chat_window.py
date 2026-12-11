@@ -9,14 +9,17 @@ from ushareiplay.adapters.outbound.appium.soul.soul_handler import SoulHandler
 
 
 class _Logger:
+    def __init__(self):
+        self.errors = []
+
     def info(self, *_args, **_kwargs):
         pass
 
     def warning(self, *_args, **_kwargs):
         pass
 
-    def error(self, *_args, **_kwargs):
-        pass
+    def error(self, message, *_args, **_kwargs):
+        self.errors.append(message)
 
     def debug(self, *_args, **_kwargs):
         pass
@@ -62,11 +65,16 @@ class _FakeElementFinder:
         self.disappear_on_click = disappear_on_click
         self.disappear_on_back = disappear_on_back
         self.disappear_calls = []
+        self.paused = False
+        self.missing_input_box_entry = False
 
         self._input_box_entry = _FakeElement(events, "input_box_entry")
         self._input_box = _FakeElement(events, "input_box")
         self._button_send = _FakeElement(events, "button_send")
         self.missing_send_button = False
+
+    def is_interrupted(self):
+        return self.paused
 
     def get_element_text(self, element):
         return getattr(element, "text", "")
@@ -80,6 +88,8 @@ class _FakeElementFinder:
 
     def wait_for_element_clickable(self, key, timeout=None):
         if key == "input_box_entry":
+            if self.missing_input_box_entry:
+                return None
             return self._input_box_entry
         if key == "input_box":
             self.chat_open = True
@@ -268,4 +278,31 @@ def test_send_message_placeholder_treated_as_unentered():
     assert "Failed to input message" in result["error"]
     assert "click:button_send" not in events
     assert handler.is_chat_window_open() is False
+
+
+def test_send_message_is_silent_while_the_runtime_is_paused():
+    """`!stop` 暂停期 UI 等待返回 None 是主动跳过，不是「找不到输入框」。"""
+    events = []
+    handler, finder = _make_handler(events, chat_open=False)
+    finder.paused = True
+
+    result = handler.send_message("hello")
+
+    assert isinstance(result, dict) and "error" in result
+    assert handler.logger.errors == [], "暂停跳过不是失败，不许打 ERROR"
+    assert "click:input_box_entry" not in events
+    assert "click:button_send" not in events
+    assert not any(event.startswith("send_keys:") for event in events), "暂停期不许发消息"
+
+
+def test_send_message_still_reports_a_genuinely_missing_input_entry():
+    """不暂停时输入框真的找不到：这条 ERROR 要保留下来。"""
+    events = []
+    handler, finder = _make_handler(events, chat_open=False)
+    finder.missing_input_box_entry = True
+
+    result = handler.send_message("hello")
+
+    assert isinstance(result, dict) and "error" in result
+    assert any("cannot find input box entry" in message for message in handler.logger.errors)
 

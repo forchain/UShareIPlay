@@ -103,9 +103,11 @@ class SoulDrawerDriver(RoomProfileDrawerDriverPort):
             handler.gesture_handler.click_element_at(element, x_ratio=x_ratio, y_ratio=y_ratio)
         )
 
-    def wait_for_any(self, keys, *, timeout: int = 10) -> Optional[str]:
+    def wait_for_any(
+        self, keys, *, timeout: int = 10, quiet: bool = False
+    ) -> Optional[str]:
         key, _element = self._require_handler().element_finder.wait_for_any_element(
-            list(keys), timeout
+            list(keys), timeout, quiet=quiet
         )
         return key
 

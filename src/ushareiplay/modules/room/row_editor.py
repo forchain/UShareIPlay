@@ -251,6 +251,7 @@ def click_until(
     until_key: str,
     until: str,
     attempts: int,
+    logger,
 ) -> bool:
     """点某个位置，点到约定的元素出现（或消失）为止。
 
@@ -274,6 +275,7 @@ def click_until(
         until_key: 约定要出现 / 消失的那个元素。
         until: `appear` = 等它出现；`gone` = 等它消失。
         attempts: 最多点几次。
+        logger: 只在尝试耗尽、约定仍未达成时打一条 ERROR。
 
     Returns:
         约定达成返回 True；点够了还没达成返回 False。
@@ -287,13 +289,21 @@ def click_until(
         if reached():
             return True
         if driver.click_element_at(key, x_ratio=x_ratio, y_ratio=y_ratio):
-            driver.wait_for_any((until_key,), timeout=CLICK_RETRY_INTERVAL)
+            # 这只是「点一下、等落地」的节拍：超时是常态（`gone` 的达标信号
+            # 本身就是它，`appear` 的慢渲染也会重试），别记 ERROR。
+            driver.wait_for_any((until_key,), timeout=CLICK_RETRY_INTERVAL, quiet=True)
         else:
             # 点不动：多半是元素 stale —— 那一层正在收。给它一点沉降时间再点，
             # 不然连点都落在重绘完成之前（真机 2026-12-10 17:05：两次点击之间
             # 隔了 2 秒）。
             time.sleep(CLICK_STALE_SETTLE)
-    return reached()
+    if reached():
+        return True
+    logger.error(
+        f"click_until: '{until_key}' 在 {attempts} 次尝试内仍未"
+        f"{'出现' if until == 'appear' else '消失'}"
+    )
+    return False
 
 
 class RowEditor:
@@ -491,6 +501,7 @@ class RowEditor:
                 until_key=step.until_key,
                 until=step.until,
                 attempts=step.attempts,
+                logger=self._manager.logger,
             ):
                 return WriteResult(
                     WriteOutcome.RENDER_FAILED, reason=step.error

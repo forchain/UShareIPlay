@@ -32,6 +32,7 @@ from ushareiplay.modules.room.row_editor import (
     RowSkin,
     RowStep,
     WriteOutcome,
+    click_until,
 )
 from ushareiplay.modules.room.room_profile import (
     NOTICE_CLOSE_SHEET_X_RATIO,
@@ -729,3 +730,73 @@ def test_the_guest_room_guard_for_drawer_edits_is_defined_in_exactly_one_place()
             if isinstance(sub, ast.Attribute) and sub.attr == 'in_guest_room':
                 offenders.append(node.name)
     assert offenders == [], f'这些函数各自抄了一份守卫：{offenders}'
+
+
+# --------------------------------------------------------------------------
+# click_until：重试探测不刷 ERROR，只有尝试耗尽才报一次
+# --------------------------------------------------------------------------
+
+
+class _ClickUntilDriver:
+    """click_until 的最小驱动：点一下把屏幕切到 `after_click` 那一帧。"""
+
+    def __init__(self, present, after_click=None):
+        self.present = set(present)
+        self.after_click = set(after_click or ())
+        self.waits = []
+
+    def try_find_any(self, keys):
+        for key in keys:
+            if key in self.present:
+                return key
+        return None
+
+    def wait_for_any(self, keys, *, timeout=10, quiet=False):
+        self.waits.append((tuple(keys), quiet))
+        return self.try_find_any(keys)
+
+    def click_element_at(self, key, *, x_ratio, y_ratio):
+        self.present = set(self.after_click)
+        return True
+
+
+def test_click_until_probes_quietly_and_reports_only_when_attempts_run_out():
+    """`until='appear'` 每次探测超时都是预期，只有点够了还没到才是 ERROR。"""
+    driver = _ClickUntilDriver(present=('soul_webview',))
+    logger = MagicMock()
+
+    reached = click_until(
+        driver,
+        key='soul_webview',
+        x_ratio=0.1,
+        y_ratio=0.9,
+        until_key='edit_notice_confirm',
+        until='appear',
+        attempts=3,
+        logger=logger,
+    )
+
+    assert reached is False
+    assert [quiet for _keys, quiet in driver.waits] == [True, True, True]
+    logger.error.assert_called_once()
+
+
+def test_click_until_counts_a_gone_probe_timeout_as_success():
+    """`until='gone'` 的超时本身就是达标信号：不得报 ERROR。"""
+    driver = _ClickUntilDriver(present=('soul_webview',), after_click=())
+    logger = MagicMock()
+
+    reached = click_until(
+        driver,
+        key='soul_webview',
+        x_ratio=0.1,
+        y_ratio=0.9,
+        until_key='soul_webview',
+        until='gone',
+        attempts=3,
+        logger=logger,
+    )
+
+    assert reached is True
+    assert driver.waits == [(('soul_webview',), True)]
+    logger.error.assert_not_called()

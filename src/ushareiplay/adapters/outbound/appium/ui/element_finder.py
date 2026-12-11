@@ -354,7 +354,7 @@ class ElementFinder:
 
     @with_driver_recovery(op="read")
     def wait_for_any_element(
-            self, element_keys: list, timeout: int = 10
+            self, element_keys: list, timeout: int = 10, quiet: bool = False
     ) -> Tuple[Optional[str], Optional[WebElement]]:
         """
         等待任意一个元素出现。
@@ -362,6 +362,8 @@ class ElementFinder:
         Args:
             element_keys: 元素key列表（配置中的elements键）
             timeout: 超时时间（秒）
+            quiet: 超时不出 ERROR 日志。用于「超时是预期」的探测：可重试的
+                慢渲染、或 `until='gone'` 里超时本身就是达标信号。
 
         Returns:
             (key, element): 若找到则返回对应的元素key和元素对象
@@ -401,9 +403,10 @@ class ElementFinder:
         try:
             return WebDriverWait(self.driver, timeout).until(_condition)
         except TimeoutException as e:
-            self.logger.error(
-                f"wait_for_any_element: {element_keys} 超时未找到任何元素: {str(e)}"
-            )
+            if not quiet:
+                self.logger.error(
+                    f"wait_for_any_element: {element_keys} 超时未找到任何元素: {str(e)}"
+                )
             return None, None
         except Exception as e:
             self.logger.error(

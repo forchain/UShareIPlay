@@ -40,8 +40,10 @@ EXPECTED_DESK_COUNT = 6
 DESK_SCAN_MAX_ATTEMPTS = 4
 # 桌位节点在读几何时被界面重绘顶掉的，就地重找后重读的次数。
 DESK_SNAPSHOT_MAX_ATTEMPTS = 2
-# 点头像后等弹窗渲染出来的上限。
-SEAT_CARD_TIMEOUT = 1.5
+# 点头像后等弹窗渲染出来的上限。真机名片有动画/网络延迟，1.5s 常不够（run19
+# 约 60% 的在座身份探测丢掉昵称）；4s 覆盖慢渲染。只有真正失败的探测才等满
+# —— 昵称一渲染出来就返回，因此每次成功探测只多付它的真实渲染时间。
+SEAT_CARD_TIMEOUT = 4.0
 # 点头像后的渲染延迟。
 SEAT_CARD_TAP_SETTLE_SECONDS = 0.3
 # 关掉弹窗后的回场延迟。
@@ -581,7 +583,9 @@ class SeatPanelDriver(SeatPanelPort):
             if finder is not None:
                 try:
                     name_key, name_elem = finder.wait_for_any_element(
-                        list(self.SEAT_CARD_EVIDENCE_KEYS), timeout=SEAT_CARD_TIMEOUT
+                        list(self.SEAT_CARD_EVIDENCE_KEYS),
+                        timeout=SEAT_CARD_TIMEOUT,
+                        quiet=True,
                     )
                 except Exception as e:
                     self.logger.error(f"Seat {seat_number}: reading seat card failed: {e}")
@@ -594,6 +598,20 @@ class SeatPanelDriver(SeatPanelPort):
 
             if not card.opened:
                 card.opened = self.card_still_present()
+
+            # 名片在屏上但昵称还没渲染出来是可恢复的慢渲染：只留 WARNING。
+            # ERROR 留给真正的「点头像后什么都没弹出来」。
+            if card.name is None:
+                if card.opened:
+                    self.logger.warning(
+                        f"Seat {seat_number}: seat card is on screen but the nickname "
+                        f"had not rendered within {SEAT_CARD_TIMEOUT}s"
+                    )
+                else:
+                    self.logger.error(
+                        f"Seat {seat_number}: tapping the avatar did not open a seat card "
+                        f"within {SEAT_CARD_TIMEOUT}s"
+                    )
 
             yield card
 

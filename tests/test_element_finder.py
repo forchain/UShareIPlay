@@ -162,6 +162,26 @@ def test_wait_for_any_element_timeout():
     owner.logger.error.assert_called_once()
 
 
+def test_wait_for_any_element_quiet_timeout_does_not_log_error():
+    """可重试/预期内的探测超时不该占 ERROR 频道。"""
+    owner = _Owner()
+    owner.config = ConfigSectionView(
+        "soul",
+        {
+            "elements": {
+                "party_back": "cn.soulapp.android:id/tv_look",
+            }
+        },
+    )
+    finder = ElementFinder(owner)
+    owner.driver.find_element.side_effect = RuntimeError("never found")
+
+    key, elem = finder.wait_for_any_element(["party_back"], timeout=0.1, quiet=True)
+    assert key is None
+    assert elem is None
+    owner.logger.error.assert_not_called()
+
+
 def test_wait_for_any_element_no_valid_keys():
     owner = _Owner()
     owner.config = ConfigSectionView("soul", {"elements": {}})

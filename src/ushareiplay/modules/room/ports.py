@@ -647,8 +647,13 @@ class RoomProfileDrawerDriverPort(ABC):
         """
 
     @abstractmethod
-    def wait_for_any(self, keys: Sequence[str], *, timeout: int = 10) -> Optional[str]:
-        """按 `keys` 的顺序等任意一个元素出现，返回命中的那个 key。"""
+    def wait_for_any(
+        self, keys: Sequence[str], *, timeout: int = 10, quiet: bool = False
+    ) -> Optional[str]:
+        """按 `keys` 的顺序等任意一个元素出现，返回命中的那个 key。
+
+        `quiet=True` 时超时不出 ERROR 日志：用于「超时是预期」的重试节拍。
+        """
 
     @abstractmethod
     def try_find_any(self, keys: Sequence[str]) -> Optional[str]:
