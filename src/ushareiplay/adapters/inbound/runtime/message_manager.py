@@ -482,7 +482,9 @@ class MessageManager:
         # in the sender's own bubble, so scroll/skip on the quote-free line.
         scroll_anchor = strip_quoted_segment(anchor) or anchor
 
-        self.handler.logger.critical(f"last_chat={anchor}")
+        # 锚点只是排查线索：补漏是周期性检测，每次都记一条会让 CRITICAL 频道
+        # 淹在非错误日志里（AGENTS.md 日志静默铁律）。线索保留，降到 DEBUG。
+        self.handler.logger.debug(f"last_chat={anchor}")
 
         # 锚点就在历史消息里，'down' 单向扫不到说明确实没有；下面的
         # send_message("") 会立刻跳回最新消息，反向兜底只会白拖时间。
