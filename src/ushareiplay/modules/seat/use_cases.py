@@ -682,6 +682,8 @@ class SeatObservationService:
         self.ledger.gate_state.last_rescan_ok = False
         self.ledger.gate_state.consistency_retry_due = False
 
+        observed: Dict[int, Tuple[DeskSnapshot, str, dict]] = {}
+        has_changes = False
         async with self._panel.session("seat_expansion"):
             try:
                 if target_focus_count is None:
@@ -727,8 +729,7 @@ class SeatObservationService:
                 if target_focus_count is not None:
                     self.ledger.gate_state.last_focus_count = target_focus_count
 
-                self.ledger.verify_focus_consistency(observed, target_focus_count)
-                return diff.has_changes
+                has_changes = diff.has_changes
 
             except Exception:
                 self.logger.error(
@@ -740,6 +741,15 @@ class SeatObservationService:
                     await self._panel.collapse()
                 except Exception as e:
                     self.logger.error(f"Failed to collapse seats after rescan: {e}")
+
+        # 对账要放在收起面板、UI 锁释放之后：重扫这几十秒里界面上的专注人数一直在刷新，
+        # 扫描前拿到的 target 是旧快照，拿它比必然对不上（真机 12-11：连续 6 次「重扫不自洽」
+        # 告警，都在收起面板后 1 秒内自愈）。这里重新读一次当下的人数再对账。
+        live_focus_count = self.read_focus_count_from_ui()
+        self.ledger.verify_focus_consistency(
+            observed, live_focus_count if live_focus_count is not None else target_focus_count
+        )
+        return has_changes
 
     async def sync_current_viewport(
         self, band: Optional[str] = None, page_source: Optional[str] = None

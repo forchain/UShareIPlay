@@ -162,8 +162,12 @@ class TestRescanReconcilesAgainstLiveCount:
         assert manager.ledger.gate_state.consistency_retry_due is False
 
     @pytest.mark.asyncio
-    async def test_explicit_target_wins_over_live_read(self):
-        """调用方给了人数就用它，不去多读一次界面。"""
+    async def test_explicit_target_is_not_the_consistency_basis(self):
+        """调用方给的 target 只是重扫开始前的人数快照，对账要用当下界面上的读数。
+
+        重扫要几十秒，期间界面上的专注人数一直在刷新；拿旧快照对账，活房间里
+        每次都会误报「重扫不自洽」（真机 12-11 连续 6 次）。
+        """
         handler = _with_live_focus(make_handler(), "7人专注中")
         manager = build_seat_observation(handler, seat_ui=FakeSeatUI(desks=[SimpleNamespace()])); handler.controller.seat_observation = manager
 
@@ -182,8 +186,50 @@ class TestRescanReconcilesAgainstLiveCount:
             ):
                 await manager.expand_rescan_and_collapse(4)
 
-        assert calls == [], "已有 target 时不该再读界面"
+        assert calls == [1], "对账要读一次当下的人数"
+        # 界面当下 7 人、在座 4 人 → 仍然判不自洽，但用的是界面读数而不是 target
+        warnings = [str(c) for c in handler.logger.warning.call_args_list]
+        assert any("4 seats occupied but focus count is 7" in w for w in warnings), warnings
         assert manager.ledger.gate_state.last_focus_count == 4
+
+    @pytest.mark.asyncio
+    async def test_rescan_judges_against_the_count_read_after_the_panel_is_collapsed(self):
+        """核心回归：对账基准是收起面板后当下读到的人数，不是扫描前那份快照。
+
+        界面当下 4 人、在座也是 4 人 → 自洽，既不告警也不挂补扫；扫描前那份 5
+        是旧值，拿它比就会误报「重扫不自洽」。
+        """
+        handler = _with_live_focus(make_handler(), "4人专注中")
+        manager = build_seat_observation(handler, seat_ui=FakeSeatUI(desks=[SimpleNamespace()])); handler.controller.seat_observation = manager
+
+        order = []
+        real_read = manager.read_focus_count_from_ui
+        real_collapse = manager._panel.collapse
+
+        async def _scan(*_args, **_kwargs):
+            order.append("scan")
+            return _full_scan()
+
+        async def _collapse():
+            order.append("collapse")
+            return await real_collapse()
+
+        def _tracked():
+            order.append("read")
+            return real_read()
+
+        manager.read_focus_count_from_ui = _tracked
+        manager._panel.collapse = _collapse
+
+        with patch.object(manager, "_on_focus_change", AsyncMock()):
+            with patch.object(manager, "_scan_all_rows_expanded", new=_scan):
+                # 调用方给的 5 是重扫开始前的旧人数
+                await manager.expand_rescan_and_collapse(5)
+
+        assert order == ["scan", "collapse", "read"]
+        warnings = [str(c) for c in handler.logger.warning.call_args_list]
+        assert not any("not self-consistent" in w for w in warnings), warnings
+        assert manager.ledger.gate_state.consistency_retry_due is False
 
     @pytest.mark.asyncio
     async def test_unreadable_count_stays_unknown_but_scan_still_lands(self):
