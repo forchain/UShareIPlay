@@ -863,6 +863,17 @@ class SeatService:
     async def expand_and_find_desks(self) -> Optional[List[DeskSnapshot]]:
         return await self._panel.expand_and_find_desk_snapshots()
 
+    def _scan_failure_reason(self) -> str:
+        """座位扫描失败的真实原因；驱动没给出原因时才退回通用说法。
+
+        座位控件够不着（房间被抽屉/资料卡盖住）与「面板开着但桌位没渲染」是两回事，
+        对外报错必须说的是真实原因，不能一律报「找不到桌位」。
+        """
+        reason = self._panel.last_failure_reason
+        if isinstance(reason, str) and reason:
+            return reason
+        return "Failed to find seat desks"
+
     def scroll_to_row(
         self, desk_index: int, seat_desks: Optional[List[DeskSnapshot]] = None, duration: int = 100
     ) -> bool:
@@ -1469,7 +1480,7 @@ class SeatService:
         try:
             seat_desks = await self.expand_and_find_desks()
             if not seat_desks:
-                return {"error": "Failed to find seat desks"}
+                return {"error": self._scan_failure_reason()}
 
             if self.current_desk_index >= len(seat_desks):
                 self.current_desk_index = 0
@@ -1543,7 +1554,7 @@ class SeatService:
 
             seat_desks = await self.expand_and_find_desks()
             if not seat_desks:
-                return {"error": "Failed to find seat desks"}
+                return {"error": self._scan_failure_reason()}
 
             last_scrolled_row = -1
             for desk_index, desk in enumerate(seat_desks):
@@ -1630,7 +1641,7 @@ class SeatService:
         try:
             seat_desks = await self.expand_and_find_desks()
             if not seat_desks:
-                return {"error": "Failed to find seat desks"}
+                return {"error": self._scan_failure_reason()}
 
             for desk_index, desk in enumerate(seat_desks):
                 self.scroll_to_row(desk_index, seat_desks)
@@ -1660,7 +1671,7 @@ class SeatService:
 
             seat_desks = await self.expand_and_find_desks()
             if not seat_desks:
-                return {"error": "Failed to find seat desks"}
+                return {"error": self._scan_failure_reason()}
 
             if desk_index >= len(seat_desks):
                 return {"error": f"Desk {desk_index + 1} does not exist"}

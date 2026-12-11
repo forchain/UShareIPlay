@@ -103,6 +103,14 @@ class SeatPanelPort(ABC):
     async def expand_and_find_desk_snapshots(self) -> Optional[List[DeskSnapshot]]:
         """展开面板并读取全部 6 张桌位快照；失败返回 None。"""
 
+    @property
+    def last_failure_reason(self) -> Optional[str]:
+        """最近一次座位扫描失败的真实原因；调用方拿它对外报错，别再一律说「找不到桌位」。
+
+        默认没有原因（None）：实现方拿不出原因时，调用方会退回通用说法。
+        """
+        return None
+
     @abstractmethod
     def scroll_to_row(
         self,

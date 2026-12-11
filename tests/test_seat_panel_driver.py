@@ -369,6 +369,39 @@ async def test_expand_and_find_desks_reports_the_real_cause_when_the_panel_butto
     assert not any("Failed to find seat desks" in msg for msg in errors)
 
 
+async def test_the_scan_failure_reason_reaches_the_caller():
+    """扫描失败的原因要能传给调用方：房间里的用户得看到真实原因，不是「找不到桌位」。
+
+    12-11 10:47 黑盒验收反证：内部 [E] 改成了真话，对外那句
+    「Failed to apply for seat, because Failed to find seat desks」却与改前逐字相同。
+    """
+    handler = make_panel_handler(button_text=EXPAND_LABEL, desks=[])
+    finder = _VanishingButtonFinder(handler.element_finder.elements, visible_reads=2)
+    handler.element_finder = finder
+    driver = SeatPanelDriver(handler)
+
+    assert await driver.expand_and_find_desks() is None
+    assert driver.last_failure_reason == (
+        "座位面板按钮不在页面上，房间可能被抽屉或弹窗盖住，无法重扫桌位"
+    )
+
+
+async def test_the_scan_failure_reason_is_cleared_by_a_successful_scan():
+    """上一次失败的原因不能赖在后面：扫成功了就该清掉。"""
+    handler = make_panel_handler(button_text=EXPAND_LABEL, desks=make_desks())
+    finder = _VanishingButtonFinder(handler.element_finder.elements, visible_reads=2)
+    handler.element_finder = finder
+    driver = SeatPanelDriver(handler)
+
+    assert await driver.expand_and_find_desks() is None
+    assert driver.last_failure_reason is not None
+
+    finder.visible_reads = 99
+    finder.desks = make_desks()
+    assert await driver.expand_and_find_desks() is not None
+    assert driver.last_failure_reason is None
+
+
 class _StaleDesk:
     """读几何时被界面重绘顶掉的桌位节点（真机座位面板是 RecyclerView，会重绑）。"""
 

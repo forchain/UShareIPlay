@@ -88,6 +88,15 @@ class FakeSeatPanel(SeatPanelPort):
         self.seat_off_button_error: Optional[str] = None
         self.clicked_empty_seats: List[tuple] = []
         self.seat_off_clicked: List[int] = []
+        self._last_failure_reason: Optional[str] = None
+
+    @property
+    def last_failure_reason(self) -> Optional[str]:
+        return self._last_failure_reason
+
+    @last_failure_reason.setter
+    def last_failure_reason(self, value: Optional[str]) -> None:
+        self._last_failure_reason = value
 
     @property
     def holds_session(self) -> bool:
@@ -121,6 +130,8 @@ class FakeSeatPanel(SeatPanelPort):
 
     async def expand_and_find_desk_snapshots(self) -> Optional[List[DeskSnapshot]]:
         self.expanded = True
+        if self.desks_to_return is None and self.last_failure_reason:
+            return None
         return self.desks_to_return
 
     def scroll_to_row(self, desk_index: int, seat_desks=None, duration: int = 100) -> bool:
@@ -259,6 +270,47 @@ async def test_reserve_and_remove_reservation_use_cases():
 
     removed = await svc.remove_user_reservation("Alice")
     assert removed == {"success": "Successfully removed reservation for seat 5"}
+
+
+@pytest.mark.asyncio
+async def test_the_scan_failure_reason_is_surfaced_to_the_caller():
+    """座位控件够不着时，对外报错要说真实原因，不能一律说「找不到桌位」。
+
+    12-11 10:47 黑盒验收反证：内部 [E] 改成了真话，对外那句
+    「Failed to apply for seat, because Failed to find seat desks」却与改前逐字相同。
+    """
+    panel = FakeSeatPanel()
+    panel.desks_to_return = None
+    panel.last_failure_reason = (
+        "座位面板按钮不在页面上，房间可能被抽屉或弹窗盖住，无法重扫桌位"
+    )
+    svc = SeatService(
+        panel=panel,
+        invite_driver=FakeSeatInvite(),
+        reservations=InMemorySeatReservationRepository(),
+        users=InMemoryUserRepository(),
+        room_state=RoomState(),
+    )
+
+    assert await svc.seat_off_owner() == {
+        "error": "座位面板按钮不在页面上，房间可能被抽屉或弹窗盖住，无法重扫桌位"
+    }
+
+
+@pytest.mark.asyncio
+async def test_the_generic_reason_is_kept_when_the_driver_gives_none():
+    """驱动拿不出原因时，才退回通用说法。"""
+    panel = FakeSeatPanel()
+    panel.desks_to_return = None
+    svc = SeatService(
+        panel=panel,
+        invite_driver=FakeSeatInvite(),
+        reservations=InMemorySeatReservationRepository(),
+        users=InMemoryUserRepository(),
+        room_state=RoomState(),
+    )
+
+    assert await svc.seat_off_owner() == {"error": "Failed to find seat desks"}
 
 
 @pytest.mark.asyncio

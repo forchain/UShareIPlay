@@ -64,7 +64,13 @@ class SeatPanelDriver(SeatPanelPort):
         self._panel_reader = panel_reader
         self._lease = lease
         self._desk_registry: Dict[str, Any] = {}
+        self._last_failure_reason: Optional[str] = None
         self.handler = handler
+
+    @property
+    def last_failure_reason(self) -> Optional[str]:
+        """最近一次座位扫描失败的真实原因（给调用方对外报错用）。"""
+        return self._last_failure_reason
 
     @property
     def handler(self):
@@ -314,11 +320,14 @@ class SeatPanelDriver(SeatPanelPort):
         return True
 
     async def expand_and_find_desks(self) -> Optional[list]:
+        self._last_failure_reason = None
         if not await self.expand():
+            self._last_failure_reason = self._last_failure_reason or "座位面板展开失败：面板按钮不可用"
             return None
 
         finder = getattr(self.handler, "element_finder", None)
         if finder is None:
+            self._last_failure_reason = "element_finder 缺席，无法重扫桌位"
             self.logger.error("element_finder 缺席，无法重扫桌位")
             return None
 
@@ -329,6 +338,7 @@ class SeatPanelDriver(SeatPanelPort):
             try:
                 desks = finder.find_elements(SEAT_DESK_KEY)
             except Exception as e:
+                self._last_failure_reason = f"重扫座位桌位失败: {e}"
                 self.logger.error(f"重扫座位桌位失败: {e}")
                 return None
             if len(desks) == EXPECTED_DESK_COUNT:
@@ -344,20 +354,22 @@ class SeatPanelDriver(SeatPanelPort):
                 continue
             self.logger.info("座位面板被其它流程收起，重新展开后重扫桌位")
             if not await self.expand():
+                self._last_failure_reason = self._last_failure_reason or "座位面板重新展开失败"
                 return None
 
         if widget_unreachable:
-            self.logger.error(
-                "座位面板按钮不在页面上，房间可能被抽屉或弹窗盖住，无法重扫桌位"
-            )
+            self._last_failure_reason = "座位面板按钮不在页面上，房间可能被抽屉或弹窗盖住，无法重扫桌位"
+            self.logger.error(self._last_failure_reason)
             return None
         if not desks:
-            self.logger.error("Failed to find seat desks after expanding the panel")
+            self._last_failure_reason = "Failed to find seat desks after expanding the panel"
+            self.logger.error(self._last_failure_reason)
             return None
-        self.logger.error(
+        self._last_failure_reason = (
             f"seat panel expansion incomplete: found {len(desks)} desks, "
             f"expected {EXPECTED_DESK_COUNT}"
         )
+        self.logger.error(self._last_failure_reason)
         return None
 
     async def expand_and_find_desk_snapshots(self) -> Optional[List[DeskSnapshot]]:
