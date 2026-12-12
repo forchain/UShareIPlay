@@ -143,6 +143,12 @@ from ushareiplay.modules.timer.use_cases import TimerUseCases
 from ushareiplay.modules.user.domain import MemorySettings
 from ushareiplay.modules.user.use_cases import UserMemoryService
 
+# Appium 的 adbExecTimeout 默认只有 20s。2026-12-12 23:06 对 Tailscale 设备的一条
+# `adb shell getprop` 恰好在 20s 超时，uiautomator2 驱动抛 uncaughtException 让
+# Appium 进程直接退出。把单条 adb 命令的上限放宽到 60s（客户端侧能力），慢链路
+# 不再被当成致命故障；进程级兜底仍是 #570 的启动退避重试。
+APPIUM_ADB_EXEC_TIMEOUT_MS = 60_000
+
 
 class AppContainer:
     """组合根：装配领域用例与适配器，并管理驱动与运行时循环生命周期。"""
@@ -377,6 +383,7 @@ class AppContainer:
         options.set_capability("deviceName", device.require("name"))
         options.set_capability("automationName", device.require("automation_name"))
         options.set_capability("noReset", device.require("no_reset"))
+        options.set_capability("adbExecTimeout", APPIUM_ADB_EXEC_TIMEOUT_MS)
 
         options.set_capability("appPackage", self.config.soul.require("package_name"))
         options.set_capability("appActivity", self.config.soul.require("chat_activity"))
