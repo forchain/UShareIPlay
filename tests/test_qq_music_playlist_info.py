@@ -1,16 +1,22 @@
 from types import SimpleNamespace
 
+from selenium.common import StaleElementReferenceException
+
 from ushareiplay.adapters.outbound.appium.qq_music.qq_music_handler import QQMusicHandler
 
 
 class _Logger:
     def __init__(self):
         self.errors = []
+        self.warnings = []
 
     def info(self, message):
         pass
 
     def warning(self, message):
+        self.warnings.append(message)
+
+    def debug(self, message):
         pass
 
     def error(self, message):
@@ -261,3 +267,68 @@ def test_query_music_waits_for_search_entry_with_20s_timeout():
     assert ("search_entry", 20) in wait_calls
     assert search_entry_elem.clicks == 1
     assert search_box_elem.clicks == 1
+
+
+class _StaleItem:
+    """读文本时行句柄已被 RecyclerView 重绘顶掉（真机整点歌单刷新现场）。"""
+
+    def find_elements(self, by, value):
+        raise StaleElementReferenceException("queue re-rendered")
+
+
+def _handler_for_playlist_read(refreshed_items):
+    handler = QQMusicHandler.__new__(QQMusicHandler)
+    handler.logger = _Logger()
+    handler.element_finder = SimpleNamespace(
+        find_elements=lambda key: refreshed_items,
+    )
+    return handler
+
+
+def test_read_playlist_items_refetches_rows_that_went_stale():
+    """队列重绘后按位重找新句柄补读，别把这一行丢掉再打一条 WARNING。"""
+    refreshed = [
+        _playlist_item("第一首", " - 歌手A"),
+        _playlist_item("第二首", " - 歌手B"),
+    ]
+    handler = _handler_for_playlist_read(refreshed)
+
+    result, titles = handler._read_playlist_items(
+        [_playlist_item("第一首", " - 歌手A"), _StaleItem()]
+    )
+
+    assert result == ["第一首 - 歌手A", "第二首 - 歌手B"]
+    assert titles == ["第一首", "第二首"]
+    assert handler.logger.warnings == []
+
+
+def test_read_playlist_items_refetches_the_list_only_once_per_pass():
+    """一行 stale 触发一次整表重找，后续 stale 行复用同一份新列表。"""
+    refreshed = [
+        _playlist_item("第一首", " - 歌手A"),
+        _playlist_item("第二首", " - 歌手B"),
+    ]
+    handler = QQMusicHandler.__new__(QQMusicHandler)
+    handler.logger = _Logger()
+    calls = []
+
+    def find_elements(key):
+        calls.append(key)
+        return refreshed
+
+    handler.element_finder = SimpleNamespace(find_elements=find_elements)
+
+    result, _titles = handler._read_playlist_items([_StaleItem(), _StaleItem()])
+
+    assert result == ["第一首 - 歌手A", "第二首 - 歌手B"]
+    assert calls == ["playlist_item_container"]
+
+
+def test_read_playlist_items_skips_a_row_still_stale_after_refetch_without_warning():
+    handler = _handler_for_playlist_read([_StaleItem(), _StaleItem()])
+
+    result, titles = handler._read_playlist_items([_StaleItem(), _StaleItem()])
+
+    assert result == []
+    assert titles == []
+    assert handler.logger.warnings == []
