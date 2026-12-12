@@ -62,7 +62,11 @@ def test_two_identical_rows_in_one_scan_are_both_dispatched(chat_window, monkeyp
 
 
 def test_live_observe_after_backfill_logs_once_and_never_warns(chat_window, monkeypatch):
-    """补漏派发过一行后实时再看到它：实时只写一条，且不再有补漏的 [W]。"""
+    """补漏派发过一行后实时再看到它：只写一条，且不再有补漏的 [W]。
+
+    补漏滚动（以及随后的 send_message("") 回底）会让这一行再次出现在实时
+    观察里；实时路径必须认账本里「补漏已派发」这条记录，不能把它当成新行。
+    """
     line = "souler[Bob]说：在"
     manager = _prime_backfill(chat_window, monkeypatch, ["anchor", line])
     manager.observe(["anchor"])
@@ -70,10 +74,21 @@ def test_live_observe_after_backfill_logs_once_and_never_warns(chat_window, monk
     _run(manager.process_missed_messages())  # 补漏派发 -> info 一条
 
     delta = manager.observe(["anchor", line])
-    _run(manager.dispatch_intake(delta.new_lines, room_owner="群主"))  # 实时 -> info 一条
+    _run(manager.dispatch_intake(delta.new_lines, room_owner="群主"))  # 跨路径回声 -> 跳过
+
+    assert _logged(chat_window.logger).count(line) == 1
+    chat_window.logger.warning.assert_not_called()
+
+
+def test_live_repeated_line_is_dispatched_twice(chat_window):
+    """实时派发过的同一文本再被实时派发：是真的又发了一次，不许被账本误杀。"""
+    line = "souler[Bob]说：在"
+    manager = chat_window.manager
+
+    _run(manager.dispatch_intake([line], room_owner="群主"))
+    _run(manager.dispatch_intake([line], room_owner="群主"))
 
     assert _logged(chat_window.logger).count(line) == 2
-    chat_window.logger.warning.assert_not_called()
 
 
 def test_two_backfill_rounds_queue_a_command_once(chat_window, monkeypatch):
@@ -127,7 +142,8 @@ def test_ledger_is_bounded_by_ttl(chat_window):
     """TTL 上限：超过存活期的账本项在下一次写入时被淘汰。"""
     manager = chat_window.manager
     manager._backfilled["souler[Old]说：旧"] = (
-        time.monotonic() - MessageManager.BACKFILL_LEDGER_TTL_SECONDS - 1
+        time.monotonic() - MessageManager.BACKFILL_LEDGER_TTL_SECONDS - 1,
+        False,
     )
 
     manager._record_dispatched("souler[New]说：新")

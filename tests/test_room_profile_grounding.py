@@ -52,7 +52,7 @@ class _Screen:
         self.texts = dict(texts or {})
         self.reads = []
 
-    def wait_for_element(self, key, timeout=10):
+    def wait_for_element(self, key, timeout=10, quiet=False):
         self.reads.append(key)
         return key if key in self.present else None
 
