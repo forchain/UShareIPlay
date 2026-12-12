@@ -109,6 +109,20 @@ class QQMusicHandler(AppHandler):
             info = song.text
         return info, song_title
 
+    def _scroll_playlist_to_current(self, playlist_current, items):
+        playing_loc = playlist_current.location
+        playing_size = playlist_current.size
+        if not items:
+            return None
+        playlist_first = items[0]
+        start_x = playing_loc['x'] + playing_size['width'] // 2
+        start_y = playing_loc['y'] + playing_size['height'] // 2
+        end_y = playlist_first.location['y']
+        if start_y - end_y <= playlist_first.size['height']:
+            return None
+        self.gesture_handler.swipe(start_x, start_y, start_x, end_y, 1000)
+        return start_y, end_y
+
     def open_favorites_entry(self, timeout: int = 10):
         """
         进入“我的 -> 收藏”页。
@@ -573,21 +587,30 @@ class QQMusicHandler(AppHandler):
         playlist_current = self.element_finder.try_find_element('playlist_current')
         if playlist_current:
             try:
-                playing_loc = playlist_current.location
-                playing_size = playlist_current.size
-                if len(items) > 0:
-                    playlist_first = items[0]
-                    start_x = playing_loc['x'] + playing_size['width'] // 2
-                    start_y = playing_loc['y'] + playing_size['height'] // 2
-                    end_y = playlist_first.location['y']
-                    if start_y - end_y > playlist_first.size['height']:
-                        self.gesture_handler.swipe(start_x, start_y, start_x, end_y, 1000)
-                        items = self.element_finder.find_elements('playlist_item_container')
-                        playlist_info, _ = self._read_playlist_items(items)
-                        self.logger.info(f"Scrolled playlist from y={start_y} to y={end_y}")
+                scroll_range = self._scroll_playlist_to_current(playlist_current, items)
+                if scroll_range:
+                    items = self.element_finder.find_elements('playlist_item_container')
+                    playlist_info, _ = self._read_playlist_items(items)
+                    self.logger.info(
+                        f"Scrolled playlist from y={scroll_range[0]} to y={scroll_range[1]}"
+                    )
 
             except StaleElementReferenceException:
-                self.logger.warning("Playing indicator invisible in playlist playing")
+                playlist_current = self.element_finder.try_find_element('playlist_current')
+                items = self.element_finder.find_elements('playlist_item_container')
+                try:
+                    scroll_range = (
+                        self._scroll_playlist_to_current(playlist_current, items)
+                        if playlist_current else None
+                    )
+                    if scroll_range:
+                        items = self.element_finder.find_elements('playlist_item_container')
+                        playlist_info, _ = self._read_playlist_items(items)
+                        self.logger.info(
+                            f"Scrolled playlist from y={scroll_range[0]} to y={scroll_range[1]}"
+                        )
+                except StaleElementReferenceException:
+                    pass
 
         if not playlist_info:
             self.logger.warning("No songs found in playlist")
