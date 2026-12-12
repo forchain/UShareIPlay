@@ -12,6 +12,12 @@ import time
 from dataclasses import dataclass, field
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
+#: 同一专注人数连续重扫失败多少次后熔断。失败重扫已经历 30s/60s 两级退避，
+#: 再继续只会把同一份刷屏日志刷满；专注人数一变就是新信息，届时自动重新开闸。
+MAX_FOCUS_RESCAN_FAILURES = 3
+#: 连续失败重扫的退避上限（秒）。退避按 30s 指数增长到这里为止。
+MAX_FAILED_RESCAN_BACKOFF_SECONDS = 900.0
+
 
 @dataclass(frozen=True)
 class SeatRescanCooldownPolicy:
@@ -38,6 +44,15 @@ class SeatRescanCooldownPolicy:
         if consistency_retry_due:
             cooldown = max(cooldown, self.consistency_rescan_cooldown)
         return cooldown
+
+    def failed_rescan_backoff(self, streak: int) -> float:
+        """连续失败重扫的退避：30s 起步，按次翻倍，封顶 900s。"""
+        if streak <= 0:
+            return 0.0
+        return min(
+            self.rescan_retry_cooldown * (2 ** (streak - 1)),
+            MAX_FAILED_RESCAN_BACKOFF_SECONDS,
+        )
 
     def is_cooldown_expired(
         self,
@@ -73,6 +88,8 @@ class SeatObservationGateState:
     - residual_seats_inspected_at: 残留位最近一次弹窗核验时刻 {位子: 时刻}
     - last_scan_fingerprint: 最近一次全量确定的重扫读数指纹
     - consistency_retry_due: 是否欠一次补扫
+    - failed_rescan_streak / failed_rescan_backoff_until: 连续失败重扫的计数与退避截止时刻
+    - focus_rescan_failures / focus_rescan_target: 同一专注人数连续失败计数（熔断用）
     """
 
     last_focus_count: Optional[int] = None
@@ -87,6 +104,10 @@ class SeatObservationGateState:
     residual_seats_inspected_at: Dict[int, float] = field(default_factory=dict)
     last_scan_fingerprint: Optional[frozenset] = None
     consistency_retry_due: bool = False
+    failed_rescan_streak: int = 0
+    failed_rescan_backoff_until: float = 0.0
+    focus_rescan_failures: int = 0
+    focus_rescan_target: Optional[int] = None
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
     def reset(self) -> None:
@@ -486,6 +507,8 @@ class SeatLedger:
 
     def begin_rescan(self, fingerprint: Optional[frozenset] = None) -> bool:
         """冷却通过则登记本次重扫并返回 True；否则根本不该扫。"""
+        if self.cooldown_policy.now() < self.gate_state.failed_rescan_backoff_until:
+            return False
         if not self.cooldown_policy.is_cooldown_expired(
             self.gate_state.last_rescan_time,
             last_rescan_ok=self.gate_state.last_rescan_ok,
@@ -496,6 +519,43 @@ class SeatLedger:
             self.gate_state.scanned_seat_change_fingerprint = fingerprint
         self.gate_state.last_rescan_time = self.cooldown_policy.now()
         return True
+
+    def note_rescan_success(self) -> None:
+        """重扫真的落地：清掉连续失败计数与退避。"""
+        self.gate_state.failed_rescan_streak = 0
+        self.gate_state.failed_rescan_backoff_until = 0.0
+
+    def note_rescan_failure(self) -> None:
+        """重扫没落地：按连续失败次数指数退避，避免同一份失败每轮重试。"""
+        self.gate_state.failed_rescan_streak += 1
+        backoff = self.cooldown_policy.failed_rescan_backoff(
+            self.gate_state.failed_rescan_streak
+        )
+        self.gate_state.failed_rescan_backoff_until = self.cooldown_policy.now() + backoff
+
+    def note_focus_rescan_failure(self, target_focus: Optional[int]) -> None:
+        """登记一次「专注人数对账」重扫失败；同一人数连续失败到上限就熔断。"""
+        if target_focus != self.gate_state.focus_rescan_target:
+            self.gate_state.focus_rescan_failures = 0
+            self.gate_state.focus_rescan_target = target_focus
+        self.gate_state.focus_rescan_failures += 1
+        if self.gate_state.focus_rescan_failures == MAX_FOCUS_RESCAN_FAILURES:
+            self.logger.info(
+                f"Focus divergence rescan failed {MAX_FOCUS_RESCAN_FAILURES} times for "
+                f"focus_count={target_focus}; not rescanning again until the focus count changes"
+            )
+
+    def note_focus_rescan_success(self) -> None:
+        self.gate_state.focus_rescan_failures = 0
+        self.gate_state.focus_rescan_target = None
+
+    def focus_rescan_exhausted(self, target_focus: Optional[int]) -> bool:
+        """同一专注人数的对账重扫是否已连续失败到熔断上限。"""
+        return (
+            target_focus is not None
+            and target_focus == self.gate_state.focus_rescan_target
+            and self.gate_state.focus_rescan_failures >= MAX_FOCUS_RESCAN_FAILURES
+        )
 
     def clear_scanned_fingerprint(self) -> None:
         self.gate_state.scanned_seat_change_fingerprint = None

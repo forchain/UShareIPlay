@@ -1078,3 +1078,55 @@ async def test_ui_session_is_a_noop_without_a_controller():
 async def test_ui_session_is_a_noop_without_a_handler():
     async with SeatPanelDriver(None).ui_session("seat_panel:inspect"):
         pass
+
+
+# ---------------------------------------------------------------------------
+# run25 P1：面板按钮不在页面时先关闭遮挡层再重试
+# ---------------------------------------------------------------------------
+
+
+class _ClosingOverlay(ClickableNode):
+    """点一下就消失的浮层关闭键（真机 ivClose / iv_close）。"""
+
+    def __init__(self, owner):
+        super().__init__("")
+        self.owner = owner
+
+    def click(self):
+        super().click()
+        self.owner.overlay_closed = True
+
+
+class _OverlayThenPanelFinder(PanelButtonFinder):
+    """遮挡层在时面板按钮读不到；点掉浮层后按钮与桌位一起回来。"""
+
+    def __init__(self, elements, desks=None):
+        super().__init__(elements, button_text=EXPAND_LABEL, desks=desks)
+        self.overlay_closed = False
+        self.overlay = _ClosingOverlay(self)
+
+    def try_find_element(self, element_key, log=False, clickable=False):
+        if element_key == "online_users_close" and not self.overlay_closed:
+            return self.overlay
+        if element_key == EXPAND_SEATS_KEY and not self.overlay_closed:
+            return None
+        return super().try_find_element(element_key, log=log, clickable=clickable)
+
+
+async def test_expand_and_find_desks_dismisses_a_blocking_overlay_before_retrying():
+    """面板按钮整个不在页面时，先点浮层自带的 X，再重新展开并重扫。
+
+    真机 12-13 00:11：座位面板按钮被抽屉/弹窗盖住，expand_and_find_desks
+    只会计时放弃，约 90s 一轮反复失败。这里要求它先把可见遮挡层收掉。
+    """
+    desks = make_desks()
+    handler = make_panel_handler(button_text=EXPAND_LABEL, desks=desks)
+    finder = _OverlayThenPanelFinder(handler.element_finder.elements, desks=desks)
+    handler.element_finder = finder
+    driver = SeatPanelDriver(handler)
+
+    assert await driver.expand_and_find_desks() == desks
+    assert finder.overlay.clicked is True
+    assert finder.button.clicked is True
+    # 一定是点浮层自己的 X，绝不盲按返回键
+    handler.key_actions.press_back.assert_not_called()

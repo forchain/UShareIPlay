@@ -32,6 +32,17 @@ SEAT_CARD_EVIDENCE_KEYS = ("souler_name", "user_name")
 EXPAND_SEATS_KEY = "expand_seats"
 SEAT_DESK_KEY = "seat_desk"
 
+# 盖住座位面板的常见浮层自带的关闭键（config.yaml 的真实 key）。面板按钮整个
+# 不在页面上时，先点这些 X 把遮挡层收掉再重试。绝不盲按返回：房间主界面上的一次
+# back 就是退出派对（见 #426 / RecoveryManager 的同一约束）。
+BLOCKING_OVERLAY_CLOSE_KEYS = (
+    "room_info_close",
+    "close_button_1",
+    "party_setting_close",
+    "seat_invite_close",
+    "online_users_close",
+)
+
 # 面板展开/收起都有动画，读桌位与点座位都得等它稳定下来。
 PANEL_SETTLE_SECONDS = 0.5
 # 展开后必须完整渲染出 6 张桌位（两列三排）才认为面板真的开了。
@@ -290,6 +301,39 @@ class SeatPanelDriver(SeatPanelPort):
             return False
         return True
 
+    def _dismiss_blocking_overlay(self) -> bool:
+        """面板按钮不在页面时，点掉可见浮层自带的 X 再重试。
+
+        只点确实渲染在屏上的关闭键，点不到就当没有遮挡；绝不盲按返回键 ——
+        房间主界面上的一次 back 就是退出派对。
+        """
+        if self.handler is None:
+            return False
+        finder = self.handler.element_finder
+        if finder is None:
+            return False
+        for key in BLOCKING_OVERLAY_CLOSE_KEYS:
+            try:
+                element = finder.try_find_element(key, log=False)
+            except Exception:
+                continue
+            if element is None:
+                continue
+            try:
+                if not element.is_displayed():
+                    continue
+            except AttributeError:
+                pass
+            except Exception:
+                continue
+            try:
+                element.click()
+            except Exception:
+                continue
+            self.logger.info(f"座位面板按钮不在页面，点击 {key} 关闭遮挡层后重试")
+            return True
+        return False
+
     async def expand(self) -> bool:
         if self.handler is None:
             self.logger.debug("expand: handler 为 None")
@@ -323,7 +367,12 @@ class SeatPanelDriver(SeatPanelPort):
 
     async def expand_and_find_desks(self) -> Optional[list]:
         self._last_failure_reason = None
-        if not await self.expand():
+        expanded = await self.expand()
+        if not expanded:
+            # 面板按钮整个不在页面：通常是抽屉/资料卡/弹窗盖住了座位控件。
+            # 先点掉遮挡层再试一次；收不掉就如实失败，由上层退避。
+            expanded = self._dismiss_blocking_overlay() and await self.expand()
+        if not expanded:
             self._last_failure_reason = self._last_failure_reason or "座位面板展开失败：面板按钮不可用"
             return None
 
@@ -349,8 +398,10 @@ class SeatPanelDriver(SeatPanelPort):
             button = self._expand_button()
             if button is None:
                 # 座位控件整个不在页面上（房间被抽屉/资料卡盖住，或页面已切走）：
-                # 面板开合无从判定，只能等界面自己恢复，不能拿缓存状态当真。
+                # 面板开合无从判定，不能拿缓存状态当真。先把可见的遮挡层点掉，
+                # 收得掉下一轮就能继续扫；收不掉则由上层退避，不在这里原地打转。
                 widget_unreachable = True
+                self._dismiss_blocking_overlay()
                 continue
             if EXPAND_LABEL not in (getattr(button, "text", "") or ""):
                 continue
