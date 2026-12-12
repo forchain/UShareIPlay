@@ -12,9 +12,10 @@
    来自回滚（命令入队而不是立即执行、入场横幅不当作刚返回）。
 """
 
-from collections import deque
+from collections import OrderedDict, deque
 from dataclasses import dataclass
 import logging
+import time
 import traceback
 
 from ushareiplay.adapters.inbound.runtime.chat_intake import (
@@ -62,6 +63,14 @@ class MessageManager:
     #: 上一次观察保留多少行用于去重（比屏幕可见行数窄，因此存在 missed 兜底）
     RECENT_MAXLEN = 3
 
+    #: 补漏已派发账本的容量上限。一个房间在补漏窗口内的历史行数远小于此，
+    #: 上限只用于兜住刷屏或长时间不换 anchor 时的内存。
+    BACKFILL_LEDGER_MAXLEN = 200
+
+    #: 补漏已派发账本的存活时间（秒）。同一文本隔很久再出现通常是「真的又发了
+    #: 一次」，过期后允许重新派发，限制文本键误杀的窗口。
+    BACKFILL_LEDGER_TTL_SECONDS = 600.0
+
     def __init__(
         self,
         handler=None,
@@ -90,6 +99,12 @@ class MessageManager:
         # 那些行已经派发过了，必须仍留在去重集里（旧实现用的是
         # `recent_chats ∪ latest_chats`，就是这个集合）。
         self._known: tuple[str, ...] = ()
+
+        # 补漏已派发账本：`strip_quoted_segment(content)` -> monotonic 时间戳。
+        # `_known` 只有 3 行宽，滚过去的历史行下一轮补漏会重扫并重复派发；
+        # 这里记下「已派发过」的行，补漏路径只认它。容量与 TTL 双重有界：
+        # 容量兜住内存，TTL 兜住「同一文本确实又发一次」的误杀窗口。
+        self._backfilled: OrderedDict[str, float] = OrderedDict()
 
     def configure_keywords(self, keyword_use_cases) -> None:
         """组合根注入关键字用例；未注入时 @ 群主链路不派发。"""
@@ -319,6 +334,9 @@ class MessageManager:
         results: list[ChatIntakeResult] = []
 
         for content in lines:
+            # 派发缝是唯一的记账点：实时与补漏的行都从这里过，补漏下一轮只查
+            # 这个账本，因此不会重扫、重派发已知的行。
+            self._record_dispatched(content)
             if self._is_own_message(content):
                 chat_logger.info(content)
                 self.handler.logger.info(f"Own message skipped, not dispatched: {content}")
@@ -442,6 +460,35 @@ class MessageManager:
         except Exception:
             self.handler.logger.error(f"Error handling gift receive: {traceback.format_exc()}")
 
+    # ------------------------------------------------------------------
+    # 补漏账本：跨轮次记住「这一行已经派发过」
+    # ------------------------------------------------------------------
+
+    def _record_dispatched(self, content: str) -> None:
+        """把一行记入补漏账本（键与补漏扫描一致：剥掉引用段）。
+
+        实时与补漏共用同一条派发缝，所以两边的行都会进来；补漏路径是唯一读它
+        的地方，因此「已派发」对两条来源都成立，不会出现补漏重扫实时已派发过的
+        行。同文本的合法重发是否被误杀，由 TTL 与容量共同限制窗口。
+        """
+        key = strip_quoted_segment(content)
+        if not key:
+            return
+        now = time.monotonic()
+        self._backfilled[key] = now
+        self._backfilled.move_to_end(key)
+        self._prune_backfilled(now)
+
+    def _prune_backfilled(self, now: float) -> None:
+        """按 TTL 与容量淘汰最旧的账本项（插入顺序即时间顺序）。"""
+        while self._backfilled:
+            oldest_key, recorded_at = next(iter(self._backfilled.items()))
+            expired = now - recorded_at > self.BACKFILL_LEDGER_TTL_SECONDS
+            over_capacity = len(self._backfilled) > self.BACKFILL_LEDGER_MAXLEN
+            if not expired and not over_capacity:
+                break
+            del self._backfilled[oldest_key]
+
     async def process_missed_messages(self, anchor: str | None = None) -> set[str]:
         """回溯补漏：从 anchor 往回滚动，处理实时扫描没看到的行。
 
@@ -502,20 +549,26 @@ class MessageManager:
         self.handler.send_message("")
 
         if not key:
+            # 锚点不见了：补漏的连续性断了（最典型的是重进房间）。账本必须清空，
+            # 否则旧房间的行会一直压着新房间的同文本消息；进程重启本身是全新实例。
+            self._backfilled.clear()
             return None
 
-        # Scanned lines carry no quote; compare on the quote-free form of what we
-        # already processed so a reply is not re-reported (and re-dispatched).
-        # 用 `_known`（观察前的窗口 ∪ 本次增量）而不是只比 `_recent`：回溯会滚过
-        # 上一次屏幕上的行，它们已派发过，不在这里就会被重复派发。
-        known_chats = {strip_quoted_segment(chat) for chat in self._known}
+        # 补漏的唯一去重来源是这个跨轮次的已派发账本。扫描结果与账本键两端都剥
+        # 引用段，因此带引用的实时行与屏幕上只渲染正文的同一行能对上。实时窗口
+        # `_known` 不参与补漏去重 —— 它只有 3 行宽，正是重扫的来源。
+        # 读之前先按 TTL 淘汰一次：静屏时没有派发写入，过期项也可能一直留着。
+        self._prune_backfilled(time.monotonic())
+        known_chats = set(self._backfilled)
         missed_lines: list[str] = []
         for chat in attribute_values:
-            if scroll_anchor == strip_quoted_segment(chat):
+            stripped = strip_quoted_segment(chat)
+            if scroll_anchor == stripped:
                 continue
-            if chat in known_chats or chat in missed_lines:
+            if stripped in known_chats:
                 continue
-            self.chat_logger.warning(chat)
+            # 同一次扫描里的同文本行可能是屏幕上的两条真实消息（真的有两行
+            # 「在」），不能按文本合并；跨轮次的重复由账本挡住。
             missed_lines.append(chat)
 
         commands = await self.dispatch(
