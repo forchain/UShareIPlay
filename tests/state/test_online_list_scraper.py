@@ -378,6 +378,24 @@ async def test_a_count_mismatch_retries_in_a_second_fresh_session():
 
 
 @pytest.mark.asyncio
+async def test_a_count_mismatch_is_reported_at_debug_not_warning():
+    """人数对不上是自愈探测（房间人数含在麦/隐藏成员），只留 DEBUG。
+
+    修复前它是 24h 出现 9 次的周期性 WARNING；它不是故障，重试一次即自愈，
+    按 AGENTS.md《Logging Policy》降到与事实相称的级别。
+    """
+    driver = InMemoryOnlineDrawerDriver(
+        members=["小明", "小红"], page_size=1, online_count=3
+    )
+    wired = _wire(driver, room_count=3)
+
+    assert await wired.scraper.refresh_online_users() is True
+
+    assert any("count mismatch" in msg for msg in wired.logger.messages("debug"))
+    assert not any("count mismatch" in msg for msg in wired.logger.messages("warning"))
+
+
+@pytest.mark.asyncio
 async def test_the_ui_lock_is_held_across_both_scrape_attempts():
     """UI 独占锁在最外层一次持有到底：两次抓取之间那 0.4s 间隔期间也不能被抢走。
 
@@ -445,7 +463,12 @@ async def test_refresh_online_users_proceeds_with_best_effort_when_count_mismatc
     assert call_count == 2
     # 更新已抓取到的在线用户
     assert wired.presence.get_online_users() == {"alice"}
-    assert wired.logger.has("still mismatched after retry")
+    assert any(
+        "still mismatched after retry" in msg for msg in wired.logger.messages("debug")
+    )
+    assert not any(
+        "still mismatched after retry" in msg for msg in wired.logger.messages("warning")
+    )
 
 
 @pytest.mark.asyncio

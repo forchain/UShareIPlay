@@ -150,9 +150,11 @@ class SoulOnlineListSource(OnlineListSource):
             if expected_count is None:
                 expected_count = detected_count
 
-            # 比对在线列表人数与房间显示的在线人数
+            # 比对在线列表人数与房间显示的在线人数。两者本来就可能对不上：
+            # 房间人数含在麦/隐藏成员，抽屉列表受翻页渲染与进出房时序影响。
+            # 这是自愈探测（下方会换新会话重试一次），不是故障，只留 DEBUG。
             if expected_count is not None and len(user_names) != expected_count:
-                self.logger.warning(
+                self.logger.debug(
                     f"Online users count mismatch: scraped {len(user_names)}, "
                     f"expected {expected_count}. Retrying once..."
                 )
@@ -169,7 +171,7 @@ class SoulOnlineListSource(OnlineListSource):
                         expected_count = detected_count_retry
 
                 if expected_count is not None and len(user_names) != expected_count:
-                    self.logger.warning(
+                    self.logger.debug(
                         f"Online users count still mismatched after retry: scraped {len(user_names)}, "
                         f"expected {expected_count}. Proceeding with best-effort list."
                     )
