@@ -37,6 +37,20 @@ class _Element:
         return self.text
 
 
+class _StaleGeometryElement:
+    def __init__(self, stale_always=False):
+        self._stale_always = stale_always
+        self._stale = True
+        self.size = {"width": 80, "height": 40}
+
+    @property
+    def location(self):
+        if self._stale or self._stale_always:
+            self._stale = False
+            raise StaleElementReferenceException("playlist was re-rendered")
+        return {"x": 10, "y": 300}
+
+
 class _Driver:
     def __init__(self):
         self.swipes = []
@@ -227,6 +241,58 @@ def test_get_playlist_info_reads_queue_that_is_already_open(monkeypatch):
 
     assert result == {"playlist": "第一首 - 歌手A"}
     assert handler.playlist_entry.clicks == 0
+
+
+def test_get_playlist_info_refetches_stale_playing_indicator_without_warning(monkeypatch):
+    handler = _make_handler(
+        monkeypatch,
+        visible_items=[_playlist_item("旧歌", " - 歌手A")],
+        current_song="不在首屏",
+        updated_items=[_playlist_item("当前歌", " - 歌手B")],
+    )
+    markers = iter([_StaleGeometryElement(), _Element(location={"x": 10, "y": 300})])
+
+    def try_find_element(key):
+        if key == "playlist_entry":
+            return handler.playlist_entry
+        if key == "playlist_current":
+            return next(markers)
+        raise AssertionError(f"unexpected key: {key}")
+
+    handler.element_finder.try_find_element = try_find_element
+
+    result = handler.get_playlist_info()
+
+    assert result == {"playlist": "当前歌 - 歌手B"}
+    assert handler.logger.warnings == []
+    assert handler.driver.swipes == [(60, 320, 60, 0, 1000)]
+
+
+def test_get_playlist_info_skips_still_stale_playing_indicator_without_warning(monkeypatch):
+    handler = _make_handler(
+        monkeypatch,
+        visible_items=[_playlist_item("第一首", " - 歌手A")],
+        current_song="第一首",
+    )
+    markers = iter([
+        _StaleGeometryElement(stale_always=True),
+        _StaleGeometryElement(stale_always=True),
+    ])
+
+    def try_find_element(key):
+        if key == "playlist_entry":
+            return handler.playlist_entry
+        if key == "playlist_current":
+            return next(markers)
+        raise AssertionError(f"unexpected key: {key}")
+
+    handler.element_finder.try_find_element = try_find_element
+
+    result = handler.get_playlist_info()
+
+    assert result == {"playlist": "第一首 - 歌手A"}
+    assert handler.logger.warnings == []
+    assert handler.driver.swipes == []
 
 
 def test_query_music_waits_for_search_entry_with_20s_timeout():
