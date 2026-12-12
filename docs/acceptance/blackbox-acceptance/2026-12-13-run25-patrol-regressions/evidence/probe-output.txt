@@ -1,0 +1,21 @@
+probe_worktree=/Volumes/Data/orca/workspaces/UShareIPlay/run25-accept
+PASS|AC-P1A|single seat probe failure is isolated|result=True, last_rescan_ok=True, probed=[1, 3], seat3='Bob', seat1(occupied,username)=(True,None), rescan_traceback_E=0
+PASS|AC-P1A2|panel-level failure still reports failure|result=False, last_rescan_ok=False, panel_failure_W=1
+PASS|AC-P1C0|pre-fix control reconstruction: 960 attempts/24h|reconstructed_old_algorithm_attempts=960 (90s tick x 960)
+PASS|AC-P1C1|same focus count rescan is capped at 3 per 24h|ticks=960, rescan_attempts=3, focus_rescan_failures=3, exhausted(5)=True, W=3, E=0
+PASS|AC-P1C2|focus count change reopens the circuit|attempts_before=3, after_focus_change=4, target=6
+PASS|AC-P1C3|new focus count also gets only 3 attempts|total_attempts=6, expected=6
+PASS|AC-P1C4|failed rescan backoff is exponential and capped|backoff_seconds=[30.0, 60.0, 120.0, 240.0, 480.0, 900.0, 900.0]
+PASS|AC-P1B1|blocking overlay is dismissed, never press back|desks=6, overlay_key=['room_info_close'], overlay_clicked=True, expand_clicked=True, press_back_calls=0
+PASS|AC-P1B2|overlay dismissal logs exactly one behavior-triggered INFO|INFO=1, W=0
+PASS|AC-P1B3|invisible close key is not clicked|result=None, overlay_clicked=False, press_back_calls=0
+PASS|AC-P2A|session capability carries appium:adbExecTimeout=60000|appium:adbExecTimeout=60000, executor=http://127.0.0.1:4723
+PASS|AC-P3A|count mismatch is DEBUG only|result=True, mismatch[W]=0, mismatch[D]=1, still_mismatch[W]=0, still_mismatch[D]=1
+PASS|AC-P3B|retry once and best-effort presence update unchanged|drawer_open_calls=2, presence_updates=[['小明', '小红']]
+PASS|AC-SMOKE1|seat numbers 1..12 parse; out-of-range rejected|accepted=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], rejected=[], focus('5人专注中')=5
+PASS|AC-SMOKE2|chat command parsing works for play/seat/enter/exit|play=play/('周杰伦', '晴天'), seat=seat/('3',), enter=enter, exit=exit, unknown=None
+PASS|AC-SMOKE3|playlist text and first song read correctly|first='周杰伦 - 晴天', error=None, empty_error='Playlist content is empty'
+PASS|AC-SMOKE4A|config.local.yaml overrides non-element values|device.name='local', room_owner='BaseOwner', element='id/base'
+PASS|AC-SMOKE4B|element override applies and emits WARNING|element='id/local', warnings=['检测到 config.local.yaml 中覆盖了元素定义: soul.elements。此覆盖仅用于紧急修复定位符，请尽快在下一个版本中并入 config.yaml！']
+---
+{"total": 18, "passed": 18, "failed": 0, "failed_ids": []}

@@ -1,0 +1,13 @@
+date=2026-12-13 01:14:53 CST
+head=8066dd675be45e52dc64a3023baf54a5446ee11a
+branch=run25-accept
+worktrees:
+/Volumes/Data/github.com/forchain/UShareIPlay          3d66167 [main]
+/Volumes/Data/orca/workspaces/UShareIPlay/run25-accept 8066dd6 [run25-accept]
+/Volumes/Data/orca/workspaces/UShareIPlay/run25-fix    8066dd6 [fix/run25-patrol-regressions]
+
+venv_python=Python 3.13.3
+pytest=pytest 9.0.2
+import=/Volumes/Data/orca/workspaces/UShareIPlay/run25-accept/src/ushareiplay/__init__.py
+config.yaml=readable
+config.local.yaml=absent

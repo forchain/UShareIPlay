@@ -108,3 +108,32 @@ def test_init_driver_discards_bridge_pointing_at_another_port(monkeypatch):
 
     assert stale.stop_called is True
     assert captured["url"] == "http://127.0.0.1:43999"
+
+
+def test_init_driver_widens_adb_exec_timeout(monkeypatch):
+    """Appium 单条 adb 命令上限从默认 20s 放宽到 60s。
+
+    12-12 23:06 对 Tailscale 设备的一次 getprop 在 20s 超时，uiautomator2 抛
+    uncaughtException 让 Appium 进程退出（停摆约 1 小时）。#570 已负责启动退避；
+    这里补的是客户端侧能力，让慢链路不再撞上 20s 硬上限。
+    """
+    controller = _controller("192.168.8.103", 4723)
+    captured = {}
+
+    def fake_remote(command_executor, options=None):
+        captured["caps"] = options.to_capabilities()
+        return FakeDriver()
+
+    monkeypatch.setattr(
+        "ushareiplay.bootstrap.container.webdriver.Remote", fake_remote
+    )
+    monkeypatch.delenv("APPIUM_HOST", raising=False)
+    monkeypatch.delenv("APPIUM_PORT", raising=False)
+
+    with patch(
+        "ushareiplay.bootstrap.container.ensure_appium_endpoint",
+        return_value=("127.0.0.1", 4723, None),
+    ):
+        controller._init_driver()
+
+    assert captured["caps"]["appium:adbExecTimeout"] == 60000

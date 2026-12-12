@@ -2950,3 +2950,91 @@ async def test_unexplained_reappearing_after_clearing_is_logged_again():
             await manager.observe_visible_desks([fragment])
             assert len(_unexplained_logs(handler.logger)) == 2
 
+
+
+# ---------------------------------------------------------------------------
+# run25 P1：单个座位探测失败必须局部降级，不能中断整轮重扫
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_full_rescan_isolates_a_failing_seat_probe():
+    """一个座位点头像抛错只让该位身份未知，后续座位与整轮重扫照常完成。
+
+    真机 12-13 00:11 起：9 号座位名片打不开（节点在重绘后 stale），异常穿透
+    _resolve_usernames 让整轮 expand_rescan_and_collapse 中止（Traceback），
+    重扫永远落不了地，下一轮又从同一个背离开始 —— 90s 一轮的死循环。
+    """
+    desks = [
+        _raw_desk_sides(("", True), ("2", False), 100),  # 1 号占座、身份未知
+        _raw_desk_sides(("", True), ("4", False), 200),  # 3 号占座、身份未知
+        _raw_desk_sides(("5", False), ("6", False), 300),
+        _raw_desk_sides(("7", False), ("8", False), 400),
+        _raw_desk_sides(("9", False), ("10", False), 500),
+        _raw_desk_sides(("11", False), ("12", False), 600),
+    ]
+    handler = make_handler(desks=desks)
+    manager = build_seat_observation(handler)
+    manager._panel = _SeatPanelWithCustomUI(
+        manager._panel.handler, FakeSeatUI(desks=desks), panel_reader=manager._panel.panel_reader
+    )
+
+    probed = []
+
+    def _probe(desk, side, seat_number):
+        probed.append(seat_number)
+        if seat_number == 1:
+            raise RuntimeError("stale element: cached node no longer attached")
+        return "Bob" if seat_number == 3 else None
+
+    manager.inspect_occupant = AsyncMock(side_effect=_probe)
+
+    with patch.object(manager, "_on_focus_change", AsyncMock()):
+        await manager.expand_rescan_and_collapse(2)
+
+    assert manager.ledger.gate_state.last_rescan_ok is True
+    # 1 号失败后仍继续探测 3 号：局部降级，不是整轮中止
+    assert probed[:2] == [1, 3]
+    assert manager.ledger.slots[3].username == "Bob"
+    errors = [str(c) for c in manager.logger.error.call_args_list]
+    assert not any("Error during expand_rescan_and_collapse" in e for e in errors)
+
+
+# ---------------------------------------------------------------------------
+# run25 P1：同一专注人数的对账重扫不得无限重试
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_focus_divergence_rescan_opens_the_circuit_after_repeated_failures():
+    """同一专注人数的重扫连续失败到上限就熔断；人数变化后重新开闸。
+
+    修复前：失败后 rollback 立刻撤掉对账登记，下一轮（90s 后）又用同一个
+    focus_count=5 / known_seated=0 重扫，永不停歇。修复后：允许有退避的
+    有限次重试，随后保持登记不再触发，直到专注人数变化这个「新信息」出现。
+    """
+    clock = FakeClock()
+    policy = SeatRescanCooldownPolicy(time_fn=clock)
+    manager = build_seat_observation(make_handler(), cooldown_policy=policy)
+    manager.expand_rescan_and_collapse = AsyncMock(return_value=False)
+
+    for _ in range(20):
+        await manager.on_focus_count(None, 5)
+        clock.advance(300.0)  # 每轮都远超任何退避窗口
+
+    assert manager.expand_rescan_and_collapse.await_count == 3
+
+    # 同一个专注人数再来多少轮都不再展开
+    assert manager.ledger.gate_state.focus_rescan_failures == 3
+    assert manager.ledger.focus_rescan_exhausted(5) is True
+
+    # 专注人数变化 = 新信息：重新开闸并重新允许有限次重试
+    manager.expand_rescan_and_collapse.reset_mock()
+    await manager.on_focus_count(5, 6)
+    assert manager.expand_rescan_and_collapse.await_count == 1
+    assert manager.ledger.gate_state.focus_rescan_target == 6
+
+    for _ in range(20):
+        await manager.on_focus_count(6, 6)
+        clock.advance(300.0)
+    assert manager.expand_rescan_and_collapse.await_count == 3

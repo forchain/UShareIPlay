@@ -460,7 +460,16 @@ class SeatObservationService:
 
         async def _inspect_pending():
             for seat_num, desk, side in pending:
-                username = await self.inspect_occupant(desk, side, seat_num)
+                try:
+                    username = await self.inspect_occupant(desk, side, seat_num)
+                except Exception as e:
+                    # 单个座位的名片探测失败（典型是界面重绘把桌位节点顶成 stale）
+                    # 只该让这一位身份未知，不能中断整轮重扫：重扫的半途而废才是
+                    # 生产上 90s 一轮死循环的起点。
+                    self.logger.debug(
+                        f"Seat {seat_num}: occupant probe failed, leaving identity unknown: {e}"
+                    )
+                    username = None
                 self.ledger.apply_probe_result(plan, seat_num, username)
 
         if self._panel.holds_session:
@@ -564,6 +573,11 @@ class SeatObservationService:
         if not should_scan:
             return False
 
+        if self.ledger.focus_rescan_exhausted(target_focus):
+            # 同一专注人数的对账已连续失败到上限：保持 reconciled 登记（不撤），
+            # 不再每轮重扫。专注人数一变（或其它路径给出新信息）就会重新开闸。
+            return False
+
         attempted = await self._request_full_scan(
             target_focus=target_focus,
             reason=(
@@ -571,9 +585,15 @@ class SeatObservationService:
                 "Triggering active expansion rescan."
             ),
         )
-        if not attempted or not self.ledger.gate_state.last_rescan_ok:
-            self.ledger.rollback_focus_reconciliation()
-        return attempted and self.ledger.gate_state.last_rescan_ok
+        if attempted and self.ledger.gate_state.last_rescan_ok:
+            self.ledger.note_focus_rescan_success()
+            return True
+        if attempted:
+            self.ledger.note_focus_rescan_failure(target_focus)
+        if self.ledger.focus_rescan_exhausted(target_focus):
+            return False
+        self.ledger.rollback_focus_reconciliation()
+        return False
 
     async def _resolve_unexplained_changes(
         self,
@@ -607,8 +627,12 @@ class SeatObservationService:
             return False
         self.logger.info(reason)
         await self.expand_rescan_and_collapse(target_focus)
-        if not self.ledger.gate_state.last_rescan_ok and fingerprint is not None:
-            self.ledger.clear_scanned_fingerprint()
+        if self.ledger.gate_state.last_rescan_ok:
+            self.ledger.note_rescan_success()
+        else:
+            self.ledger.note_rescan_failure()
+            if fingerprint is not None:
+                self.ledger.clear_scanned_fingerprint()
         return True
 
     async def _scan_all_rows_expanded(
