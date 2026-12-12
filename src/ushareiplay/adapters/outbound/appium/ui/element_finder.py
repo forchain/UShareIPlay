@@ -37,8 +37,15 @@ class ElementFinder:
         return bool(ri and ri.paused)
 
     @with_driver_recovery(op="read")
-    def wait_for_element(self, element_key: str, timeout: int = 10) -> WebElement:
-        """Enhanced wait_for_element using just element key"""
+    def wait_for_element(
+            self, element_key: str, timeout: int = 10, quiet: bool = False
+    ) -> WebElement:
+        """Enhanced wait_for_element using just element key.
+
+        Args:
+            quiet: 超时只记 DEBUG。用于「元素不在屏上是常态」的探测（例如读房名时
+                先看抽屉里的那一行）：这种超时是预期分支，不该占 WARNING 频道。
+        """
         if self.is_interrupted():
             self.logger.warning(
                 f"UI wait_for_element skipped for '{element_key}': runtime paused by !stop"
@@ -52,9 +59,11 @@ class ElementFinder:
             self.logger.debug(f"Found  element: {element_key}")
             return element
         except TimeoutException:
-            self.logger.warning(
-                f"Element {element_key}:{value} not found within {timeout} seconds "
-            )
+            message = f"Element {element_key}:{value} not found within {timeout} seconds "
+            if quiet:
+                self.logger.debug(message)
+            else:
+                self.logger.warning(message)
             return None
 
     def is_element_clickable(self, element):

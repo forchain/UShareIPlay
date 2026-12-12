@@ -941,7 +941,7 @@ class _TitleFlowFinder:
         self.title_element = MagicMock(name="title_element")
         self.notice_element = MagicMock(name="notice_element")
 
-    def wait_for_element(self, key, timeout=10):
+    def wait_for_element(self, key, timeout=10, quiet=False):
         return {
             "room_name_in_dialog": self.title_element,
             "chat_room_notice": self.notice_element,

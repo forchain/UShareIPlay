@@ -63,7 +63,7 @@ class _StatusFinder:
             return _Element(self.driver.status_text)
         return None
 
-    def wait_for_element(self, key, timeout=10):
+    def wait_for_element(self, key, timeout=10, quiet=False):
         return self.try_find_element(key)
 
     def wait_for_element_clickable(self, key, timeout=10):
@@ -622,7 +622,7 @@ class _ProdFinder:
     def try_find_element(self, key, log=False):
         return self.elements.get(key)
 
-    def wait_for_element(self, key, timeout=10):
+    def wait_for_element(self, key, timeout=10, quiet=False):
         return self.elements.get(key)
 
     def wait_for_element_clickable(self, key, timeout=10):

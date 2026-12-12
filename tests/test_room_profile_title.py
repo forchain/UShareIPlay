@@ -99,7 +99,7 @@ class _RoomTextFinder:
         self.notice_element = object()
         self.reads = []
 
-    def wait_for_element(self, key, timeout=10):
+    def wait_for_element(self, key, timeout=10, quiet=False):
         self.reads.append(key)
         return {
             "room_name_in_dialog": self.room_name_element,
@@ -755,3 +755,26 @@ def test_only_the_title_entry_uses_the_coordinate_tap():
     profile.update_title()
 
     assert [key for key, _ratio in driver.coordinate_clicks] == ["title_edit_entry"]
+
+
+def test_read_room_title_probes_the_optional_dialog_quietly():
+    """抽屉没开时 room_name_in_dialog 本就不在屏上：探测必须静默，回退主界面房名。"""
+    from ushareiplay.adapters.outbound.appium.soul.room_profile import SoulRoomProfileSurface
+
+    calls = []
+
+    class _Finder:
+        def wait_for_element(self, key, timeout=10, quiet=False):
+            calls.append((key, timeout, quiet))
+            return None
+
+        def try_find_element(self, key, log=False):
+            return "main-title"
+
+        def get_element_text(self, element):
+            return "听歌｜晚安"
+
+    surface = SoulRoomProfileSurface(SimpleNamespace(element_finder=_Finder()))
+
+    assert surface.read_room_title() == "听歌｜晚安"
+    assert calls == [("room_name_in_dialog", 2, True)]

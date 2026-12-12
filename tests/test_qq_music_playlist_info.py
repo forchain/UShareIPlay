@@ -295,6 +295,44 @@ def test_get_playlist_info_skips_still_stale_playing_indicator_without_warning(m
     assert handler.driver.swipes == []
 
 
+def test_first_playlist_read_learns_unknown_play_mode_without_warning(monkeypatch):
+    """进程启动后第一次读歌单：recorded=unknown 只是还没学到，不是漂移。"""
+    handler = _make_handler(
+        monkeypatch,
+        visible_items=[_playlist_item("第一首", " - 歌手A")],
+        current_song="第一首",
+    )
+    handler.play_mode_key = "unknown"
+    handler.element_finder.try_find_any_element = lambda keys: (
+        "play_mode_random_in_playlist",
+        _Element("random"),
+    )
+
+    handler.get_playlist_info()
+
+    assert handler.logger.warnings == []
+    assert handler.play_mode_key == "random"
+
+
+def test_known_play_mode_drift_still_warns(monkeypatch):
+    """已记录的模式和歌单 UI 不一致才是真漂移，仍然要报警。"""
+    handler = _make_handler(
+        monkeypatch,
+        visible_items=[_playlist_item("第一首", " - 歌手A")],
+        current_song="第一首",
+    )
+    handler.play_mode_key = "list"
+    handler.element_finder.try_find_any_element = lambda keys: (
+        "play_mode_random_in_playlist",
+        _Element("random"),
+    )
+
+    handler.get_playlist_info()
+
+    assert any("play_mode_key drift detected" in w for w in handler.logger.warnings)
+    assert handler.play_mode_key == "random"
+
+
 def test_query_music_waits_for_search_entry_with_20s_timeout():
     handler = QQMusicHandler.__new__(QQMusicHandler)
     handler.logger = _Logger()

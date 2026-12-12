@@ -229,8 +229,11 @@ class SoulRoomProfileSurface(RoomProfileSurfacePort):
             return None
         finder = handler.element_finder
         try:
-            # 优先检查弹窗内部的房名 ID，等待动画/过渡完成。
-            dialog_element = finder.wait_for_element('room_name_in_dialog', timeout=2)
+            # 优先检查弹窗内部的房名 ID，等待动画/过渡完成。抽屉没开时这个元素
+            # 本来就不在屏上 —— 超时是常态分支，静默等待，读到就优先用它。
+            dialog_element = finder.wait_for_element(
+                'room_name_in_dialog', timeout=2, quiet=True
+            )
             if dialog_element:
                 text = finder.get_element_text(dialog_element)
                 if isinstance(text, str) and text.strip():

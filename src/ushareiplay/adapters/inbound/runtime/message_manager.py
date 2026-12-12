@@ -100,11 +100,15 @@ class MessageManager:
         # `recent_chats ∪ latest_chats`，就是这个集合）。
         self._known: tuple[str, ...] = ()
 
-        # 补漏已派发账本：`strip_quoted_segment(content)` -> monotonic 时间戳。
+        # 跨轮次已派发账本：`strip_quoted_segment(content)` -> (monotonic 时间戳, 是否由补漏派发)。
         # `_known` 只有 3 行宽，滚过去的历史行下一轮补漏会重扫并重复派发；
         # 这里记下「已派发过」的行，补漏路径只认它。容量与 TTL 双重有界：
         # 容量兜住内存，TTL 兜住「同一文本确实又发一次」的误杀窗口。
-        self._backfilled: OrderedDict[str, float] = OrderedDict()
+        #
+        # 实时路径也读它，但只挡**补漏派发过**的行：补漏刚扫到的历史行会在随后
+        # 的实时 observe 里再次出现（补漏不更新实时窗口），实时据此跳过这次回声。
+        # 实时自己派发的行不挡实时重发 —— 用户把同一句话再说一遍仍然照常派发。
+        self._backfilled: OrderedDict[str, tuple[float, bool]] = OrderedDict()
 
     def configure_keywords(self, keyword_use_cases) -> None:
         """组合根注入关键字用例；未注入时 @ 群主链路不派发。"""
@@ -333,10 +337,18 @@ class MessageManager:
         chat_logger = self.chat_logger
         results: list[ChatIntakeResult] = []
 
+        # 实时派发前先按 TTL 淘汰一次：过期项不该再挡实时行。
+        if not from_backfill:
+            self._prune_backfilled(time.monotonic())
+
         for content in lines:
+            # 补漏刚派发过的历史行，随后的实时 observe 会把它当成新行再送进来
+            # （补漏不更新实时窗口）：这是跨路径回声，实时这里直接跳过。
+            if not from_backfill and self._is_backfill_echo(content):
+                continue
             # 派发缝是唯一的记账点：实时与补漏的行都从这里过，补漏下一轮只查
             # 这个账本，因此不会重扫、重派发已知的行。
-            self._record_dispatched(content)
+            self._record_dispatched(content, from_backfill=from_backfill)
             if self._is_own_message(content):
                 chat_logger.info(content)
                 self.handler.logger.info(f"Own message skipped, not dispatched: {content}")
@@ -461,28 +473,33 @@ class MessageManager:
             self.handler.logger.error(f"Error handling gift receive: {traceback.format_exc()}")
 
     # ------------------------------------------------------------------
-    # 补漏账本：跨轮次记住「这一行已经派发过」
+    # 已派发账本：跨轮次记住「这一行已经派发过」
     # ------------------------------------------------------------------
 
-    def _record_dispatched(self, content: str) -> None:
-        """把一行记入补漏账本（键与补漏扫描一致：剥掉引用段）。
+    def _record_dispatched(self, content: str, *, from_backfill: bool = False) -> None:
+        """把一行记入跨轮次已派发账本（键与补漏扫描一致：剥掉引用段）。
 
-        实时与补漏共用同一条派发缝，所以两边的行都会进来；补漏路径是唯一读它
-        的地方，因此「已派发」对两条来源都成立，不会出现补漏重扫实时已派发过的
-        行。同文本的合法重发是否被误杀，由 TTL 与容量共同限制窗口。
+        实时与补漏共用同一条派发缝，所以两边的行都会进来。账本记下来源：补漏
+        路径查全部项（不重扫已派发过的行），实时路径只挡补漏派发过的项（不重派发
+        补漏刚扫到的历史行）。同文本的合法重发是否被误杀，由 TTL 与容量共同限制窗口。
         """
         key = strip_quoted_segment(content)
         if not key:
             return
         now = time.monotonic()
-        self._backfilled[key] = now
+        self._backfilled[key] = (now, from_backfill)
         self._backfilled.move_to_end(key)
         self._prune_backfilled(now)
+
+    def _is_backfill_echo(self, content: str) -> bool:
+        """这一行上次是不是由补漏派发的（实时路径据此跳过补漏回声）。"""
+        entry = self._backfilled.get(strip_quoted_segment(content))
+        return bool(entry and entry[1])
 
     def _prune_backfilled(self, now: float) -> None:
         """按 TTL 与容量淘汰最旧的账本项（插入顺序即时间顺序）。"""
         while self._backfilled:
-            oldest_key, recorded_at = next(iter(self._backfilled.items()))
+            oldest_key, (recorded_at, _from_backfill) = next(iter(self._backfilled.items()))
             expired = now - recorded_at > self.BACKFILL_LEDGER_TTL_SECONDS
             over_capacity = len(self._backfilled) > self.BACKFILL_LEDGER_MAXLEN
             if not expired and not over_capacity:

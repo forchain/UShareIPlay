@@ -66,7 +66,7 @@ class _RoomTextFinder:
         self.room_name_element = object()
         self.notice_element = object()
 
-    def wait_for_element(self, key, timeout=10):
+    def wait_for_element(self, key, timeout=10, quiet=False):
         return {
             "room_name_in_dialog": self.room_name_element,
             "chat_room_notice": self.notice_element,

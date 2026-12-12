@@ -27,7 +27,9 @@ class _HandlerSurface(RoomProfileSurfacePort):
             return None
         finder = handler.element_finder
         try:
-            dialog_element = finder.wait_for_element('room_name_in_dialog', timeout=2)
+            dialog_element = finder.wait_for_element(
+                'room_name_in_dialog', timeout=2, quiet=True
+            )
             if dialog_element:
                 text = finder.get_element_text(dialog_element)
                 if isinstance(text, str) and text.strip():

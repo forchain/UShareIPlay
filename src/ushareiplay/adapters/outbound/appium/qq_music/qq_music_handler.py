@@ -574,7 +574,9 @@ class QQMusicHandler(AppHandler):
             detected = 'random'
 
         if detected:
-            if self.play_mode_key != detected:
+            # 'unknown' 是「还没读到过模式」的初值，不是一次记录值：进程启动后的
+            # 第一次歌单读取只是把真实模式学进来，不算漂移，不该占 WARNING 频道。
+            if self.play_mode_key not in ('unknown', detected):
                 self.logger.warning(
                     f"play_mode_key drift detected in playlist UI: "
                     f"recorded={self.play_mode_key}, detected={detected}"

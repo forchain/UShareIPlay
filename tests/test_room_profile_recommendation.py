@@ -84,7 +84,7 @@ class _Screen:
     def try_find_element(self, key, log=False):
         return self.element(key)
 
-    def wait_for_element(self, key, timeout=10):
+    def wait_for_element(self, key, timeout=10, quiet=False):
         return self.element(key)
 
     def wait_for_element_clickable(self, key, timeout=10):
