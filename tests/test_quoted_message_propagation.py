@@ -129,7 +129,9 @@ async def test_missed_message_scan_anchors_on_the_quote_free_line(chat_window, m
         == "souler[Bob]说：哈哈"
     )
     # ... which also keeps the anchor row itself out of the "missed" report.
-    assert [call.args[0] for call in chat_window.logger.warning.call_args_list] == [
+    # 补漏不再自己按 WARNING 记一遍：派发缝已经写过一次（#330 双写），删掉后
+    # 这里改看派发日志，仍能证明锚点行本身没有被当成漏行。
+    assert [call.args[0] for call in chat_window.logger.info.call_args_list] == [
         "souler[Carol]说：新消息"
     ]
 
