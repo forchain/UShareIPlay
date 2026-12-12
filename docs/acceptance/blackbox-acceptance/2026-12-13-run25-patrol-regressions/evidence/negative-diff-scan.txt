@@ -1,0 +1,25 @@
+=== changed src files
+src/ushareiplay/adapters/outbound/appium/soul/online_list_source.py
+src/ushareiplay/adapters/outbound/appium/soul/seat_panel_driver.py
+src/ushareiplay/bootstrap/container.py
+src/ushareiplay/modules/seat/ledger.py
+src/ushareiplay/modules/seat/use_cases.py
+
+=== added logging/except lines
+15:+                self.logger.debug(
+24:+                    self.logger.debug(
+68:+            except Exception:
+75:+            except AttributeError:
+76:+                pass
+77:+            except Exception:
+81:+            except Exception:
+83:+            self.logger.info(f"座位面板按钮不在页面，点击 {key} 关闭遮挡层后重试")
+227:+            self.logger.info(
+258:+                except Exception as e:
+262:+                    self.logger.debug(
+
+=== removed warning lines
+14:-                self.logger.warning(
+23:-                    self.logger.warning(
+
+=== added warning/error lines

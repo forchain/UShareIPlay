@@ -1,0 +1,314 @@
+diff --git a/src/ushareiplay/adapters/outbound/appium/soul/online_list_source.py b/src/ushareiplay/adapters/outbound/appium/soul/online_list_source.py
+index 9ac93ac..544fa66 100644
+--- a/src/ushareiplay/adapters/outbound/appium/soul/online_list_source.py
++++ b/src/ushareiplay/adapters/outbound/appium/soul/online_list_source.py
+@@ -150,9 +150,11 @@ class SoulOnlineListSource(OnlineListSource):
+             if expected_count is None:
+                 expected_count = detected_count
+
+-            # 比对在线列表人数与房间显示的在线人数
++            # 比对在线列表人数与房间显示的在线人数。两者本来就可能对不上：
++            # 房间人数含在麦/隐藏成员，抽屉列表受翻页渲染与进出房时序影响。
++            # 这是自愈探测（下方会换新会话重试一次），不是故障，只留 DEBUG。
+             if expected_count is not None and len(user_names) != expected_count:
+-                self.logger.warning(
++                self.logger.debug(
+                     f"Online users count mismatch: scraped {len(user_names)}, "
+                     f"expected {expected_count}. Retrying once..."
+                 )
+@@ -169,7 +171,7 @@ class SoulOnlineListSource(OnlineListSource):
+                         expected_count = detected_count_retry
+
+                 if expected_count is not None and len(user_names) != expected_count:
+-                    self.logger.warning(
++                    self.logger.debug(
+                         f"Online users count still mismatched after retry: scraped {len(user_names)}, "
+                         f"expected {expected_count}. Proceeding with best-effort list."
+                     )
+diff --git a/src/ushareiplay/adapters/outbound/appium/soul/seat_panel_driver.py b/src/ushareiplay/adapters/outbound/appium/soul/seat_panel_driver.py
+index 4257587..1a7e647 100644
+--- a/src/ushareiplay/adapters/outbound/appium/soul/seat_panel_driver.py
++++ b/src/ushareiplay/adapters/outbound/appium/soul/seat_panel_driver.py
+@@ -32,6 +32,17 @@ SEAT_CARD_EVIDENCE_KEYS = ("souler_name", "user_name")
+ EXPAND_SEATS_KEY = "expand_seats"
+ SEAT_DESK_KEY = "seat_desk"
+
++# 盖住座位面板的常见浮层自带的关闭键（config.yaml 的真实 key）。面板按钮整个
++# 不在页面上时，先点这些 X 把遮挡层收掉再重试。绝不盲按返回：房间主界面上的一次
++# back 就是退出派对（见 #426 / RecoveryManager 的同一约束）。
++BLOCKING_OVERLAY_CLOSE_KEYS = (
++    "room_info_close",
++    "close_button_1",
++    "party_setting_close",
++    "seat_invite_close",
++    "online_users_close",
++)
++
+ # 面板展开/收起都有动画，读桌位与点座位都得等它稳定下来。
+ PANEL_SETTLE_SECONDS = 0.5
+ # 展开后必须完整渲染出 6 张桌位（两列三排）才认为面板真的开了。
+@@ -290,6 +301,39 @@ class SeatPanelDriver(SeatPanelPort):
+             return False
+         return True
+
++    def _dismiss_blocking_overlay(self) -> bool:
++        """面板按钮不在页面时，点掉可见浮层自带的 X 再重试。
++
++        只点确实渲染在屏上的关闭键，点不到就当没有遮挡；绝不盲按返回键 ——
++        房间主界面上的一次 back 就是退出派对。
++        """
++        if self.handler is None:
++            return False
++        finder = self.handler.element_finder
++        if finder is None:
++            return False
++        for key in BLOCKING_OVERLAY_CLOSE_KEYS:
++            try:
++                element = finder.try_find_element(key, log=False)
++            except Exception:
++                continue
++            if element is None:
++                continue
++            try:
++                if not element.is_displayed():
++                    continue
++            except AttributeError:
++                pass
++            except Exception:
++                continue
++            try:
++                element.click()
++            except Exception:
++                continue
++            self.logger.info(f"座位面板按钮不在页面，点击 {key} 关闭遮挡层后重试")
++            return True
++        return False
++
+     async def expand(self) -> bool:
+         if self.handler is None:
+             self.logger.debug("expand: handler 为 None")
+@@ -323,7 +367,12 @@ class SeatPanelDriver(SeatPanelPort):
+
+     async def expand_and_find_desks(self) -> Optional[list]:
+         self._last_failure_reason = None
+-        if not await self.expand():
++        expanded = await self.expand()
++        if not expanded:
++            # 面板按钮整个不在页面：通常是抽屉/资料卡/弹窗盖住了座位控件。
++            # 先点掉遮挡层再试一次；收不掉就如实失败，由上层退避。
++            expanded = self._dismiss_blocking_overlay() and await self.expand()
++        if not expanded:
+             self._last_failure_reason = self._last_failure_reason or "座位面板展开失败：面板按钮不可用"
+             return None
+
+@@ -349,8 +398,10 @@ class SeatPanelDriver(SeatPanelPort):
+             button = self._expand_button()
+             if button is None:
+                 # 座位控件整个不在页面上（房间被抽屉/资料卡盖住，或页面已切走）：
+-                # 面板开合无从判定，只能等界面自己恢复，不能拿缓存状态当真。
++                # 面板开合无从判定，不能拿缓存状态当真。先把可见的遮挡层点掉，
++                # 收得掉下一轮就能继续扫；收不掉则由上层退避，不在这里原地打转。
+                 widget_unreachable = True
++                self._dismiss_blocking_overlay()
+                 continue
+             if EXPAND_LABEL not in (getattr(button, "text", "") or ""):
+                 continue
+diff --git a/src/ushareiplay/bootstrap/container.py b/src/ushareiplay/bootstrap/container.py
+index 4be634f..b9c0932 100644
+--- a/src/ushareiplay/bootstrap/container.py
++++ b/src/ushareiplay/bootstrap/container.py
+@@ -143,6 +143,12 @@ from ushareiplay.modules.timer.use_cases import TimerUseCases
+ from ushareiplay.modules.user.domain import MemorySettings
+ from ushareiplay.modules.user.use_cases import UserMemoryService
+
++# Appium 的 adbExecTimeout 默认只有 20s。2026-12-12 23:06 对 Tailscale 设备的一条
++# `adb shell getprop` 恰好在 20s 超时，uiautomator2 驱动抛 uncaughtException 让
++# Appium 进程直接退出。把单条 adb 命令的上限放宽到 60s（客户端侧能力），慢链路
++# 不再被当成致命故障；进程级兜底仍是 #570 的启动退避重试。
++APPIUM_ADB_EXEC_TIMEOUT_MS = 60_000
++
+
+ class AppContainer:
+     """组合根：装配领域用例与适配器，并管理驱动与运行时循环生命周期。"""
+@@ -377,6 +383,7 @@ class AppContainer:
+         options.set_capability("deviceName", device.require("name"))
+         options.set_capability("automationName", device.require("automation_name"))
+         options.set_capability("noReset", device.require("no_reset"))
++        options.set_capability("adbExecTimeout", APPIUM_ADB_EXEC_TIMEOUT_MS)
+
+         options.set_capability("appPackage", self.config.soul.require("package_name"))
+         options.set_capability("appActivity", self.config.soul.require("chat_activity"))
+diff --git a/src/ushareiplay/modules/seat/ledger.py b/src/ushareiplay/modules/seat/ledger.py
+index 86d1357..6741ff1 100644
+--- a/src/ushareiplay/modules/seat/ledger.py
++++ b/src/ushareiplay/modules/seat/ledger.py
+@@ -12,6 +12,12 @@ import time
+ from dataclasses import dataclass, field
+ from typing import Callable, Dict, List, Optional, Set, Tuple
+
++#: 同一专注人数连续重扫失败多少次后熔断。失败重扫已经历 30s/60s 两级退避，
++#: 再继续只会把同一份刷屏日志刷满；专注人数一变就是新信息，届时自动重新开闸。
++MAX_FOCUS_RESCAN_FAILURES = 3
++#: 连续失败重扫的退避上限（秒）。退避按 30s 指数增长到这里为止。
++MAX_FAILED_RESCAN_BACKOFF_SECONDS = 900.0
++
+
+ @dataclass(frozen=True)
+ class SeatRescanCooldownPolicy:
+@@ -39,6 +45,15 @@ class SeatRescanCooldownPolicy:
+             cooldown = max(cooldown, self.consistency_rescan_cooldown)
+         return cooldown
+
++    def failed_rescan_backoff(self, streak: int) -> float:
++        """连续失败重扫的退避：30s 起步，按次翻倍，封顶 900s。"""
++        if streak <= 0:
++            return 0.0
++        return min(
++            self.rescan_retry_cooldown * (2 ** (streak - 1)),
++            MAX_FAILED_RESCAN_BACKOFF_SECONDS,
++        )
++
+     def is_cooldown_expired(
+         self,
+         last_rescan_time: float,
+@@ -73,6 +88,8 @@ class SeatObservationGateState:
+     - residual_seats_inspected_at: 残留位最近一次弹窗核验时刻 {位子: 时刻}
+     - last_scan_fingerprint: 最近一次全量确定的重扫读数指纹
+     - consistency_retry_due: 是否欠一次补扫
++    - failed_rescan_streak / failed_rescan_backoff_until: 连续失败重扫的计数与退避截止时刻
++    - focus_rescan_failures / focus_rescan_target: 同一专注人数连续失败计数（熔断用）
+     """
+
+     last_focus_count: Optional[int] = None
+@@ -87,6 +104,10 @@ class SeatObservationGateState:
+     residual_seats_inspected_at: Dict[int, float] = field(default_factory=dict)
+     last_scan_fingerprint: Optional[frozenset] = None
+     consistency_retry_due: bool = False
++    failed_rescan_streak: int = 0
++    failed_rescan_backoff_until: float = 0.0
++    focus_rescan_failures: int = 0
++    focus_rescan_target: Optional[int] = None
+     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+
+     def reset(self) -> None:
+@@ -486,6 +507,8 @@ class SeatLedger:
+
+     def begin_rescan(self, fingerprint: Optional[frozenset] = None) -> bool:
+         """冷却通过则登记本次重扫并返回 True；否则根本不该扫。"""
++        if self.cooldown_policy.now() < self.gate_state.failed_rescan_backoff_until:
++            return False
+         if not self.cooldown_policy.is_cooldown_expired(
+             self.gate_state.last_rescan_time,
+             last_rescan_ok=self.gate_state.last_rescan_ok,
+@@ -497,6 +520,43 @@ class SeatLedger:
+         self.gate_state.last_rescan_time = self.cooldown_policy.now()
+         return True
+
++    def note_rescan_success(self) -> None:
++        """重扫真的落地：清掉连续失败计数与退避。"""
++        self.gate_state.failed_rescan_streak = 0
++        self.gate_state.failed_rescan_backoff_until = 0.0
++
++    def note_rescan_failure(self) -> None:
++        """重扫没落地：按连续失败次数指数退避，避免同一份失败每轮重试。"""
++        self.gate_state.failed_rescan_streak += 1
++        backoff = self.cooldown_policy.failed_rescan_backoff(
++            self.gate_state.failed_rescan_streak
++        )
++        self.gate_state.failed_rescan_backoff_until = self.cooldown_policy.now() + backoff
++
++    def note_focus_rescan_failure(self, target_focus: Optional[int]) -> None:
++        """登记一次「专注人数对账」重扫失败；同一人数连续失败到上限就熔断。"""
++        if target_focus != self.gate_state.focus_rescan_target:
++            self.gate_state.focus_rescan_failures = 0
++            self.gate_state.focus_rescan_target = target_focus
++        self.gate_state.focus_rescan_failures += 1
++        if self.gate_state.focus_rescan_failures == MAX_FOCUS_RESCAN_FAILURES:
++            self.logger.info(
++                f"Focus divergence rescan failed {MAX_FOCUS_RESCAN_FAILURES} times for "
++                f"focus_count={target_focus}; not rescanning again until the focus count changes"
++            )
++
++    def note_focus_rescan_success(self) -> None:
++        self.gate_state.focus_rescan_failures = 0
++        self.gate_state.focus_rescan_target = None
++
++    def focus_rescan_exhausted(self, target_focus: Optional[int]) -> bool:
++        """同一专注人数的对账重扫是否已连续失败到熔断上限。"""
++        return (
++            target_focus is not None
++            and target_focus == self.gate_state.focus_rescan_target
++            and self.gate_state.focus_rescan_failures >= MAX_FOCUS_RESCAN_FAILURES
++        )
++
+     def clear_scanned_fingerprint(self) -> None:
+         self.gate_state.scanned_seat_change_fingerprint = None
+
+diff --git a/src/ushareiplay/modules/seat/use_cases.py b/src/ushareiplay/modules/seat/use_cases.py
+index 3fbd425..41ed59c 100644
+--- a/src/ushareiplay/modules/seat/use_cases.py
++++ b/src/ushareiplay/modules/seat/use_cases.py
+@@ -460,7 +460,16 @@ class SeatObservationService:
+
+         async def _inspect_pending():
+             for seat_num, desk, side in pending:
+-                username = await self.inspect_occupant(desk, side, seat_num)
++                try:
++                    username = await self.inspect_occupant(desk, side, seat_num)
++                except Exception as e:
++                    # 单个座位的名片探测失败（典型是界面重绘把桌位节点顶成 stale）
++                    # 只该让这一位身份未知，不能中断整轮重扫：重扫的半途而废才是
++                    # 生产上 90s 一轮死循环的起点。
++                    self.logger.debug(
++                        f"Seat {seat_num}: occupant probe failed, leaving identity unknown: {e}"
++                    )
++                    username = None
+                 self.ledger.apply_probe_result(plan, seat_num, username)
+
+         if self._panel.holds_session:
+@@ -564,6 +573,11 @@ class SeatObservationService:
+         if not should_scan:
+             return False
+
++        if self.ledger.focus_rescan_exhausted(target_focus):
++            # 同一专注人数的对账已连续失败到上限：保持 reconciled 登记（不撤），
++            # 不再每轮重扫。专注人数一变（或其它路径给出新信息）就会重新开闸。
++            return False
++
+         attempted = await self._request_full_scan(
+             target_focus=target_focus,
+             reason=(
+@@ -571,9 +585,15 @@ class SeatObservationService:
+                 "Triggering active expansion rescan."
+             ),
+         )
+-        if not attempted or not self.ledger.gate_state.last_rescan_ok:
+-            self.ledger.rollback_focus_reconciliation()
+-        return attempted and self.ledger.gate_state.last_rescan_ok
++        if attempted and self.ledger.gate_state.last_rescan_ok:
++            self.ledger.note_focus_rescan_success()
++            return True
++        if attempted:
++            self.ledger.note_focus_rescan_failure(target_focus)
++        if self.ledger.focus_rescan_exhausted(target_focus):
++            return False
++        self.ledger.rollback_focus_reconciliation()
++        return False
+
+     async def _resolve_unexplained_changes(
+         self,
+@@ -607,8 +627,12 @@ class SeatObservationService:
+             return False
+         self.logger.info(reason)
+         await self.expand_rescan_and_collapse(target_focus)
+-        if not self.ledger.gate_state.last_rescan_ok and fingerprint is not None:
+-            self.ledger.clear_scanned_fingerprint()
++        if self.ledger.gate_state.last_rescan_ok:
++            self.ledger.note_rescan_success()
++        else:
++            self.ledger.note_rescan_failure()
++            if fingerprint is not None:
++                self.ledger.clear_scanned_fingerprint()
+         return True
+
+     async def _scan_all_rows_expanded(

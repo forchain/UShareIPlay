@@ -1,0 +1,10 @@
+git status --short:
+?? .commandcode/
+?? docs/acceptance/blackbox-acceptance/2026-12-13-run25-patrol-regressions/
+
+src changes vs main:
+src/ushareiplay/adapters/outbound/appium/soul/online_list_source.py
+src/ushareiplay/adapters/outbound/appium/soul/seat_panel_driver.py
+src/ushareiplay/bootstrap/container.py
+src/ushareiplay/modules/seat/ledger.py
+src/ushareiplay/modules/seat/use_cases.py

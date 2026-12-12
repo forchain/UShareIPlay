@@ -1,0 +1,6 @@
+ .../outbound/appium/soul/online_list_source.py     |  8 +--
+ .../outbound/appium/soul/seat_panel_driver.py      | 55 +++++++++++++++++++-
+ src/ushareiplay/bootstrap/container.py             |  7 +++
+ src/ushareiplay/modules/seat/ledger.py             | 60 ++++++++++++++++++++++
+ src/ushareiplay/modules/seat/use_cases.py          | 36 ++++++++++---
+ 5 files changed, 155 insertions(+), 11 deletions(-)
