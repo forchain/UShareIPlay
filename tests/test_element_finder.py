@@ -67,6 +67,31 @@ def test_wait_for_element_disappear_timeout(monkeypatch):
     assert finder.wait_for_element_disappear("child", timeout=1.0) is False
 
 
+def test_wait_for_element_quiet_timeout_does_not_log_warning(monkeypatch):
+    """「元素不在屏上是常态」的探测超时只记 DEBUG，不占 WARNING 频道。"""
+    from selenium.common.exceptions import TimeoutException
+
+    owner = _Owner()
+    owner.config = ConfigSectionView("soul", {"elements": {"child": "child-id"}})
+    finder = ElementFinder(owner)
+
+    class FakeUntilTimeout:
+        def __init__(self, driver, timeout):
+            pass
+
+        def until(self, ec):
+            raise TimeoutException("not visible")
+
+    monkeypatch.setattr(
+        "ushareiplay.adapters.outbound.appium.ui.element_finder.WebDriverWait",
+        FakeUntilTimeout,
+    )
+
+    assert finder.wait_for_element("child", timeout=0.1, quiet=True) is None
+    owner.logger.warning.assert_not_called()
+    owner.logger.debug.assert_called_once()
+
+
 def test_wait_for_any_element_with_distinct_element_instances():
     """
     In Appium, finding an element multiple times returns distinct WebElement instances
