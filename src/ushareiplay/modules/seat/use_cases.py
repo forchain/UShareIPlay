@@ -1150,6 +1150,19 @@ class SeatService:
 
         return False
 
+    def _owner_holds_seat(self, seat_number: int) -> bool:
+        """观察账本里该号位是否由群主（机器人自己）占着。
+
+        真机上群主自己的座位没有可供扫描识别的占座证据，`_collect_desk_info`
+        会把它读成空座；点击自己的座位只会打开个人名片，永远等不到「上座」的
+        确认按钮。账本由观测流程持续维护，知道群主坐在哪个号位。
+        """
+        obs = self.observation
+        if obs is None:
+            return False
+        slot = obs.ledger.slots.get(seat_number)
+        return bool(slot and slot.occupied and slot.is_owner)
+
     async def _same_identity(self, first: str, second: str) -> bool:
         try:
             return await self._users.is_same_identity(first, second)
@@ -1617,6 +1630,17 @@ class SeatService:
 
                     if other_seat["occupied"]:
                         return {"error": f"User {target_username} has no empty adjacent seat"}
+
+                    other_seat_number = desk_index * 2 + (1 if other_side == "left" else 2)
+                    if self._owner_holds_seat(other_seat_number):
+                        # 群主自己的座位在真机 DOM 里读不出占座证据，扫描会把它当成
+                        # 空座；点自己的座位只会打开个人名片，等不到「上座」确认按钮
+                        # （24h 内 8 次 confirm_seat 超时全部命中这里）。账本知道群主
+                        # 坐在哪 —— 相邻位就是自己的座位，说明已经陪在目标旁边了。
+                        self.logger.info(
+                            f"Already sitting next to {actual_username} at desk {desk_index + 1}"
+                        )
+                        return {"success": f"Already sitting next to {actual_username}"}
 
                     self.logger.info(
                         f"Sitting next to {actual_username} at desk {desk_index + 1}, {other_seat['side']} side"

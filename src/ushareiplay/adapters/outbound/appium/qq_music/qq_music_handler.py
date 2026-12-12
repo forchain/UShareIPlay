@@ -60,33 +60,54 @@ class QQMusicHandler(AppHandler):
     def _read_playlist_items(self, items):
         playlist_info = []
         song_titles = []
-        for item in items:
+        refreshed_items = None
+        for index, item in enumerate(items):
             try:
-                elements = item.find_elements(AppiumBy.CLASS_NAME, 'android.widget.TextView')
-                if not elements:
-                    continue
-
-                song = elements[0]
-                if not song:
-                    self.logger.info("Failed to find song in playlist")
-                    continue
-                if len(elements) < 2:
-                    self.logger.info("Failed to find singer in playlist")
-                    continue
-                singer = elements[1]
-                song_title = self._normalize_song_title(song.text)
-                song_titles.append(song_title)
-                if singer and singer.text:
-                    # 首行可能自带末尾「 - 」；第二行常为「 - 歌手」，去重后再拼成「歌名 - 歌手」
-                    singer_clean = re.sub(r"^\s*-\s*", "", (singer.text or "").strip())
-                    info = f"{song_title} - {singer_clean}" if singer_clean else song_title
-                else:
-                    info = song.text
-                playlist_info.append(info)
+                entry = self._read_playlist_item(item)
             except StaleElementReferenceException:
-                self.logger.warning(f"Error getting song/singer text, {len(items)} ")
+                # 队列是 RecyclerView：读文本期间播放开始/列表自动滚动会重绘，早先
+                # 拿到的行句柄随即失效。即用即查，按位重找一份新句柄补读；一次
+                # 刷新只补一份新列表，避免逐行反复重扫。
+                if refreshed_items is None:
+                    refreshed_items = self.element_finder.find_elements('playlist_item_container')
+                entry = self._read_playlist_item_at(refreshed_items, index)
+            if entry is None:
                 continue
+            info, song_title = entry
+            playlist_info.append(info)
+            song_titles.append(song_title)
         return playlist_info, song_titles
+
+    def _read_playlist_item_at(self, items, index):
+        if index >= len(items):
+            return None
+        try:
+            return self._read_playlist_item(items[index])
+        except StaleElementReferenceException:
+            self.logger.debug(f"Playlist item {index} still stale after refetch; skipped")
+            return None
+
+    def _read_playlist_item(self, item):
+        elements = item.find_elements(AppiumBy.CLASS_NAME, 'android.widget.TextView')
+        if not elements:
+            return None
+
+        song = elements[0]
+        if not song:
+            self.logger.info("Failed to find song in playlist")
+            return None
+        if len(elements) < 2:
+            self.logger.info("Failed to find singer in playlist")
+            return None
+        singer = elements[1]
+        song_title = self._normalize_song_title(song.text)
+        if singer and singer.text:
+            # 首行可能自带末尾「 - 」；第二行常为「 - 歌手」，去重后再拼成「歌名 - 歌手」
+            singer_clean = re.sub(r"^\s*-\s*", "", (singer.text or "").strip())
+            info = f"{song_title} - {singer_clean}" if singer_clean else song_title
+        else:
+            info = song.text
+        return info, song_title
 
     def open_favorites_entry(self, timeout: int = 10):
         """

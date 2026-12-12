@@ -32,6 +32,7 @@ from ushareiplay.modules.shared.message_info import MessageInfo
 from ushareiplay.adapters.outbound.persistence.models.user import User
 from ushareiplay.modules.room.domain import RoomAdmins
 from ushareiplay.modules.room.registry import FOCUS
+from ushareiplay.modules.seat.ledger import SeatSlot
 from ushareiplay.modules.room.use_cases import (
     InfoManager,
     ManageAdmin,
@@ -258,6 +259,26 @@ async def test_accompany_user_does_not_sit_next_to_stranger(alias_pair):
     result = await manager.accompany_user(CANONICAL, sender_username=CANONICAL)
 
     assert result == {"error": f"User {CANONICAL} not found on any seat"}
+    assert desks[0]["left_seat"].clicked is False
+
+
+@pytest.mark.asyncio
+async def test_accompany_user_does_not_click_the_owner_seat_read_as_empty(alias_pair):
+    """真机 8 次 confirm_seat 超时：相邻位其实是机器人自己的群主座。
+
+    群主自己的座位在 DOM 里读不出占座证据，扫描把它当空座；点击自己的座位
+    只会打开个人名片，等不到「上座」确认按钮。观测账本知道群主坐在这里，
+    必须据此认定已经陪在目标旁边，不能再点。
+    """
+    desks = [_desk(right_label=AVATAR, right_occupied=True)]
+    handler, manager = _seating_manager(desks, popup_name=AVATAR)
+    manager.observation.ledger.slots[1] = SeatSlot(
+        seat_number=1, occupied=True, username="Joyer", label="群主", is_owner=True
+    )
+
+    result = await manager.accompany_user(CANONICAL, sender_username=CANONICAL)
+
+    assert result == {"success": f"Already sitting next to {AVATAR}"}
     assert desks[0]["left_seat"].clicked is False
 
 
