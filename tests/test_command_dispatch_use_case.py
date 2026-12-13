@@ -18,6 +18,7 @@ from ushareiplay.modules.command.domain import (
     UnknownCommand,
 )
 from ushareiplay.modules.command.use_cases import DispatchCommand
+from ushareiplay.modules.playback.domain import PlaybackResult, PlaybackStatus
 from ushareiplay.modules.shared.roles import RolePolicy
 
 
@@ -261,6 +262,31 @@ async def test_retry_disabled_runs_once_and_renders_the_error():
 
     assert result == "错误: boom"
     assert command.calls == [()]
+
+
+@pytest.mark.asyncio
+async def test_rejected_playback_result_is_not_retried(caplog):
+    """歌单守护的拒绝是确定性策略，不该被当作瞬时失败重试并打 WARNING。
+
+    回归 run32 巡检 P4：整点 `playlist` 被拒绝后仍 `retrying (1/1)`。
+    """
+    runtime = FakeRuntime()
+    clock = FakeClock()
+    rejected = PlaybackResult(
+        status=PlaybackStatus.REJECTED, error="Alice 正在播放歌单，请等待"
+    ).as_response()
+    command = Executable(dict(rejected), dict(rejected))
+
+    with caplog.at_level("WARNING", logger="DispatchCommand"):
+        result = await _use_case(runtime=runtime, clock=clock).execute(
+            command, _message(), _info(prefix="playlist", retry=True)
+        )
+
+    assert result == "错误: Alice 正在播放歌单，请等待"
+    assert command.calls == [()]
+    assert clock.sleeps == []
+    assert "command.retry" not in [event[0] for event in runtime.events]
+    assert not [record for record in caplog.records if record.levelname == "WARNING"]
 
 
 @pytest.mark.asyncio

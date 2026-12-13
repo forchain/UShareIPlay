@@ -254,7 +254,12 @@ class DispatchCommand:
                     },
                 )
                 result = await command.process(message_info, parameters)
-                if "error" in result and retry_enabled and not is_operator_deferred(result):
+                if (
+                    "error" in result
+                    and retry_enabled
+                    and not is_operator_deferred(result)
+                    and not result.get("rejected")
+                ):
                     cmd_prefix = command_info.get("prefix", "unknown")
                     self._logger.warning(
                         f"Command '{cmd_prefix}' failed on first attempt ({result.get('error')}), retrying (1/1)..."

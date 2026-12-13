@@ -238,7 +238,10 @@ async def test_play_rejects_an_authorized_switch_violation_with_the_guard_messag
 
     assert result.status is PlaybackStatus.REJECTED
     assert result.error == "小红 正在播放歌单，请等待"
-    assert result.as_response() == {"error": "小红 正在播放歌单，请等待"}
+    assert result.as_response() == {
+        "error": "小红 正在播放歌单，请等待",
+        "rejected": True,
+    }
 
 
 async def test_play_never_touches_the_music_ui_when_the_guard_rejects(initialized_test_singletons):
@@ -672,7 +675,7 @@ async def test_play_command_reports_a_rejected_switch_without_muting_or_ui(
 
     result = await _make_play_command().do_process(_sender("小明"), [])
 
-    assert result == {"error": "小红 正在播放歌单，请等待"}
+    assert result == {"error": "小红 正在播放歌单，请等待", "rejected": True}
     assert engine.driver.requests == []
     assert engine.journal == []
 

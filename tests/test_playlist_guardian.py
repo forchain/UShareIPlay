@@ -284,7 +284,7 @@ async def test_playlist_command_blocked_when_other_user_playing(clean_info_manag
 
     msg = MessageInfo(content="/playlist 周杰伦", nickname="Timer")
     res = await command.do_process(msg, ["周杰伦"])
-    assert res == {"error": "不约儿童🐏🐏 正在播放歌单，请等待"}
+    assert res == {"error": "不约儿童🐏🐏 正在播放歌单，请等待", "rejected": True}
     # 被守护拦下时一个 UI 动作都不该发生
     assert playback_engine.requests == []
 
@@ -303,7 +303,7 @@ async def test_album_command_blocked_when_other_user_playing(clean_info_manager,
 
     msg = MessageInfo(content="/album 范特西", nickname="Timer")
     res = await command.do_process(msg, ["范特西"])
-    assert res == {"error": "不约儿童🐏🐏 正在播放歌单，请等待"}
+    assert res == {"error": "不约儿童🐏🐏 正在播放歌单，请等待", "rejected": True}
     # 被守护拦下时一个 UI 动作都不该发生
     assert playback_engine.requests == []
 
@@ -322,7 +322,7 @@ async def test_singer_command_blocked_when_other_user_playing(clean_info_manager
 
     msg = MessageInfo(content="/singer 周杰伦", nickname="Timer")
     res = await command.do_process(msg, ["周杰伦"])
-    assert res == {"error": "不约儿童🐏🐏 正在播放歌单，请等待"}
+    assert res == {"error": "不约儿童🐏🐏 正在播放歌单，请等待", "rejected": True}
     # 被守护拦下时一个 UI 动作都不该发生
     assert playback_engine.requests == []
 
@@ -522,7 +522,7 @@ async def test_playlist_command_still_protects_against_another_playlist(
     res = await PlaylistCommand(SimpleNamespace(soul_handler=MagicMock(), music_handler=MagicMock(), play_song=playback_engine.play_song)).do_process(
         MessageInfo(content="/playlist 摇滚歌单", nickname="不约儿童"), ["摇滚歌单"]
     )
-    assert res == {"error": "半點心 正在播放歌单，请等待"}
+    assert res == {"error": "半點心 正在播放歌单，请等待", "rejected": True}
     # 被拦下的这一次不该动过 UI
     assert len(playback_engine.requests) == 1
 
@@ -542,5 +542,5 @@ async def test_favorites_request_is_still_blocked_by_another_user_playlist(
     res = await PlayCommand(SimpleNamespace(soul_handler=MagicMock(), music_handler=MagicMock(), play_song=playback_engine.play_song)).do_process(
         MessageInfo(content="/play", nickname="不约儿童"), []
     )
-    assert res == {"error": "半點心 正在播放歌单，请等待"}
+    assert res == {"error": "半點心 正在播放歌单，请等待", "rejected": True}
     assert len(playback_engine.requests) == 1
