@@ -346,14 +346,20 @@ class MessageManager:
             # （补漏不更新实时窗口）：这是跨路径回声，实时这里直接跳过。
             if not from_backfill and self._is_backfill_echo(content):
                 continue
+            is_own = self._is_own_message(content)
+            result = classify_chat_line(content, room_owner=room_owner)
+            # 窗口重排（补漏滚动 + `send_message("")` 回底等）后，实时 observe 会把
+            # 一段已派发的自身消息/系统通知重新当成新行送回。它们不是用户的又一次
+            # 发言，实时这里认账本跳过，避免 chat.log 与 "Own message skipped" 重复。
+            if not from_backfill and self._is_own_or_system_echo(content, result, is_own):
+                continue
             # 派发缝是唯一的记账点：实时与补漏的行都从这里过，补漏下一轮只查
             # 这个账本，因此不会重扫、重派发已知的行。
             self._record_dispatched(content, from_backfill=from_backfill)
-            if self._is_own_message(content):
+            if is_own:
                 chat_logger.info(content)
                 self.handler.logger.info(f"Own message skipped, not dispatched: {content}")
                 continue
-            result = classify_chat_line(content, room_owner=room_owner)
             results.append(result)
             kind = result.kind
 
@@ -495,6 +501,19 @@ class MessageManager:
         """这一行上次是不是由补漏派发的（实时路径据此跳过补漏回声）。"""
         entry = self._backfilled.get(strip_quoted_segment(content))
         return bool(entry and entry[1])
+
+    def _is_own_or_system_echo(self, content: str, result, is_own: bool) -> bool:
+        """实时再看到一行已在账本里的自身消息/系统通知：窗口重排造成的回声。
+
+        普通用户发言一律带 `souler[...]说：` 包裹，同一文本再次出现是用户真的又
+        说了一遍，必须照常派发；这里只挡机器人自己的气泡与无发送者包裹的系统
+        通知 —— 它们不会被用户「重新发一遍」，重复只可能来自窗口重扫。
+        """
+        if strip_quoted_segment(content) not in self._backfilled:
+            return False
+        if is_own:
+            return True
+        return result.kind == ChatIntakeKind.PLAIN_CHAT and strip_sender_wrapper(content) == content
 
     def _prune_backfilled(self, now: float) -> None:
         """按 TTL 与容量淘汰最旧的账本项（插入顺序即时间顺序）。"""
