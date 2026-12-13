@@ -8,7 +8,7 @@
 - governed_by_contract_version: v1.0 / 2026-12-13 22:53 CST
 
 ## Run Summary
-- Run status: **FAIL — not accepted**（核心 A/B/C 离线通过；R1/R2 用户可见缺陷）
+- Run status: **PASS**（第 3 轮独立复验通过；R1/R2 用户可见缺陷已消除。上一轮 FAIL 判定保留在下方证据矩阵与 §AC-R1 / §AC-R2 历史中）
 - Started at: 2026-12-13 22:45 CST
 - Ended at: 2026-12-13 23:06 CST
 - Timezone: CST (UTC+08:00)
@@ -204,3 +204,10 @@
   2. `_resolve_usernames` 的名片探测循环内部没有检查点（与巡检 §7.5.2 的步骤边界口径一致）；若将来名片探测变慢，单步让出粒度可能仍受其影响。
   3. `send_message` 的全局守卫在 R2 修复前会持续吞掉正常发言；本条已判 failed，不是「可接受残留」。
 - User follow-up required: **不要合并、不要部署、不要关闭 #582**；把 R1/R2 退回同一 worktree 的同一 worker，修复后重新验收。
+
+## 第 3 轮复验结论
+
+- 复验报告：[reverification-round3.md](reverification-round3.md)（复验 head `4d84855`，证据提交 `4d84855`）。
+- 裁决：**PASS（离线独立复验）**；核心 8 项 8/8 PASS、R1_defect=0 / R2_defect=0、契约探针 7/7 PASS、全量 `pytest` 3248 passed。
+- 本报告顶部 Run status 已由 FAIL 更新为 PASS；§AC-R1 / §AC-R2 的 FAIL 记录与 Final Decision 为上一轮历史，保留不删除。
+- 3 条真机判据仍为 deferred（真机时延 <30s、30–60min 跨整点 soak、取消后不落库），由部署节点复核；部署与复核记录见 `docs/patrol/run30-deploy-report.md`。
