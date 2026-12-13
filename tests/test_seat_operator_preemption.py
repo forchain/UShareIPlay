@@ -91,5 +91,5 @@ async def test_find_owner_seat_defers_at_seat_boundary_without_clicking():
 
     result = await service.find_owner_seat()
 
-    assert result == {"error": "deferred: operator command pending"}
+    assert result == {"deferred": "operator_pending"}
     assert panel.clicked_empty_seats == []

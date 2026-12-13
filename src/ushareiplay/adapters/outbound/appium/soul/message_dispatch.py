@@ -3,6 +3,7 @@ from collections import deque
 
 from ushareiplay.core.command_silence import is_command_silent
 from ushareiplay.modules.shared.ports import RoomMessenger
+from ushareiplay.modules.shared.results import is_operator_deferred
 
 
 class MessageDispatch(RoomMessenger):
@@ -19,6 +20,8 @@ class MessageDispatch(RoomMessenger):
         self._user_manager = user_manager
         self._runtime = None
         self._own_messages: deque[str] = deque(maxlen=self.OWN_MESSAGE_MEMORY)
+        # 操作员让位期间没能发出的公屏消息：只延迟，不丢失，输入清空后按序补发。
+        self._pending: list[tuple[str, bool]] = []
 
     def configure_runtime(self, runtime):
         self._runtime = runtime
@@ -74,6 +77,14 @@ class MessageDispatch(RoomMessenger):
                 {"message_len": len(message), "sent": False},
             )
             raise
+        if is_operator_deferred(result):
+            # 让位期间只延迟：缓冲起来，输入清空后由 flush_pending 按序补发。
+            self._pending.append((message, silent))
+            self._emit(
+                "message.dispatch.screen",
+                {"message_len": len(message), "sent": False, "deferred": True},
+            )
+            return result
         sent = not isinstance(result, dict) or "error" not in result
         if sent:
             # 记住自己发出去的原文：App 会把这条气泡记在被 @ 的用户名下，
@@ -84,6 +95,22 @@ class MessageDispatch(RoomMessenger):
             {"message_len": len(message), "sent": sent},
         )
         return result
+
+    def flush_pending(self) -> int:
+        """补发让位期间积压的公屏消息；仍在让位的消息会重新入队。
+
+        返回本次成功发出的条数。只应在操作员输入已清空时调用，保证每条消息
+        恰好补发一次（不丢不重）。
+        """
+        if not self._pending:
+            return 0
+        pending, self._pending = self._pending, []
+        delivered = 0
+        for message, silent in pending:
+            result = self.send_screen_message(message, silent=silent)
+            if not is_operator_deferred(result):
+                delivered += 1
+        return delivered
 
     def is_own_message(self, text: str) -> bool:
         """True when *text* is a room message this bot sent itself.

@@ -52,6 +52,7 @@ from ushareiplay.modules.room.ports import (
 from ushareiplay.modules.room.registry import COMMAND_PREFIXES, EXIT, spec_for
 from ushareiplay.modules.shared.config import ConfigSectionView
 from ushareiplay.modules.shared.ports import RoomMessenger
+from ushareiplay.modules.shared.results import is_operator_deferred
 from ushareiplay.modules.user.ports import UserRepository
 from ushareiplay.modules.user.use_cases import ResolveVisibleUsername
 
@@ -920,6 +921,10 @@ class ManageAdmin:
 class PartyService:
     """派对生命周期用例：建房、退房、切房、房间核对与定时自动重启。"""
 
+    SEAT_OWNER_RETRY_DELAY_SECONDS: float = 1.0
+    SEAT_OWNER_RETRY_ATTEMPTS: int = 10
+    _owner_seat_retry_task: Optional[asyncio.Task] = None
+
     def __init__(
         self,
         *,
@@ -946,6 +951,7 @@ class PartyService:
         self._on_after_create_automation = on_after_create_automation
         self._on_memory_consolidate = on_memory_consolidate
         self._logger = logger
+        self._owner_seat_retry_task: Optional[asyncio.Task] = None
 
     @property
     def logger(self):
@@ -1229,7 +1235,12 @@ class PartyService:
         self.logger.info("Attempting to seat owner after party creation")
         if self._on_after_create_seat is not None:
             result = await self._on_after_create_seat()
-            if 'success' in result:
+            if is_operator_deferred(result):
+                self.logger.info(
+                    "Owner seating deferred for operator command; will retry shortly"
+                )
+                self._schedule_owner_seat_retry()
+            elif 'success' in result:
                 self.logger.info("Owner successfully seated")
             else:
                 self.logger.warning(f"Failed to seat owner: {result.get('error', 'Unknown error')}")
@@ -1246,6 +1257,35 @@ class PartyService:
                 self.logger.warning(
                     "Failed to schedule memory consolidation on _after_party_created"
                 )
+
+    def _schedule_owner_seat_retry(self) -> None:
+        if (
+            self._owner_seat_retry_task is not None
+            and not self._owner_seat_retry_task.done()
+        ):
+            return
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            return
+        self._owner_seat_retry_task = loop.create_task(self._retry_owner_seat())
+
+    async def _retry_owner_seat(self) -> None:
+        for _ in range(self.SEAT_OWNER_RETRY_ATTEMPTS):
+            await asyncio.sleep(self.SEAT_OWNER_RETRY_DELAY_SECONDS)
+            if self._on_after_create_seat is None:
+                return
+            result = await self._on_after_create_seat()
+            if is_operator_deferred(result):
+                continue
+            if 'success' in result:
+                self.logger.info("Owner successfully seated (retried)")
+            else:
+                self.logger.warning(
+                    f"Failed to seat owner: {result.get('error', 'Unknown error')}"
+                )
+            return
+        self.logger.info("Owner seating still deferred; leaving it for the next party cycle")
 
 
 class InfoManager:

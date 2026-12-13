@@ -1043,7 +1043,7 @@ async def test_external_cancellation_propagates_and_cancels_active_command():
 
 
 @pytest.mark.asyncio
-async def test_watcher_consumes_only_stop_and_start_during_command():
+async def test_watcher_routes_normal_input_and_handles_stop_during_command():
     import queue
     from ushareiplay.adapters.inbound.runtime.message_queue import MessageQueue
     from ushareiplay.adapters.inbound.runtime.runtime_services import RuntimeInputPipeline, RuntimeQueueDrainer
@@ -1089,12 +1089,13 @@ async def test_watcher_consumes_only_stop_and_start_during_command():
     drain_task = asyncio.create_task(drainer.drain())
     await started.wait()
 
-    # 命令执行期间注入的普通文本与 !dump 必须原样留在队列，不能上公屏或被执行。
+    # 命令执行期间注入的普通文本会当场搬进命令队列/公屏（只延迟不丢）；
+    # !dump 等 meta 命令仍原样留在队列，不执行。
     input_q.put({"content": "hello", "source": "console"})
     input_q.put({"content": "!dump", "source": "console"})
     await asyncio.sleep(0.1)
 
-    assert screen == []
+    assert screen == ["[人工] hello"]
     assert dumps == []
 
     input_q.put({"content": "!stop", "source": "console"})
@@ -1102,4 +1103,4 @@ async def test_watcher_consumes_only_stop_and_start_during_command():
 
     assert pipeline.paused is True
     retained = [input_q.get_nowait() for _ in range(input_q.qsize())]
-    assert [item["content"] for item in retained] == ["hello", "!dump"]
+    assert [item["content"] for item in retained] == ["!dump"]

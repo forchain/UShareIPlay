@@ -39,6 +39,7 @@ from ushareiplay.modules.seat.ports import (
     SeatReservationRepository,
 )
 from ushareiplay.modules.shared.ports import RoomMessenger
+from ushareiplay.modules.shared.results import operator_deferred_result
 from ushareiplay.modules.user.ports import UserRepository
 
 _OBS_LOGGER = logging.getLogger("ushareiplay.seat_observation")
@@ -1633,7 +1634,7 @@ class SeatService:
             return {"error": "No available seats found"}
 
         except OperatorPreemption:
-            return {"error": "deferred: operator command pending"}
+            return operator_deferred_result()
         except Exception as e:
             self.logger.error(f"Error finding seat: {traceback.format_exc()}")
             return {"error": f"Failed to find seat: {str(e)}"}
@@ -1735,7 +1736,7 @@ class SeatService:
             return {"error": f"User {target_username} not found on any seat"}
 
         except OperatorPreemption:
-            return {"error": "deferred: operator command pending"}
+            return operator_deferred_result()
         except Exception as e:
             self.logger.error(f"Error accompanying user: {traceback.format_exc()}")
             return {"error": f"Failed to accompany user {target_username}: {str(e)}"}
