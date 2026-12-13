@@ -197,6 +197,9 @@ class PlaybackResult:
 
     def as_response(self) -> dict:
         """命令层的返回形状，与迁移前的 dict 契约一致。"""
+        if self.status is PlaybackStatus.REJECTED:
+            # 策略拒绝是确定性的，不是瞬时失败；命令层据此跳过通用重试。
+            return {"error": self.error, "rejected": True}
         if not self.started:
             return {"error": self.error}
 

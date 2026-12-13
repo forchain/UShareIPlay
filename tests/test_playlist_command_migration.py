@@ -299,6 +299,6 @@ async def test_a_rejected_playlist_switch_leaves_the_microphone_untouched(
 
     result = await _command().do_process(_message("/playlist 学习"), ["学习"])
 
-    assert result == {"error": "小红 正在播放歌单，请等待"}
+    assert result == {"error": "小红 正在播放歌单，请等待", "rejected": True}
     assert driver.requests == [], "守护拒绝时不该有任何 UI 动作"
     assert engine.journal == [], "守护拒绝时不该有闭麦或开麦"

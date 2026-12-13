@@ -64,7 +64,13 @@ def test_playback_result_as_response_contract():
     }
 
     rejected = PlaybackResult(status=PlaybackStatus.REJECTED, error="Alice 正在播放歌单，请等待")
-    assert rejected.as_response() == {"error": "Alice 正在播放歌单，请等待"}
+    assert rejected.as_response() == {
+        "error": "Alice 正在播放歌单，请等待",
+        "rejected": True,
+    }
+
+    failed = PlaybackResult(status=PlaybackStatus.FAILED, error="boom")
+    assert failed.as_response() == {"error": "boom"}
 
 
 def test_next_queue_lifecycle():

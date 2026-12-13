@@ -349,7 +349,10 @@ async def test_a_protected_room_rejects_every_favourites_and_radar_shape_without
     result = await engine.manager.execute(request_factory())
 
     assert result.rejected
-    assert result.as_response() == {"error": "小红 正在播放歌单，请等待"}
+    assert result.as_response() == {
+        "error": "小红 正在播放歌单，请等待",
+        "rejected": True,
+    }
     # 一个 UI 动作都不该发生，麦克风也不该被动过
     assert engine.driver.requests == []
     assert engine.journal == []
@@ -377,7 +380,7 @@ async def test_fav_reports_the_guard_message_when_someone_else_is_playing(
 
     result = await FavCommand(_Controller()).do_process(_message(), [])
 
-    assert result == {"error": "小红 正在播放歌单，请等待"}
+    assert result == {"error": "小红 正在播放歌单，请等待", "rejected": True}
 
 
 async def test_play_empty_reports_the_guard_message_when_someone_else_is_playing(
@@ -387,7 +390,7 @@ async def test_play_empty_reports_the_guard_message_when_someone_else_is_playing
 
     result = await PlayCommand(_Controller()).do_process(_message(), [])
 
-    assert result == {"error": "小红 正在播放歌单，请等待"}
+    assert result == {"error": "小红 正在播放歌单，请等待", "rejected": True}
 
 
 async def test_play_radar_reports_the_guard_message_when_someone_else_is_playing(
@@ -397,4 +400,4 @@ async def test_play_radar_reports_the_guard_message_when_someone_else_is_playing
 
     result = await PlayCommand(_Controller()).do_process(_message(), ["?"])
 
-    assert result == {"error": "小红 正在播放歌单，请等待"}
+    assert result == {"error": "小红 正在播放歌单，请等待", "rejected": True}
