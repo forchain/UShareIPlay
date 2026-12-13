@@ -24,6 +24,8 @@
 | TEST-A7 | AC-A7 | 房名待写先让位、草稿保留 | 真实 `RoomProfileManager` + exploding drawer driver | pending 时 `set_title` 后 `update_title()` | `skipped/operator_pending`；草稿 `晚安` 保留；driver 未触碰 | 同上 | 同上 | passed |
 | TEST-A8 | AC-A8 | `!stop` 不回归 | 自写 pipeline / drainer | 同步 toggle、暂停时 drain、`drain_meta_only`、暂停+pending 同存 | 4 个子断言全过 | 同上 | 同上 | passed |
 | TEST-REPRO | AC-REPRO | 负向对照 | pre-fix 源码 `149e1f4` + 同一探针 | 同 TEST-A1/A3/A4/A6 | A1 复现原症状（两事件执行、输入滞留）；A3/A4/A6 FAIL；A5/A7 API 缺失 SKIP | probe-output-prefix.txt | 不成立则说明探针无法区分 | passed |
+| TEST-R1 | AC-R1 | 让出是否被当失败渲染/上报 | 真实 `SeatCommand` + `PartyService._after_party_created` + 记录 logger | deferred 时渲染 `:seat` / `:seat 3`；建房后消费 `find_owner_seat` | 渲染出房间错误；建房后打 WARNING `Failed to seat owner: deferred: ...` | evidence/risk-probe-output.txt | 判 failed 并交回 | failed |
+| TEST-R2 | AC-R2 | 普通发言是否被吞 | 真实 `MessageDispatch` + `SoulHandler` 守卫；`route_pending_input`；`drain_meta_only` | pending 时发普通发言；同批命令后普通发言；命令执行期 pending | deferred 且无重试；同批 hello1 发送时 pending=True；`/skip` 保留在 input_queue | evidence/risk-probe-output.txt | 判 failed 并交回 | failed |
 | TEST-REG1 | AC-REG1 | 全量回归 | `PYTHONPATH=src .venv/bin/python -m pytest -q` | 运行全量套件 | `3237 passed`，0 failed | evidence/pytest-full.txt | 记 failed 交回 | passed |
 | TEST-REG2 | AC-REG2 | 冒烟面 | 8 个既有冒烟文件 | pytest | `112 passed` | evidence/pytest-smoke-surfaces.txt | 同上 | passed |
 | TEST-DIFF | AC-DIFF | 差分负面扫描 | `git diff origin/main...HEAD` + grep | 检查日志/异常/双轨/格式化/术语 | 见 evidence/negative-diff-scan.txt | evidence/negative-diff-scan.txt | 同上 | passed |
@@ -42,6 +44,7 @@
 | --- | --- | --- | --- | --- | --- |
 | TEST-A1～A8 | 2026-12-13 22:49 CST | 2026-12-13 22:50 CST | 8/8 passed | probe-output-fixed.txt | 单进程探针 |
 | TEST-REPRO | 2026-12-13 22:50 CST | 2026-12-13 22:50 CST | 原症状复现 | probe-output-prefix.txt | pre-fix `149e1f4` |
+| TEST-R1 / TEST-R2 | 2026-12-13 23:04 CST | 2026-12-13 23:05 CST | **failed（缺陷复现）** | risk-probe-output.txt | R1_defect=1、R2_defect=1 |
 | TEST-REG1 | 2026-12-13 22:47 CST | 2026-12-13 22:52 CST | passed | pytest-full.txt | 3237 passed / 287.35s |
 | TEST-REG2 | 2026-12-13 22:52 CST | 2026-12-13 22:52 CST | passed | pytest-smoke-surfaces.txt | 112 passed |
 | TEST-DIFF / CI | 2026-12-13 22:52 CST | 2026-12-13 22:53 CST | passed | negative-diff-scan.txt / PR #584 | |

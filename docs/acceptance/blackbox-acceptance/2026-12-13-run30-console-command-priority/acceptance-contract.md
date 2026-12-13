@@ -65,6 +65,8 @@
 | AC-A6 | `send_message` 在 UI 调用前让位 | 探针：返回 `deferred`；`switch_to_app` / `is_interrupted` / `wait_for_element_clickable` 均 0 次 | `PASS|AC-A6` | passed |
 | AC-A7 | 房名待写在 pending 时 skipped，不碰 UI、草稿保留 | 探针：`{'skipped': True, 'reason': 'operator_pending'}`；`draft_kept='晚安'`；drawer driver 未触碰 | `PASS|AC-A7` | passed |
 | AC-A8 | `!stop` 同步即时、暂停压过普通让出 | 探针：同步 paused=True、暂停时 drain 不消费、`drain_meta_only` 只消费 `!stop` 保留 `/skip`、暂停先于输入检查 | `PASS|AC-A8` | passed |
+| AC-R1 | 让出不得被调用方当失败渲染/上报 | 风险探针：`:seat` / `:seat 3` 的 deferred 经 `DispatchCommand` 渲染；建房后 `find_owner_seat` 的消费 | 实测渲染 `Failed to apply for seat, because deferred: ...`；建房后 WARNING `Failed to seat owner: deferred: ...` | **failed** |
+| AC-R2 | 普通公屏发言只能延迟、不能丢 | 风险探针：pending 时 `MessageDispatch.send_screen_message` 的结果与重试；同批普通发言发送时的判据；命令执行期间 pending 是否持续 | 实测 deferred 且无重试存储、未被记为已发；同批 `hello1` 发送时 pending=True；`/skip` 命令期间始终留在 input_queue | **failed** |
 | AC-REPRO | 修复前同口径复现原症状 | 同一探针跑 pre-fix `149e1f4`：`executed` 两个事件、输入仍滞留、队列空（REPRO）；A3/A4/A6 FAIL | probe-output-prefix.txt | passed（负向对照成立） |
 | AC-REG1 | 全量 pytest | `3237 passed`，0 failed，287.35s | evidence/pytest-full.txt | passed |
 | AC-REG2 | 8 文件冒烟 | `112 passed`（进出房、座位、命令、播放、歌单、配置） | evidence/pytest-smoke-surfaces.txt | passed |
@@ -74,7 +76,7 @@
 
 ## Failure Classification
 按 `references/failures-and-remediation.md`：
-- 离线可复现失败：`product_defect`，记录后交回协调者，不改生产代码。
+- 离线可复现失败：`product_defect`，记录后交回协调者，不改生产代码。**本轮 R1/R2 属于此类，已判 failed。**
 - 真机/部署日志依赖：`deferred_environment`，明确复核责任方与阈值。
 - 探针自身错误：`test_defect`，修正探针后重跑。
 

@@ -8,11 +8,11 @@
 - governed_by_contract_version: v1.0 / 2026-12-13 22:53 CST
 
 ## Run Summary
-- Run status: offline acceptance completed; live 24h deferred
+- Run status: **FAIL — not accepted**（核心 A/B/C 离线通过；R1/R2 用户可见缺陷）
 - Started at: 2026-12-13 22:45 CST
-- Ended at: 2026-12-13 22:55 CST
+- Ended at: 2026-12-13 23:06 CST
 - Timezone: CST (UTC+08:00)
-- Command/interface: `PYTHONPATH=src .venv/bin/python probes/run30_blackbox_probe.py`；`pytest -q`；`git diff`；`gh pr view`
+- Command/interface: `PYTHONPATH=src .venv/bin/python probes/run30_blackbox_probe.py`；`... probes/run30_risk_probe.py`；`pytest -q`；`git diff`；`gh pr view`
 - Environment/account scope: worktree HEAD `a8e88f0`（PR #584）；pre-fix `149e1f4`；本机只读
 - Safety limits: 未合并、未部署、未改 `src/`、未 force push、未触碰远端
 - Isolation mode: 单 worker 独立实现探针（degraded isolation：验收与实现读取在同一会话；证据由自写探针与负向对照保证，不依赖开发者单测）
@@ -29,6 +29,8 @@
 | AC-A6 | TEST-A6 | 公屏发送让位 | passed | §AC-A6 |
 | AC-A7 | TEST-A7 | 房名待写让位 | passed | §AC-A7 |
 | AC-A8 | TEST-A8 | `!stop` 不回归 | passed | §AC-A8 |
+| AC-R1 | TEST-R1 | 让出不得被当失败渲染/上报 | **failed** | §AC-R1 |
+| AC-R2 | TEST-R2 | 普通发言只能延迟不能丢 | **failed** | §AC-R2 |
 | AC-REPRO | TEST-REPRO | 负向对照 | passed | §AC-REPRO |
 | AC-REG1 | TEST-REG1 | 全量回归 | passed | §AC-REG1 |
 | AC-REG2 | TEST-REG2 | 冒烟 | passed | §AC-REG2 |
@@ -91,6 +93,32 @@
 - Result: passed
 - Observed: `sync_stop=True paused_blocks_drain=True meta_only_retains=True(retained=['/skip']) pause_precedes_input=True`
 - Pass/fail basis: 同步暂停、暂停时不消费、meta-only 保留普通命令、暂停检查先于输入让出。
+
+### AC-R1 / TEST-R1
+- Purpose: 操作员让出不得被调用方当失败渲染/上报。
+- Result: **failed**
+- Execution timestamp: 2026-12-13 23:04 CST
+- Command: `PYTHONPATH=src .venv/bin/python docs/acceptance/blackbox-acceptance/2026-12-13-run30-console-command-priority/probes/run30_risk_probe.py`
+- Observed:
+  ```text
+  DEFECT|R1a find_owner_seat={'error': 'deferred: operator command pending'} rendered='Failed to apply for seat, because deferred: operator command pending' | accompany_user={'error': 'deferred: operator command pending'} rendered='Failed to apply for seat, because deferred: operator command pending'
+  DEFECT|R1b after-create warnings=['Failed to seat owner: deferred: operator command pending', ...]
+  ```
+- Pass/fail basis: `:seat` / `:seat 3` 的 deferred 被套入 `config.yaml:593` 的 error_template 并广播到房间；建房后消费 `find_owner_seat` 打出 WARNING。均为新引入的用户可见错误。
+- Residual risk: 若 operator 输入恰在命令执行期间到达，用户会看到「Failed to apply for seat, because deferred: operator command pending」。
+
+### AC-R2 / TEST-R2
+- Purpose: 普通公屏发言只能被延迟，不能被吞。
+- Result: **failed**
+- Execution timestamp: 2026-12-13 23:04 CST
+- Observed:
+  ```text
+  DEFECT|R2a normal utterance result={'error': 'deferred: operator command pending'} recorded_as_own=False retry_store=False ui_calls=[]
+  DEFECT|R2b same-batch send observations=[('[人工] hello1', True), ('[人工] hello2', False)]
+  DEFECT|R2c non-meta input retained in input_queue during command execution = 1
+  ```
+- Pass/fail basis: pending 时普通欢迎/回复返回 deferred 且无重试/重排，直接丢失；同批 `hello1` 发送时判据已为真；`/skip` 在命令执行期间持续留在 `input_queue`，使整个命令期间的公屏输出都被抑制。
+- Residual risk: 长命令执行中输入 `/skip` 时，命令后续的欢迎/邀请/播报/回复会被吞。
 
 ### AC-REPRO / TEST-REPRO
 - Purpose: 同一探针在 pre-fix 源码上复现原症状，证明探针能区分修复前后。
@@ -158,16 +186,21 @@
 | 22:50 CST | Testing Agent | 运行自写探针 @ pre-fix | AC-REPRO | 症状复现 | probe-output-prefix.txt |
 | 22:52 CST | Testing Agent | 全量 / 冒烟 / 差分 | REG/DIFF | PASS | evidence/* |
 | 22:53 CST | Testing Agent | 检查 CI | AC-CI | SUCCESS/CLEAN | PR #584 |
+| 23:04 CST | Testing Agent | 运行 R1/R2 风险探针 | AC-R1/AC-R2 | **DEFECT 复现** | risk-probe-output.txt |
+| 23:05 CST | Testing Agent | 复核调用方与丢消息路径 | R1/R2 | 证据链闭合 | seat.py / command use_cases / message_dispatch |
 
 ## Final Decision
 - Accepted: AC-A1..A8、AC-REPRO、AC-REG1/2、AC-DIFF、AC-CI（offline）
-- Failed: 0
-- Blocked/reopened: 0
+- Failed: **AC-R1、AC-R2**（新引入的用户可见缺陷，阻塞合并/部署）
+- Blocked/reopened: R1/R2 相关实现与调用方（修复后需复验）
 - Skipped force majeure: 0
-- Deferred: AC-PROD（真机 24h，部署后复核）
-- Open development demands: 无（离线范围内未发现阻塞缺陷）
+- Deferred: AC-PROD（真机 24h，部署后复核）；真机时延 < 30s、30 分钟 soak、取消后不落库的日志判据 → **未验证（需部署后确认）**
+- Open development demands:
+  1. R1：让出返回非 error 的显式 deferred；`DispatchCommand` 不渲染/不广播；`_after_party_created` 不打 WARNING，改为后续重试。
+  2. R2：收窄 `send_message` 守卫，普通发言延迟/补发而非丢弃；命令回显/回复/欢迎/邀请/播报不受影响。
+  3. 两条均需新增回归测试并通过本轮 R1/R2 探针复验。
 - Residual risk:
   1. 生产事件批次包含真实 Appium 同步调用，离线以 0.2s 模拟；结构差异已由负向对照证实，但绝对时延需部署后实测。
   2. `_resolve_usernames` 的名片探测循环内部没有检查点（与巡检 §7.5.2 的步骤边界口径一致）；若将来名片探测变慢，单步让出粒度可能仍受其影响。
-  3. `send_message` deferred 以 `{'error': ...}` 形状返回；已核对 `message_dispatch.py:77` 按「未发送」处理（`sent=False`，不写入自身消息账本、不落 chat.log），未新增 ERROR 日志。若将来有调用方把 error 一律当异常上报，需另行处理。
-- User follow-up required: 部署任务按 AC-PROD 观察窗口复核；未达阈值则回滚/再开修复轮。
+  3. `send_message` 的全局守卫在 R2 修复前会持续吞掉正常发言；本条已判 failed，不是「可接受残留」。
+- User follow-up required: **不要合并、不要部署、不要关闭 #582**；把 R1/R2 退回同一 worktree 的同一 worker，修复后重新验收。
