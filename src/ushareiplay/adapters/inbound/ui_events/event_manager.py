@@ -609,6 +609,14 @@ class EventManager:
             if self.runtime and hasattr(self.runtime, "is_paused") and self.runtime.is_paused():
                 self.logger.info("Stopping event processing: runtime is paused by !stop")
                 break
+            if (
+                triggered_count > 0
+                and self.runtime
+                and hasattr(self.runtime, "has_pending_input")
+                and self.runtime.has_pending_input()
+            ):
+                self.logger.info("Yielding event processing: console input is pending")
+                break
             module_name = self.element_to_event[element_key]
             try:
                 module = self.event_modules.get(module_name)

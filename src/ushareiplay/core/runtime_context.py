@@ -21,6 +21,7 @@ class DriverRecoveryContext:
 class EventRuntimeContext:
     lease: UISessionLease
     paused: Callable[[], bool] = lambda: False
+    has_pending_input: Callable[[], bool] = lambda: False
 
     def is_ui_busy(self) -> bool:
         return bool(self.lease.lock.locked())

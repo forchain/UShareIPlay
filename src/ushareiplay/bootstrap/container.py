@@ -263,6 +263,10 @@ class AppContainer:
                 self.runtime_loop.runtime_input
                 and self.runtime_loop.runtime_input.paused
             ),
+            has_pending_input=lambda: bool(
+                self.runtime_loop.runtime_input
+                and self.runtime_loop.runtime_input.has_pending_input()
+            ),
         )
 
     def start_up(self) -> None:

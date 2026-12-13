@@ -116,6 +116,10 @@ class RuntimeQueueDrainer:
         if not items:
             return 0, 0
 
+        items.sort(
+            key=lambda m: 0 if m.source in ("console", "agent_spool") else 1
+        )
+
         ordered_items = deque(items)
 
         if self.obs:
@@ -243,6 +247,9 @@ class RuntimeInputPipeline:
         """注册中断钩子，在收到 !stop 时触发。"""
         if hook not in self._interruption_hooks:
             self._interruption_hooks.append(hook)
+
+    def has_pending_input(self) -> bool:
+        return not self.input_queue.empty()
 
     async def drain(self) -> None:
         """排空队列中的条目（非阻塞；空队列立即返回）。"""
