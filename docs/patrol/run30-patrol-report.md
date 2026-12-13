@@ -27,7 +27,7 @@
 | P3 / run24 两条 / #576 / #577 | **全部保持**【已证实】：B 中 P3 仅 D 级 ×2，`room_name_in_dialog` 仅 D 级 ×4，`play_mode_key drift` W×1（21:12:37），`Error getting song/singer text` / `Playing indicator invisible` 均 0。 |
 | O8（accompany_user 座位 StaleElement） | **复现 1 次**（20:00:31，与 run29 同一个 `!stop` + UI 重绘事件），单次、事件驱动、非 #581 回归。 |
 | chat 重复 | A：254 条 / 去重 191 / 重复对 63（24.8%），严格回声 5 组（全部早于 #581 部署）；B：29 条 / 23 去重 / 6 对（20.7%），其中 **21:34:14–16 有 6 条系统公告各落盘两次**（新观察 N3，机制待定）。 |
-| **#582 评估** | **真缺陷，进入本轮修复链**【已证实现象 + 代码定位】。根因分两层：①控制台输入只在主循环顶部入队，被长事件批次饿住（实测 3m54s）；②命令队列 FIFO 队头阻塞，`/skip` 排在长 `seat` 命令之后（再等 2m26s）。 |
+| **#582 评估** | **真缺陷，进入本轮修复链**【已证实现象 + 代码定位】。三层根因：①控制台输入只在主循环顶部入队，被长事件批次饿住（实测 3m54s，一轮约 7m33s）；②命令队列 FIFO 队头阻塞（再等 2m26s）；③缺少步骤级检查点，普通命令没有 `!stop` 那样的即时旁路。修复方案含输入检查点、长流程 abort、待发动作 deferred（不落库）与 operator 优先。 |
 | **修复链判定** | **需要修复**，范围仅 #582（含单元测试与远端验收）。P1/P2/P3/run24/#576/#577/O8 均**不修复**；N3 另开 issue 跟踪，不并入本轮。 |
 
 ---
@@ -331,21 +331,23 @@ x4  souler[Joyer]说：糖糖，欢迎回家      12-13 08:44:05 .. 16:04:03
 
 ### 7.2 证据复核（【已证实】）
 
-远端 `UShareIPlay.log` 完整链路：
+远端 `UShareIPlay.log` 完整链路（行号为协调者读取的行号，时间戳本轮已独立复核一致）：
 
 ```text
-21:18:57 [C] _console_input - /skip        ← 操作员输入，控制台线程立即读到
-21:20:14 [C] _console_input - /skip
-21:21:24 [C] _console_input - /skip
-21:21:57 [C] _console_input - /skip
-21:22:51 [I] _route_text:422 - console message added to queue: /skip   ×4   ← 3m54s 后才入 message_queue
-21:22:51 [D] acquire:95 - [ui_lock] acquired: command:seat             ← 队列头部是长命令
-21:25:17 [D] acquire:101 - [ui_lock] released: command:seat            ← 2m26s
-21:25:17 [D] acquire:95 - [ui_lock] acquired: command:skip             ← 第 1 个 /skip 才开始
-21:25:21/24/26 依次执行其余 3 个 /skip
+960:      12-13 21:18:57 [C] _console_input:173 - /skip      ← 控制台线程读入，put 进 input_queue
+990:      12-13 21:20:14 [C] _console_input:173 - /skip
+994:      12-13 21:21:24 [C] _console_input:173 - /skip
+995:      12-13 21:21:57 [C] _console_input:173 - /skip
+1031-1034: 12-13 21:22:51 [I] _route_text:422 - console message added to queue: /skip  ×4
+              → 4 条命令在 input_queue 里躺了 3m54s，直到 21:22:51 才被一次性路由出去
+          12-13 21:22:51 [D] acquire:95 - [ui_lock] acquired: command:seat    ← 队列头部是长命令
+          12-13 21:25:17 [D] acquire:101 - [ui_lock] released: command:seat   ← 2m26s
+1051-1069: 12-13 21:25:17 起 [I] skip_song:207 - Attempting to skip current song 才真正执行
 ```
 
 - 第 1 个 `/skip` 总延迟 **6m20s**（3m54s 入队 + 2m26s 队头阻塞）；其余 3 个因排队/合并执行也晚于输入 2m30s–3m50s。
+- **主循环单轮跨度**：`21:15:18 expand_rescan_and_collapse` → `21:19:19 [ui_lock] released: seat_expansion` → `21:19:20 _flush_row` 改话题 → `21:20:05 send_message` 发消息 → `21:22:51` 才 drain 出队列，**一轮 ≈ 7m33s**。这 7m33s 就是命令在 `input_queue` 里的实际等待窗口。
+- **两段式输入（附带事实，不必改）**：`runtime_loop.py:164-175` 先 `input("")` 隐形提示、再 `input("Command> ")`；远端日志绝大多数命令记在 `_console_input:173`（第二段），仅 2 条在 `:178`（第一段直入）。即用户要先敲一个空回车召唤 `Command> ` 提示符，验收脚本需按此交互输入。
 - 同类但较轻：`/info` 21:34:13 → 21:34:38 入队（25s）；21:34:31 → 21:34:38（7s）；21:11:18 → 21:11:33（15s）。
 
 ### 7.3 根因定位（代码 + 日志对齐）
@@ -361,7 +363,12 @@ x4  souler[Joyer]说：糖糖，欢迎回家      12-13 08:44:05 .. 16:04:03
 - `src/ushareiplay/adapters/inbound/runtime/runtime_services.py:108-181`：`RuntimeQueueDrainer.drain()` 取出全部消息后按 `MessageQueue` 的 FIFO 顺序逐条执行。
 - 21:22:51 队头是 `command:seat`（由焦点/定时器入队），运行 2m26s；四个 `/skip` 只能等它结束（21:25:17）。
 
-**结论**：这不是「命令没被解析」，而是**调度公平性 + 输入排空时机**问题。`/skip` 本身解析正确（`chat_intake.py:27-31` 的前缀规则生效），只是排不进去、也轮不到。
+**层 C｜只有 `!stop` 有旁路，普通命令没有同等即时待遇**
+
+- 对照 `runtime_loop.py:136-142`（`toggle_paused` 在控制台线程同步落标志，事件循环被同步 Appium 堵住也能立即生效）与 `runtime_services.py:189`（命令执行期间 `_watch_active_command` 调 `drain_meta_only`，只消费 `!stop`/`!start`）：注释原话是「QQ Music 的 UI 编排全是同步 Appium 调用，会把事件循环整段堵住；暂停标志若留给循环里的协程去写，!stop 就形同虚设」。
+- 普通命令（`/skip` 等）没有这样的旁路：既不在事件批次之间被消费，也不在长 UI 步骤之间被检查。**这是同一架构缺陷的普通命令版本**，只是 run30 之前没有 issue 覆盖。
+
+**结论**：这不是「命令没被解析」，而是**调度公平性 + 输入排空时机 + 缺少步骤级检查点**的三层问题。`/skip` 本身解析正确（`chat_intake.py:27-31` 的前缀规则生效），只是排不进去、也轮不到、且中途没有任何检查点能让它插到待发动作之前。
 
 ### 7.4 是否进入本轮修复链
 
@@ -375,57 +382,123 @@ x4  souler[Joyer]说：糖糖，欢迎回家      12-13 08:44:05 .. 16:04:03
 
 ### 7.5 精确修复计划
 
-#### 修复 1（层 A）：事件批次在有待处理控制台输入时让出
+#### 7.5.0 目标与不变量
 
-- **文件**：`src/ushareiplay/adapters/inbound/ui_events/event_manager.py`
-- **函数**：`_process_events_once`（593-644）
-- **改动点**：在 `for element_key in keys_ordered` 循环内、现有 `is_paused()` 检查（609-611）之后，增加一次「有待处理控制台输入」检查；命中则在**开始下一个事件前** `break`（绝不在事件处理器中途抢占）。
-- **依赖改动**：
-  - `src/ushareiplay/core/runtime_context.py:20-34`：`EventRuntimeContext` 增加 `has_pending_input: Callable[[], bool] = lambda: False` 字段与方法。
-  - `src/ushareiplay/bootstrap/container.py:259-268`：构造 `EventRuntimeContext` 时注入
+**目标**：控制台输入 `/skip` 后，命令在「它要取消的待发动作」执行之前生效——待发公屏消息不再发出、待写话题/公告/房名不再落库、正在跑的长扫描在下一个安全步骤边界中止并释放 UI 锁；命令本身不丢、不重复执行。
+
+**不变量（验收硬约束）**：
+1. **命令不丢**：`input_queue` → `message_queue` 只做搬运；任何 abort/暂停都不清空队列，未执行项由 `RuntimeQueueDrainer.drain()` 的 `finally` 放回。
+2. **不重复执行**：每个 `MessageInfo` 只被 `get_nowait` 取出一次、只被 `execute_runtime_queue_messages` 消费一次；abort 只影响“尚未开始的派生动作”，不重放已执行命令。
+3. **`!stop`/`!start` 即时性不回退**：仍走 `runtime_loop.py:136-142` 的同步 `toggle_paused` + `runtime_services.py:189` 的 `drain_meta_only`；新增检查点排在暂停检查之后。
+4. **空队列零开销**：检查点首行 `if self.input_queue.empty(): return 0`；`queue.Queue.empty()` 是 O(1)。
+5. **不做中途抢占**：只在两个 Appium 原子动作之间检查；已发出的 tap/swipe 让其完成。
+
+#### 7.5.1 修复 A：统一的「输入检查点」（层 A）
+
+- **文件 / 函数 / 行号**：
+  - `src/ushareiplay/adapters/inbound/runtime/runtime_services.py`，`RuntimeInputPipeline`（200-248）：
+    - 新增 `def has_pending_input(self) -> bool: return not self.input_queue.empty()`。
+    - 新增 `async def route_pending_input(self) -> int`：复用 `drain()` 的 `_handle_item` 语义，把 `input_queue` 条目取出；`!stop`/`!start` 仍按 meta 处理，其余走 `_route_text` 进入 `message_queue`；返回本次路由出的**命令条数**；空队列立即返回 0。**只路由，不执行**（执行需要 UI 锁）。
+  - `src/ushareiplay/core/runtime_context.py`，`EventRuntimeContext`（20-34）：增加 `route_pending_input: Callable[[], Awaitable[int]]` 与 `has_pending_input: Callable[[], bool]`。
+  - `src/ushareiplay/bootstrap/container.py`（259-268）：注入
+    `route_pending_input=lambda: self.runtime_loop.runtime_input.route_pending_input()`、
     `has_pending_input=lambda: bool(self.runtime_loop.runtime_input and self.runtime_loop.runtime_input.has_pending_input())`。
-  - `src/ushareiplay/adapters/inbound/runtime/runtime_services.py`（`RuntimeInputPipeline`，200-248）：增加
-    `def has_pending_input(self) -> bool: return not self.input_queue.empty()`（`input_queue` 是 `queue.Queue`，线程安全）。
-- **效果**：`/skip` 的入队延迟从「整个事件批次（可达 3–4min）」降为「当前事件处理器剩余时长」。以本次为例，`seat_expansion` 在 21:19:19 结束后即会让出，`/skip` 约 21:19:20 入队，而不是 21:22:51。
+    既有 `container.py:328` 的 `runtime_input` 只读属性已可供 handler 层使用；新增代码用直接属性访问，不新增 `getattr` 反射（AGENTS.md Direct Attribute Access）。
+  - `src/ushareiplay/adapters/inbound/ui_events/event_manager.py`，`_process_events_once`（593-644）：在 `for element_key` 循环内、暂停检查（609-611）之后插入：
+    ```python
+    routed = await self.runtime.route_pending_input()
+    if routed or self.runtime.has_pending_input():
+        self.logger.debug("Operator input pending; yielding event batch")
+        break
+    ```
+    只在**两个事件处理器之间** break，绝不打断处理器内部。
+  - `src/ushareiplay/bootstrap/runtime_loop.py`（335-358）：主循环顶部的 `runtime_input.drain()` 保留；事件批次让出后，下一轮先 `drain` 再 `runtime_queue_drainer.drain()` 执行。
+- **效果**：事件批次不再“整轮 7m33s”后才回到输入排空；`/skip` 在下一个事件边界（通常秒级）进入 `message_queue`。
 
-#### 修复 2（层 B）：控制台/Agent 命令优先于批量/定时命令
+#### 7.5.2 修复 B：长 UI 流程的 abort 检查点（层 C）
+
+- **文件 / 函数 / 行号**：
+  - `src/ushareiplay/modules/seat/use_cases.py`，`_scan_all_rows_expanded`（638-700）：在每次 `scroll_to_row` + `find_on_screen_desks` + `_resolve_usernames` 的**步骤边界**检查 `has_pending_input()`；命中则抛 `OperatorPreemption`（或返回 `None`），**不把半份 `observed` 应用进 ledger**。
+  - 同文件，`expand_rescan_and_collapse`（702-776）：
+    - 进入 `async with self._panel.session("seat_expansion")`（711）**之前**先检查，命中直接 `return False`（不取锁）；
+    - 捕获 `OperatorPreemption`：走现有 `finally` 的 `collapse()`（763-767），释放锁后返回 `False`；
+    - ledger 的 `observe/apply`（730-735）在完整扫描之后，abort 路径不会执行 → 不会留下半套座位状态；
+    - `finally` 补一次 `scroll_to_row(0)`（失败仅 debug），避免面板停在中间行。
+  - 同文件的其他多步 UI 流程（`find_owner_seat`（1528 起）、`accompany_user`（1637 起）、`check_user_specific_seat`（1198 起））在**每个座位 / 每次滚动之间**加同一检查，命中即中止并释放锁。
+- **关键时序**：长扫描持有 UI 锁时，检查点只做“停工”判断，**既不执行 `/skip`，也不路由/发送公屏**；锁释放后由主循环的 `drain()` 路由、drainer 执行。这样 `/skip` 在“下一次要做的动作”之前生效，而不会在 Appium 原子调用中途抢锁。
+
+#### 7.5.3 修复 C：待发动作的取消（“不落库”）
+
+- **文件 / 函数 / 行号**：
+  - `src/ushareiplay/adapters/outbound/appium/soul/soul_handler.py`，`send_message`（132 起）：在 `switch_to_app()` / UI 定位**之前**加同步守卫：
+    ```python
+    if self.controller.runtime_input.has_pending_input():
+        return {'error': 'deferred: operator command pending'}
+    ```
+    返回值沿用现有错误形状（调用方已按“未发送”处理）。**不点输入框、不写 chat.log、不落库。**
+  - `src/ushareiplay/modules/room/room_profile.py`，`_flush_row`（846-900）/ `_edit_row`（844）：在 `_edit_row` 之前（`mark_attempted` 之前，885）检查「是否有待处理操作员输入」；命中则返回 deferred / `SKIPPED` 形状：**不 `mark_attempted`、不 `clear` 草稿、不播报、不写 UI**，草稿留到下一拍。这样话题/公告/房名不会在 `/skip` 之前抢着落库。依赖注入建议：`RoomProfileManager.__init__`（592-602）增加 `has_pending_input: Callable[[], bool]` 参数（测试可传 fake），生产由容器注入；不在模块内部新增反射。
+  - 说明：`send_message` 与 `_flush_row` 都是同步路径，用同步 `has_pending_input()`，不需要 await；handler 侧通过既有的 `controller.runtime_input` 访问（与 `element_finder.is_interrupted` 同一接法，但新代码用直接属性）。
+- **效果**：21:22:51–21:25:17 期间那条 `send_message("")`/话题刷新，如果 `/skip` 已在 `input_queue`，会在 UI 调用前返回 deferred，不产生 `Entered message` / `Topic updated successfully` / chat.log 行。
+
+#### 7.5.4 修复 D：队列优先 + 执行前再检查（层 B）
 
 - **文件**：`src/ushareiplay/adapters/inbound/runtime/runtime_services.py`
 - **函数**：`RuntimeQueueDrainer.drain`（108-181）
-- **改动点**：在 `items = list((await queue.get_all_messages()).values())` 之后、`deque(items)` 之前，做**稳定排序**：
-  ```python
-  items.sort(key=lambda m: 0 if m.source in ("console", "agent_spool") else 1)
-  ```
-  `MessageInfo.source` 已存在（`src/ushareiplay/modules/shared/message_info.py`），控制台消息由 `route_queue_text(..., source="console")` 打标，Agent 为 `"agent_spool"`；同类内部保持 FIFO（Python `sort` 稳定）。
-- **效果**：21:22:51 的场景中，四个 `/skip` 会排在 `command:seat` 之前，先执行（约 21:22:51 起，每个 3–9s），不再多等 2m26s。
+- **改动点**：
+  1. 取出 `items` 后、`deque(items)` 之前做稳定排序：
+     ```python
+     items.sort(key=lambda m: 0 if m.source in ("console", "agent_spool") else 1)
+     ```
+     `MessageInfo.source` 已存在（`message_info.py`），控制台消息由 `route_queue_text(..., source="console")` 打标，Agent 为 `"agent_spool"`；同类内部保持 FIFO（Python `sort` 稳定）。
+  2. `while ordered_items` 循环内、`execute_runtime_queue_messages` **之前**：若 `self.runtime_input.has_pending_input()` 且当前 `message_info.source` 不是 operator 来源，则把当前项与剩余项放回队列并 `break`，让下一轮先执行 operator 命令。这样长 `command:seat` 不会在 `/skip` 已到达时抢先启动。
+- **效果**：21:22:51 场景中，四个 `/skip` 排在 `command:seat` 之前先执行，不再多等 2m26s；即使队列头部已取出长命令，执行前检查也会把它让回。
 
-#### 不改的部分（明确边界）
+#### 7.5.5 明确不做的事（边界）
 
-- **不抢占已开始的 Appium 操作**：`command:seat` 已在执行时无法安全中断；修复只保证「下一个安全边界」优先执行控制台命令。这一点应写进 issue 验收说明，避免把「立即」误解为「打断当前 UI 动作」。
-- **`!stop` 语义不变**：仍由控制台线程同步落标志（`_dispatch_meta_if_needed`）+ 命令执行期间 `_watch_active_command` 取消；修复 1/2 都排在暂停检查之后。
-- **不引入双轨/回退**：直接替换现有 drain 顺序与事件循环让出条件，符合 AGENTS.md「No Unsolicited Compatibility Shim」。
+- **不抢占已开始的 Appium 原子操作**：已发出的 tap/swipe 无法安全撤回；当前 `command:seat` 若已在执行，`/skip` 只能在它结束后的第一个边界生效。验收不要把「立即」理解为「打断当前 UI 动作」。
+- **不修改两段式控制台输入**（`runtime_loop.py:164-175`）：那是交互体验问题，不是本 issue 根因。
+- **不引入双轨/静默降级**：检查点是新的单一机制；`drain_meta_only` 只保留给 `!stop`/`!start` 的暂停语义，普通命令不再需要额外旁路，符合 AGENTS.md「No Unsolicited Compatibility Shim」。
 
-#### 回归风险
+#### 7.5.6 回归风险（含“命令在 UI 步骤中途被消费”）
 
-| 风险 | 说明 | 缓解 |
+| 风险 | 说明 | 处理 |
 |---|---|---|
-| 事件批次被频繁提前打断 | 控制台输入密集时，后台事件会延后 | 输入队列通常为空；有输入时优先执行用户命令是期望行为；事件本身可下一轮重入（处理器完成后再 break，不丢状态） |
-| 定时/批量命令被用户命令插队 | 频繁人工操作时定时任务延后 | 同类 FIFO 保持；用户命令通常短（skip/info 级） |
-| 事件处理状态不一致 | 只在**两个事件之间** break，不在处理器中途 | 与现有 `!stop` 的 break 点完全一致，已有测试覆盖 |
-| 既有测试依赖 FIFO 顺序 | `tests/test_runtime_queue_pipeline.py` 等 | 排序只在不同 source 之间生效；同 source 顺序不变；新增顺序测试 |
+| **命令在 UI 步骤中途到达** | 已发出的 tap/swipe 无法撤回；原动作可能执行了一半 | 只在两个原子步骤之间检查，已开始的原子动作让其完成；业务层的“半套状态”由两点避免：座位扫描的 ledger `apply` 在全量扫描之后（abort 不 apply），row edit 的账本推进在 UI 写成功之后（defer 不推进）。已在执行的命令不强行打断，`/skip` 在它结束后的第一个边界生效。 |
+| abort 后 UI 停在中间态 | 面板展开/滚动到一半 | `finally` 必做 `collapse()` + `scroll_to_row(0)`；异常只记录不抛出 |
+| 事件批次被频繁让出 | 控制台输入密集时后台事件延后 | 输入队列通常为空；只在有输入时让出；事件可下一轮重入（处理器已完成） |
+| 定时/批量命令被插队 | 频繁人工操作时定时任务延后 | 同类 FIFO 不变；operator 命令通常短 |
+| 命令丢失/重复 | 检查点搬运与 drain 并发 | 只用 `get_nowait` 单向搬运；`drain()` 的 `finally` 仍把未执行项放回；新增“不丢不重”单测 |
+| `!stop` 回退 | 检查点与暂停竞争 | 检查点排在 `is_paused()` 之后；`toggle_paused` 仍在控制台线程同步执行；单测覆盖 |
+| 空队列开销 | 每步都检查 | `queue.Queue.empty()` O(1)，首行短路；soak 观察 CPU |
+| 既有测试依赖 FIFO | 排序改变顺序 | 只在跨 source 生效；同 source 稳定；新增顺序测试 |
+| deferred 被误记为失败 | `_flush_row` 返回新形状可能被调用方当失败 | 复用现有 `SKIPPED` 语义 + 明确 `deferred` 标记；只在 pending 时触发，下一拍自然重试 |
 
-#### 验收方法
+#### 7.5.7 验收方法（端到端 + 日志判据 + 单测）
 
-1. **单元测试**（放 `tests/`，参考 `tests/test_stop_command_interruption.py` 的 `EventManager._process_events_once` 构造方式）：
-   - `test_event_manager_yields_batch_when_console_input_pending`：事件 1 执行期间置「有待处理输入」→ 事件 2 不执行，`triggered_count==1`。
-   - `test_runtime_input_pipeline_has_pending_input`：空队列 False，`put` 后 True。
-   - `test_runtime_queue_drainer_operator_commands_first`：先入队 `source="timer"` 长命令、再入队 `source="console"`，断言 console 先被 `execute_runtime_queue_messages` 消费。
-   - `test_stop_command_still_immediate`：确认 `!stop` 仍同步落标志、仍能取消执行中的命令。
-2. **远端回归（真机）**：
-   - 在 `seat_expansion` / `command:seat` 运行期间由控制台输入 `/skip`，记录 `_console_input` → `console message added to queue` 的时延（期望 ≤ 当前事件处理器剩余时长，观测目标 < 30s，而非 3–4min）；
-   - 同时入队一个长命令，确认 `command:skip` 的 `[ui_lock] acquired` 先于该长命令；
-   - 复跑本次四连 `/skip` 场景，期望第 1 个在边界后立即执行，总延迟从 6m20s 降到秒级/十秒级。
-3. **回归观察**：30 分钟常规流量 soak，确认 P1 签名仍 0、`!stop` 仍即时、chat 重复行为无变化；随后跑全量 `uv run pytest`。
+**可复现步骤**（远端 `w1:pB` 服务控制台，由操作员/验收者输入）：
+1. 确认服务运行、未 paused（`paused: False`）。
+2. 制造长动作：在 `Command> ` 输入 `/seat`（或等待 focus divergence 触发 `seat_expansion`），或先入队一条会触发 `_flush_row` / `send_message` 的 `/info`。
+3. 在日志出现 `[ui_lock] acquired: seat_expansion` 或 `command:seat` 后 1–2 秒内，进入 `Command> ` 输入 `/skip`（注意两段式提示：先按一次空回车召唤 `Command> `）。
+4. 记录：`_console_input ... /skip`、`console message added to queue: /skip`、`[ui_lock] released: seat_expansion`（或 `command:seat`）、`[ui_lock] acquired: command:skip`、`skip_song:213 - Skipped ...`。
+
+**通过判据（端到端）**：
+- `_console_input` → `console message added to queue` ≤ 一个事件处理器边界（目标 < 5s；硬上限：下一个阻塞步骤之前，而非 3–4min）。
+- 长流程在下一个步骤边界打出 abort 日志（如 `Operator command pending; aborting seat rescan`），`released: seat_expansion` 及时出现，`collapse` 完成。
+- `command:skip` 在长流程释放锁后立即 `acquired`，`skip_song:213` 出现。
+- **待发动作被取消且不落库**：abort 之后不再出现对应的 `Entered message (...)`、`Topic updated successfully to ...`、`已邀请...` 等；`chat.log` 没有该条；`drafts` 未被清空/推进（下一次心跳可看到同一草稿重试）。
+- 队列里同时有 `timer` 长命令时，`command:skip` 的 `acquired` 早于该长命令。
+
+**单元测试**（`tests/`，参考 `tests/test_stop_command_interruption.py` 的 `_process_events_once` 构造）：
+- `test_event_manager_yields_batch_when_console_input_pending`：事件 1 执行中 `input_queue.put` → 事件 2 不执行，`triggered_count==1`。
+- `test_runtime_input_pipeline_has_pending_input` / `test_route_pending_input_moves_without_dropping`。
+- `test_seat_rescan_aborts_without_ledger_apply`：扫描中途置 pending → `expand_rescan_and_collapse` 返回 False、ledger 未 apply、`collapse` 被调用。
+- `test_flush_row_defers_without_mark_or_announce`：pending 时 `_flush_row` 不 `mark_attempted`、不 `clear`、不 announce。
+- `test_send_message_defers_before_ui_when_operator_pending`：`send_message` 在 UI 调用前返回 deferred。
+- `test_runtime_queue_drainer_operator_commands_first`：先入队 `source="timer"`、再入队 `source="console"`，断言 console 先被消费；长命令执行前遇到 pending 会放回队列。
+- `test_commands_not_lost_or_duplicated_on_abort`：abort/暂停后队列数量与内容不变。
+- `test_stop_command_still_immediate`：确认 `!stop` 仍同步落标志、仍能取消执行中的命令。
+
+**回归 soak**：30 分钟常规流量 + 若干次人工 `/skip`/`/info`；确认 P1 签名仍 0、`!stop` 仍即时、chat 重复行为无变化；全量 `uv run pytest`。
 
 ### 7.6 若不修复的替代方案（不推荐）
 
@@ -486,5 +559,5 @@ x4  souler[Joyer]说：糖糖，欢迎回家      12-13 08:44:05 .. 16:04:03
 
 - **远端服务**：健康且运行中；Appium 200/ready、adb 两台 `device`、SharePlay 三进程自 19:57 未重启；未执行任何恢复。
 - **24h 周期性告警**：**没有新的周期性 WARNING 或 ERROR**；B/B′ 的 W/E 全部可逐条对上事件；高位的 P1 旧签名都在 #580 部署前。
-- **#582**：**真缺陷，需修复**；根因是「控制台输入只在主循环顶部入队」+「命令队列 FIFO 队头阻塞」，修复见 §7.5。
+- **#582**：**真缺陷，需修复**；根因是「控制台输入只在主循环顶部入队（一轮约 7m33s）」+「命令队列 FIFO 队头阻塞」+「缺少步骤级检查点」，修复见 §7.5（输入检查点、长流程 abort、待发动作 deferred 不落库、operator 优先）。
 - **N3**：21:34 有 6 条系统公告同批重复，单次突发、非周期，建议另开 issue 受控复现。
