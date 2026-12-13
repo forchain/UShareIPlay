@@ -21,6 +21,7 @@ from ushareiplay.adapters.outbound.appium.locator import Locator
 from ushareiplay.modules.shared.config import ConfigSectionView, ConfigView
 from ushareiplay.adapters.outbound.appium.driver_decorator import with_driver_recovery
 from ushareiplay.adapters.outbound.appium.element_wrapper import ElementWrapper
+from ushareiplay.core.runtime_context import EventRuntimeContext
 import asyncio
 
 _NON_EVENT_MODULES = frozenset({"event_manager", "base_event", "event_elements"})
@@ -45,8 +46,10 @@ class EventManager:
         # 上一轮 press_back 是否把 Soul 送回了后台；用于区分「back 对页面无效」与「主动切走 App」
         self._back_sent_to_background = False
         self._runtime = None
+        self._operator_input_yielded = False
 
     DEFAULT_UNKNOWN_PAGE_FORCE_CLOSE_THRESHOLD: int = 10
+    _operator_input_yielded: bool = False
 
     # 在 _process_events_once 中优先匹配（先于兜底 press_back 相关逻辑）
     _PRIORITY_EVENT_KEYS: Tuple[str, ...] = (
@@ -482,8 +485,10 @@ class EventManager:
             "force_closed": False,
         }
 
+        yielded_for_operator = False
         try:
             triggered_count = await self._process_events_once(page_source)
+            yielded_for_operator = self._operator_input_yielded
 
         except etree.XMLSyntaxError as e:
             self.logger.error(f"Failed to parse page_source: {str(e)}")
@@ -499,6 +504,14 @@ class EventManager:
         if triggered_count == 0:
             if self.runtime and hasattr(self.runtime, "is_paused") and self.runtime.is_paused():
                 recovery["suppressed"] = "paused"
+                return {
+                    "triggered_count": 0,
+                    "recovery": recovery,
+                }
+            if yielded_for_operator:
+                # 操作员输入已路由、批次主动让出：这不是未知页面，不能按 back，
+                # 也不能用恢复流程的第二遍把整个批次再跑完（那会让命令继续等）。
+                recovery["suppressed"] = "operator_input_pending"
                 return {
                     "triggered_count": 0,
                     "recovery": recovery,
@@ -525,6 +538,8 @@ class EventManager:
                             triggered_count = second_triggered
                             self._consecutive_unknown_pages = 0
                             self._back_sent_to_background = False
+                        elif self._operator_input_yielded:
+                            recovery["suppressed"] = "operator_input_pending"
                         elif back_bounced:
                             # 上一轮自己按的 back 把 Soul 送回了桌面：同样的「切换到桌面 -> 切回」
                             # 循环若不升级，兜底永远不可达。
@@ -594,6 +609,7 @@ class EventManager:
         if not page_source:
             return 0
 
+        self._operator_input_yielded = False
         triggered_count = 0
         root = etree.fromstring(page_source.encode("utf-8"))
 
@@ -609,6 +625,12 @@ class EventManager:
             if self.runtime and hasattr(self.runtime, "is_paused") and self.runtime.is_paused():
                 self.logger.info("Stopping event processing: runtime is paused by !stop")
                 break
+            if isinstance(self.runtime, EventRuntimeContext) and self.runtime.has_pending_input():
+                routed = await self.runtime.route_pending_input()
+                if routed or self.runtime.has_pending_input():
+                    self._operator_input_yielded = True
+                    self.logger.debug("Operator input pending; yielding event batch")
+                    break
             module_name = self.element_to_event[element_key]
             try:
                 module = self.event_modules.get(module_name)

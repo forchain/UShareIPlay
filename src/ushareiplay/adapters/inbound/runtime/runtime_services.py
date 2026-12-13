@@ -15,6 +15,9 @@ from ushareiplay.adapters.inbound.runtime.chat_intake import (
 )
 from ushareiplay.modules.shared.message_info import MessageInfo
 
+#: 操作员来源：控制台与后台 Agent。它们要插到批量/定时命令之前执行。
+OPERATOR_SOURCES = frozenset({"console", "agent_spool"})
+
 
 @dataclass(frozen=True)
 class QueueRouting:
@@ -116,6 +119,8 @@ class RuntimeQueueDrainer:
         if not items:
             return 0, 0
 
+        items.sort(key=lambda m: 0 if m.source in OPERATOR_SOURCES else 1)
+
         ordered_items = deque(items)
 
         if self.obs:
@@ -127,6 +132,17 @@ class RuntimeQueueDrainer:
         try:
             while ordered_items and not self.is_paused():
                 message_info = ordered_items.popleft()
+
+                # 已到达但尚未路由的操作员输入优先：把非操作员命令放回队列，
+                # 下一轮先执行 operator 命令，避免长命令抢先启动（#582）。
+                if (
+                    self.runtime_input
+                    and message_info.source not in OPERATOR_SOURCES
+                    and self.runtime_input.has_pending_input()
+                ):
+                    ordered_items.appendleft(message_info)
+                    break
+
                 drained_count += 1
 
                 self.active_task = asyncio.create_task(
@@ -237,6 +253,7 @@ class RuntimeInputPipeline:
         self._reload_config = reload_config
         self._is_admin = is_admin
         self.paused = False
+        self._operator_preempted = False
         self._interruption_hooks = []
 
     def register_interruption_hook(self, hook) -> None:
@@ -244,28 +261,50 @@ class RuntimeInputPipeline:
         if hook not in self._interruption_hooks:
             self._interruption_hooks.append(hook)
 
-    async def drain(self) -> None:
-        """排空队列中的条目（非阻塞；空队列立即返回）。"""
+    def has_pending_input(self) -> bool:
+        # 命令执行期间已把让位的操作员输入搬进命令队列（input_queue 清空），
+        # 但仍按 preempted 维持「有待处理输入」信号，直到下一拍重新入队。
+        return not self.input_queue.empty() or self._operator_preempted
+
+    def _take_all_input(self) -> list:
+        items = []
         while True:
             try:
-                item = self.input_queue.get_nowait()
+                items.append(self.input_queue.get_nowait())
             except queue.Empty:
-                return
+                return items
+
+    async def route_pending_input(self) -> int:
+        """把已到达的输入路由到 message_queue，返回命令条数；只路由不执行。"""
+        routed = 0
+        for item in self._take_all_input():
+            routed += await self._handle_item(item)
+        return routed
+
+    async def drain(self) -> None:
+        """排空队列中的条目（非阻塞；空队列立即返回）。"""
+        self._operator_preempted = False
+        for item in self._take_all_input():
             await self._handle_item(item)
 
     async def drain_meta_only(self) -> None:
-        """命令执行期间的并发监听：只消费 !stop / !start，其余条目原样留在队列。"""
+        """命令执行期间的并发监听。
+
+        `!stop` / `!start` 立即消费；其余 meta 命令与暂停期间的普通输入原样
+        留在队列。未暂停时，普通输入当场路由进命令队列并置让位标记，使当前
+        命令在下一个步骤边界中止，同时 `input_queue` 不再长期非空，公屏输出
+        只会被短暂延迟而不是在整个命令期间被抑制。
+        """
         retained = []
-        while True:
-            try:
-                item = self.input_queue.get_nowait()
-            except queue.Empty:
-                break
+        for item in self._take_all_input():
             message, source, nickname = self._normalize(item)
             if message in self.PAUSE_COMMANDS:
                 await self._handle_meta_command(message, source, nickname)
-            else:
+            elif self.paused or message.startswith('!'):
                 retained.append(item)
+            else:
+                self._operator_preempted = True
+                await self._route_text(message, source, nickname)
         for item in retained:
             self.input_queue.put(item)
 
@@ -329,13 +368,13 @@ class RuntimeInputPipeline:
             nickname = owner
         return message, source, nickname
 
-    async def _handle_item(self, item) -> None:
+    async def _handle_item(self, item) -> int:
         message, source, nickname = self._normalize(item)
         if not message.strip():
-            return
+            return 0
         if await self._handle_meta_command(message, source, nickname):
-            return
-        await self._route_text(message, source, nickname)
+            return 0
+        return await self._route_text(message, source, nickname)
 
     async def _handle_meta_command(self, message: str, source: str, nickname: str) -> bool:
         """处理 `!stop` / `!timer` / `!dump` / `!reload`；返回 True 表示已被消费。"""
@@ -404,7 +443,7 @@ class RuntimeInputPipeline:
 
         self.logger.critical(echo)
 
-    async def _route_text(self, message: str, source: str, nickname: str) -> None:
+    async def _route_text(self, message: str, source: str, nickname: str) -> int:
         routing = route_queue_text(message, nickname, source=source)
 
         queue = self.message_queue
@@ -426,6 +465,8 @@ class RuntimeInputPipeline:
 
         for suppressed in routing.suppressed:
             self.logger.info(f"Silent queued message suppressed: {suppressed}")
+
+        return len(routing.commands)
 
 
 class AgentCommandSpool:

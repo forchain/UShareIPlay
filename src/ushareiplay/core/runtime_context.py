@@ -2,9 +2,13 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any, Awaitable, Callable
 
 from ushareiplay.core.ui_session_lease import UISessionLease
+
+
+async def _no_pending_input() -> int:
+    return 0
 
 
 @dataclass(frozen=True)
@@ -21,6 +25,8 @@ class DriverRecoveryContext:
 class EventRuntimeContext:
     lease: UISessionLease
     paused: Callable[[], bool] = lambda: False
+    has_pending_input: Callable[[], bool] = lambda: False
+    route_pending_input: Callable[[], Awaitable[int]] = _no_pending_input
 
     def is_ui_busy(self) -> bool:
         return bool(self.lease.lock.locked())

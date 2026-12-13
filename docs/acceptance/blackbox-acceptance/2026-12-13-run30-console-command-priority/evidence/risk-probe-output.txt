@@ -1,0 +1,8 @@
+# run30 risk probe @ 9a023f3 (round3) 2026-12-13 23:56:29 CST
+PASS|R1a :seat rendered=None | :seat 3 <user> rendered=None
+PASS|R1b warnings=['post_party_create_automation not initialized; skip auto commands'] deferred_info=['Owner seating deferred for operator command; will retry shortly'] retry_scheduled=True
+PASS|R2a normal utterance result={'deferred': 'operator_pending'} recorded_as_own=False retry_store=True ui_calls=[]
+PASS|R2b same-batch send observations=[('[人工] hello1', False), ('[人工] hello2', False)]
+PASS|R2c non-meta input retained in input_queue during command execution = 0
+SUMMARY|R1_defect=0|R2_defect=0|r1a=0 r1b=0 r2a=0 r2b=0 r2c=0
+EXIT=0

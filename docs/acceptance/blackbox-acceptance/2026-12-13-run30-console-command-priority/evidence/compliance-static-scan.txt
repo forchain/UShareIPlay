@@ -1,0 +1,50 @@
+# run30 static compliance scan @ 9a023f3 2026-12-13 23:56:38 CST
+
+## 1) 旧让位错误串（应为 0 命中）
+grep_exit=1 (1=no matches)
+
+## 2) 兼容层/别名（应为 0 命中）
+grep_exit=1 (1=no matches)
+
+## 3) 空 error 键伪装（应为 0 命中）
+grep_exit=1 (1=no matches)
+
+## 4) 让位结果唯一来源与消费者
+src/ushareiplay/adapters/outbound/appium/soul/message_dispatch.py:6:from ushareiplay.modules.shared.results import is_operator_deferred
+src/ushareiplay/adapters/outbound/appium/soul/message_dispatch.py:80:        if is_operator_deferred(result):
+src/ushareiplay/adapters/outbound/appium/soul/message_dispatch.py:111:            if not is_operator_deferred(result):
+src/ushareiplay/adapters/outbound/appium/soul/soul_handler.py:5:from ushareiplay.modules.shared.results import operator_deferred_result
+src/ushareiplay/adapters/outbound/appium/soul/soul_handler.py:144:                return operator_deferred_result()
+src/ushareiplay/modules/room/use_cases.py:55:from ushareiplay.modules.shared.results import is_operator_deferred
+src/ushareiplay/modules/room/use_cases.py:1238:            if is_operator_deferred(result):
+src/ushareiplay/modules/room/use_cases.py:1279:            if is_operator_deferred(result):
+src/ushareiplay/modules/shared/results.py:3:OPERATOR_DEFERRED = "operator_pending"
+src/ushareiplay/modules/shared/results.py:6:def operator_deferred_result() -> dict:
+src/ushareiplay/modules/shared/results.py:8:    return {"deferred": OPERATOR_DEFERRED}
+src/ushareiplay/modules/shared/results.py:11:def is_operator_deferred(result) -> bool:
+src/ushareiplay/modules/shared/results.py:15:    return result.get("deferred") == OPERATOR_DEFERRED
+src/ushareiplay/modules/command/use_cases.py:52:from ushareiplay.modules.shared.results import is_operator_deferred
+src/ushareiplay/modules/command/use_cases.py:257:                if "error" in result and retry_enabled and not is_operator_deferred(result):
+src/ushareiplay/modules/command/use_cases.py:273:        if is_operator_deferred(result):
+src/ushareiplay/modules/command/use_cases.py:301:                "success": not is_operator_deferred(result) and "error" not in result,
+src/ushareiplay/modules/command/use_cases.py:302:                "deferred": is_operator_deferred(result),
+src/ushareiplay/modules/seat/use_cases.py:42:from ushareiplay.modules.shared.results import operator_deferred_result
+src/ushareiplay/modules/seat/use_cases.py:1637:            return operator_deferred_result()
+src/ushareiplay/modules/seat/use_cases.py:1739:            return operator_deferred_result()
+
+## 5) shared/results.py 全文
+"""用例结果约定：区分「本轮让位」与真正的失败。"""
+
+OPERATOR_DEFERRED = "operator_pending"
+
+
+def operator_deferred_result() -> dict:
+    """本轮未执行、稍后重试的让位结果（不是错误）。"""
+    return {"deferred": OPERATOR_DEFERRED}
+
+
+def is_operator_deferred(result) -> bool:
+    """是否为操作员让位结果。"""
+    if not isinstance(result, dict):
+        return False
+    return result.get("deferred") == OPERATOR_DEFERRED

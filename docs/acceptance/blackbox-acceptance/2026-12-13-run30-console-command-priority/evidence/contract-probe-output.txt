@@ -1,0 +1,10 @@
+# run30 contract probe @ 9a023f3 (round3) 2026-12-13 23:56:29 CST
+PASS|EXIT-seat|raw :seat={'deferred': 'operator_pending'} raw :seat3={'deferred': 'operator_pending'} rendered :seat=None rendered :seat3=None
+PASS|EXIT-send_message|result={'deferred': 'operator_pending'}
+PASS|EXIT-after_create|failed_warning=False informs_deferred=True retry_scheduled=True warnings=['post_party_create_automation not initialized; skip auto commands']
+PASS|EXIT-seat_service|find_owner_seat={'deferred': 'operator_pending'} accompany_user={'deferred': 'operator_pending'}
+PASS|R2-exactly-once-same-batch|buffered_before=2 sent_before_flush=[] delivered=2 sent_after=['[人工] hello1', '[人工] hello2'] second_flush=0
+PASS|R2-exactly-once-during-command|input_queue_after_listen=0 preempted=True reply={'deferred': 'operator_pending'} buffered=1 sent_during=[] delivered=1 sent_after=['正在处理，请稍候'] second_flush=0
+PASS|R2-echo-reply-not-swallowed|first_echo={'deferred': 'operator_pending'} first_reply={'deferred': 'operator_pending'} buffered=2 own_before=False delivered=2 sent_after=['命令回显: done', '回复: 已为你占座'] own_echo=True own_reply=True second_flush=0
+SUMMARY|total=7|passed=7|failed=0
+EXIT=0

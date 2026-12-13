@@ -49,6 +49,7 @@ from ushareiplay.modules.command.ports import (
 )
 from ushareiplay.modules.shared.config import ConfigView
 from ushareiplay.modules.shared.ports import Clock
+from ushareiplay.modules.shared.results import is_operator_deferred
 from ushareiplay.modules.shared.roles import (
     RolePolicy,
     min_command_level,
@@ -215,7 +216,7 @@ class DispatchCommand:
         self._room = room
         self._logger = logger or logging.getLogger("DispatchCommand")
 
-    async def execute(self, command, message_info, command_info) -> str:
+    async def execute(self, command, message_info, command_info) -> Optional[str]:
         if command is None:
             raise UnknownCommand(command_info.get("prefix") or "")
 
@@ -253,7 +254,7 @@ class DispatchCommand:
                     },
                 )
                 result = await command.process(message_info, parameters)
-                if "error" in result and retry_enabled:
+                if "error" in result and retry_enabled and not is_operator_deferred(result):
                     cmd_prefix = command_info.get("prefix", "unknown")
                     self._logger.warning(
                         f"Command '{cmd_prefix}' failed on first attempt ({result.get('error')}), retrying (1/1)..."
@@ -269,7 +270,13 @@ class DispatchCommand:
                     await self._clock.sleep(0.5)
                     result = await command.process(message_info, parameters)
 
-        if "error" in result:
+        if is_operator_deferred(result):
+            # 让位不是失败：不套 error_template、不广播、不重试，等下一拍重试。
+            self._logger.info(
+                f"Command '{command_info.get('prefix', 'unknown')}' deferred for operator command"
+            )
+            res = None
+        elif "error" in result:
             # 合并 result 中的字段（如 party_id），以便各命令的 error_template 能正确渲染
             format_kwargs = {
                 "error": result["error"],
@@ -291,7 +298,8 @@ class DispatchCommand:
             "command.result",
             {
                 "prefix": command_info.get("prefix"),
-                "success": "error" not in result,
+                "success": not is_operator_deferred(result) and "error" not in result,
+                "deferred": is_operator_deferred(result),
                 "error": result.get("error") if isinstance(result, dict) else None,
                 "response": res,
                 "response_len": len(res or ""),

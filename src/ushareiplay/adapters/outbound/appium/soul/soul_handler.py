@@ -2,6 +2,7 @@ import logging
 import time
 
 from ushareiplay.adapters.outbound.appium.app_handler import AppHandler
+from ushareiplay.modules.shared.results import operator_deferred_result
 
 
 class SoulHandler(AppHandler):
@@ -135,6 +136,12 @@ class SoulHandler(AppHandler):
         Business code should use ``MessageDispatch`` so routing and suppression
         are applied consistently.
         """
+
+        controller = self.controller
+        if controller is not None:
+            runtime_input = controller.runtime_input
+            if runtime_input is not None and runtime_input.has_pending_input():
+                return operator_deferred_result()
 
         self.key_actions.switch_to_app()
 

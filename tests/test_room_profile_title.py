@@ -778,3 +778,30 @@ def test_read_room_title_probes_the_optional_dialog_quietly():
 
     assert surface.read_room_title() == "听歌｜晚安"
     assert calls == [("room_name_in_dialog", 2, True)]
+
+
+def test_pending_operator_input_defers_title_write_without_marking(monkeypatch):
+    """操作员命令已到达时，待写房名让位：不写 UI、不记账、不清草稿、不播报（#582）。"""
+    driver = _driver()
+    pending = {"value": True}
+    profile = RoomProfileManager(
+        handler=_Handler(),
+        drawer_driver=driver,
+        room_state=RoomStateService(),
+        has_pending_input=lambda: pending["value"],
+    )
+    profile.title_settle_seconds = 0
+    sent = _screen_messages(monkeypatch)
+    profile.set_title("晚安")
+
+    result = profile.update_title()
+
+    assert result == {"skipped": True, "reason": "operator_pending"}
+    assert driver.is_open_calls == 0, "deferred 时一个抽屉动作都不许发生"
+    assert profile.drafts.pending("title") == "晚安", "草稿必须留着等下一拍"
+    assert sent == [], "deferred 不是成功，不许播报"
+
+    # pending 清除后同一份草稿照常写入，证明 deferred 没有吞掉这次变更。
+    pending["value"] = False
+    assert profile.update_title()["ui_updated"] is True
+    assert profile.drafts.pending("title") is None

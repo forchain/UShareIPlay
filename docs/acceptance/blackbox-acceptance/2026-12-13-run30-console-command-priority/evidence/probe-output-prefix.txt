@@ -1,0 +1,9 @@
+REPRO|AC-A1|pre-fix symptom reproduced: executed=['chat_messages', 'party_setting_button'] input_still_pending=1 queued=[]
+SKIP|AC-A2|route_pending_input API absent (pre-fix)
+FAIL|AC-A3|cross_source=[':timer batch', ':screen reply', '/skip', '/info'] same_source_fifo=['/skip-one', ':timer batch', '/skip-two']
+FAIL|AC-A4|deferred=(1,1) size_after=0 resumed=(0,0) operator=(1,1) received=['/skip']
+SKIP|AC-A5|SeatObservationService.has_pending_input API absent (pre-fix)
+FAIL|AC-A6|result={'error': 'cannot find input box entry, might be in loading'} ui_calls=['switch_to_app', 'is_interrupted', 'try_find_element', 'wait_for_element_clickable']
+SKIP|AC-A7|RoomProfileManager.has_pending_input API absent (pre-fix)
+PASS|AC-A8|sync_stop=True paused_blocks_drain=True meta_only_retains=True(retained=['/skip']) pause_precedes_input=True
+SUMMARY|total=8|passed=1|repro=1|failed=3|skipped=3

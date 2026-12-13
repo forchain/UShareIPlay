@@ -336,6 +336,12 @@ class RuntimeLoop:
             try:
                 self._drain_agent_command_spool()
                 await self.runtime_input.drain()
+                if (
+                    self.message_dispatch is not None
+                    and not self.runtime_input.paused
+                    and not self.runtime_input.has_pending_input()
+                ):
+                    self.message_dispatch.flush_pending()
 
                 if self.runtime_input.paused:
                     await asyncio.sleep(0.5)
