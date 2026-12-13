@@ -71,7 +71,7 @@ d218157cf9aeccd7678db7f8383abac1603db956
 | `/Volumes/Data/orca/workspaces/UShareIPlay/run32-accept` | 已不存在 | 无需操作 |
 | `/Volumes/Data/orca/workspaces/UShareIPlay/run32-fix` | 无残留 | 原为**空目录**（`find -mindepth 1` 无输出，无未提交改动），已 `rmdir`；`git worktree prune -v` 无待清理项 |
 
-- `git worktree list` 最终仅：`/Volumes/Data/github.com/forchain/UShareIPlay 27baa6b [main]`。
+- `git worktree list` 最终仅：`/Volumes/Data/github.com/forchain/UShareIPlay 584d935 [main]`。
 - 分支未删（仓库硬约束）：`run32-patrol`、`run32-accept`、`fix/run32-playlist-reject-no-retry` 均保留。
 - 备注：`run32-fix` 空目录源于**本收尾 task 的早期 dispatch `ctx_09151f9c26b8`**（`state=failed`、`lastError="The worker's agent exited"`），非未归档改动。
 
@@ -79,21 +79,30 @@ d218157cf9aeccd7678db7f8383abac1603db956
 
 ## 3. 本轮 dispatch 终态与 agent 释放
 
-| dispatch | 文档/角色 | state | liveness | terminalState | 说明 |
+本轮 6 个主节点（角色以上游回报为准）：
+
+| dispatch | 角色 | state | liveness | terminalState | 说明 |
 |---|---|---|---|---|---|
 | `ctx_de7754116a89` | 巡检 | succeeded | exited | released | **已释放**，无需 `/quit` 或 `worker-release` |
-| `ctx_cbfcf20d4560` | 修复（后续） | succeeded | exited | released | — |
-| `ctx_e0bea527a0e2` | 修复 | succeeded | exited | released | — |
-| `ctx_0bbd63fb3cea` | 修复 | succeeded | exited | released | — |
-| `ctx_3d95354523b9` | 修复 | succeeded | exited | released | — |
 | `ctx_22dfa4318988` | 修复 | succeeded | exited | released | — |
-| `ctx_0cb7c4acdc15` | 修复（followUpOf `ctx_cbfcf20d4560`） | stopped | exited | released | 主动停止，非 live |
-| `ctx_09151f9c26b8` | 收尾（本 task 早期尝试） | **failed** | exited | released | `stage=process_exited`，`lastError="The worker's agent exited"`；未伪造 completed |
-| `ctx_4237b3f03ad4` | 验收 | succeeded | exited | released | — |
+| `ctx_0bbd63fb3cea` | PR | succeeded | exited | released | — |
 | `ctx_0d105a140c35` | 验收 | succeeded | exited | released | — |
-| `ctx_e6590e7bb9be` | **本收尾 worker** | ready | live | active | 完成后由 `worker_done` 收口 |
+| `ctx_cbfcf20d4560` | 部署 | succeeded | exited | released | — |
+| `ctx_e6590e7bb9be` | 收尾（首轮） | succeeded | exited/unverifiable | — | 已 `worker_done` 收口 |
 
-- `worker-list` 过滤 `liveness=live`：仅 `ctx_e6590e7bb9be`。
+同轮其它尝试（非 live）：
+
+| dispatch | 说明 | state | liveness | terminalState |
+|---|---|---|---|---|
+| `ctx_e0bea527a0e2` | 修复子节点 | succeeded | exited | released |
+| `ctx_3d95354523b9` | 修复子节点 | succeeded | exited | released |
+| `ctx_0cb7c4acdc15` | 修复 followUpOf `ctx_cbfcf20d4560` | stopped | exited | released（主动停止） |
+| `ctx_4237b3f03ad4` | 验收子节点 | succeeded | exited | released |
+| `ctx_09151f9c26b8` | 收尾早期尝试 | **failed** | exited | released（`stage=process_exited`，`lastError="The worker's agent exited"`；未伪造 completed） |
+| `ctx_21e8019cbe62` | 本次收尾重试 worker | ready | live | active（`worker_done` 后收口） |
+
+- `worker-list` 过滤 `liveness=live`：本次复查时仅 `ctx_21e8019cbe62`（本重试 worker）；首轮 `ctx_e6590e7bb9be` 已 settled。
+- `ctx_09151f9c26b8` 对应终端 `term_d7605714-7bf0-47a2-86b8-9c335d3bf4da` 已 `connected=False` 且 `terminalState=released`，无需再 `worker-release`。
 - **未触碰非本轮 dispatch**（如 run31/run30 及更早的历史 unverifiable/retained 项）。
 
 ---
@@ -156,8 +165,11 @@ ADB: emulator-5554   device
 
 | 项 | 状态 | 说明 |
 |---|---|---|
-| AC-PROD：部署后跨 ≥2 整点无 `retrying (1/1)` W | 【未完成 / 待续】 | 部署报告 `§5.3b` 为 `PENDING_0700`；当前 `06:09`，07:00 整点未到。需 07:00 后命中「非歌单拥有者 + Timer 整点 playlist」窗口复核 |
+| AC-PROD / P4 修复后效果 | 【未完成 / 待续】 | 部署报告 `§5.3b` 仍为 `PENDING_0700`；快照时点 `06:09`，07:00 整点未到。**需下一轮 soak 命中「非歌单拥有者 + Timer 整点 playlist」拒绝窗口，复验「不重试、不 W、仍被守护拒绝」** |
 | 07:00 整点复验 | 【未验证】 | 同上，待后续轮次/复核补 |
+| #584 soak：真机 `/skip` 时延 <30s | 【未验证】 | patrol 报告 `§4.5`：`#584` 段 `_console_input=0`，无操作员控制台命令，缺一次真实人工 `/skip` 观测「输入→入队」时延（证据缺口，非失败） |
+| #584 soak：取消/让位后不落库 | 【未验证】 | patrol 报告 `§4.5`：窗口内无让位/取消场景，需真实 operator pending 下核对 `chat.log` 无对应记录（证据缺口，非失败） |
+| Appium 健康取证方式 | 【已证实 200】 | 本快照 `curl /status` 返回 **200**；部署报告记录旧实例首测曾 404、切换后 200，故以 `/status` + `/sessions` + `/source` 200 交叉取证 |
 | `skip`/`pause` 守护拒绝重试 | 【遗留】 | 本轮未改，巡检判定当前无周期性触发 |
-| `#583` 机制 | 【遗留跟踪】 | 不属本轮 P4 收口范围，未关 issue |
+| `#583` 机制 | 【遗留跟踪 / 未关闭】 | N3 重复机制未定论，`#584` 段未复现；不属本轮 P4 收口范围，未关 issue |
 | 远端未跟踪文件 `260` / `300` | 【非本轮】 | Netscape cookie 文本，未触碰；`M appium.sh` 为历史遗留 |
