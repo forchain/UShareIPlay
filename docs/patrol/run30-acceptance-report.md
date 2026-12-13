@@ -9,7 +9,22 @@
 
 ---
 
-## 0. 总判定
+> ## 复验更新（第 3 轮，2026-12-13 23:56 CST，head `9a023f3`）— **PASS**
+>
+> 修复方已提交 `316257d`（R1/R2 行为修复）与 `9a023f3`（删除旧形状兼容层）。验收方将自写探针更新到新契约后**独立重跑**，结论如下：
+>
+> - 核心 8 项（`run30_blackbox_probe.py`）：**8/8 PASS**。
+> - R1/R2 风险探针（`run30_risk_probe.py`）：**R1_defect=0、R2_defect=0**（r1a=0 r1b=0 r2a=0 r2b=0 r2c=0）。
+> - 新增契约探针（`run30_contract_probe.py`）：**7/7 PASS**（每个让位出口均为 `{"deferred": "operator_pending"}`；R2 同批/命令期/回显三情形恰好补发一次）。
+> - 静态合规：旧串 `deferred: operator command pending` 0 命中；无 `_as_deferred`/`LEGACY_OPERATOR`/空 `error` 键别名。
+> - 全量 `uv run pytest`：**3248 passed**，exit 0。
+> - **是否允许下游 squash 合并并部署：允许**。真机时延 <30s、30–60min soak、取消后不落库仍标 **deferred（需部署后确认）**。
+>
+> 完整复验报告：`docs/acceptance/blackbox-acceptance/2026-12-13-run30-console-command-priority/reverification-round3.md`。以下第 0 节起的 FAIL 记录为**上一轮（head `a8e88f0`）历史**，保留以体现转变。
+
+---
+
+## 0. 总判定（上一轮 head `a8e88f0`，已被第 3 轮 PASS 取代，保留历史）
 
 | 项 | 结论 |
 |---|---|

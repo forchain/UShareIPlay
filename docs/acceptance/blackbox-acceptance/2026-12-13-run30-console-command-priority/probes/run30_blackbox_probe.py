@@ -443,7 +443,7 @@ def case_send_message_defers() -> None:
         record("SKIP", "AC-A6", f"pre-fix send_message cannot be exercised without UI: {type(exc).__name__}")
         return
     touched = handler.key_actions.calls + handler.element_finder.calls
-    ok = result == {"error": "deferred: operator command pending"} and touched == []
+    ok = result == {"deferred": "operator_pending"} and touched == []
     record("PASS" if ok else "FAIL", "AC-A6", f"result={result} ui_calls={touched}")
 
 

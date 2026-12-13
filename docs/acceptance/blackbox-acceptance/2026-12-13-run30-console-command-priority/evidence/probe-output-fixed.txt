@@ -1,9 +1,11 @@
+# run30 blackbox probe @ 9a023f3 (round3) 2026-12-13 23:56:28 CST
 PASS|AC-A1|executed=['chat_messages'] triggered=1 input_pending=False queued=['/skip']
 PASS|AC-A2|routed=1 queued=['/skip'] second_route=0 pending=False screen=['[人工] hello']
 PASS|AC-A3|cross_source=['/skip', '/info', ':timer batch', ':screen reply'] same_source_fifo=['/skip-one', '/skip-two', ':timer batch']
 PASS|AC-A4|deferred=(0,0) size_after=0 resumed=(1,1) operator=(1,1) received=['/skip']
 PASS|AC-A5|before_lock=(result=False,expanded=False,scrolls=[]) mid_scan=(result=False,apply_calls=0,collapsed=1,scrolls=[0, 0])
-PASS|AC-A6|result={'error': 'deferred: operator command pending'} ui_calls=[]
+PASS|AC-A6|result={'deferred': 'operator_pending'} ui_calls=[]
 PASS|AC-A7|result={'skipped': True, 'reason': 'operator_pending'} draft_kept='晚安'
 PASS|AC-A8|sync_stop=True paused_blocks_drain=True meta_only_retains=True(retained=['/skip']) pause_precedes_input=True
 SUMMARY|total=8|passed=8|repro=0|failed=0|skipped=0
+EXIT=0

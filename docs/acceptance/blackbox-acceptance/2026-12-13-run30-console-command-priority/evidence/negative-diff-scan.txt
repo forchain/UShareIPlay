@@ -1,55 +1,43 @@
-# run30 negative diff scan (2026-12-13 22:52:41 CST)
+# run30 round3 negative diff scan 2026-12-13 23:56:49 CST
 
-## diffstat
- .../adapters/inbound/runtime/runtime_services.py   |  41 +++-
- .../adapters/inbound/ui_events/event_manager.py    |  22 ++
- .../adapters/outbound/appium/soul/soul_handler.py  |   6 +
- src/ushareiplay/bootstrap/container.py             |  20 ++
- src/ushareiplay/core/runtime_context.py            |   8 +-
- src/ushareiplay/modules/room/room_profile.py       |  10 +-
- src/ushareiplay/modules/seat/use_cases.py          |  59 +++++
- tests/room_profile_support.py                      |   2 +
- tests/test_console_command_priority.py             | 251 +++++++++++++++++++++
- tests/test_room_profile_title.py                   |  27 +++
- tests/test_seat_operator_preemption.py             |  95 ++++++++
- tests/test_soul_handler_chat_window.py             |  15 ++
- 12 files changed, 549 insertions(+), 7 deletions(-)
+## commits (origin/main..HEAD)
+9a023f3 fix(run30): 删除让位旧形状兼容层，统一走显式 deferred 契约 (#582)
+316257d fix(run30): 让位结果不再当失败渲染，普通发言延迟后补发 (#582)
+eaa06ec docs(acceptance): run30 #582 复验判定 FAIL（R1/R2 用户可见缺陷）
+b902911 docs(acceptance): run30 #582 黑盒验收通过（PR #584）
+a8e88f0 fix(run30): 为普通命令补齐步骤级让出与待发送取消 (#582)
+0b75603 fix(run30): 控制台命令在事件批次边界入队并优先于批量队列 (#582)
 
-## added logging lines (src)
-59:+                    self.logger.debug("Operator input pending; yielding event batch")
-117:+            self.logger.info(f"Operator command pending; aborting {reason}")
-127:+            self.logger.info("Operator command pending; aborting seat rescan")
-141:+                        self.logger.debug(f"Reset seat scroll after aborted rescan failed: {e}")
-147:+            self.logger.info(f"Operator command pending; aborting {reason}")
-151:+            self.logger.info("Operator command pending; aborting seat check")
-154:+                self.logger.info("Operator command pending; aborting seat check")
+## diffstat origin/main...HEAD (src only)
+ .../adapters/inbound/runtime/runtime_services.py   | 73 +++++++++++++++++-----
+ .../adapters/inbound/ui_events/event_manager.py    | 22 +++++++
+ .../outbound/appium/soul/message_dispatch.py       | 27 ++++++++
+ .../adapters/outbound/appium/soul/soul_handler.py  |  7 +++
+ src/ushareiplay/bootstrap/container.py             | 20 ++++++
+ src/ushareiplay/bootstrap/runtime_loop.py          |  6 ++
+ src/ushareiplay/core/runtime_context.py            |  8 ++-
+ src/ushareiplay/modules/command/use_cases.py       | 16 +++--
+ src/ushareiplay/modules/room/room_profile.py       | 10 ++-
+ src/ushareiplay/modules/room/use_cases.py          | 42 ++++++++++++-
+ src/ushareiplay/modules/seat/use_cases.py          | 60 ++++++++++++++++++
+ src/ushareiplay/modules/shared/results.py          | 15 +++++
+ 12 files changed, 283 insertions(+), 23 deletions(-)
 
-## removed logging lines (src)
-(none)
+## 316257d..9a023f3 src diffstat (round-3 收口)
+ src/ushareiplay/adapters/inbound/chat/seat.py          | 18 +++---------------
+ .../adapters/outbound/appium/soul/soul_handler.py      |  3 ++-
+ src/ushareiplay/modules/shared/results.py              |  7 +------
+ 3 files changed, 6 insertions(+), 22 deletions(-)
 
-## added except/fallback/shim/env/getattr/getenv (src)
-27:+            except queue.Empty:
-131:+            except OperatorPreemption:
-140:+                    except Exception as e:
-160:+        except OperatorPreemption:
-165:+        except OperatorPreemption:
+## forbidden constructs in ADDED src lines (print/pdb/breakpoint/logging.disable/setLevel)
+none
 
-## added print/pdb (src)
-(none)
+## old deferred shape in ADDED src/tests lines (should be empty)
+none
 
-## terminology check in added src (麦位 misuse)
-(none)
-
-## touched files
-src/ushareiplay/adapters/inbound/runtime/runtime_services.py
-src/ushareiplay/adapters/inbound/ui_events/event_manager.py
-src/ushareiplay/adapters/outbound/appium/soul/soul_handler.py
-src/ushareiplay/bootstrap/container.py
-src/ushareiplay/core/runtime_context.py
-src/ushareiplay/modules/room/room_profile.py
-src/ushareiplay/modules/seat/use_cases.py
-tests/room_profile_support.py
-tests/test_console_command_priority.py
-tests/test_room_profile_title.py
-tests/test_seat_operator_preemption.py
-tests/test_soul_handler_chat_window.py
+## deferred producers in src @HEAD
+src/ushareiplay/adapters/outbound/appium/soul/soul_handler.py:144:                return operator_deferred_result()
+src/ushareiplay/modules/shared/results.py:6:def operator_deferred_result() -> dict:
+src/ushareiplay/modules/shared/results.py:8:    return {"deferred": OPERATOR_DEFERRED}
+src/ushareiplay/modules/seat/use_cases.py:1637:            return operator_deferred_result()
+src/ushareiplay/modules/seat/use_cases.py:1739:            return operator_deferred_result()

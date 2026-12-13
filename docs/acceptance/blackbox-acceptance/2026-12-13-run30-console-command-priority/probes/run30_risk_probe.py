@@ -1,9 +1,11 @@
 """run30 #582 遗留风险 R1/R2 的独立取证探针。
 
-R1：`find_owner_seat` / `accompany_user` 让出时返回 `{'error': 'deferred: ...'}`，
-    调用方是否把它当失败渲染/上报。
+R1：`find_owner_seat` / `accompany_user` 让出时返回 `{'deferred': 'operator_pending'}`，
+    调用方是否把它当失败渲染/上报到房间或 WARNING 日志。
 R2：`send_message` 以 input_queue 非空为判据，普通公屏发言是否会被丢掉；
     同批排在控制台命令之后的普通发言在发送时判据是否已为真。
+
+契约：让位最终形状统一为 `{"deferred": "operator_pending"}`（不再携带 error 键）。
 
 探针断言「缺陷确实存在」，因此缺陷复现时输出 DEFECT 且整体退 0；
 若修复后不再复现，输出 PASS（说明风险已消除）。
@@ -12,8 +14,10 @@ R2：`send_message` 以 input_queue 非空为判据，普通公屏发言是否�
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import queue
 import sys
+from contextlib import asynccontextmanager, contextmanager
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
@@ -22,11 +26,11 @@ from ushareiplay.adapters.inbound.runtime.message_queue import MessageQueue
 from ushareiplay.adapters.inbound.runtime.runtime_services import RuntimeInputPipeline
 from ushareiplay.adapters.outbound.appium.soul.message_dispatch import MessageDispatch
 from ushareiplay.adapters.outbound.appium.soul.soul_handler import SoulHandler
+from ushareiplay.modules.command.use_cases import DispatchCommand
 from ushareiplay.modules.room.use_cases import PartyService
-from ushareiplay.modules.shared.message_info import MessageInfo
+from ushareiplay.modules.shared.roles import RolePolicy
 
-DEFERRED = {"error": "deferred: operator command pending"}
-SEAT_ERROR_TEMPLATE = "Failed to apply for seat, because {error}"
+DEFERRED = {"deferred": "operator_pending"}
 RESULTS: list[tuple[str, str]] = []
 
 
@@ -74,32 +78,77 @@ def _seat_controller():
     )
 
 
+class _FakeRuntime:
+    def emit(self, event, *, ctx):
+        pass
+
+    @asynccontextmanager
+    async def ui_session(self, reason):
+        yield
+
+
+class _FakeClock:
+    async def sleep(self, seconds):
+        pass
+
+
+class _FakeUsers:
+    async def get_or_create(self, username):
+        return SimpleNamespace(level=0)
+
+
+class _FakeSilence:
+    @contextmanager
+    def __call__(self, enabled):
+        yield
+
+
+def _dispatch():
+    return DispatchCommand(
+        policy=RolePolicy({"room_owner": "Owner"}),
+        catalogue=None,
+        users=_FakeUsers(),
+        runtime=_FakeRuntime(),
+        clock=_FakeClock(),
+        silence=_FakeSilence(),
+    )
+
+
+SEAT_INFO = {
+    "prefix": "seat",
+    "parameters": [],
+    "level": 4,
+    "retry": False,
+    "error_template": "Failed to apply for seat, because {error}",
+    "response_template": "{success}",
+}
+
+
+def _message(content):
+    return SimpleNamespace(
+        content=content, nickname="Owner", silent=False, sleep_exempt=False
+    )
+
+
 async def check_r1_seat_command_renders_error() -> bool:
-    command = SeatCommand(_seat_controller())
-
-    find_result = await command.do_process(
-        MessageInfo(content=":seat", nickname="Owner"), []
-    )
-    accompany_result = await command.do_process(
-        MessageInfo(content=":seat 3 Alex", nickname="Owner"), ["3", "Alex"]
+    # 走真实派发路径：SeatCommand 返回让位结果，DispatchCommand 决定是否渲染成
+    # 房间消息。让位被渲染（execute 返回非 None）就是用户可见缺陷。
+    find_command = SeatCommand(_seat_controller())
+    find_rendered = await _dispatch().execute(
+        find_command, _message(":seat"), {**SEAT_INFO, "parameters": []}
     )
 
-    rendered_find = SEAT_ERROR_TEMPLATE.format(
-        error=find_result["error"], user="Owner"
-    )
-    rendered_accompany = SEAT_ERROR_TEMPLATE.format(
-        error=accompany_result["error"], user="Owner"
+    accompany_command = SeatCommand(_seat_controller())
+    accompany_rendered = await _dispatch().execute(
+        accompany_command,
+        _message(":seat 3 Alex"),
+        {**SEAT_INFO, "parameters": ["3", "Alex"]},
     )
 
-    defect = (
-        find_result == DEFERRED
-        and accompany_result == DEFERRED
-        and "deferred: operator command pending" in rendered_find
-        and "deferred: operator command pending" in rendered_accompany
-    )
+    defect = find_rendered is not None or accompany_rendered is not None
     record(
         "DEFECT" if defect else "PASS",
-        f"R1a find_owner_seat={find_result} rendered={rendered_find!r} | accompany_user={accompany_result} rendered={rendered_accompany!r}",
+        f"R1a :seat rendered={find_rendered!r} | :seat 3 <user> rendered={accompany_rendered!r}",
     )
     return defect
 
@@ -123,18 +172,23 @@ async def check_r1_after_create_warning() -> bool:
     party._driver = SimpleNamespace(get_party_id=lambda: "party-1")
     party.reset_party_time = lambda: None
     party._sync_profile_from_ui = lambda: None
+    party._owner_seat_retry_task = None
+    party.SEAT_OWNER_RETRY_DELAY_SECONDS = 0.01
 
     await party._after_party_created()
 
-    hits = [
-        line
-        for line in logger.warnings
-        if "Failed to seat owner" in line and "deferred: operator command pending" in line
-    ]
+    retry_scheduled = party._owner_seat_retry_task is not None
+    hits = [line for line in logger.warnings if "Failed to seat owner" in line]
     defect = bool(hits)
+
+    if party._owner_seat_retry_task is not None:
+        party._owner_seat_retry_task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await party._owner_seat_retry_task
+
     record(
         "DEFECT" if defect else "PASS",
-        f"R1b after-create warnings={logger.warnings}",
+        f"R1b warnings={logger.warnings} deferred_info={[l for l in logger.info_lines if 'deferred' in l.lower()]} retry_scheduled={retry_scheduled}",
     )
     return defect
 
