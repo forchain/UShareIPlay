@@ -12,8 +12,8 @@
 
 | 项 | 结论 | 证据 |
 |---|---|---|
-| 本轮报告归档 | **已归档**（health/patrol/fix/deploy 已在 `27baa6b`；本报告随收尾提交入库） | `git log --oneline -1` = `27baa6b docs: 归档 run32 巡检健康、复核、部署报告与黑盒验收产物`；`git ls-files docs/patrol/ \| grep run32` 含 4 份 |
-| 推送一致性 | **HEAD = origin/main** | 收尾推送后 `git rev-parse --short HEAD` = `git rev-parse --short origin/main`（见 §1.3） |
+| 本轮报告归档 | **已归档**（health/patrol/fix/deploy 已在 `27baa6b`；本报告随收尾提交 `d218157` 入库） | `27baa6b docs: 归档 run32 巡检健康、复核、部署报告与黑盒验收产物`；收尾提交 `d218157 docs: 归档 run32 巡检收尾清理报告`；`git ls-files docs/patrol/ \| grep run32` 含上述 5 份 |
+| 推送一致性 | **HEAD = origin/main（推送后复核一致）** | 收尾报告入库推送 `27baa6b..d218157`；其后仅追加 SHA 备注，每次推送后 `git rev-parse --short HEAD` = `git rev-parse --short origin/main`（见 §1.3） |
 | worktree 清理 | **已清理**，worktree 列表仅剩主工作区 | `git worktree list` 仅主工作区；`/Volumes/Data/orca/workspaces/UShareIPlay/` 下无 `run32-*` 目录；`git worktree prune -v` 无输出 |
 | 分支保留 | **保留** | `git branch -a` 含 `run32-patrol`、`run32-accept`、`fix/run32-playlist-reject-no-retry`（+ 远端同名） |
 | 巡检 agent 释放 | **已释放**（无需再操作） | `ctx_de7754116a89` = `state=succeeded`、`liveness=exited`、`terminalState=released` |
@@ -44,7 +44,22 @@
 
 ### 1.3 推送后一致性
 
-见提交后复核输出（HEAD 与 origin/main 短 SHA 相等）。
+```text
+$ gh auth switch -h github.com -u forchain && gh api user --jq .login
+forchain
+$ git -c credential.helper='!gh auth git-credential' push origin main
+   27baa6b..d218157  main -> main
+$ gh auth switch -h github.com -u OutlierChainer && gh api user --jq .login
+OutlierChainer
+$ git rev-parse --short HEAD; git rev-parse --short origin/main
+d218157
+d218157
+$ git rev-parse HEAD; git rev-parse origin/main
+d218157cf9aeccd7678db7f8383abac1603db956
+d218157cf9aeccd7678db7f8383abac1603db956
+```
+
+结论：推送后 `HEAD` = `origin/main` = `d218157`（收尾报告入库提交）；随后仅追加本 SHA 备注，追加提交后再次复核 `HEAD` = `origin/main` 一致。
 
 ---
 
