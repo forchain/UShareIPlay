@@ -26,7 +26,6 @@ from ushareiplay.modules.room.use_cases import PartyService
 from ushareiplay.modules.shared.roles import RolePolicy
 
 DEFERRED = {"deferred": "operator_pending"}
-LEGACY_DEFERRED = {"error": "deferred: operator command pending"}
 
 
 # --------------------------------------------------------------------------- #
@@ -154,13 +153,13 @@ async def test_seat_command_runs_once_deferral_clears():
 
 
 @pytest.mark.asyncio
-async def test_seat_command_legacy_error_deferral_is_normalized_not_broadcast():
-    seat = _SeatServiceStub(find_results=[LEGACY_DEFERRED])
+async def test_seat_command_real_error_is_still_rendered():
+    seat = _SeatServiceStub(find_results=[{"error": "No available seats found"}])
     command = SeatCommand(_seat_controller(seat))
 
     result = await _dispatch().execute(command, _message(":seat"), _seat_info([]))
 
-    assert result is None
+    assert result == "Failed to apply for seat, because No available seats found"
 
 
 class _RecordingLogger:
@@ -246,7 +245,7 @@ class _FakeSoulHandler:
 
     def send_message(self, message):
         if self.pending:
-            return dict(LEGACY_DEFERRED)
+            return dict(DEFERRED)
         self.sent.append(message)
         return None
 
@@ -256,7 +255,7 @@ def test_deferred_screen_message_is_replayed_exactly_once():
     dispatch = MessageDispatch(handler=handler)
 
     deferred = dispatch.send_screen_message("Welcome 小明!")
-    assert deferred == LEGACY_DEFERRED
+    assert deferred == DEFERRED
     assert handler.sent == []
 
     handler.pending = False

@@ -1,10 +1,6 @@
 """`:seat` 入站适配器：解析参数并委派给 `SeatService` / `SeatObservationService`。"""
 
 from ushareiplay.adapters.inbound.chat.base_command import BaseCommand
-from ushareiplay.modules.shared.results import (
-    is_operator_deferred,
-    operator_deferred_result,
-)
 
 
 class SeatCommand(BaseCommand):
@@ -43,12 +39,6 @@ class SeatCommand(BaseCommand):
         except Exception:
             return nickname
 
-    def _as_deferred(self, result):
-        """把旧式错误形让位归一为显式 deferred；error 为空串表示「没有失败」。"""
-        if is_operator_deferred(result) and "error" in result:
-            return {**operator_deferred_result(), "error": ""}
-        return result
-
     async def do_process(self, message_info, parameters):
         """Process seat command."""
         room_state = self.controller.room_state
@@ -58,7 +48,7 @@ class SeatCommand(BaseCommand):
         seat_service = self.controller.seat_service
 
         if not parameters:
-            return self._as_deferred(await seat_service.find_owner_seat(force_relocate=True))
+            return await seat_service.find_owner_seat(force_relocate=True)
 
         command = parameters[0]
 
@@ -83,10 +73,8 @@ class SeatCommand(BaseCommand):
                 parameters[1].strip() if len(parameters) > 1 else message_info.nickname
             ) or ""
             target_username = await self._resolve_visible_username(target_username)
-            return self._as_deferred(
-                await seat_service.accompany_user(
-                    target_username, sender_username=message_info.nickname
-                )
+            return await seat_service.accompany_user(
+                target_username, sender_username=message_info.nickname
             )
         elif command == "4":
             if len(parameters) == 1:

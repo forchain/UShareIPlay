@@ -318,6 +318,6 @@ def test_send_message_defers_before_ui_when_operator_pending():
 
     result = handler.send_message("hello")
 
-    assert result == {"error": "deferred: operator command pending"}
+    assert result == {"deferred": "operator_pending"}
     assert events == [], "deferred 时不许点输入框、不许发消息"
 
