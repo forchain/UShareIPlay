@@ -118,6 +118,7 @@ class RoomProfileManager(_RoomProfileManager):
         surface=None,
         config=None,
         messenger=None,
+        has_pending_input=None,
         logger=None,
     ):
         super().__init__(
@@ -128,6 +129,7 @@ class RoomProfileManager(_RoomProfileManager):
             surface=surface or _HandlerSurface(handler),
             config=config or _handler_config(handler),
             messenger=messenger or _DispatchMessenger(handler),
+            has_pending_input=has_pending_input,
             logger=logger,
         )
         # 组合根在启动时替房间档案登记「换房即作废」的副作用；这里照做，

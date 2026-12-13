@@ -139,6 +139,7 @@ class _FakeKeyActions:
 
 def _make_handler(events, **kwargs):
     handler = SoulHandler.__new__(SoulHandler)
+    handler.controller = None
     handler.logger = _Logger()
     finder = _FakeElementFinder(events, **kwargs)
     handler.element_finder = finder
@@ -305,4 +306,18 @@ def test_send_message_still_reports_a_genuinely_missing_input_entry():
 
     assert isinstance(result, dict) and "error" in result
     assert any("cannot find input box entry" in message for message in handler.logger.errors)
+
+
+def test_send_message_defers_before_ui_when_operator_pending():
+    """操作员命令已到达：待发公屏消息在碰 UI 之前就让位（#582）。"""
+    events = []
+    handler, _finder = _make_handler(events, chat_open=False)
+    handler.controller = SimpleNamespace(
+        runtime_input=SimpleNamespace(has_pending_input=lambda: True)
+    )
+
+    result = handler.send_message("hello")
+
+    assert result == {"error": "deferred: operator command pending"}
+    assert events == [], "deferred 时不许点输入框、不许发消息"
 

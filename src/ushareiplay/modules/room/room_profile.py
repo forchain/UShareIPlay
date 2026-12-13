@@ -28,7 +28,7 @@ import time
 import traceback
 from datetime import datetime, timedelta
 from contextlib import contextmanager
-from typing import Dict, Iterator, List, Optional, Sequence
+from typing import Callable, Dict, Iterator, List, Optional, Sequence
 
 from ushareiplay.modules.room.domain import (
     TOPIC_MAX_LENGTH,
@@ -598,6 +598,7 @@ class RoomProfileManager:
         surface: Optional[RoomProfileSurfacePort] = None,
         config: Optional[ConfigSectionView] = None,
         messenger: Optional[RoomMessenger] = None,
+        has_pending_input: Optional[Callable[[], bool]] = None,
         logger=None,
     ):
         self._handler = handler
@@ -608,6 +609,7 @@ class RoomProfileManager:
         self._surface = surface
         self._config = config if config is not None else ConfigSectionView('soul', {})
         self._messenger = messenger
+        self._has_pending_input = has_pending_input or (lambda: False)
         self._drafts = ProfileDraftStore()
         self.pending_audit_retry = False
         self.last_audit_results: Dict = {}
@@ -868,6 +870,12 @@ class RoomProfileManager:
             self.drafts.require_can_start(skin.field)
         except ProfileCooldown:
             return skin.cooldown_result(self)
+
+        # 待发动作让位于操作员命令：不写 UI、不推进预算、不清草稿、不播报。
+        if self._has_pending_input():
+            return skin.to_result(
+                self, WriteResult(WriteOutcome.SKIPPED, reason='operator_pending')
+            )
 
         if skin.attempt_log:
             self.logger.info(skin.attempt_log.format(text=text))

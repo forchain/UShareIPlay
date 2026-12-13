@@ -136,6 +136,12 @@ class SoulHandler(AppHandler):
         are applied consistently.
         """
 
+        controller = self.controller
+        if controller is not None:
+            runtime_input = controller.runtime_input
+            if runtime_input is not None and runtime_input.has_pending_input():
+                return {'error': 'deferred: operator command pending'}
+
         self.key_actions.switch_to_app()
 
         # 暂停期间 UI 等待会主动返回 None（`!stop` 的语义）。那不是「找不到

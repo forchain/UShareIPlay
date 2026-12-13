@@ -267,6 +267,7 @@ class AppContainer:
                 self.runtime_loop.runtime_input
                 and self.runtime_loop.runtime_input.has_pending_input()
             ),
+            route_pending_input=self.route_operator_input,
         )
 
     def start_up(self) -> None:
@@ -331,6 +332,18 @@ class AppContainer:
     @property
     def runtime_input(self):
         return self.runtime_loop.runtime_input
+
+    def operator_input_pending(self) -> bool:
+        """是否有已到达、尚未路由的操作员输入（#582 的步骤级检查点）。"""
+        runtime_input = self.runtime_input
+        return bool(runtime_input and runtime_input.has_pending_input())
+
+    async def route_operator_input(self) -> int:
+        """在事件边界把操作员输入搬进命令队列；运行期之前无事可做。"""
+        runtime_input = self.runtime_input
+        if runtime_input is None:
+            return 0
+        return await runtime_input.route_pending_input()
 
     @property
     def _runtime_queue_drainer(self):
@@ -569,6 +582,7 @@ class AppContainer:
                 surface=SoulRoomProfileSurface(self.soul_handler),
                 config=self.config.soul,
                 messenger=self.message_dispatch.bind_handler(self.soul_handler),
+                has_pending_input=self.operator_input_pending,
             )
             self.playlist_session = PlaylistSession(
                 config=self.config.soul,
@@ -747,6 +761,7 @@ class AppContainer:
                     RolePolicy(self.config).configured_room_owner or None
                 ),
                 on_focus_change=self.command_manager.notify_focus_count_change,
+                has_pending_input=self.operator_input_pending,
                 logger=self.logger,
             )
             self.seat_service = SeatService(
@@ -760,6 +775,7 @@ class AppContainer:
                 resolve_visible_username=self.info_manager.resolve_visible_username,
                 is_user_online=self.info_manager.is_user_online,
                 is_user_or_avatar_online=self.info_manager.is_user_or_avatar_online,
+                has_pending_input=self.operator_input_pending,
                 logger=self.logger,
             )
             self.room_state.add_clear_listener(self.seat_observation.clear)

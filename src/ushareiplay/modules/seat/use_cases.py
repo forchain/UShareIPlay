@@ -45,6 +45,10 @@ _OBS_LOGGER = logging.getLogger("ushareiplay.seat_observation")
 _SVC_LOGGER = logging.getLogger("ushareiplay.seat_subsystem")
 
 
+class OperatorPreemption(Exception):
+    """操作员命令在长 UI 流程的步骤边界到达，当前流程让出执行权（#582）。"""
+
+
 class SeatObservationService:
     """麦位被动观测、全量 12 麦位状态维护、3 排视觉快照日志输出及背离重扫用例。"""
 
@@ -65,9 +69,11 @@ class SeatObservationService:
         on_focus_change: Optional[Callable[..., Awaitable[None]]] = None,
         cooldown_policy: Optional[SeatRescanCooldownPolicy] = None,
         gate_state: Optional[SeatObservationGateState] = None,
+        has_pending_input: Optional[Callable[[], bool]] = None,
         logger: Optional[logging.Logger] = None,
     ):
         self._panel = panel
+        self._has_pending_input = has_pending_input or (lambda: False)
         self.room_state = room_state
         self.room_admins = room_admins
         self._owner_nickname_provider = owner_nickname_provider or (lambda: None)
@@ -108,6 +114,12 @@ class SeatObservationService:
     def read_focus_count_from_ui(self) -> Optional[int]:
         """按需读一次界面上的专注人数。"""
         return self._panel.read_focus_count()
+
+    def _checkpoint_operator(self, reason: str) -> None:
+        """步骤边界检查：操作员命令已到达就让出，不在 Appium 原子动作中途抢占。"""
+        if self._has_pending_input():
+            self.logger.info(f"Operator command pending; aborting {reason}")
+            raise OperatorPreemption()
 
     def format_3row_layout(
         self,
@@ -640,24 +652,28 @@ class SeatObservationService:
     ) -> Dict[int, Tuple[DeskSnapshot, str, dict]]:
         observed_all: Dict[int, Tuple[DeskSnapshot, str, dict]] = {}
 
+        self._checkpoint_operator("seat rescan")
         try:
             self._panel.scroll_to_row(0, initial_desks, duration=300)
             await asyncio.sleep(0.3)
         except Exception as e:
             self.logger.debug(f"Scroll to top row failed: {e}")
 
+        self._checkpoint_operator("seat rescan")
         top_desks = self._panel.find_on_screen_desks() or initial_desks
 
         top_observed = self._read_visible_seats(top_desks, band="top")
         await self._resolve_usernames(top_observed)
         observed_all.update(top_observed)
 
+        self._checkpoint_operator("seat rescan")
         try:
             self._panel.scroll_to_row(4, top_desks, duration=300)
             await asyncio.sleep(0.3)
         except Exception as e:
             self.logger.debug(f"Scroll to bottom row failed: {e}")
 
+        self._checkpoint_operator("seat rescan")
         bottom_desks = self._panel.find_on_screen_desks() or top_desks
 
         bottom_observed = self._read_visible_seats(bottom_desks, band="bottom")
@@ -691,6 +707,7 @@ class SeatObservationService:
                     observed_all[seat_num][2]["label"] = item[2]["label"]
                     observed_all[seat_num][2]["is_owner"] = item[2].get("is_owner", False)
 
+        self._checkpoint_operator("seat rescan")
         try:
             self._panel.scroll_to_row(0, bottom_desks, duration=300)
             await asyncio.sleep(0.2)
@@ -703,11 +720,17 @@ class SeatObservationService:
         if not self._panel.is_handler_ready:
             return False
 
+        # 已到达的操作员命令优先：不取 UI 锁，直接让本轮重扫作废（#582）。
+        if self._has_pending_input():
+            self.logger.info("Operator command pending; aborting seat rescan")
+            return False
+
         self.ledger.gate_state.last_rescan_ok = False
         self.ledger.gate_state.consistency_retry_due = False
 
         observed: Dict[int, Tuple[DeskSnapshot, str, dict]] = {}
         has_changes = False
+        aborted = False
         async with self._panel.session("seat_expansion"):
             try:
                 if target_focus_count is None:
@@ -755,12 +778,23 @@ class SeatObservationService:
 
                 has_changes = diff.has_changes
 
+            except OperatorPreemption:
+                # 半份 observed 不进入 ledger：apply 只在完整扫描之后执行。
+                aborted = True
+                return False
             except Exception:
                 self.logger.error(
                     f"Error during expand_rescan_and_collapse: {traceback.format_exc()}"
                 )
                 return False
             finally:
+                if aborted:
+                    try:
+                        self._panel.scroll_to_row(
+                            0, self._panel.find_on_screen_desks(), duration=200
+                        )
+                    except Exception as e:
+                        self.logger.debug(f"Reset seat scroll after aborted rescan failed: {e}")
                 try:
                     await self._panel.collapse()
                 except Exception as e:
@@ -844,9 +878,11 @@ class SeatService:
         resolve_visible_username: Optional[Callable[[str], Awaitable[str]]] = None,
         is_user_online: Optional[Callable[[str], bool]] = None,
         is_user_or_avatar_online: Optional[Callable[[str], Awaitable[bool]]] = None,
+        has_pending_input: Optional[Callable[[], bool]] = None,
         logger: Optional[logging.Logger] = None,
     ):
         self._panel = panel
+        self._has_pending_input = has_pending_input or (lambda: False)
         self._invite_driver = invite_driver
         self._reservations = reservations
         self._users = users
@@ -875,6 +911,12 @@ class SeatService:
     def _send_screen_message(self, message: str) -> None:
         if self._messenger is not None:
             self._messenger.send_screen_message(message)
+
+    def _checkpoint_operator(self, reason: str) -> None:
+        """步骤边界检查：操作员命令已到达就让出，不在 Appium 原子动作中途抢占。"""
+        if self._has_pending_input():
+            self.logger.info(f"Operator command pending; aborting {reason}")
+            raise OperatorPreemption()
 
     @asynccontextmanager
     async def _ui_session(self, reason: str):
@@ -1194,6 +1236,9 @@ class SeatService:
             return False
 
     async def check_user_specific_seat(self, username: str, seat_number: int) -> None:
+        if self._has_pending_input():
+            self.logger.info("Operator command pending; aborting seat check")
+            return
         async with self._ui_session(f"seat_check:{seat_number}"):
             self.logger.info("expanding seats for check")
             seat_desks = await self.expand_and_find_desks()
@@ -1206,6 +1251,10 @@ class SeatService:
             self.scroll_to_row(desk_index, seat_desks, duration=1000)
             if desk_index // 2 in (0, 2):
                 await asyncio.sleep(0.5)
+
+            if self._has_pending_input():
+                self.logger.info("Operator command pending; aborting seat check")
+                return
 
             await self._handle_occupied_seat(username, seat_desks, seat_number)
 
@@ -1551,12 +1600,14 @@ class SeatService:
             first_empty_candidate = None
 
             for desk_index in scan_order:
+                self._checkpoint_operator("seat scan")
                 self.scroll_to_row(desk_index, seat_desks)
                 desk = seat_desks[desk_index]
                 desk_info = self._collect_desk_info(desk)
 
                 companion_candidate = self._select_companion_candidate(desk_info)
                 if companion_candidate:
+                    self._checkpoint_operator("seat scan")
                     return self._take_seat(
                         desk_index,
                         companion_candidate["seat"],
@@ -1572,6 +1623,7 @@ class SeatService:
                         }
 
             if first_empty_candidate:
+                self._checkpoint_operator("seat scan")
                 self.scroll_to_row(first_empty_candidate["desk_index"], seat_desks)
                 return self._take_seat(
                     first_empty_candidate["desk_index"],
@@ -1580,6 +1632,8 @@ class SeatService:
 
             return {"error": "No available seats found"}
 
+        except OperatorPreemption:
+            return {"error": "deferred: operator command pending"}
         except Exception as e:
             self.logger.error(f"Error finding seat: {traceback.format_exc()}")
             return {"error": f"Failed to find seat: {str(e)}"}
@@ -1605,6 +1659,7 @@ class SeatService:
 
             last_scrolled_row = -1
             for desk_index, desk in enumerate(seat_desks):
+                self._checkpoint_operator("seat scan")
                 row_index = desk_index // 2
                 if row_index != last_scrolled_row:
                     self.scroll_to_row(desk_index, seat_desks)
@@ -1630,6 +1685,7 @@ class SeatService:
 
                     seat_number = desk_index * 2 + (1 if side == "left" else 2)
 
+                    self._checkpoint_operator("seat scan")
                     async with self._panel.avatar_card(
                         desk.desk_id, side, seat_number, tap_target=AvatarTapPolicy.STATE_ONLY
                     ) as card:
@@ -1669,6 +1725,7 @@ class SeatService:
                     self.logger.info(
                         f"Sitting next to {actual_username} at desk {desk_index + 1}, {other_seat['side']} side"
                     )
+                    self._checkpoint_operator("seat scan")
                     return self._take_seat(
                         desk_index,
                         other_seat,
@@ -1677,6 +1734,8 @@ class SeatService:
 
             return {"error": f"User {target_username} not found on any seat"}
 
+        except OperatorPreemption:
+            return {"error": "deferred: operator command pending"}
         except Exception as e:
             self.logger.error(f"Error accompanying user: {traceback.format_exc()}")
             return {"error": f"Failed to accompany user {target_username}: {str(e)}"}
