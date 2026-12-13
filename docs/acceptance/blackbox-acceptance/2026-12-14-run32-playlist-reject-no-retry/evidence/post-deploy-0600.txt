@@ -1,0 +1,43 @@
+# Post-deploy observation — 06:00 window on #585 (merge 1634fc73)
+
+- Remote: `ushare-play-103` (`tony@192.168.8.103`), via `herdr` pane read only.
+- Downstream merged #585 at `2026-12-14 05:53:17 CST` (merge commit `1634fc73`).
+- Old service stopped `05:54:33`; new process started `05:55:29` / logger ready `05:55:40`.
+- New PIDs: 1651679 (`bash ./run.sh`) → 1651704 (`uv run ushareiplay`) → 1651707 (`.venv/bin/ushareiplay`).
+- Remote HEAD: `1634fc73` (#585).
+
+## Startup cleanliness (since 05:55:40)
+
+```text
+1:12-14 05:55:40 [D]__init__:24 - AppHandler logger 设置完成: SoulHandler
+5:12-14 05:55:40 [D]__init__:24 - AppHandler logger 设置完成: QQMusicHandler
+E=0 W=0
+```
+
+## 06:00 hourly timer (the P4 trigger slot)
+
+```text
+186:12-14 06:00:01 [I]_trigger_timer:142 - Timer message added to queue: /playlist 官方 纯音乐
+187:12-14 06:00:01 [I]_trigger_timer:148 - Timer playlist_6 scheduled for next day: 2026-12-15 06:00:00
+188:12-14 06:00:02 [I]send_screen_message:63 - Silent command suppressed screen message: [06:00:02] playlist ... @Timer
+189:12-14 06:00:02 [D]acquire:95 - [ui_lock] acquired: command:playlist
+...
+216:12-14 06:00:40 [I]current_playlist_name:80 - Playlist name set to: 纯音乐 | 舒缓治愈心灵的音乐
+220:12-14 06:00:40 [I]execute:386 - Playback started: mode=playlist, song=, requester=Timer
+221:12-14 06:00:40 [D]acquire:101 - [ui_lock] released: command:playlist
+222:12-14 06:00:40 [I]send_screen_message:63 - Silent command suppressed screen message: Violin Partita ... - VIP
+```
+
+Counters since deploy:
+
+```text
+playlist' failed on first attempt  = 0
+Playback rejected by song protection = 0
+E=0 W=0
+```
+
+## Interpretation (honest)
+
+- The deployed #585 build is healthy: clean startup, hourly timer fired, playlist started successfully, silent command remained suppressed, zero WARNING/ERROR and zero `retrying` since deploy.
+- **This 06:00 slot did NOT trigger the playlist guard rejection** (Timer's playlist was allowed), so the specific P4 rejection path was **not exercised in production this hour**. It therefore does **not** yet prove "拒绝时不再 retrying"; that still requires a slot where another normal user is playing a playlist and Timer is rejected.
+- Offline evidence already proves the rejection path (probe C4/C8/C9 + pre-fix negative control). Production rejection-path confirmation remains deferred to the deploy/soak node.

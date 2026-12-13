@@ -1,0 +1,27 @@
+=== FILES CHANGED ===
+ docs/patrol/run32-fix-report.md              | 141 +++++++++++++++++++++++++++
+ src/ushareiplay/modules/command/use_cases.py |   7 +-
+ src/ushareiplay/modules/playback/domain.py   |   3 +
+ tests/test_album_command_migration.py        |   2 +-
+ tests/test_command_dispatch_use_case.py      |  26 +++++
+ tests/test_favorites_radar_commands.py       |  11 ++-
+ tests/test_music_playback_engine.py          |   7 +-
+ tests/test_playback_domain.py                |   8 +-
+ tests/test_playlist_command_migration.py     |   2 +-
+ tests/test_playlist_guardian.py              |  10 +-
+ tests/test_singer_command.py                 |   2 +-
+ 11 files changed, 203 insertions(+), 16 deletions(-)
+
+=== ADDED LINES (src) ===
++                if (
++                    "error" in result
++                    and retry_enabled
++                    and not is_operator_deferred(result)
++                    and not result.get("rejected")
++                ):
++        if self.status is PlaybackStatus.REJECTED:
++            # 策略拒绝是确定性的，不是瞬时失败；命令层据此跳过通用重试。
++            return {"error": self.error, "rejected": True}
+
+=== RISK GREP (added lines) ===
+none

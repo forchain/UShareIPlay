@@ -1,0 +1,15 @@
+===BRIEF_CODE_COMMIT (被测提交)===
+bc201226649c91cf5fe0ff74aa1fba2c0443b325
+===PR_HEAD / REPORT_COMMIT===
+3462478c948ae9391286fc17f3e4c0f873c9ad99
+===ORIGIN_BRANCH_SHA===
+3462478c948ae9391286fc17f3e4c0f873c9ad99
+===CANDIDATE_WORKTREE_HEAD===
+3462478c948ae9391286fc17f3e4c0f873c9ad99
+===PR_BASE / MAIN_TIP===
+main
+1634fc73136cf06d6547871451d7aaa12dbd419d
+===DIFF code->report commit (should be docs only)===
+ docs/patrol/run32-fix-report.md | 141 ++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 141 insertions(+)
+===CANDIDATE WORKTREE tracked diff vs origin (should be empty)===

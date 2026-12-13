@@ -1,0 +1,1 @@
+{"checks":[{"conclusion":"SUCCESS","name":"Test","status":"COMPLETED"}],"headRefName":"fix/run32-playlist-reject-no-retry","mergeStateStatus":"CLEAN","number":585,"state":"OPEN"}

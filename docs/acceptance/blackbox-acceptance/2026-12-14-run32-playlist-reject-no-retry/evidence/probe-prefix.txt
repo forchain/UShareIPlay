@@ -1,0 +1,19 @@
+OBS|C1_rejected_shape|{'error': 'Macaron 正在播放歌单，请等待'}
+FAIL|C1_rejected_shape|rejected={'error': 'Macaron 正在播放歌单，请等待'}
+OBS|C2_failed_shape|{'error': 'boom'}
+PASS|C2_failed_shape|failed={'error': 'boom'}
+OBS|C3_started_shape|{'song': '', 'singer': '', 'album': '', 'playlist': '小酌旋律'}
+PASS|C3_started_shape|started={'song': '', 'singer': '', 'album': '', 'playlist': '小酌旋律'}
+OBS|C4_rejected_dispatch|{'calls': 2, 'sleeps': [0.5], 'retry_events': 1, 'warnings': ["Command 'playlist' failed on first attempt (Macaron 正在播放歌单，请等待), retrying (1/1)..."], 'rendered': 'Failed to play playlist, because Macaron 正在播放歌单，请等待', 'events': ['command.received', 'command.dispatch', 'command.retry', 'command.result'], 'silence_calls': [True]}
+FAIL|C4_rejected_not_retried|calls=2 sleeps=[0.5] retry_events=1 warnings=["Command 'playlist' failed on first attempt (Macaron 正在播放歌单，请等待), retrying (1/1)..."] rendered='Failed to play playlist, because Macaron 正在播放歌单，请等待'
+OBS|C5_transient_dispatch|{'calls': 2, 'sleeps': [0.5], 'retry_events': 1, 'warnings': ["Command 'playlist' failed on first attempt (boom), retrying (1/1)..."], 'rendered': 'ok @Timer', 'events': ['command.received', 'command.dispatch', 'command.retry', 'command.result'], 'silence_calls': [True]}
+PASS|C5_transient_still_retried|calls=2 sleeps=[0.5] retry_events=1
+OBS|C6_operator_deferred|{'calls': 1, 'sleeps': [], 'retry_events': 0, 'warnings': [], 'rendered': None, 'events': ['command.received', 'command.dispatch', 'command.result'], 'silence_calls': [True]}
+PASS|C6_operator_deferred_not_retried|calls=1 retry_events=0 rendered=None
+OBS|C7_rejected_retry_disabled|{'calls': 1, 'sleeps': [], 'retry_events': 0, 'warnings': [], 'rendered': 'Failed to play playlist, because Macaron 正在播放歌单，请等待', 'events': ['command.received', 'command.dispatch', 'command.result'], 'silence_calls': [True]}
+PASS|C7_rejected_retry_disabled|calls=1 retry_events=0
+OBS|C8_rejected_silent_context|{'calls': 2, 'sleeps': [0.5], 'retry_events': 1, 'warnings': ["Command 'playlist' failed on first attempt (Macaron 正在播放歌单，请等待), retrying (1/1)..."], 'rendered': 'Failed to play playlist, because Macaron 正在播放歌单，请等待', 'events': ['command.received', 'command.dispatch', 'command.retry', 'command.result'], 'silence_calls': [True]}
+PASS|C8_rejected_silent_context|silence_calls=[True] rendered='Failed to play playlist, because Macaron 正在播放歌单，请等待'
+OBS|C9_silent_suppression|sent=[] logs=['Silent command suppressed screen message: Failed to play playlist, because Macaron 正在播放歌单，请等待']
+OBS|C9_control_broadcast|sent=['Failed to play playlist, because Macaron 正在播放歌单，请等待']
+PASS|C9_silent_not_broadcast|suppressed_sent=[] control_sent=['Failed to play playlist, because Macaron 正在播放歌单，请等待']

@@ -1,0 +1,112 @@
+# Remote smoke evidence — run32 acceptance (deployed pre-fix build)
+
+- Machine: `ushare-play-103` (`tony@192.168.8.103`)
+- Access: `herdr --machine ushare-play-103 pane run/read` only (no ssh/attach/focus).
+- Deployed HEAD at probe time: `768ec45c` (#584 = pre-fix; candidate #585 not deployed).
+- Remote/local time: `2026-12-14 05:43:04 CST` … `05:45:55 CST` (UTC+08:00).
+
+## 1. Deployed build + date
+
+```text
+===DATE===
+2026-12-14 05:43:04 CST
+===HEAD===
+768ec45c
+```
+
+## 2. Service process alive (panel w1:pB), two observations, PID unchanged
+
+```text
+{"result":{"process_info":{"foreground_processes":[
+  {"argv":["bash","./run.sh"],"cmdline":"bash ./run.sh","pid":1568415},
+  {"argv":["uv","run","ushareiplay"],"cmdline":"uv run ushareiplay","pid":1568440},
+  {"argv":["/home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3",".../.venv/bin/ushareiplay"],"pid":1568443}
+]}}}
+
+===PID=== (05:45:55)
+1568415 bash ./run.sh
+1568440 uv run ushareiplay
+1568443 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+```
+
+## 3. Silent `/info` probe: real room-state reply (not an error)
+
+Injection (silent `/` prefix; not posted to room):
+
+```text
+printf '%s\n' '/info' > /home/tony/github.com/forchain/UShareIPlay/.agent/commands/acceptance_run32_info.cmd
+-rw-rw-r-- 1 tony tony 6 Dec 14 05:43 .../acceptance_run32_info.cmd
+```
+
+Service log reply (`05:43:56`–`05:43:57`):
+
+```text
+12-14 05:43:56 [I]_route_text:461 - agent_spool message added to queue: /info
+12-14 05:43:56 [D]_process_events_once:632 - Operator input pending; yielding event batch
+12-14 05:43:57 [I]send_screen_message:63 - Silent command suppressed screen message: [05:43:57] info ... @Joyer
+12-14 05:43:57 [D]acquire:95 - [ui_lock] acquired: command:info
+12-14 05:43:57 [D]acquire:101 - [ui_lock] released: command:info
+12-14 05:43:57 [I]send_screen_message:63 - Silent command suppressed screen message: 播放模式: 随机播放
+[歌单] 小酌旋律 | 情绪轻轻散开 (by Macaron)
+4人: Joyer(8号), Macaron(12号), Outlier(管理, 9号), 𝐎𝐫𝐞𝐨.！🍪(10号)
+00:10, 5小时32分钟
+派对推荐: 关闭
+定时器: 运行中，共 33 个
+I Got Rhythm (Inst.) - George Van Eps/Howard Alden • Keepin' Time • 2009-03-04 @Joyer
+12-14 05:43:57 [I]execute_command_messages:439 - 1/1 commands processed
+```
+
+- Real fields present: play mode, current playlist, 4 online users with seats, duration, party recommendation, 33 timers, current song.
+- Silent prefix honored: message suppressed from room (`Silent command suppressed screen message`) → does not disturb users.
+
+## 4. Appium session `/source` readable (room state)
+
+```text
+===SOURCE===
+http=200 bytes=84760
+      1 在线
+      2 房间
+```
+
+- `GET /session/855bd519-7d71-4798-b1ed-88280ce52482/source` → HTTP 200, 84 KB page source containing room/online text.
+- Appium panel `w1:p1` concurrently shows `[HTTP] <-- POST /session/855bd519.../execute/sync 200`.
+- `/status` and `/sessions` routes return 404 `unknown command` on this Appium build; readiness is evidenced by the active session source (200) + execute/sync (200) instead.
+
+## 5. No new ERROR / periodic WARNING in observation window
+
+Baseline at `05:43:46`:
+
+```text
+===ACTIVE===
+-rw-rw-r-- 1 tony tony 88277 Dec 14 05:43 .../logs/UShareIPlay.log
+===WC===
+968 .../logs/UShareIPlay.log
+===WE===
+0            # [E] count
+3            # [W] count
+===P4===
+755:12-14 03:00:01 [W]execute:259 - Command 'playlist' failed on first attempt (Macaron 正在播放歌单，请等待), retrying (1/1)...
+895:12-14 04:00:05 [W]... retrying (1/1)...
+946:12-14 05:00:04 [W]... retrying (1/1)...
+```
+
+Re-snapshot at `05:45:55` after `/info` (no new W/E):
+
+```text
+===SNAP===
+2026-12-14 05:45:55 CST
+981 /home/tony/github.com/forchain/logs/UShareIPlay.log
+E=0 W=3
+===W_LIST===
+12-14 03:00:01 [W]execute:259 - Command 'playlist' failed on first attempt (Macaron 正在播放歌单，请等待), retrying (1/1)...
+12-14 04:00:05 [W]execute:259 - Command 'playlist' failed on first attempt (Macaron 正在播放歌单，请等待), retrying (1/1)...
+12-14 05:00:04 [W]execute:259 - Command 'playlist' failed on first attempt (Macaron 正在播放歌单，请等待), retrying (1/1)...
+===E_LIST===
+(empty)
+```
+
+## Interpretation
+
+- Basic functionality is healthy on the **currently deployed pre-fix build**: service alive (stable PID), commands answer with real data, Appium session reads room state, no new ERROR or spontaneous WARNING in the window.
+- The 3 `[W]` are exactly the run32 P4 signature on the pre-fix build (`03:00/04:00/05:00`). This is **expected**: the candidate #585 (which removes them) is not deployed. It is independent production evidence that the defect existed and that the candidate is not yet live.
+- This smoke does **not** exercise the candidate fix's production effect; AC-PROD remains deferred to the deploy node.

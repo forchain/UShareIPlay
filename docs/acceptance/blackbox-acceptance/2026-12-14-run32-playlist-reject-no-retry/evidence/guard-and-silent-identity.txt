@@ -1,0 +1,34 @@
+=== PLAYLISTGUARD CLASS BODY IDENTITY (pre-fix vs candidate) ===
+pre-fix class sha256: d2a95587810915f9221587f57032ffb110d39081bd0d9b515924ec72dd0cbe65
+candidate class sha256: d2a95587810915f9221587f57032ffb110d39081bd0d9b515924ec72dd0cbe65
+diff:
+IDENTICAL (0 lines differ, 59 lines each)
+
+=== GUARD SOURCE FILE DIFF ===
+domain.py diff (only as_response region):
+diff --git a/src/ushareiplay/modules/playback/domain.py b/src/ushareiplay/modules/playback/domain.py
+index 969f3db..59ecb67 100644
+--- a/src/ushareiplay/modules/playback/domain.py
++++ b/src/ushareiplay/modules/playback/domain.py
+@@ -197,6 +197,9 @@ class PlaybackResult:
+ 
+     def as_response(self) -> dict:
+         """命令层的返回形状，与迁移前的 dict 契约一致。"""
++        if self.status is PlaybackStatus.REJECTED:
++            # 策略拒绝是确定性的，不是瞬时失败；命令层据此跳过通用重试。
++            return {"error": self.error, "rejected": True}
+         if not self.started:
+             return {"error": self.error}
+ 
+
+=== message_dispatch / send path changed? ===
+UNCHANGED: no send/silence file in candidate diff
+
+=== as_response non-test consumers ===
+origin/fix/run32-playlist-reject-no-retry:src/ushareiplay/adapters/inbound/chat/album.py:18:        return result.as_response()
+origin/fix/run32-playlist-reject-no-retry:src/ushareiplay/adapters/inbound/chat/fav.py:43:        return result.as_response()
+origin/fix/run32-playlist-reject-no-retry:src/ushareiplay/adapters/inbound/chat/play.py:21:        return result.as_response()
+origin/fix/run32-playlist-reject-no-retry:src/ushareiplay/adapters/inbound/chat/playlist.py:21:        return result.as_response()
+origin/fix/run32-playlist-reject-no-retry:src/ushareiplay/adapters/inbound/chat/radio.py:25:        return result.as_response()
+origin/fix/run32-playlist-reject-no-retry:src/ushareiplay/adapters/inbound/chat/singer.py:18:        return result.as_response()
+origin/fix/run32-playlist-reject-no-retry:src/ushareiplay/modules/playback/domain.py:198:    def as_response(self) -> dict:
