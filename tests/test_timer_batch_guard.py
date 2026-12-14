@@ -193,6 +193,7 @@ def batch_seam(clean_info_manager, monkeypatch):
     from ushareiplay.adapters.outbound.system.clock import SystemClock
 
     dispatch = _RecordingDispatch()
+    controller.message_dispatch = dispatch
     manager = CommandManager(message_dispatch=dispatch, clock=SystemClock())
     manager.configure_runtime(_Runtime(controller))
     manager._logger = LOGGER

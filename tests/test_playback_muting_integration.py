@@ -213,6 +213,7 @@ def test_next_command_leaves_microphone_untouched(monkeypatch):
     controller = SimpleNamespace(
         soul_handler=coordinator.soul_handler,
         music_handler=next_handler,
+        message_dispatch=_Recorder(events),
         play_next=PlayNext(next_driver=next_handler, playlist_session=PlaylistSession()),
     )
     manager = _make_manager(monkeypatch, NextCommand(controller), coordinator)
@@ -221,4 +222,9 @@ def test_next_command_leaves_microphone_untouched(monkeypatch):
         manager.execute_command_messages([MessageInfo(content=":next 海阔天空", nickname="Console")])
     )
 
-    assert events == ["screen", "queue:海阔天空", "notify:海阔天空 - Beyond @Console"]
+    assert events == [
+        "screen",
+        "screen",
+        "queue:海阔天空",
+        "notify:海阔天空 - Beyond @Console",
+    ]
