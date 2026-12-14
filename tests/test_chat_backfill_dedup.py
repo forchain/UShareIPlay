@@ -150,3 +150,73 @@ def test_ledger_is_bounded_by_ttl(chat_window):
 
     assert "souler[Old]说：旧" not in manager._backfilled
     assert "souler[New]说：新" in manager._backfilled
+
+
+# ---------------------------------------------------------------------------
+# #583 / N3：补漏派发前的对称回声检查
+# ---------------------------------------------------------------------------
+
+ANNOUNCEMENT = "【心动糖果铺】恭喜「攸」获得227821soul币，快去看看>>"
+
+
+def test_live_dispatch_inside_the_backfill_window_is_not_logged_twice(
+    chat_window, monkeypatch
+):
+    """T1 竞态：账本快照已取、补漏派发未到时，实时先派发了同一条公告。
+
+    补漏在取快照（`known_chats`）与真正派发之间 `await resolve_room_owner()`；
+    实时路径在这个让出窗口里派发的行不在快照里。补漏派发前必须实时查账本，
+    命中「来源是实时」的同一行就跳过，否则同一公告会落盘两次（#583）。
+    """
+    manager = _prime_backfill(chat_window, monkeypatch, ["anchor", ANNOUNCEMENT])
+    manager.observe(["anchor"])
+
+    async def resolve_after_live_dispatch():
+        await manager.dispatch_intake([ANNOUNCEMENT], room_owner="群主")
+        return "群主"
+
+    manager.resolve_room_owner = resolve_after_live_dispatch
+
+    _run(manager.process_missed_messages())
+
+    assert _logged(chat_window.logger).count(ANNOUNCEMENT) == 1
+
+
+def test_same_batch_duplicate_system_announcement_is_logged_once(
+    chat_window, monkeypatch
+):
+    """T2 同批重复：一次补漏扫描里有两条相同的无包裹系统公告，只落一次。"""
+    manager = _prime_backfill(
+        chat_window, monkeypatch, ["anchor", ANNOUNCEMENT, ANNOUNCEMENT]
+    )
+    manager.observe(["anchor"])
+
+    _run(manager.process_missed_messages())
+
+    assert _logged(chat_window.logger).count(ANNOUNCEMENT) == 1
+
+
+def test_two_identical_wrapped_user_lines_in_one_batch_are_both_dispatched(
+    chat_window, monkeypatch
+):
+    """T3 带包裹的用户发言：同批两条同文本是两条真实消息，不能被合并。"""
+    line = "souler[Joyer]说：在"
+    manager = _prime_backfill(chat_window, monkeypatch, ["anchor", line, line])
+    manager.observe(["anchor"])
+
+    _run(manager.process_missed_messages())
+
+    assert _logged(chat_window.logger).count(line) == 2
+
+
+def test_ledger_key_strips_the_quoted_segment_for_the_echo_check(chat_window):
+    """T4 账本键仍按 `strip_quoted_segment` 归一：带引用的实时行挡住其裸正文。"""
+    manager = chat_window.manager
+    quoted = "souler[Bob]说：「hello」 在"
+    bare = "souler[Bob]说：在"
+
+    _run(manager.dispatch_intake([quoted], room_owner="群主"))
+    _run(manager.dispatch_intake([bare], room_owner="群主", from_backfill=True))
+
+    assert _logged(chat_window.logger).count(quoted) == 1
+    assert _logged(chat_window.logger).count(bare) == 0
