@@ -1,0 +1,11 @@
+# affected-surface pytest (PR #586 head)
+source_sha: b5eb3a37218ce1dc36e61ded9de809813b440a3f
+command: PYTHONPATH=$PWD/src /Volumes/Data/github.com/forchain/UShareIPlay/.venv/bin/python -m pytest -q tests/test_chat_backfill_dedup.py tests/test_chat_reobservation_dedup.py tests/test_self_message_guard.py tests/test_message_batch_intake_seam.py tests/test_chat_intake.py tests/test_message_dispatch.py tests/test_message_content_gift.py tests/test_message_content_return.py
+result: 168 passed in 3.59s, exit 0
+recorded: 2026-12-14 11:30:07 CST (+0800)
+----
+........................................................................ [ 42%]
+........................................................................ [ 85%]
+........................                                                 [100%]
+168 passed in 3.59s
+EXIT=0

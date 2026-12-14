@@ -1,0 +1,46 @@
+FF.                                                                      [100%]
+=================================== FAILURES ===================================
+_____________ test_realtime_then_backfill_writes_announcement_once _____________
+
+    @pytest.mark.asyncio
+    async def test_realtime_then_backfill_writes_announcement_once():
+        """#583 race: realtime dispatch lands inside the backfill snapshot window."""
+        manager, _queue, chat_log = _new_window([ANCHOR, ANNOUNCEMENT])
+    
+        async def dispatch_realtime_then_return_owner():
+            # The already-dispatched snapshot is taken BEFORE this await. A realtime
+            # dispatch landing here is exactly the yield window described in #583.
+            await manager.dispatch_intake([ANNOUNCEMENT], room_owner=ROOM_OWNER)
+            return ROOM_OWNER
+    
+        manager.resolve_room_owner = dispatch_realtime_then_return_owner
+    
+        await manager.process_missed_messages()
+    
+>       assert chat_log.count(ANNOUNCEMENT) == 1, chat_log.records
+E       AssertionError: [('info', '【心动糖果铺】恭喜「攸」获得227821soul币，快去看看>>'), ('info', '【心动糖果铺】恭喜「攸」获得227821soul币，快去看看>>')]
+E       assert 2 == 1
+E        +  where 2 = count('【心动糖果铺】恭喜「攸」获得227821soul币，快去看看>>')
+E        +    where count = <test_n3_backfill_duplicate_probe.RecordingChatLog object at 0x107a9ee40>.count
+
+docs/acceptance/blackbox-acceptance/2026-12-14-run31-n3-backfill-duplicate/probes/test_n3_backfill_duplicate_probe.py:113: AssertionError
+______________ test_same_batch_duplicate_announcement_writes_once ______________
+
+    @pytest.mark.asyncio
+    async def test_same_batch_duplicate_announcement_writes_once():
+        """#583 same-batch shape: one backfill scan contains the announcement twice."""
+        manager, _queue, chat_log = _new_window([ANCHOR, ANNOUNCEMENT, ANNOUNCEMENT])
+    
+        await manager.process_missed_messages()
+    
+>       assert chat_log.count(ANNOUNCEMENT) == 1, chat_log.records
+E       AssertionError: [('info', '【心动糖果铺】恭喜「攸」获得227821soul币，快去看看>>'), ('info', '【心动糖果铺】恭喜「攸」获得227821soul币，快去看看>>')]
+E       assert 2 == 1
+E        +  where 2 = count('【心动糖果铺】恭喜「攸」获得227821soul币，快去看看>>')
+E        +    where count = <test_n3_backfill_duplicate_probe.RecordingChatLog object at 0x107a8b4d0>.count
+
+docs/acceptance/blackbox-acceptance/2026-12-14-run31-n3-backfill-duplicate/probes/test_n3_backfill_duplicate_probe.py:123: AssertionError
+=========================== short test summary info ============================
+FAILED docs/acceptance/blackbox-acceptance/2026-12-14-run31-n3-backfill-duplicate/probes/test_n3_backfill_duplicate_probe.py::test_realtime_then_backfill_writes_announcement_once
+FAILED docs/acceptance/blackbox-acceptance/2026-12-14-run31-n3-backfill-duplicate/probes/test_n3_backfill_duplicate_probe.py::test_same_batch_duplicate_announcement_writes_once
+2 failed, 1 passed in 0.04s

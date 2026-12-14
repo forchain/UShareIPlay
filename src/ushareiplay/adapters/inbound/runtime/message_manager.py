@@ -341,6 +341,11 @@ class MessageManager:
         if not from_backfill:
             self._prune_backfilled(time.monotonic())
 
+        # 本次补漏批次里已经落过的「无发送者包裹系统公告」键。同一次扫描里的
+        # 同文本系统公告可能是屏幕重扫出的同一行；带包裹的用户发言不参与，
+        # 它们可能是用户真的说了两遍（见 `_scan_missed_history`）。
+        backfill_system_seen: set[str] = set()
+
         for content in lines:
             # 补漏刚派发过的历史行，随后的实时 observe 会把它当成新行再送进来
             # （补漏不更新实时窗口）：这是跨路径回声，实时这里直接跳过。
@@ -353,6 +358,17 @@ class MessageManager:
             # 发言，实时这里认账本跳过，避免 chat.log 与 "Own message skipped" 重复。
             if not from_backfill and self._is_own_or_system_echo(content, result, is_own):
                 continue
+            # 补漏的对称回声检查：快照已取、派发未到时实时路径可能先派发了同一行
+            # （#583）；同批重复的系统公告也只落一次。检查与 `_record_dispatched`
+            # 之间没有 await，竞态窗口因此闭合。
+            if from_backfill:
+                if self._is_live_dispatched_echo(content):
+                    continue
+                if self._is_unwrapped_system_line(content, result):
+                    key = strip_quoted_segment(content)
+                    if key in backfill_system_seen:
+                        continue
+                    backfill_system_seen.add(key)
             # 派发缝是唯一的记账点：实时与补漏的行都从这里过，补漏下一轮只查
             # 这个账本，因此不会重扫、重派发已知的行。
             self._record_dispatched(content, from_backfill=from_backfill)
@@ -502,6 +518,30 @@ class MessageManager:
         entry = self._backfilled.get(strip_quoted_segment(content))
         return bool(entry and entry[1])
 
+    def _is_live_dispatched_echo(self, content: str) -> bool:
+        """补漏要派发的这一行，实时路径是否已在让出窗口里派发过。
+
+        `_scan_missed_history` 先取账本快照，再 `await resolve_room_owner()`；
+        实时路径在这个窗口里派发的行不在快照里。#583 的重复就出在这里：同一条
+        系统公告被实时写一次、补漏再写一次。账本项来源是实时
+        （`from_backfill=False`）即说明同一物理行已落盘，补漏跳过它。
+        补漏自己派发的项不在此列 —— 同批重复由 `backfill_system_seen` 处理。
+        """
+        entry = self._backfilled.get(strip_quoted_segment(content))
+        return bool(entry and not entry[1])
+
+    @staticmethod
+    def _is_unwrapped_system_line(content: str, result) -> bool:
+        """无发送者包裹的 PLAIN_CHAT 系统公告（实时与补漏共用的回声形状）。
+
+        普通用户发言一律带 `souler[...]说：` 包裹，同文本重发是用户真的又说了
+        一遍；无包裹的系统公告不会被用户「重新发一遍」，重复只可能来自屏幕重扫。
+        """
+        return (
+            result.kind == ChatIntakeKind.PLAIN_CHAT
+            and strip_sender_wrapper(content) == content
+        )
+
     def _is_own_or_system_echo(self, content: str, result, is_own: bool) -> bool:
         """实时再看到一行已在账本里的自身消息/系统通知：窗口重排造成的回声。
 
@@ -513,7 +553,7 @@ class MessageManager:
             return False
         if is_own:
             return True
-        return result.kind == ChatIntakeKind.PLAIN_CHAT and strip_sender_wrapper(content) == content
+        return self._is_unwrapped_system_line(content, result)
 
     def _prune_backfilled(self, now: float) -> None:
         """按 TTL 与容量淘汰最旧的账本项（插入顺序即时间顺序）。"""

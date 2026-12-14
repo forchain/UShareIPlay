@@ -1,0 +1,22 @@
+# PRE-FIX probe evidence (negative control)
+timestamp: 2026-12-14 11:24:43 CST (+0800)
+command: PROBE_SOURCE_SHA=bdaa88c761e6dd9b2d34c0cbc659aa39b417d19e PYTHONPATH=/private/tmp/commandcode-501/-Volumes-Data-orca-workspaces-UShareIPlay-run31-accept583/b72c81cc-da43-4c73-877f-52df071cab6f/scratchpad/prefix-src/src /Volumes/Data/github.com/forchain/UShareIPlay/.venv/bin/python docs/acceptance/blackbox-acceptance/2026-12-14-run31-n3-acceptance/probes/run31_n3_accept_probe.py
+source_sha: bdaa88c761e6dd9b2d34c0cbc659aa39b417d19e (origin/main)
+----
+probe_source_sha=bdaa88c761e6dd9b2d34c0cbc659aa39b417d19e
+probe_worktree=/Volumes/Data/orca/workspaces/UShareIPlay/run31-accept583
+message_manager=/private/tmp/commandcode-501/-Volumes-Data-orca-workspaces-UShareIPlay-run31-accept583/b72c81cc-da43-4c73-877f-52df071cab6f/scratchpad/prefix-src/src/ushareiplay/adapters/inbound/runtime/message_manager.py
+sys_path_0=/Volumes/Data/orca/workspaces/UShareIPlay/run31-accept583/docs/acceptance/blackbox-acceptance/2026-12-14-run31-n3-acceptance/probes
+FAIL|AC-1|realtime-then-backfill same unwrapped system notice: chat_log after_live=1 after_backfill=2 (expect 1/1)
+FAIL|AC-1|realtime-then-backfill second unwrapped notice (sample B): chat_log=2 (expect 1)
+FAIL|AC-2|backfill single batch duplicate unwrapped system notice: chat_log=2 (expect 1)
+PASS|AC-3|backfill single batch two identical wrapped user lines: chat_log=2 (expect 2)
+PASS|AC-4|realtime same-batch duplicate unwrapped system notice still 1: chat_log=1 (expect 1)
+PASS|AC-4|realtime two identical wrapped user lines still 2: chat_log=2 (expect 2)
+PASS|AC-5a|backfill cross-round does not re-dispatch an already-dispatched line: chat_log=1 (expect 1)
+PASS|AC-5b|ledger key strips quoted segment (quoted realtime line == body-only scan line): chat_log quoted=1 body_only=0 (expect 1/0)
+PASS|AC-5c|ledger TTL still 600s (skip within, eligible after): chat_log within_ttl=1 past_ttl=2 (expect 1/2)
+PASS|AC-5d|ledger capacity still 200 (oldest evicted, scan re-dispatches): chat_log line0=2 (expect 2: once realtime, once after eviction)
+---
+{"total": 10, "passed": 7, "failed": 3, "failed_ids": ["AC-1", "AC-2"]}
+EXIT=1

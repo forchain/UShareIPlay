@@ -1,0 +1,152 @@
+diff --git a/src/ushareiplay/adapters/inbound/runtime/message_manager.py b/src/ushareiplay/adapters/inbound/runtime/message_manager.py
+index f14ad1c..8254234 100644
+--- a/src/ushareiplay/adapters/inbound/runtime/message_manager.py
++++ b/src/ushareiplay/adapters/inbound/runtime/message_manager.py
+@@ -341,6 +341,11 @@ class MessageManager:
+         if not from_backfill:
+             self._prune_backfilled(time.monotonic())
+ 
++        # 本次补漏批次里已经落过的「无发送者包裹系统公告」键。同一次扫描里的
++        # 同文本系统公告可能是屏幕重扫出的同一行；带包裹的用户发言不参与，
++        # 它们可能是用户真的说了两遍（见 `_scan_missed_history`）。
++        backfill_system_seen: set[str] = set()
++
+         for content in lines:
+             # 补漏刚派发过的历史行，随后的实时 observe 会把它当成新行再送进来
+             # （补漏不更新实时窗口）：这是跨路径回声，实时这里直接跳过。
+@@ -353,6 +358,17 @@ class MessageManager:
+             # 发言，实时这里认账本跳过，避免 chat.log 与 "Own message skipped" 重复。
+             if not from_backfill and self._is_own_or_system_echo(content, result, is_own):
+                 continue
++            # 补漏的对称回声检查：快照已取、派发未到时实时路径可能先派发了同一行
++            # （#583）；同批重复的系统公告也只落一次。检查与 `_record_dispatched`
++            # 之间没有 await，竞态窗口因此闭合。
++            if from_backfill:
++                if self._is_live_dispatched_echo(content):
++                    continue
++                if self._is_unwrapped_system_line(content, result):
++                    key = strip_quoted_segment(content)
++                    if key in backfill_system_seen:
++                        continue
++                    backfill_system_seen.add(key)
+             # 派发缝是唯一的记账点：实时与补漏的行都从这里过，补漏下一轮只查
+             # 这个账本，因此不会重扫、重派发已知的行。
+             self._record_dispatched(content, from_backfill=from_backfill)
+@@ -502,6 +518,30 @@ class MessageManager:
+         entry = self._backfilled.get(strip_quoted_segment(content))
+         return bool(entry and entry[1])
+ 
++    def _is_live_dispatched_echo(self, content: str) -> bool:
++        """补漏要派发的这一行，实时路径是否已在让出窗口里派发过。
++
++        `_scan_missed_history` 先取账本快照，再 `await resolve_room_owner()`；
++        实时路径在这个窗口里派发的行不在快照里。#583 的重复就出在这里：同一条
++        系统公告被实时写一次、补漏再写一次。账本项来源是实时
++        （`from_backfill=False`）即说明同一物理行已落盘，补漏跳过它。
++        补漏自己派发的项不在此列 —— 同批重复由 `backfill_system_seen` 处理。
++        """
++        entry = self._backfilled.get(strip_quoted_segment(content))
++        return bool(entry and not entry[1])
++
++    @staticmethod
++    def _is_unwrapped_system_line(content: str, result) -> bool:
++        """无发送者包裹的 PLAIN_CHAT 系统公告（实时与补漏共用的回声形状）。
++
++        普通用户发言一律带 `souler[...]说：` 包裹，同文本重发是用户真的又说了
++        一遍；无包裹的系统公告不会被用户「重新发一遍」，重复只可能来自屏幕重扫。
++        """
++        return (
++            result.kind == ChatIntakeKind.PLAIN_CHAT
++            and strip_sender_wrapper(content) == content
++        )
++
+     def _is_own_or_system_echo(self, content: str, result, is_own: bool) -> bool:
+         """实时再看到一行已在账本里的自身消息/系统通知：窗口重排造成的回声。
+ 
+@@ -513,7 +553,7 @@ class MessageManager:
+             return False
+         if is_own:
+             return True
+-        return result.kind == ChatIntakeKind.PLAIN_CHAT and strip_sender_wrapper(content) == content
++        return self._is_unwrapped_system_line(content, result)
+ 
+     def _prune_backfilled(self, now: float) -> None:
+         """按 TTL 与容量淘汰最旧的账本项（插入顺序即时间顺序）。"""
+diff --git a/tests/test_chat_backfill_dedup.py b/tests/test_chat_backfill_dedup.py
+index e6a17d8..621aa95 100644
+--- a/tests/test_chat_backfill_dedup.py
++++ b/tests/test_chat_backfill_dedup.py
+@@ -150,3 +150,73 @@ def test_ledger_is_bounded_by_ttl(chat_window):
+ 
+     assert "souler[Old]说：旧" not in manager._backfilled
+     assert "souler[New]说：新" in manager._backfilled
++
++
++# ---------------------------------------------------------------------------
++# #583 / N3：补漏派发前的对称回声检查
++# ---------------------------------------------------------------------------
++
++ANNOUNCEMENT = "【心动糖果铺】恭喜「攸」获得227821soul币，快去看看>>"
++
++
++def test_live_dispatch_inside_the_backfill_window_is_not_logged_twice(
++    chat_window, monkeypatch
++):
++    """T1 竞态：账本快照已取、补漏派发未到时，实时先派发了同一条公告。
++
++    补漏在取快照（`known_chats`）与真正派发之间 `await resolve_room_owner()`；
++    实时路径在这个让出窗口里派发的行不在快照里。补漏派发前必须实时查账本，
++    命中「来源是实时」的同一行就跳过，否则同一公告会落盘两次（#583）。
++    """
++    manager = _prime_backfill(chat_window, monkeypatch, ["anchor", ANNOUNCEMENT])
++    manager.observe(["anchor"])
++
++    async def resolve_after_live_dispatch():
++        await manager.dispatch_intake([ANNOUNCEMENT], room_owner="群主")
++        return "群主"
++
++    manager.resolve_room_owner = resolve_after_live_dispatch
++
++    _run(manager.process_missed_messages())
++
++    assert _logged(chat_window.logger).count(ANNOUNCEMENT) == 1
++
++
++def test_same_batch_duplicate_system_announcement_is_logged_once(
++    chat_window, monkeypatch
++):
++    """T2 同批重复：一次补漏扫描里有两条相同的无包裹系统公告，只落一次。"""
++    manager = _prime_backfill(
++        chat_window, monkeypatch, ["anchor", ANNOUNCEMENT, ANNOUNCEMENT]
++    )
++    manager.observe(["anchor"])
++
++    _run(manager.process_missed_messages())
++
++    assert _logged(chat_window.logger).count(ANNOUNCEMENT) == 1
++
++
++def test_two_identical_wrapped_user_lines_in_one_batch_are_both_dispatched(
++    chat_window, monkeypatch
++):
++    """T3 带包裹的用户发言：同批两条同文本是两条真实消息，不能被合并。"""
++    line = "souler[Joyer]说：在"
++    manager = _prime_backfill(chat_window, monkeypatch, ["anchor", line, line])
++    manager.observe(["anchor"])
++
++    _run(manager.process_missed_messages())
++
++    assert _logged(chat_window.logger).count(line) == 2
++
++
++def test_ledger_key_strips_the_quoted_segment_for_the_echo_check(chat_window):
++    """T4 账本键仍按 `strip_quoted_segment` 归一：带引用的实时行挡住其裸正文。"""
++    manager = chat_window.manager
++    quoted = "souler[Bob]说：「hello」 在"
++    bare = "souler[Bob]说：在"
++
++    _run(manager.dispatch_intake([quoted], room_owner="群主"))
++    _run(manager.dispatch_intake([bare], room_owner="群主", from_backfill=True))
++
++    assert _logged(chat_window.logger).count(quoted) == 1
++    assert _logged(chat_window.logger).count(bare) == 0
