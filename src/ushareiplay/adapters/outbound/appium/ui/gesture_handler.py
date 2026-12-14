@@ -150,6 +150,38 @@ class GestureHandler:
     def _reversed_if_needed(self, lst: list, direction: str) -> list:
         return list(reversed(lst)) if direction in ("down", "right") else lst
 
+    @staticmethod
+    def _rows_new_in_snapshot(previous: list[str], current: list[str], direction: str) -> list[str]:
+        """相邻两屏之间只保留新滚入的物理行。
+
+        滚动后上一屏仍可见的行会在下一屏里连续出现并保持原顺序；去掉这段重叠，
+        一个物理行在一次滚动扫描里就只被收集一次。同一屏里重复出现的相同文本
+        是屏幕上真实的多行（如用户连发两次同一礼物），不在这里合并。
+
+        重叠段只在扫动方向的边界上：up/left 是上一屏尾段接当前屏头段，
+        down/right 是上一屏头段接当前屏尾段。重复结构屏上同形块可能出现在
+        中间，不能按任意位置匹配，否则会把真实新滚入的行误判成重叠删掉。
+        down/right 扫描途中底部又追加了新消息时，上一屏会被挤离尾部边界，
+        此时才退回到在屏内查找上一屏头段：真实旧重叠始终最靠近尾部，靠头的
+        同形块是新滚入的行，所以从右向左找第一个命中，同位置取最长匹配。
+        """
+        if not previous or not current:
+            return current
+        old_rows_at_head = direction in ("down", "right")
+        max_size = min(len(previous), len(current))
+        for size in range(max_size, 0, -1):
+            if old_rows_at_head:
+                if current[-size:] == previous[:size]:
+                    return current[:-size]
+            elif current[:size] == previous[-size:]:
+                return current[size:]
+        if old_rows_at_head:
+            for start in range(len(current) - 1, -1, -1):
+                for size in range(min(max_size, len(current) - start), 0, -1):
+                    if current[start:start + size] == previous[:size]:
+                        return current[:start] + current[start + size:]
+        return current
+
     @with_driver_recovery(retry=False, op="write")
     def _perform_swipe(
             self, start_x: int, start_y: int, end_x: int, end_y: int, duration_ms: int = 300
@@ -211,6 +243,16 @@ class GestureHandler:
         """
         # 收集所有找到的元素的 attribute 值列表
         attribute_values_list = []
+        previous_snapshot_values: list[str] = []
+
+        def append_snapshot(values: list[str], scan_direction: str) -> None:
+            nonlocal previous_snapshot_values
+            attribute_values_list.extend(
+                self._rows_new_in_snapshot(previous_snapshot_values, values, scan_direction)
+            )
+            if values:
+                previous_snapshot_values = values
+
         try:
             def snapshot() -> tuple[str, int]:
                 try:
@@ -273,7 +315,7 @@ class GestureHandler:
 
             page_source, prev_hash = snapshot()
             values, matched = target_values(page_source)
-            attribute_values_list.extend(values)
+            append_snapshot(values, direction)
 
             # 目标就在当前视口里就别滚：UI 渲染慢的页面（搜索结果页）上，
             # 容器等到时目标往往已经露脸，再滑一次只会把它推出视口。
@@ -326,10 +368,10 @@ class GestureHandler:
                 return start_x, start_y, end_x, end_y
 
             # 查找目标元素的辅助函数
-            def find_target_element(source: str) -> Optional[WebElement]:
+            def find_target_element(source: str, scan_direction: str) -> Optional[WebElement]:
                 """先用 page source 判断命中，再解析对应的可见元素。"""
                 values, matched = target_values(source)
-                attribute_values_list.extend(values)
+                append_snapshot(values, scan_direction)
                 if not matched:
                     return None
                 return find_visible_target()
@@ -356,7 +398,7 @@ class GestureHandler:
 
                     # 滑动后再试一次（元素可能已进入可视区）
                     page_source, cur_hash = snapshot()
-                    element = find_target_element(page_source)
+                    element = find_target_element(page_source, sweep_direction)
                     if element:
                         return element, False
 
