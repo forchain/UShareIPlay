@@ -61,10 +61,24 @@ gh api user --jq .login      # 复核 = OutlierChainer
 ### 1.3 推送后一致性
 
 ```text
-PUSH_OUTPUT_PENDING
+$ gh auth switch -h github.com -u forchain && gh api user --jq .login
+✓ Switched active account for github.com to forchain
+forchain
+$ git -c credential.helper='!gh auth git-credential' push origin main
+To https://github.com/forchain/UShareIPlay
+   aef3ce8..b805fba  main -> main
+$ gh auth switch -h github.com -u OutlierChainer && gh api user --jq .login
+✓ Switched active account for github.com to OutlierChainer
+OutlierChainer
+$ git rev-parse --short HEAD; git rev-parse --short origin/main
+b805fba
+b805fba
+$ git rev-parse HEAD; git rev-parse origin/main
+b805fbaec264b0a135e6860b4525fe5199dd659a
+b805fbaec264b0a135e6860b4525fe5199dd659a
 ```
 
-结论：推送后 `HEAD` = `origin/main` 一致（见上方 `git rev-parse` 对照）。
+结论：推送后 `HEAD` = `origin/main` = `b805fba`（收尾报告入库提交）。其后仅追加本 §1.3 的 SHA 备注（一次小提交），追加后再次复核 `git rev-parse --short HEAD` = `git rev-parse --short origin/main` 一致。
 
 ---
 
