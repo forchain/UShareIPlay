@@ -162,7 +162,8 @@ class GestureHandler:
         down/right 是上一屏头段接当前屏尾段。重复结构屏上同形块可能出现在
         中间，不能按任意位置匹配，否则会把真实新滚入的行误判成重叠删掉。
         down/right 扫描途中底部又追加了新消息时，上一屏会被挤离尾部边界，
-        此时才退回到在屏内查找上一屏头段。
+        此时才退回到在屏内查找上一屏头段：真实旧重叠始终最靠近尾部，靠头的
+        同形块是新滚入的行，所以从右向左找第一个命中，同位置取最长匹配。
         """
         if not previous or not current:
             return current
@@ -175,10 +176,9 @@ class GestureHandler:
             elif current[:size] == previous[-size:]:
                 return current[size:]
         if old_rows_at_head:
-            for size in range(max_size, 0, -1):
-                block = previous[:size]
-                for start in range(len(current) - size + 1):
-                    if current[start:start + size] == block:
+            for start in range(len(current) - 1, -1, -1):
+                for size in range(min(max_size, len(current) - start), 0, -1):
+                    if current[start:start + size] == previous[:size]:
                         return current[:start] + current[start + size:]
         return current
 

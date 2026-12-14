@@ -18,6 +18,7 @@ from ushareiplay.modules.shared.config import ConfigSectionView
 
 GIFT_16666 = "恭喜喜欢宫百万在此房间贡献出16666热力值"
 GIFT_9999 = "恭喜喜欢宫百万在此房间贡献出9999热力值"
+GIFT_8888 = "恭喜喜欢宫百万在此房间贡献出8888热力值"
 ANCHOR = "souler[喜欢宫百万]送给𝐎𝐫𝐞𝐨.！🍪"
 
 
@@ -320,3 +321,62 @@ async def test_pipeline_ambig_down_keeps_real_new_gift_rows(
     assert user.heat_value == 2 * 16666 + 2 * 9999
     assert _critical_lines(chat_window).count(GIFT_16666) == 2
     assert _critical_lines(chat_window).count(GIFT_9999) == 2
+
+
+@pytest.mark.parametrize("direction", ["down", "right"])
+@pytest.mark.parametrize(
+    ("previous", "current", "new_rows"),
+    [
+        (
+            ["A", "B"],
+            ["A", "B", "X", "A", "B", "live"],
+            ["A", "B", "X", "live"],
+        ),
+        (
+            ["A", "B", "C"],
+            ["A", "B", "C", "X", "A", "B", "C", "live"],
+            ["A", "B", "C", "X", "live"],
+        ),
+    ],
+    ids=["fallback1_head_repeat_real_new_rows", "fallback2_tailmost_match"],
+)
+def test_fallback_prefers_tailmost_match_over_head_repeat(
+    direction, previous, current, new_rows
+):
+    """兜底从右向左找旧重叠：靠尾同形块是旧重叠，靠头同形块是真实新滚入的行。"""
+    snapshots = [_snapshot_xml(*previous), _snapshot_xml(*current)]
+    collected = list(previous) + list(new_rows)
+    expected = (
+        list(reversed(collected)) if direction in ("down", "right") else collected
+    )
+    assert _scan_values(snapshots, direction) == expected
+
+
+@pytest.mark.asyncio
+async def test_pipeline_fallback_down_keeps_real_new_gift_rows(
+    chat_window, monkeypatch
+):
+    """端到端兜底：旧重叠 [G1,G2] 靠尾，靠头真实新礼物行不得被删，热力值 71106。"""
+    snapshots = [
+        _snapshot_xml(GIFT_16666, GIFT_9999, GIFT_8888, "souler[Dan]说：上一屏旧消息"),
+        _snapshot_xml(
+            GIFT_16666,
+            GIFT_9999,
+            GIFT_8888,
+            ANCHOR,
+            GIFT_16666,
+            GIFT_9999,
+            "souler[Dave]说：新来的",
+        ),
+    ]
+    manager = _wire_scan(chat_window, monkeypatch, snapshots)
+
+    await manager.process_missed_messages()
+
+    user = await chat_window.controller.user_repository.get_by_username("喜欢宫百万")
+    assert user.heat_value == 2 * (16666 + 9999 + 8888)
+    critical = _critical_lines(chat_window)
+    assert critical.count(GIFT_16666) == 2
+    assert critical.count(GIFT_9999) == 2
+    assert critical.count(GIFT_8888) == 2
+

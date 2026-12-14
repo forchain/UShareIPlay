@@ -284,3 +284,134 @@ All checks passed!
 - 影响面与第 1 轮相同：仅 `GestureHandler._rows_new_in_snapshot` 的匹配规则从全位置改为边界优先，`scroll_container_until_element` 第三返回值在跨快照时不再重复包含重叠物理行；`up`/`left` 路径无兜底、`down`/`right` 仅在边界无命中时兜底。无新增日志/配置/兼容层/schema 改动。
 - 回滚：本轮是相对 `d2ad264` 的独立追加提交，`git revert <本轮 commit>` 即回到第 1 轮行为；需要整体回退则 revert `d2ad264` 与本轮提交。
 - 真机验证仍未做（本阶段不部署）。
+
+---
+
+## 8. 第 3 轮返工（AC-FALLBACK-1/2/3 阻断修复）
+
+第 2 轮提交 `745a1b9` 被黑盒验收判 FAIL，新增 3 条兜底路径用例全部失败（总判定 pass 18 / fail 3 / deferred 1）；其余 17 条无回退。本轮在同一分支追加修复。
+
+### 8.1 失败现象（验收证据）
+
+`_rows_new_in_snapshot` 的 `down/right` 屏内兜底存在两个缺陷，导致把真实新滚入的行当旧重叠删掉：
+
+1. 从 `start=0` 升序扫描，取**第一个**匹配，未优先最靠近尾部的匹配。
+2. 外层按 `size` 降序扫描，靠头的长匹配（真实新行）压过靠尾的短匹配（真正旧重叠）。
+
+```text
+# AC-FALLBACK-1（down 与 right 都失败）
+用例: previous=[A,B]，current=[A,B,X,A,B,live]，direction=down
+FAIL|FALLBACK1_down_must_not_delete_real_new_head_rows
+     observed=['live','B','A','X','B','A']  expected=['live','X','B','A','B','A']
+FAIL|FALLBACK1_right_must_not_delete_real_new_head_rows
+     observed=['live','B','A','X','B','A']  expected=['live','X','B','A','B','A']
+
+# AC-FALLBACK-2（down 与 right 都失败）
+用例: previous=[A,B,C]，current=[A,B,C,X,A,B,C,live]，direction=down
+FAIL|FALLBACK2_down_prefer_tailmost_match
+     observed=['live','C','B','A','X','C','B','A']  expected=['live','X','C','B','A','C','B','A']
+FAIL|FALLBACK2_right_prefer_tailmost_match
+     observed=['live','C','B','A','X','C','B','A']  expected=['live','X','C','B','A','C','B','A']
+
+# AC-FALLBACK-3（礼物端到端，direction=down）
+用例: 上一屏 [G1=+16666, G2=+9999, G3=+8888, D]；当前屏 [G1,G2,G3,ANCHOR,G1,G2,LIVE]
+E AssertionError: heat observed=62218, expected=71106 (critical G1=2 G2=2 G3=1)
+```
+
+端到端后果：真实新滚入的 `G3(+8888)` 礼物行被兜底删除，用户可见少记 8888 热力值（#589 同类症状）。
+
+### 8.2 根因（文件:行）
+
+`src/ushareiplay/adapters/outbound/appium/ui/gesture_handler.py:177-182`（第 2 轮版本 `_rows_new_in_snapshot` 兜底循环）：
+
+```python
+for size in range(max_size, 0, -1):
+    block = previous[:size]
+    for start in range(len(current) - size + 1):
+        if current[start:start + size] == block:
+            return current[:start] + current[start + size:]
+```
+
+`size` 在外层、`start` 在内层且升序：靠头位置的更长匹配（`position 0` 的 `[G1,G2,G3]`）先于靠尾位置的真正旧重叠（`position 4` 的 `[G1,G2]`）命中。
+
+### 8.3 修正方式与边界语义推理
+
+兜底改为**从右向左扫 `start`（优先最靠近尾部），同一 `start` 取最长匹配**：
+
+```python
+for start in range(len(current) - 1, -1, -1):
+    for size in range(min(max_size, len(current) - start), 0, -1):
+        if current[start:start + size] == previous[:size]:
+            return current[:start] + current[start + size:]
+```
+
+边界语义推理（与第 2 轮方向模型一致）：
+
+- `down` / `right` 滚动时上一屏头段保留在当前屏尾部（`current[-k:] == previous[:k]`）；扫描途中尾部又追加实时消息时，旧重叠被从尾部边界挤开、向靠前位置移动，但仍**是同一段旧内容**，因此真正的旧重叠是 `current` 中最靠近尾部的那处 `previous` 头段匹配。
+- 屏内更靠头的同形块是这次滚动新进入视口的行（例如重复公告/连发同文本），不是上一屏残留，不能删。故 `start` 必须降序。
+- 同一 `start` 处若多个长度都匹配 `previous[:size]`，取最长 `size` 才能一次剔除完整旧重叠，留下真实新行。
+- 该逻辑仅在严格边界匹配全部落空后触发，且仅限 `down`/`right`；`up`/`left` 行为与严格边界匹配路径完全不变。
+- 与验收最小建议一致：验收推演的三个探针期望与上述实现逐字吻合，无分歧。
+
+### 8.4 新增测试（`tests/test_backfill_gift_receive_dedup.py`）
+
+第 1、2 轮 14 条测试全部保留未改，新增 5 条（参数化展开后）：
+
+1. `test_fallback_prefers_tailmost_match_over_head_repeat`（参数化 2 场景 × `down`/`right`，共 4 条）：通过公开入口 `scroll_container_until_element` 覆盖 AC-FALLBACK-1（`[A,B]` → `[A,B,X,A,B,live]`）与 AC-FALLBACK-2（`[A,B,C]` → `[A,B,C,X,A,B,C,live]`），校验靠头真实新行保留、靠尾旧重叠被剔除。
+2. `test_pipeline_fallback_down_keeps_real_new_gift_rows`：`MessageManager.process_missed_messages` 端到端覆盖 AC-FALLBACK-3：上一屏 `[G1=+16666, G2=+9999, G3=+8888, D]`、当前屏 `[G1,G2,G3,ANCHOR,G1,G2,LIVE]`，断言真实新滚入的 `G3` 未丢、热力值恰好 `2*(16666+9999+8888)=71106`、三条公告各记两次。
+
+### 8.5 测试证据
+
+本轮用例（`19 passed`，含第 1、2 轮 14 条 + 本轮 5 条）：
+
+```text
+$ PYTHONPATH=src /Volumes/Data/github.com/forchain/UShareIPlay/.venv/bin/python -m pytest -q tests/test_backfill_gift_receive_dedup.py
+...................                                                      [100%]
+19 passed in 0.44s
+```
+
+验收探针（只读参考、未改验收 worktree）：
+
+```text
+run36_fallback_probe.py      total=4  passed=4  failed=0（FALLBACK1/2 × down/right 全 PASS）
+run36_snapshot_probe.py      total=10 passed=10 failed=0
+run36_qqmusic_scroll_probe.py total=2 passed=2  failed=0
+run36_fallback_pipeline_probe.py + run36_pipeline_probe.py + run36_ambiguity_pipeline_probe.py
+  = 10 passed in 0.27s
+```
+
+直接相关 9 文件：
+
+```text
+$ PYTHONPATH=src /Volumes/Data/github.com/forchain/UShareIPlay/.venv/bin/python -m pytest -q \
+  tests/test_backfill_gift_receive_dedup.py tests/test_gesture_handler.py \
+  tests/test_chat_backfill_dedup.py tests/test_message_content_gift.py \
+  tests/test_backfill_anchor_log_level.py tests/test_quoted_message_propagation.py \
+  tests/test_runtime_queue_pipeline.py tests/test_ui_component_boundaries.py \
+  tests/test_music_adapter_tab_navigation.py
+108 passed in 2.60s
+```
+
+全量：
+
+```text
+$ PYTHONPATH=src /Volumes/Data/github.com/forchain/UShareIPlay/.venv/bin/python -m pytest -q
+3276 passed in 298.23s (0:04:58)
+```
+
+静态检查：
+
+```text
+$ uvx --python 3.13 --isolated ruff check --select F,E9 \
+  src/ushareiplay/adapters/outbound/appium/ui/gesture_handler.py \
+  tests/test_backfill_gift_receive_dedup.py \
+  src/ushareiplay/adapters/inbound/runtime/message_manager.py
+All checks passed!
+```
+
+### 8.6 影响面与回滚
+
+- 影响面仅限 `GestureHandler._rows_new_in_snapshot` 的 `down`/`right` 兜底匹配顺序：从「按块长优先、靠头优先」改为「尾部位置优先、同位置最长匹配」。严格边界匹配、`up`/`left` 路径、`scroll_container_until_element` 调用方契约均未变；无新增日志/配置/兼容层/schema 改动。
+- 回滚：本轮是相对 `745a1b9` 的独立追加提交，`git revert <本轮 commit>` 即回到第 2 轮行为；需要整体回退则按 `d2ad264`、`745a1b9`、本轮提交逆序 revert。
+- 真机验证仍未做（本阶段不部署）。
+
