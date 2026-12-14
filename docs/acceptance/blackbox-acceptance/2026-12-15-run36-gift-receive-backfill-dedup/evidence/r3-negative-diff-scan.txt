@@ -1,0 +1,510 @@
+=== negative diff scan: base e493b7f -> 60e8d73 2026-12-15 03:48:29 CST ===
+--- diff stat (round3 head vs main base) ---
+ docs/patrol/run36-fix-report.md                    | 417 ++++++++++++++++++
+ docs/patrol/run36-health-report.md                 | 167 ++++++++
+ docs/patrol/run36-patrol-report.md                 | 466 +++++++++++++++++++++
+ .../adapters/inbound/runtime/message_manager.py    |   3 +-
+ .../adapters/outbound/appium/ui/gesture_handler.py |  50 ++-
+ tests/test_backfill_gift_receive_dedup.py          | 382 +++++++++++++++++
+ 6 files changed, 1480 insertions(+), 5 deletions(-)
+--- round3-only stat (745a1b9..60e8d73) ---
+ docs/patrol/run36-fix-report.md                    | 131 +++++++++++++++++++++
+ .../adapters/outbound/appium/ui/gesture_handler.py |  10 +-
+ tests/test_backfill_gift_receive_dedup.py          |  60 ++++++++++
+ 3 files changed, 196 insertions(+), 5 deletions(-)
+--- src hunks ---
+diff --git a/src/ushareiplay/adapters/inbound/runtime/message_manager.py b/src/ushareiplay/adapters/inbound/runtime/message_manager.py
+index 8254234..b2c8910 100644
+--- a/src/ushareiplay/adapters/inbound/runtime/message_manager.py
++++ b/src/ushareiplay/adapters/inbound/runtime/message_manager.py
+@@ -644,7 +644,8 @@ class MessageManager:
+             if stripped in known_chats:
+                 continue
+             # 同一次扫描里的同文本行可能是屏幕上的两条真实消息（真的有两行
+-            # 「在」），不能按文本合并；跨轮次的重复由账本挡住。
++            # 「在」），不能按文本合并；同一物理行被相邻快照重读的重叠已由
++            # `scroll_container_until_element` 剔除，跨轮次的重复由账本挡住。
+             missed_lines.append(chat)
+ 
+         commands = await self.dispatch(
+diff --git a/src/ushareiplay/adapters/outbound/appium/ui/gesture_handler.py b/src/ushareiplay/adapters/outbound/appium/ui/gesture_handler.py
+index 964b253..0a1711e 100644
+--- a/src/ushareiplay/adapters/outbound/appium/ui/gesture_handler.py
++++ b/src/ushareiplay/adapters/outbound/appium/ui/gesture_handler.py
+@@ -150,6 +150,38 @@ class GestureHandler:
+     def _reversed_if_needed(self, lst: list, direction: str) -> list:
+         return list(reversed(lst)) if direction in ("down", "right") else lst
+ 
++    @staticmethod
++    def _rows_new_in_snapshot(previous: list[str], current: list[str], direction: str) -> list[str]:
++        """相邻两屏之间只保留新滚入的物理行。
++
++        滚动后上一屏仍可见的行会在下一屏里连续出现并保持原顺序；去掉这段重叠，
++        一个物理行在一次滚动扫描里就只被收集一次。同一屏里重复出现的相同文本
++        是屏幕上真实的多行（如用户连发两次同一礼物），不在这里合并。
++
++        重叠段只在扫动方向的边界上：up/left 是上一屏尾段接当前屏头段，
++        down/right 是上一屏头段接当前屏尾段。重复结构屏上同形块可能出现在
++        中间，不能按任意位置匹配，否则会把真实新滚入的行误判成重叠删掉。
++        down/right 扫描途中底部又追加了新消息时，上一屏会被挤离尾部边界，
++        此时才退回到在屏内查找上一屏头段：真实旧重叠始终最靠近尾部，靠头的
++        同形块是新滚入的行，所以从右向左找第一个命中，同位置取最长匹配。
++        """
++        if not previous or not current:
++            return current
++        old_rows_at_head = direction in ("down", "right")
++        max_size = min(len(previous), len(current))
++        for size in range(max_size, 0, -1):
++            if old_rows_at_head:
++                if current[-size:] == previous[:size]:
++                    return current[:-size]
++            elif current[:size] == previous[-size:]:
++                return current[size:]
++        if old_rows_at_head:
++            for start in range(len(current) - 1, -1, -1):
++                for size in range(min(max_size, len(current) - start), 0, -1):
++                    if current[start:start + size] == previous[:size]:
++                        return current[:start] + current[start + size:]
++        return current
++
+     @with_driver_recovery(retry=False, op="write")
+     def _perform_swipe(
+             self, start_x: int, start_y: int, end_x: int, end_y: int, duration_ms: int = 300
+@@ -211,6 +243,16 @@ class GestureHandler:
+         """
+         # 收集所有找到的元素的 attribute 值列表
+         attribute_values_list = []
++        previous_snapshot_values: list[str] = []
++
++        def append_snapshot(values: list[str], scan_direction: str) -> None:
++            nonlocal previous_snapshot_values
++            attribute_values_list.extend(
++                self._rows_new_in_snapshot(previous_snapshot_values, values, scan_direction)
++            )
++            if values:
++                previous_snapshot_values = values
++
+         try:
+             def snapshot() -> tuple[str, int]:
+                 try:
+@@ -273,7 +315,7 @@ class GestureHandler:
+ 
+             page_source, prev_hash = snapshot()
+             values, matched = target_values(page_source)
+-            attribute_values_list.extend(values)
++            append_snapshot(values, direction)
+ 
+             # 目标就在当前视口里就别滚：UI 渲染慢的页面（搜索结果页）上，
+             # 容器等到时目标往往已经露脸，再滑一次只会把它推出视口。
+@@ -326,10 +368,10 @@ class GestureHandler:
+                 return start_x, start_y, end_x, end_y
+ 
+             # 查找目标元素的辅助函数
+-            def find_target_element(source: str) -> Optional[WebElement]:
++            def find_target_element(source: str, scan_direction: str) -> Optional[WebElement]:
+                 """先用 page source 判断命中，再解析对应的可见元素。"""
+                 values, matched = target_values(source)
+-                attribute_values_list.extend(values)
++                append_snapshot(values, scan_direction)
+                 if not matched:
+                     return None
+                 return find_visible_target()
+@@ -356,7 +398,7 @@ class GestureHandler:
+ 
+                     # 滑动后再试一次（元素可能已进入可视区）
+                     page_source, cur_hash = snapshot()
+-                    element = find_target_element(page_source)
++                    element = find_target_element(page_source, sweep_direction)
+                     if element:
+                         return element, False
+ 
+diff --git a/tests/test_backfill_gift_receive_dedup.py b/tests/test_backfill_gift_receive_dedup.py
+new file mode 100644
+index 0000000..50e6428
+--- /dev/null
++++ b/tests/test_backfill_gift_receive_dedup.py
+@@ -0,0 +1,382 @@
++"""补漏扫描的物理行去重（#589 GIFT_RECEIVE 同批重复 dispatch）。
++
++`scroll_container_until_element` 每滑一次就追加一整屏 `message_content` 文本，
++相邻快照重叠的同一物理行因此被重复送进 `_scan_missed_history`。补漏侧不能靠
++同文本合并来补救（屏幕上可能真的有两行相同礼物），所以去重必须发生在还知道
++「物理行」的快照层：去掉被下一屏保留下来的旧行，只收集新滚入的行。
++"""
++
++from types import SimpleNamespace
++from unittest.mock import AsyncMock, MagicMock
++from xml.sax.saxutils import escape
++
++import pytest
++
++from ushareiplay.adapters.outbound.appium.ui.gesture_handler import GestureHandler
++from ushareiplay.modules.shared.config import ConfigSectionView
++
++
++GIFT_16666 = "恭喜喜欢宫百万在此房间贡献出16666热力值"
++GIFT_9999 = "恭喜喜欢宫百万在此房间贡献出9999热力值"
++GIFT_8888 = "恭喜喜欢宫百万在此房间贡献出8888热力值"
++ANCHOR = "souler[喜欢宫百万]送给𝐎𝐫𝐞𝐨.！🍪"
++
++
++def _snapshot_xml(*contents: str) -> str:
++    nodes = "".join(
++        f'<node resource-id="message" text="{escape(content, {chr(34): "&quot;"})}"/>'
++        for content in contents
++    )
++    return f"<hierarchy>{nodes}</hierarchy>"
++
++
++class _SnapshotDriver:
++    """按顺序吐出 page_source 快照；最后一次快照重放直到扫描结束。"""
++
++    def __init__(self, snapshots):
++        self._remaining = list(snapshots)
++        self._last = snapshots[-1]
++
++    @property
++    def page_source(self):
++        if self._remaining:
++            self._last = self._remaining.pop(0)
++        return self._last
++
++
++def _wire_scan(chat_window, monkeypatch, snapshots):
++    handler = chat_window.handler
++    handler.config = ConfigSectionView(
++        "soul",
++        {"room_owner": "Joyer", "elements": {"message_content": "message"}},
++    )
++    handler.driver = _SnapshotDriver(snapshots)
++    handler.key_actions = SimpleNamespace(switch_to_app=lambda: True)
++    handler.send_message = MagicMock()
++
++    container = SimpleNamespace(
++        location={"x": 0, "y": 0}, size={"width": 100, "height": 100}
++    )
++    candidate = MagicMock()
++    element_finder = MagicMock()
++    element_finder.wait_for_element_clickable.return_value = container
++    element_finder.find_child_elements.return_value = [candidate]
++    element_finder.try_get_attribute.side_effect = (
++        lambda _element, attr: ANCHOR if attr == "text" else None
++    )
++    handler.element_finder = element_finder
++
++    gesture_handler = GestureHandler(handler)
++    gesture_handler._perform_swipe = MagicMock(return_value=True)
++    handler.gesture_handler = gesture_handler
++
++    manager = chat_window.manager
++    manager._handler = handler
++    monkeypatch.setattr(manager, "_get_seat_manager", lambda: None)
++    monkeypatch.setattr(chat_window.command_manager, "notify_gift_receive", AsyncMock())
++    manager.observe([ANCHOR])
++    return manager
++
++
++def _critical_lines(chat_window):
++    return [call.args[0] for call in chat_window.logger.critical.call_args_list]
++
++
++async def _queued_contents(chat_window):
++    return [
++        message.content
++        for message in (await chat_window.message_queue.get_all_messages()).values()
++    ]
++
++
++def _logged_lines(chat_window):
++    calls = (
++        chat_window.logger.info.call_args_list
++        + chat_window.logger.critical.call_args_list
++    )
++    return [call.args[0] for call in calls]
++
++
++def _scan_values(snapshots, direction):
++    """走公开入口扫一遍快照序列，返回收集到的 attribute 值。"""
++    element_finder = MagicMock()
++    element_finder.wait_for_element_clickable.return_value = SimpleNamespace(
++        location={"x": 0, "y": 0}, size={"width": 100, "height": 100}
++    )
++    element_finder.find_child_elements.return_value = []
++    owner = SimpleNamespace(
++        driver=_SnapshotDriver(snapshots),
++        logger=MagicMock(),
++        config=ConfigSectionView(
++            "soul",
++            {"room_owner": "Joyer", "elements": {"message_content": "message"}},
++        ),
++        element_finder=element_finder,
++    )
++    gesture_handler = GestureHandler(owner)
++    gesture_handler._perform_swipe = MagicMock(return_value=True)
++    _, _, values = gesture_handler.scroll_container_until_element(
++        "message_content",
++        "message_list",
++        direction,
++        "content-desc|text",
++        None,
++        max_swipes=10,
++        bidirectional=False,
++    )
++    return values
++
++
++@pytest.mark.parametrize(
++    ("direction", "snapshots", "expected"),
++    [
++        (
++            "down",
++            [
++                _snapshot_xml("A", "B", "C", "D"),
++                _snapshot_xml("E", "A", "B", "C"),
++            ],
++            ["E", "D", "C", "B", "A"],
++        ),
++        (
++            "right",
++            [
++                _snapshot_xml("A", "B", "C", "D"),
++                _snapshot_xml("E", "A", "B", "C"),
++            ],
++            ["E", "D", "C", "B", "A"],
++        ),
++        (
++            "up",
++            [
++                _snapshot_xml("A", "B", "C", "D"),
++                _snapshot_xml("C", "D", "E", "F"),
++            ],
++            ["A", "B", "C", "D", "E", "F"],
++        ),
++        (
++            "left",
++            [
++                _snapshot_xml("A", "B", "C", "D"),
++                _snapshot_xml("C", "D", "E", "F"),
++            ],
++            ["A", "B", "C", "D", "E", "F"],
++        ),
++    ],
++)
++def test_boundary_overlap_is_removed_per_direction(direction, snapshots, expected):
++    """四个方向都只在边界上剔除重叠：down/right 去当前尾，up/left 去当前头。"""
++    assert _scan_values(snapshots, direction) == expected
++
++
++@pytest.mark.parametrize(
++    ("direction", "previous", "current", "expected"),
++    [
++        (
++            "up",
++            ["A", "B", "C"],
++            ["C", "A", "B", "C"],
++            ["A", "B", "C"],
++        ),
++        (
++            "up",
++            ["A", "B", "C", "D"],
++            ["D", "D", "B", "C", "D"],
++            ["D", "B", "C", "D"],
++        ),
++        (
++            "down",
++            ["A", "B", "C", "D"],
++            ["A", "B", "X", "A"],
++            ["A", "B", "X"],
++        ),
++    ],
++    ids=["ambig_up_repeated_suffix", "ambig_up2_long_repeated", "ambig_down_prefix"],
++)
++def test_non_boundary_repeated_structure_does_not_drop_real_rows(
++    direction, previous, current, expected
++):
++    """重复结构屏上的同形块不在边界上，不得当成重叠把真实新行删掉。"""
++    assert (
++        GestureHandler._rows_new_in_snapshot(previous, current, direction) == expected
++    )
++
++
++def test_down_live_message_at_tail_keeps_shifted_overlap_deduped():
++    """down 扫描途中底部追加新消息：上一屏被挤到中间，仍只收集新行。"""
++    assert GestureHandler._rows_new_in_snapshot(
++        ["A", "B"], ["ANCHOR", "A", "B", "live"], "down"
++    ) == ["ANCHOR", "live"]
++
++
++@pytest.mark.asyncio
++async def test_overlapping_snapshot_gift_announcement_is_dispatched_once(
++    chat_window, monkeypatch
++):
++    """同一物理礼物公告被相邻两屏同时扫到：只 dispatch 一次、只记一次热力值。"""
++    snapshots = [
++        _snapshot_xml(GIFT_16666, "souler[Carol]说：最新"),
++        _snapshot_xml(ANCHOR, GIFT_16666),
++    ]
++    manager = _wire_scan(chat_window, monkeypatch, snapshots)
++
++    await manager.process_missed_messages()
++
++    user = await chat_window.controller.user_repository.get_by_username("喜欢宫百万")
++    assert user.heat_value == 16666
++    assert user.level == 6
++    assert _critical_lines(chat_window).count(GIFT_16666) == 1
++    assert (await _queued_contents(chat_window)).count("@喜欢宫百万 谢谢") == 1
++
++
++@pytest.mark.asyncio
++async def test_two_identical_gift_announcements_on_one_screen_are_both_dispatched(
++    chat_window, monkeypatch
++):
++    """屏幕上真的有两行相同礼物公告：两条都处理、热力值记两次。"""
++    snapshots = [
++        _snapshot_xml(GIFT_16666, GIFT_16666, "souler[Carol]说：最新"),
++        _snapshot_xml(ANCHOR, GIFT_16666, GIFT_16666),
++    ]
++    manager = _wire_scan(chat_window, monkeypatch, snapshots)
++
++    await manager.process_missed_messages()
++
++    user = await chat_window.controller.user_repository.get_by_username("喜欢宫百万")
++    assert user.heat_value == 33332
++    assert _critical_lines(chat_window).count(GIFT_16666) == 2
++    assert (await _queued_contents(chat_window)).count("@喜欢宫百万 谢谢") == 2
++
++
++@pytest.mark.asyncio
++async def test_mixed_batch_keeps_genuine_pair_and_drops_overlap_reread(
++    chat_window, monkeypatch
++):
++    """同一批里既有重扫重复（9999 与上一屏重叠），也有屏幕上的真实两行（16666×2）。"""
++    snapshots = [
++        _snapshot_xml(GIFT_9999, "souler[Carol]说：最新"),
++        _snapshot_xml(ANCHOR, GIFT_16666, GIFT_16666, GIFT_9999),
++    ]
++    manager = _wire_scan(chat_window, monkeypatch, snapshots)
++
++    await manager.process_missed_messages()
++
++    user = await chat_window.controller.user_repository.get_by_username("喜欢宫百万")
++    assert user.heat_value == 16666 * 2 + 9999
++    assert _critical_lines(chat_window).count(GIFT_16666) == 2
++    assert _critical_lines(chat_window).count(GIFT_9999) == 1
++
++
++@pytest.mark.asyncio
++async def test_new_message_arriving_mid_scan_does_not_duplicate_overlap(
++    chat_window, monkeypatch
++):
++    """扫描途中底部又冒出新消息：重叠区仍然只算一次，新消息也不能丢。"""
++    new_live = "souler[Dave]说：新来的"
++    snapshots = [
++        _snapshot_xml(GIFT_16666, "souler[Carol]说：最新"),
++        _snapshot_xml(ANCHOR, GIFT_16666, "souler[Carol]说：最新", new_live),
++    ]
++    manager = _wire_scan(chat_window, monkeypatch, snapshots)
++
++    await manager.process_missed_messages()
++
++    user = await chat_window.controller.user_repository.get_by_username("喜欢宫百万")
++    assert user.heat_value == 16666
++    assert _critical_lines(chat_window).count(GIFT_16666) == 1
++    assert _logged_lines(chat_window).count(new_live) == 1
++
++
++@pytest.mark.asyncio
++async def test_same_gift_in_a_later_batch_is_processed_again(chat_window):
++    """跨批：同文本礼物在另一批补漏里仍按真实事件处理，不做全局文本去重。"""
++    manager = chat_window.manager
++    await manager.dispatch_intake([GIFT_16666], room_owner="Joyer", from_backfill=True)
++    await manager.dispatch_intake([GIFT_16666], room_owner="Joyer", from_backfill=True)
++
++    user = await chat_window.controller.user_repository.get_by_username("喜欢宫百万")
++    assert user.heat_value == 33332
++    assert _critical_lines(chat_window).count(GIFT_16666) == 2
++
++
++@pytest.mark.asyncio
++async def test_pipeline_ambig_down_keeps_real_new_gift_rows(
++    chat_window, monkeypatch
++):
++    """端到端：重复结构屏只按尾部边界重叠剔除，真实新滚入的礼物行一条不丢。"""
++    snapshots = [
++        _snapshot_xml(
++            GIFT_16666,
++            GIFT_9999,
++            "souler[Carol]说：上一屏旧消息一",
++            "souler[Dan]说：上一屏旧消息二",
++        ),
++        _snapshot_xml(GIFT_16666, GIFT_9999, ANCHOR, GIFT_16666),
++    ]
++    manager = _wire_scan(chat_window, monkeypatch, snapshots)
++
++    await manager.process_missed_messages()
++
++    user = await chat_window.controller.user_repository.get_by_username("喜欢宫百万")
++    assert user.heat_value == 2 * 16666 + 2 * 9999
++    assert _critical_lines(chat_window).count(GIFT_16666) == 2
++    assert _critical_lines(chat_window).count(GIFT_9999) == 2
++
++
++@pytest.mark.parametrize("direction", ["down", "right"])
++@pytest.mark.parametrize(
++    ("previous", "current", "new_rows"),
++    [
++        (
++            ["A", "B"],
++            ["A", "B", "X", "A", "B", "live"],
++            ["A", "B", "X", "live"],
++        ),
++        (
++            ["A", "B", "C"],
++            ["A", "B", "C", "X", "A", "B", "C", "live"],
++            ["A", "B", "C", "X", "live"],
++        ),
++    ],
++    ids=["fallback1_head_repeat_real_new_rows", "fallback2_tailmost_match"],
++)
++def test_fallback_prefers_tailmost_match_over_head_repeat(
++    direction, previous, current, new_rows
++):
++    """兜底从右向左找旧重叠：靠尾同形块是旧重叠，靠头同形块是真实新滚入的行。"""
++    snapshots = [_snapshot_xml(*previous), _snapshot_xml(*current)]
++    collected = list(previous) + list(new_rows)
++    expected = (
++        list(reversed(collected)) if direction in ("down", "right") else collected
++    )
++    assert _scan_values(snapshots, direction) == expected
++
++
++@pytest.mark.asyncio
++async def test_pipeline_fallback_down_keeps_real_new_gift_rows(
++    chat_window, monkeypatch
++):
++    """端到端兜底：旧重叠 [G1,G2] 靠尾，靠头真实新礼物行不得被删，热力值 71106。"""
++    snapshots = [
++        _snapshot_xml(GIFT_16666, GIFT_9999, GIFT_8888, "souler[Dan]说：上一屏旧消息"),
++        _snapshot_xml(
++            GIFT_16666,
++            GIFT_9999,
++            GIFT_8888,
++            ANCHOR,
++            GIFT_16666,
++            GIFT_9999,
++            "souler[Dave]说：新来的",
++        ),
++    ]
++    manager = _wire_scan(chat_window, monkeypatch, snapshots)
++
++    await manager.process_missed_messages()
++
++    user = await chat_window.controller.user_repository.get_by_username("喜欢宫百万")
++    assert user.heat_value == 2 * (16666 + 9999 + 8888)
++    critical = _critical_lines(chat_window)
++    assert critical.count(GIFT_16666) == 2
++    assert critical.count(GIFT_9999) == 2
++    assert critical.count(GIFT_8888) == 2
++
+--- scan added src lines for log noise / compat / getattr / print ---
+NO_SUSPICIOUS_ADDED_LINES

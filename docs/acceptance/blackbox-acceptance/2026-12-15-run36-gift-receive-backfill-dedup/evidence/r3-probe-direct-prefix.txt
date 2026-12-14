@@ -1,0 +1,38 @@
+=== prefix r3 (645d3fa) direct probes 2026-12-15 03:47:28 CST ===
+--- run36_snapshot_probe.py ---
+FAIL|DIR_DOWN_overlap_prefix_at_tail|observed=['C', 'B', 'A', 'E', 'C', 'B', 'A', 'E', 'C', 'B', 'A', 'E', 'D', 'C', 'B', 'A']
+FAIL|DIR_UP_overlap_suffix_at_head|observed=['A', 'B', 'C', 'D', 'C', 'D', 'E', 'F', 'C', 'D', 'E', 'F', 'C', 'D', 'E', 'F']
+FAIL|DIR_LEFT_overlap_suffix_at_head|observed=['A', 'B', 'C', 'D', 'C', 'D', 'E', 'F', 'C', 'D', 'E', 'F', 'C', 'D', 'E', 'F']
+FAIL|DIR_RIGHT_overlap_prefix_at_tail|observed=['C', 'B', 'A', 'E', 'C', 'B', 'A', 'E', 'C', 'B', 'A', 'E', 'D', 'C', 'B', 'A']
+FAIL|SAME_SCREEN_duplicates_kept_down|observed=['Carol', 'G', 'G', 'Carol', 'G', 'G', 'Carol', 'G', 'G']
+FAIL|SAME_SCREEN_duplicates_kept_up|observed=['G', 'G', 'Carol', 'G', 'G', 'Carol', 'G', 'G', 'Carol']
+FAIL|AMBIG_UP_repeated_suffix_non_boundary_must_not_delete_real_rows|observed={'observed': ['A', 'B', 'C', 'C', 'A', 'B', 'C', 'C', 'A', 'B', 'C', 'C', 'A', 'B', 'C'], 'expected': ['A', 'B', 'C', 'A', 'B', 'C']}
+FAIL|AMBIG_UP_2_repeated_structure_must_not_delete_real_rows|observed={'observed': ['A', 'B', 'C', 'D', 'D', 'D', 'B', 'C', 'D', 'D', 'D', 'B', 'C', 'D', 'D', 'D', 'B', 'C', 'D'], 'expected': ['A', 'B', 'C', 'D', 'D', 'B', 'C', 'D']}
+FAIL|AMBIG_DOWN_non_boundary_prefix_match_must_not_delete_real_rows|observed={'observed': ['A', 'X', 'B', 'A', 'A', 'X', 'B', 'A', 'A', 'X', 'B', 'A', 'D', 'C', 'B', 'A'], 'expected': ['X', 'B', 'A', 'D', 'C', 'B', 'A']}
+FAIL|REVERSE_SWEEP_up_to_boundary_then_down_finds_target_no_extra_rows|observed={'key': 'message_content', 'element': 'T', 'values': ['A', 'B', 'C', 'D', 'B', 'C', 'D', 'E', 'C', 'D', 'E', 'F', 'C', 'D', 'E', 'F', 'C', 'D', 'E', 'F', 'T', 'C', 'D'], 'expected': ['A', 'B', 'C', 'D', 'E', 'F', 'T']}
+=== SUMMARY === total=10 passed=0 failed=10
+FAILED_CASES=DIR_DOWN_overlap_prefix_at_tail,DIR_UP_overlap_suffix_at_head,DIR_LEFT_overlap_suffix_at_head,DIR_RIGHT_overlap_prefix_at_tail,SAME_SCREEN_duplicates_kept_down,SAME_SCREEN_duplicates_kept_up,AMBIG_UP_repeated_suffix_non_boundary_must_not_delete_real_rows,AMBIG_UP_2_repeated_structure_must_not_delete_real_rows,AMBIG_DOWN_non_boundary_prefix_match_must_not_delete_real_rows,REVERSE_SWEEP_up_to_boundary_then_down_finds_target_no_extra_rows
+EXIT=1
+--- run36_fallback_probe.py ---
+FAIL|FALLBACK1_down_must_not_delete_real_new_head_rows|observed={'observed': ['live', 'B', 'A', 'X', 'B', 'A', 'live', 'B', 'A', 'X', 'B', 'A', 'live', 'B', 'A', 'X', 'B', 'A', 'B', 'A'], 'expected': ['live', 'X', 'B', 'A', 'B', 'A']}
+FAIL|FALLBACK1_right_must_not_delete_real_new_head_rows|observed={'observed': ['live', 'B', 'A', 'X', 'B', 'A', 'live', 'B', 'A', 'X', 'B', 'A', 'live', 'B', 'A', 'X', 'B', 'A', 'B', 'A'], 'expected': ['live', 'X', 'B', 'A', 'B', 'A']}
+FAIL|FALLBACK2_down_prefer_tailmost_match|observed={'observed': ['live', 'C', 'B', 'A', 'X', 'C', 'B', 'A', 'live', 'C', 'B', 'A', 'X', 'C', 'B', 'A', 'live', 'C', 'B', 'A', 'X', 'C', 'B', 'A', 'C', 'B', 'A'], 'expected': ['live', 'X', 'C', 'B', 'A', 'C', 'B', 'A']}
+FAIL|FALLBACK2_right_prefer_tailmost_match|observed={'observed': ['live', 'C', 'B', 'A', 'X', 'C', 'B', 'A', 'live', 'C', 'B', 'A', 'X', 'C', 'B', 'A', 'live', 'C', 'B', 'A', 'X', 'C', 'B', 'A', 'C', 'B', 'A'], 'expected': ['live', 'X', 'C', 'B', 'A', 'C', 'B', 'A']}
+=== SUMMARY === total=4 passed=0 failed=4
+FAILED_CASES=FALLBACK1_down_must_not_delete_real_new_head_rows,FALLBACK1_right_must_not_delete_real_new_head_rows,FALLBACK2_down_prefer_tailmost_match,FALLBACK2_right_prefer_tailmost_match
+EXIT=1
+--- run36_fallback_crosscheck_probe.py ---
+FAIL|CC1_down_tail_overlap_only|observed={'observed': ['live', 'R', 'Q', 'P', 'Y', 'X', 'live', 'R', 'Q', 'P', 'Y', 'X', 'live', 'R', 'Q', 'P', 'Y', 'X', 'R', 'Q', 'P'], 'expected': ['live', 'Y', 'X', 'R', 'Q', 'P']}
+FAIL|CC1_right_tail_overlap_only|observed={'observed': ['live', 'R', 'Q', 'P', 'Y', 'X', 'live', 'R', 'Q', 'P', 'Y', 'X', 'live', 'R', 'Q', 'P', 'Y', 'X', 'R', 'Q', 'P'], 'expected': ['live', 'Y', 'X', 'R', 'Q', 'P']}
+FAIL|CC2_down_long_block_head_repeat_vs_tail_overlap|observed={'observed': ['T', 'S', 'R', 'Q', 'P', 'M', 'S', 'R', 'Q', 'P', 'T', 'S', 'R', 'Q', 'P', 'M', 'S', 'R', 'Q', 'P', 'T', 'S', 'R', 'Q', 'P', 'M', 'S', 'R', 'Q', 'P', 'S', 'R', 'Q', 'P'], 'expected': ['T', 'M', 'S', 'R', 'Q', 'P', 'S', 'R', 'Q', 'P']}
+FAIL|CC2_right_long_block_head_repeat_vs_tail_overlap|observed={'observed': ['T', 'S', 'R', 'Q', 'P', 'M', 'S', 'R', 'Q', 'P', 'T', 'S', 'R', 'Q', 'P', 'M', 'S', 'R', 'Q', 'P', 'T', 'S', 'R', 'Q', 'P', 'M', 'S', 'R', 'Q', 'P', 'S', 'R', 'Q', 'P'], 'expected': ['T', 'M', 'S', 'R', 'Q', 'P', 'S', 'R', 'Q', 'P']}
+FAIL|CC3_down_partial_tail_prefix|observed={'observed': ['live', 'Q', 'P', 'M', 'live', 'Q', 'P', 'M', 'live', 'Q', 'P', 'M', 'R', 'Q', 'P'], 'expected': ['live', 'M', 'R', 'Q', 'P']}
+FAIL|CC3_right_partial_tail_prefix|observed={'observed': ['live', 'Q', 'P', 'M', 'live', 'Q', 'P', 'M', 'live', 'Q', 'P', 'M', 'R', 'Q', 'P'], 'expected': ['live', 'M', 'R', 'Q', 'P']}
+=== SUMMARY === total=6 passed=0 failed=6
+FAILED_CASES=CC1_down_tail_overlap_only,CC1_right_tail_overlap_only,CC2_down_long_block_head_repeat_vs_tail_overlap,CC2_right_long_block_head_repeat_vs_tail_overlap,CC3_down_partial_tail_prefix,CC3_right_partial_tail_prefix
+EXIT=1
+--- run36_qqmusic_scroll_probe.py ---
+FAIL|QQMUSIC_TAB_strip_left_finds_target_no_dup|observed=('home_tab_label', '疗愈', ['推荐', '关注', '直播', '音乐', '听书', '直播', '音乐', '听书', '疗愈'])
+FAIL|QQMUSIC_MENU_up_finds_target_no_dup|observed=('accompaniment_menu_item', '伴奏设置', ['K歌', '伴奏', '音效', '伴奏', '音效', '伴奏设置'])
+=== SUMMARY === total=2 passed=0 failed=2
+EXIT=1

@@ -1,0 +1,6 @@
+=== repo has no ruff config; CI only runs pytest ===
+=== uvx ruff check --select F,E9 (changed files) ===
+All checks passed!
+exit=0
+
+=== note: default ruff check reports pre-existing style rules (BLE001/UP*/I001/RUF*) across these legacy files; not part of CI and not treated as failures ===

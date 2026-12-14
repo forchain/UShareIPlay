@@ -1,0 +1,154 @@
+FFFF....F                                                                [100%]
+=================================== FAILURES ===================================
+__________________ test_pipeline_overlap_gift_dispatched_once __________________
+
+chat_window = namespace(manager=<ushareiplay.adapters.inbound.runtime.message_manager.MessageManager object at 0x10baa0ec0>, logger=...0baa0050>, command_manager=<ushareiplay.adapters.inbound.runtime.command_manager.CommandManager object at 0x10baa0c20>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ba09cd0>
+
+    @pytest.mark.asyncio
+    async def test_pipeline_overlap_gift_dispatched_once(chat_window, monkeypatch):
+        snapshots = [
+            _xml(G16666, "souler[Carol]说：最新"),
+            _xml(ANCHOR, G16666),
+        ]
+        manager = _wire(chat_window, monkeypatch, snapshots)
+        await manager.process_missed_messages()
+    
+        user = await chat_window.controller.user_repository.get_by_username("喜欢宫百万")
+        critical = [c.args[0] for c in chat_window.logger.critical.call_args_list]
+>       assert user.heat_value == 16666, f"heat observed={user.heat_value}"
+E       AssertionError: heat observed=33332
+E       assert 33332 == 16666
+E        +  where 33332 = User(id=1, username=CanonicalName(value='喜欢宫百万'), level=6, heat_value=33332, canonical_user_id=None).heat_value
+
+tests/_acceptance_run36_probe.py:89: AssertionError
+________________ test_pipeline_same_screen_pair_both_dispatched ________________
+
+chat_window = namespace(manager=<ushareiplay.adapters.inbound.runtime.message_manager.MessageManager object at 0x10bb86850>, logger=...0bb85f90>, command_manager=<ushareiplay.adapters.inbound.runtime.command_manager.CommandManager object at 0x10bb865d0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10bb8c050>
+
+    @pytest.mark.asyncio
+    async def test_pipeline_same_screen_pair_both_dispatched(chat_window, monkeypatch):
+        snapshots = [
+            _xml(G16666, G16666, "souler[Carol]说：最新"),
+            _xml(ANCHOR, G16666, G16666),
+        ]
+        manager = _wire(chat_window, monkeypatch, snapshots)
+        await manager.process_missed_messages()
+    
+        user = await chat_window.controller.user_repository.get_by_username("喜欢宫百万")
+        critical = [c.args[0] for c in chat_window.logger.critical.call_args_list]
+>       assert user.heat_value == 33332, f"heat observed={user.heat_value}"
+E       AssertionError: heat observed=66664
+E       assert 66664 == 33332
+E        +  where 66664 = User(id=1, username=CanonicalName(value='喜欢宫百万'), level=6, heat_value=66664, canonical_user_id=None).heat_value
+
+tests/_acceptance_run36_probe.py:104: AssertionError
+__________________________ test_pipeline_mixed_batch ___________________________
+
+chat_window = namespace(manager=<ushareiplay.adapters.inbound.runtime.message_manager.MessageManager object at 0x10bcb4a50>, logger=...0bcb4050>, command_manager=<ushareiplay.adapters.inbound.runtime.command_manager.CommandManager object at 0x10bcb47d0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ba3bbd0>
+
+    @pytest.mark.asyncio
+    async def test_pipeline_mixed_batch(chat_window, monkeypatch):
+        snapshots = [
+            _xml(G9999, "souler[Carol]说：最新"),
+            _xml(ANCHOR, G16666, G16666, G9999),
+        ]
+        manager = _wire(chat_window, monkeypatch, snapshots)
+        await manager.process_missed_messages()
+    
+        user = await chat_window.controller.user_repository.get_by_username("喜欢宫百万")
+        critical = [c.args[0] for c in chat_window.logger.critical.call_args_list]
+>       assert user.heat_value == 2 * 16666 + 9999, f"heat observed={user.heat_value}"
+E       AssertionError: heat observed=53330
+E       assert 53330 == ((2 * 16666) + 9999)
+E        +  where 53330 = User(id=1, username=CanonicalName(value='喜欢宫百万'), level=6, heat_value=53330, canonical_user_id=None).heat_value
+
+tests/_acceptance_run36_probe.py:119: AssertionError
+___________________ test_pipeline_new_live_message_mid_scan ____________________
+
+chat_window = namespace(manager=<ushareiplay.adapters.inbound.runtime.message_manager.MessageManager object at 0x10ba0a060>, logger=...0ba0aea0>, command_manager=<ushareiplay.adapters.inbound.runtime.command_manager.CommandManager object at 0x10ba09cd0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10bb81c50>
+
+    @pytest.mark.asyncio
+    async def test_pipeline_new_live_message_mid_scan(chat_window, monkeypatch):
+        live = "souler[Dave]说：新来的"
+        snapshots = [
+            _xml(G16666, "souler[Carol]说：最新"),
+            _xml(ANCHOR, G16666, "souler[Carol]说：最新", live),
+        ]
+        manager = _wire(chat_window, monkeypatch, snapshots)
+        await manager.process_missed_messages()
+    
+        user = await chat_window.controller.user_repository.get_by_username("喜欢宫百万")
+        logged = [
+            c.args[0]
+            for c in (
+                chat_window.logger.info.call_args_list
+                + chat_window.logger.critical.call_args_list
+            )
+        ]
+>       assert user.heat_value == 16666, f"heat observed={user.heat_value}"
+E       AssertionError: heat observed=33332
+E       assert 33332 == 16666
+E        +  where 33332 = User(id=1, username=CanonicalName(value='喜欢宫百万'), level=6, heat_value=33332, canonical_user_id=None).heat_value
+
+tests/_acceptance_run36_probe.py:142: AssertionError
+_____________ test_ambig_down_repeated_prefix_drops_real_new_gift ______________
+
+chat_window = namespace(manager=<ushareiplay.adapters.inbound.runtime.message_manager.MessageManager object at 0x10bb82950>, logger=...0bb82b50>, command_manager=<ushareiplay.adapters.inbound.runtime.command_manager.CommandManager object at 0x10bb82450>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10bc29650>
+
+    @pytest.mark.asyncio
+    async def test_ambig_down_repeated_prefix_drops_real_new_gift(chat_window, monkeypatch):
+        handler = chat_window.handler
+        handler.config = ConfigSectionView(
+            "soul", {"room_owner": "Joyer", "elements": {"message_content": "message"}}
+        )
+        handler.driver = _Driver([_xml(A, B, C, D), _xml(A, B, ANCHOR, A)])
+        handler.key_actions = SimpleNamespace(switch_to_app=lambda: True)
+        handler.send_message = MagicMock()
+    
+        container = SimpleNamespace(
+            location={"x": 0, "y": 0}, size={"width": 100, "height": 100}
+        )
+        candidate = MagicMock()
+        finder = MagicMock()
+        finder.wait_for_element_clickable.return_value = container
+        finder.find_child_elements.return_value = [candidate]
+        finder.try_get_attribute.side_effect = (
+            lambda _e, attr: ANCHOR if attr == "text" else None
+        )
+        handler.element_finder = finder
+    
+        gesture = GestureHandler(handler)
+        gesture._perform_swipe = MagicMock(return_value=True)
+        handler.gesture_handler = gesture
+    
+        manager = chat_window.manager
+        manager._handler = handler
+        monkeypatch.setattr(manager, "_get_seat_manager", lambda: None)
+        monkeypatch.setattr(chat_window.command_manager, "notify_gift_receive", AsyncMock())
+        manager.observe([ANCHOR])
+    
+        await manager.process_missed_messages()
+    
+        user = await chat_window.controller.user_repository.get_by_username("喜欢宫百万")
+        expected = 2 * 16666 + 2 * 9999  # 53330
+>       assert user.heat_value == expected, (
+            f"heat observed={user.heat_value}, expected={expected} "
+            "(新滚入的 +9999 礼物行被非边界重叠匹配误删)"
+        )
+E       AssertionError: heat observed=69996, expected=53330 (新滚入的 +9999 礼物行被非边界重叠匹配误删)
+E       assert 69996 == 53330
+E        +  where 69996 = User(id=1, username=CanonicalName(value='喜欢宫百万'), level=6, heat_value=69996, canonical_user_id=None).heat_value
+
+tests/_acceptance_run36_ambiguity_probe.py:88: AssertionError
+=========================== short test summary info ============================
+FAILED tests/_acceptance_run36_probe.py::test_pipeline_overlap_gift_dispatched_once
+FAILED tests/_acceptance_run36_probe.py::test_pipeline_same_screen_pair_both_dispatched
+FAILED tests/_acceptance_run36_probe.py::test_pipeline_mixed_batch - Assertio...
+FAILED tests/_acceptance_run36_probe.py::test_pipeline_new_live_message_mid_scan
+FAILED tests/_acceptance_run36_ambiguity_probe.py::test_ambig_down_repeated_prefix_drops_real_new_gift
+5 failed, 4 passed in 0.23s

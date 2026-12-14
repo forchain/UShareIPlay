@@ -1,0 +1,27 @@
+=== remote read-only smoke 2026-12-15 03:26:55 CST ===
+dde8241be7ff86aa2e98dc88668ef966	ushare-play-103	tony@192.168.8.103	default	enabled
+--- pane process-info --pane w1:pB ---
+{"id":"cli:pane:process_info","result":{"process_info":{"foreground_process_group_id":1886159,"foreground_processes":[{"argv":["bash","./run.sh"],"cmdline":"bash ./run.sh","cwd":"/home/tony/github.com/forchain/UShareIPlay","name":"bash","pid":1886159},{"argv":["uv","run","ushareiplay"],"cmdline":"uv run ushareiplay","cwd":"/home/tony/github.com/forchain/UShareIPlay","name":"uv","pid":1886186},{"argv":["/home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3","/home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay"],"cmdline":"/home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay","cwd":"/home/tony/github.com/forchain/UShareIPlay","name":"ushareiplay","pid":1886189}],"pane_id":"w1:pB","shell_pid":4183315},"type":"pane_process_info"}}
+--- pane read w1:pB tail ---
+12-15 03:06:45 [D]wait_for_element_clickable:111 - Found clickable element: online_users_close
+12-15 03:06:45 [D]wait_for_element_disappear:142 - Element online_users_close disappeared dynamically
+12-15 03:06:45 [I]_ensure_closed:722 - [online_drawer] 在线用户抽屉已关闭
+12-15 03:06:45 [C]update_online_users:232 - User left: 眉眼弯弯ღ
+12-15 03:06:45 [I]update_online_users:243 - Updated online users list: 5 users
+12-15 03:06:45 [I]update_online_users:244 - Online users: Chainer, Macaron, Outlier, 好柿🍅花生🥜, 𝐎𝐫𝐞𝐨.！🍪
+12-15 03:06:45 [D]acquire:101 - [ui_lock] released: event:refresh_online_users
+12-15 03:06:45 [I]user_count:112 - User count updated: 6 -> 5
+12-15 03:06:45 [I]_log_info:336 - All avatars offline for '眉眼弯弯ღ' → triggering user_leave as canonical '眉眼弯弯ღ'
+12-15 03:09:33 [I]send_playing_message:123 - Hidden "風のとおり道 (风之甬道) - 奥戸巴寿 (Okudo Tomohisa) • ピアノによる珠玉のアニメ映画主題歌集 いつも何度でも／もののけ姫 2012-06-20"
+12-15 03:13:03 [I]send_playing_message:123 - Hidden "RIVER FLOWS IN YOU - The Country Dance Kings • River Flows in you (Dedicated to Bella & Edward) 2011-11-29"
+12-15 03:15:55 [I]send_playing_message:123 - Hidden "イン ニジュウナナ ピースイズ - Richter: Mercy (27首音乐小品 - 里赫特：慈悲) - Hilary Hahn/Cory Smythe • Expo 1 2023-02-09"
+12-15 03:21:12 [I]send_playing_message:123 - Hidden "御宅訪問 - RADWIMPS (ラッドウィンプス) • 天気の子 (天气之子 电影原声带) 2019-07-19"
+12-15 03:24:45 [I]send_playing_message:123 - Hidden "Dancing in the Rain - Dan Gibson's Solitudes • Woodland Strings 2013-10-31"
+--- appium pane w1:p1 tail ---
+[478bdfd2][AndroidUiautomator2Driver@ada2] Driver proxy active, passing request on via HTTP pro
+xy
+[478bdfd2][AndroidUiautomator2Driver@ada2] Matched '/session/478bdfd2-b98f-48cb-97a1-136e505291
+8f/source' to command name 'getPageSource'
+[478bdfd2][AndroidUiautomator2Driver@ada2] Proxying [GET /session/478bdfd2-b98f-48cb-97a1-136e5
+052918f/source] to [GET http://127.0.0.1:8200/session/579cdd0e-573b-4dbf-8dda-1699b0174e4d/sour
+ce] with no body

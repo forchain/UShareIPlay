@@ -1,0 +1,5 @@
+=== candidate ruff 2026-12-15 03:48:11 CST ===
+All checks passed!
+RUFF_EXIT=0
+--- compileall ---
+COMPILEALL_EXIT=0

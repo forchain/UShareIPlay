@@ -1,0 +1,6 @@
+=== candidate (candidate_r3) pipeline probes 2026-12-15 03:47:38 CST ===
+...........RESIDUAL-SNAP|reproduced=True|observed=['LIVE', 'E', 'D', 'C', 'B', 'A']|expected=['LIVE', 'C', 'B', 'A', 'E', 'D', 'C', 'B', 'A']
+.RESIDUAL-PIPE|observed_heat=38987|expected_heat=74540|delta=-35553|G1=1 G2=1 G3=1 G4=1 G5=1
+.
+13 passed in 0.36s
+PYTEST_EXIT=0

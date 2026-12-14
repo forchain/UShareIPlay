@@ -1,0 +1,8 @@
+=== compileall src ===
+compileall exit=0
+=== import self-check ===
+imports ok; run callable: True
+=== config load ===
+config load ok; top-level keys: ['appium', 'commands', 'device', 'llm', 'logging', 'lyrics', 'old_song_filter', 'qq_music', 'sleep', 'soul']
+=== CLI help note ===
+No argparse --help in this app; __main__.run() starts the service. Entry-point import verified above; service start intentionally skipped.

@@ -1,0 +1,3 @@
+imports ok; run callable: True
+config load ok; top-level keys: ['appium', 'commands', 'device', 'llm', 'logging', 'lyrics', 'old_song_filter', 'qq_music', 'sleep', 'soul']
+STARTUP_EXIT=0

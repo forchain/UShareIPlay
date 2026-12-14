@@ -1,0 +1,3 @@
+FAIL|QQMUSIC_TAB_strip_left_finds_target_no_dup|observed=('home_tab_label', '疗愈', ['推荐', '关注', '直播', '音乐', '听书', '直播', '音乐', '听书', '疗愈'])
+FAIL|QQMUSIC_MENU_up_finds_target_no_dup|observed=('accompaniment_menu_item', '伴奏设置', ['K歌', '伴奏', '音效', '伴奏', '音效', '伴奏设置'])
+=== SUMMARY === total=2 passed=0 failed=2

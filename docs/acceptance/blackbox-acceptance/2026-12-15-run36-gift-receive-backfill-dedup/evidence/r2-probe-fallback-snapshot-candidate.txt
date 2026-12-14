@@ -1,0 +1,6 @@
+FAIL|FALLBACK1_down_must_not_delete_real_new_head_rows|observed={'observed': ['live', 'B', 'A', 'X', 'B', 'A'], 'expected': ['live', 'X', 'B', 'A', 'B', 'A']}
+FAIL|FALLBACK1_right_must_not_delete_real_new_head_rows|observed={'observed': ['live', 'B', 'A', 'X', 'B', 'A'], 'expected': ['live', 'X', 'B', 'A', 'B', 'A']}
+FAIL|FALLBACK2_down_prefer_tailmost_match|observed={'observed': ['live', 'C', 'B', 'A', 'X', 'C', 'B', 'A'], 'expected': ['live', 'X', 'C', 'B', 'A', 'C', 'B', 'A']}
+FAIL|FALLBACK2_right_prefer_tailmost_match|observed={'observed': ['live', 'C', 'B', 'A', 'X', 'C', 'B', 'A'], 'expected': ['live', 'X', 'C', 'B', 'A', 'C', 'B', 'A']}
+=== SUMMARY === total=4 passed=0 failed=4
+FAILED_CASES=FALLBACK1_down_must_not_delete_real_new_head_rows,FALLBACK1_right_must_not_delete_real_new_head_rows,FALLBACK2_down_prefer_tailmost_match,FALLBACK2_right_prefer_tailmost_match

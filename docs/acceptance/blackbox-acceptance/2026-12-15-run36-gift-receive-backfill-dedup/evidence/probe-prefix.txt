@@ -1,0 +1,118 @@
+=== snapshot probe (pre-fix 645d3fa) ===
+FAIL|DIR_DOWN_overlap_prefix_at_tail|observed=['C', 'B', 'A', 'E', 'C', 'B', 'A', 'E', 'C', 'B', 'A', 'E', 'D', 'C', 'B', 'A']
+FAIL|DIR_UP_overlap_suffix_at_head|observed=['A', 'B', 'C', 'D', 'C', 'D', 'E', 'F', 'C', 'D', 'E', 'F', 'C', 'D', 'E', 'F']
+FAIL|DIR_LEFT_overlap_suffix_at_head|observed=['A', 'B', 'C', 'D', 'C', 'D', 'E', 'F', 'C', 'D', 'E', 'F', 'C', 'D', 'E', 'F']
+FAIL|DIR_RIGHT_overlap_prefix_at_tail|observed=['C', 'B', 'A', 'E', 'C', 'B', 'A', 'E', 'C', 'B', 'A', 'E', 'D', 'C', 'B', 'A']
+FAIL|SAME_SCREEN_duplicates_kept_down|observed=['Carol', 'G', 'G', 'Carol', 'G', 'G', 'Carol', 'G', 'G']
+FAIL|SAME_SCREEN_duplicates_kept_up|observed=['G', 'G', 'Carol', 'G', 'G', 'Carol', 'G', 'G', 'Carol']
+FAIL|AMBIG_UP_repeated_suffix_non_boundary_must_not_delete_real_rows|observed={'observed': ['A', 'B', 'C', 'C', 'A', 'B', 'C', 'C', 'A', 'B', 'C', 'C', 'A', 'B', 'C'], 'expected': ['A', 'B', 'C', 'A', 'B', 'C']}
+FAIL|AMBIG_UP_2_repeated_structure_must_not_delete_real_rows|observed={'observed': ['A', 'B', 'C', 'D', 'D', 'D', 'B', 'C', 'D', 'D', 'D', 'B', 'C', 'D', 'D', 'D', 'B', 'C', 'D'], 'expected': ['A', 'B', 'C', 'D', 'D', 'B', 'C', 'D']}
+FAIL|AMBIG_DOWN_non_boundary_prefix_match_must_not_delete_real_rows|observed={'observed': ['A', 'X', 'B', 'A', 'A', 'X', 'B', 'A', 'A', 'X', 'B', 'A', 'D', 'C', 'B', 'A'], 'expected': ['X', 'B', 'A', 'D', 'C', 'B', 'A']}
+FAIL|REVERSE_SWEEP_up_to_boundary_then_down_finds_target_no_extra_rows|observed={'key': 'message_content', 'element': 'T', 'values': ['A', 'B', 'C', 'D', 'B', 'C', 'D', 'E', 'C', 'D', 'E', 'F', 'C', 'D', 'E', 'F', 'C', 'D', 'E', 'F', 'T', 'C', 'D'], 'expected': ['A', 'B', 'C', 'D', 'E', 'F', 'T']}
+=== SUMMARY === total=10 passed=0 failed=10
+FAILED_CASES=DIR_DOWN_overlap_prefix_at_tail,DIR_UP_overlap_suffix_at_head,DIR_LEFT_overlap_suffix_at_head,DIR_RIGHT_overlap_prefix_at_tail,SAME_SCREEN_duplicates_kept_down,SAME_SCREEN_duplicates_kept_up,AMBIG_UP_repeated_suffix_non_boundary_must_not_delete_real_rows,AMBIG_UP_2_repeated_structure_must_not_delete_real_rows,AMBIG_DOWN_non_boundary_prefix_match_must_not_delete_real_rows,REVERSE_SWEEP_up_to_boundary_then_down_finds_target_no_extra_rows
+
+=== pipeline probe (pre-fix 645d3fa) ===
+FFFF....                                                                 [100%]
+=================================== FAILURES ===================================
+__________________ test_pipeline_overlap_gift_dispatched_once __________________
+
+chat_window = namespace(manager=<ushareiplay.adapters.inbound.runtime.message_manager.MessageManager object at 0x107f58ec0>, logger=...07f58050>, command_manager=<ushareiplay.adapters.inbound.runtime.command_manager.CommandManager object at 0x107f58c20>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107f94fc0>
+
+    @pytest.mark.asyncio
+    async def test_pipeline_overlap_gift_dispatched_once(chat_window, monkeypatch):
+        snapshots = [
+            _xml(G16666, "souler[Carol]说：最新"),
+            _xml(ANCHOR, G16666),
+        ]
+        manager = _wire(chat_window, monkeypatch, snapshots)
+        await manager.process_missed_messages()
+    
+        user = await chat_window.controller.user_repository.get_by_username("喜欢宫百万")
+        critical = [c.args[0] for c in chat_window.logger.critical.call_args_list]
+>       assert user.heat_value == 16666, f"heat observed={user.heat_value}"
+E       AssertionError: heat observed=33332
+E       assert 33332 == 16666
+E        +  where 33332 = User(id=1, username=CanonicalName(value='喜欢宫百万'), level=6, heat_value=33332, canonical_user_id=None).heat_value
+
+tests/_acceptance_run36_probe.py:89: AssertionError
+________________ test_pipeline_same_screen_pair_both_dispatched ________________
+
+chat_window = namespace(manager=<ushareiplay.adapters.inbound.runtime.message_manager.MessageManager object at 0x107f7e710>, logger=...07f7de50>, command_manager=<ushareiplay.adapters.inbound.runtime.command_manager.CommandManager object at 0x107f7e490>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107fe3410>
+
+    @pytest.mark.asyncio
+    async def test_pipeline_same_screen_pair_both_dispatched(chat_window, monkeypatch):
+        snapshots = [
+            _xml(G16666, G16666, "souler[Carol]说：最新"),
+            _xml(ANCHOR, G16666, G16666),
+        ]
+        manager = _wire(chat_window, monkeypatch, snapshots)
+        await manager.process_missed_messages()
+    
+        user = await chat_window.controller.user_repository.get_by_username("喜欢宫百万")
+        critical = [c.args[0] for c in chat_window.logger.critical.call_args_list]
+>       assert user.heat_value == 33332, f"heat observed={user.heat_value}"
+E       AssertionError: heat observed=66664
+E       assert 66664 == 33332
+E        +  where 66664 = User(id=1, username=CanonicalName(value='喜欢宫百万'), level=6, heat_value=66664, canonical_user_id=None).heat_value
+
+tests/_acceptance_run36_probe.py:104: AssertionError
+__________________________ test_pipeline_mixed_batch ___________________________
+
+chat_window = namespace(manager=<ushareiplay.adapters.inbound.runtime.message_manager.MessageManager object at 0x108044910>, logger=...07f7fed0>, command_manager=<ushareiplay.adapters.inbound.runtime.command_manager.CommandManager object at 0x108044690>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107f61480>
+
+    @pytest.mark.asyncio
+    async def test_pipeline_mixed_batch(chat_window, monkeypatch):
+        snapshots = [
+            _xml(G9999, "souler[Carol]说：最新"),
+            _xml(ANCHOR, G16666, G16666, G9999),
+        ]
+        manager = _wire(chat_window, monkeypatch, snapshots)
+        await manager.process_missed_messages()
+    
+        user = await chat_window.controller.user_repository.get_by_username("喜欢宫百万")
+        critical = [c.args[0] for c in chat_window.logger.critical.call_args_list]
+>       assert user.heat_value == 2 * 16666 + 9999, f"heat observed={user.heat_value}"
+E       AssertionError: heat observed=53330
+E       assert 53330 == ((2 * 16666) + 9999)
+E        +  where 53330 = User(id=1, username=CanonicalName(value='喜欢宫百万'), level=6, heat_value=53330, canonical_user_id=None).heat_value
+
+tests/_acceptance_run36_probe.py:119: AssertionError
+___________________ test_pipeline_new_live_message_mid_scan ____________________
+
+chat_window = namespace(manager=<ushareiplay.adapters.inbound.runtime.message_manager.MessageManager object at 0x107f968b0>, logger=...07f95f30>, command_manager=<ushareiplay.adapters.inbound.runtime.command_manager.CommandManager object at 0x107f95480>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107f3b350>
+
+    @pytest.mark.asyncio
+    async def test_pipeline_new_live_message_mid_scan(chat_window, monkeypatch):
+        live = "souler[Dave]说：新来的"
+        snapshots = [
+            _xml(G16666, "souler[Carol]说：最新"),
+            _xml(ANCHOR, G16666, "souler[Carol]说：最新", live),
+        ]
+        manager = _wire(chat_window, monkeypatch, snapshots)
+        await manager.process_missed_messages()
+    
+        user = await chat_window.controller.user_repository.get_by_username("喜欢宫百万")
+        logged = [
+            c.args[0]
+            for c in (
+                chat_window.logger.info.call_args_list
+                + chat_window.logger.critical.call_args_list
+            )
+        ]
+>       assert user.heat_value == 16666, f"heat observed={user.heat_value}"
+E       AssertionError: heat observed=33332
+E       assert 33332 == 16666
+E        +  where 33332 = User(id=1, username=CanonicalName(value='喜欢宫百万'), level=6, heat_value=33332, canonical_user_id=None).heat_value
+
+tests/_acceptance_run36_probe.py:142: AssertionError
+=========================== short test summary info ============================
+FAILED tests/_acceptance_run36_probe.py::test_pipeline_overlap_gift_dispatched_once
+FAILED tests/_acceptance_run36_probe.py::test_pipeline_same_screen_pair_both_dispatched
+FAILED tests/_acceptance_run36_probe.py::test_pipeline_mixed_batch - Assertio...
+FAILED tests/_acceptance_run36_probe.py::test_pipeline_new_live_message_mid_scan
+4 failed, 4 passed in 0.21s

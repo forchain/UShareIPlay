@@ -1,0 +1,21 @@
+=== remote read-only smoke 2026-12-15 02:59:26 CST ===
+--- machine list ---
+dde8241be7ff86aa2e98dc88668ef966	ushare-play-103	tony@192.168.8.103	default	enabled
+--- pane process-info --pane w1:pB ---
+{"id":"cli:pane:process_info","result":{"process_info":{"foreground_process_group_id":1886159,"foreground_processes":[{"argv":["bash","./run.sh"],"cmdline":"bash ./run.sh","cwd":"/home/tony/github.com/forchain/UShareIPlay","name":"bash","pid":1886159},{"argv":["uv","run","ushareiplay"],"cmdline":"uv run ushareiplay","cwd":"/home/tony/github.com/forchain/UShareIPlay","name":"uv","pid":1886186},{"argv":["/home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3","/home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay"],"cmdline":"/home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay","cwd":"/home/tony/github.com/forchain/UShareIPlay","name":"ushareiplay","pid":1886189}],"pane_id":"w1:pB","shell_pid":4183315},"type":"pane_process_info"}}
+--- pane read w1:pB tail ---
+12-15 02:36:36 [D]acquire:101 - [ui_lock] released: chat_backfill
+12-15 02:38:00 [I]send_playing_message:123 - Hidden "月下香 - 中村由利子 (なかむら ゆりこ) • 火宵の月 オリジナル・サウンドトラック (火宵之月 原声带) 2002-11-20"
+12-15 02:41:06 [I]send_playing_message:123 - Hidden "カノン (卡农) - DJ OKAWARI • 心花~cohana oriental classics 2010-09-08"
+12-15 02:42:04 [I]handle:56 - Creating user record for: 𝐎𝐫𝐞𝐨.！🍪
+12-15 02:42:04 [D]_process_events_once:659 - Event follower_message returned True, stopping event processing
+12-15 02:45:25 [I]send_playing_message:123 - Hidden "The Ellie Badge - Michael Giacchino • Up (Soundtrack from the Motion Picture) 2009-05-26"
+12-15 02:46:46 [I]send_playing_message:123 - Hidden "Old Memory - 市川淳 (JUN ICHIKAWA) • 『ヨスガノソラ』オリジナルサウンドトラック-New- (《缘之空》原声带-New-) 2011-02-23"
+12-15 02:48:29 [I]send_playing_message:123 - Hidden "Annabelle - Pianoboy高至豪 • A best 2005-09-08"
+12-15 02:51:48 [I]send_playing_message:123 - Hidden "糸守高校 - RADWIMPS (ラッドウィンプス) • 君の名は。 (《你的名字。》动画电影原声带) 2016-08-24"
+12-15 02:53:30 [I]send_playing_message:123 - Hidden "月杜 - 趣味工房にんじんわいん (CarrotWine.) • Healing Crimson 2006-08-13"
+12-15 02:57:05 [I]send_playing_message:123 - Hidden "ELLE Feat. Luvea - SoundzImage/Luvea • Fragrance 2012-05-09"
+--- appium pane w1:p1 tail ---
+[478bdfd2][AndroidUiautomator2Driver@ada2] Proxying [GET /session/478bdfd2-b98f-48cb-97a1-136e5
+052918f/source] to [GET http://127.0.0.1:8200/session/579cdd0e-573b-4dbf-8dda-1699b0174e4d/sour
+ce] with no body

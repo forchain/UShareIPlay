@@ -1,0 +1,4 @@
+=== startup self-check 2026-12-15 03:48:24 CST ===
+imports ok; run callable: True
+config load ok; top-level keys: ['appium', 'commands', 'device', 'llm', 'logging', 'lyrics', 'old_song_filter', 'qq_music', 'sleep', 'soul']
+STARTUP_EXIT=0

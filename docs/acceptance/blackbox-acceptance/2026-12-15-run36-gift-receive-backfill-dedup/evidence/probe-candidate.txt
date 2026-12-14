@@ -1,0 +1,79 @@
+=== snapshot probe (candidate) ===
+PASS|DIR_DOWN_overlap_prefix_at_tail|observed=['E', 'D', 'C', 'B', 'A']
+PASS|DIR_UP_overlap_suffix_at_head|observed=['A', 'B', 'C', 'D', 'E', 'F']
+PASS|DIR_LEFT_overlap_suffix_at_head|observed=['A', 'B', 'C', 'D', 'E', 'F']
+PASS|DIR_RIGHT_overlap_prefix_at_tail|observed=['E', 'D', 'C', 'B', 'A']
+PASS|SAME_SCREEN_duplicates_kept_down|observed=['Carol', 'G', 'G']
+PASS|SAME_SCREEN_duplicates_kept_up|observed=['G', 'G', 'Carol']
+FAIL|AMBIG_UP_repeated_suffix_non_boundary_must_not_delete_real_rows|observed={'observed': ['A', 'B', 'C', 'C'], 'expected': ['A', 'B', 'C', 'A', 'B', 'C']}
+FAIL|AMBIG_UP_2_repeated_structure_must_not_delete_real_rows|observed={'observed': ['A', 'B', 'C', 'D', 'D', 'D'], 'expected': ['A', 'B', 'C', 'D', 'D', 'B', 'C', 'D']}
+FAIL|AMBIG_DOWN_non_boundary_prefix_match_must_not_delete_real_rows|observed={'observed': ['A', 'X', 'D', 'C', 'B', 'A'], 'expected': ['X', 'B', 'A', 'D', 'C', 'B', 'A']}
+PASS|REVERSE_SWEEP_up_to_boundary_then_down_finds_target_no_extra_rows|observed={'key': 'message_content', 'element': 'T', 'values': ['A', 'B', 'C', 'D', 'E', 'F', 'T'], 'expected': ['A', 'B', 'C', 'D', 'E', 'F', 'T']}
+=== SUMMARY === total=10 passed=7 failed=3
+FAILED_CASES=AMBIG_UP_repeated_suffix_non_boundary_must_not_delete_real_rows,AMBIG_UP_2_repeated_structure_must_not_delete_real_rows,AMBIG_DOWN_non_boundary_prefix_match_must_not_delete_real_rows
+
+=== pipeline probe (candidate) ===
+........                                                                 [100%]
+8 passed in 0.19s
+
+=== ambiguity pipeline probe (candidate) ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_ambig_down_repeated_prefix_drops_real_new_gift ______________
+
+chat_window = namespace(manager=<ushareiplay.adapters.inbound.runtime.message_manager.MessageManager object at 0x10bc00d70>, logger=...0bc00050>, command_manager=<ushareiplay.adapters.inbound.runtime.command_manager.CommandManager object at 0x10bc00ad0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10bac1cd0>
+
+    @pytest.mark.asyncio
+    async def test_ambig_down_repeated_prefix_drops_real_new_gift(chat_window, monkeypatch):
+        handler = chat_window.handler
+        handler.config = ConfigSectionView(
+            "soul", {"room_owner": "Joyer", "elements": {"message_content": "message"}}
+        )
+        handler.driver = _Driver([_xml(A, B, C, D), _xml(A, B, ANCHOR, A)])
+        handler.key_actions = SimpleNamespace(switch_to_app=lambda: True)
+        handler.send_message = MagicMock()
+    
+        container = SimpleNamespace(
+            location={"x": 0, "y": 0}, size={"width": 100, "height": 100}
+        )
+        candidate = MagicMock()
+        finder = MagicMock()
+        finder.wait_for_element_clickable.return_value = container
+        finder.find_child_elements.return_value = [candidate]
+        finder.try_get_attribute.side_effect = (
+            lambda _e, attr: ANCHOR if attr == "text" else None
+        )
+        handler.element_finder = finder
+    
+        gesture = GestureHandler(handler)
+        gesture._perform_swipe = MagicMock(return_value=True)
+        handler.gesture_handler = gesture
+    
+        manager = chat_window.manager
+        manager._handler = handler
+        monkeypatch.setattr(manager, "_get_seat_manager", lambda: None)
+        monkeypatch.setattr(chat_window.command_manager, "notify_gift_receive", AsyncMock())
+        manager.observe([ANCHOR])
+    
+        await manager.process_missed_messages()
+    
+        user = await chat_window.controller.user_repository.get_by_username("喜欢宫百万")
+        expected = 2 * 16666 + 2 * 9999  # 53330
+>       assert user.heat_value == expected, (
+            f"heat observed={user.heat_value}, expected={expected} "
+            "(新滚入的 +9999 礼物行被非边界重叠匹配误删)"
+        )
+E       AssertionError: heat observed=43331, expected=53330 (新滚入的 +9999 礼物行被非边界重叠匹配误删)
+E       assert 43331 == 53330
+E        +  where 43331 = User(id=1, username=CanonicalName(value='喜欢宫百万'), level=6, heat_value=43331, canonical_user_id=None).heat_value
+
+tests/_acceptance_run36_ambiguity_probe.py:88: AssertionError
+=========================== short test summary info ============================
+FAILED tests/_acceptance_run36_ambiguity_probe.py::test_ambig_down_repeated_prefix_drops_real_new_gift
+1 failed in 0.06s
+
+=== qqmusic scroll probe (candidate) ===
+PASS|QQMUSIC_TAB_strip_left_finds_target_no_dup|observed=('home_tab_label', '疗愈', ['推荐', '关注', '直播', '音乐', '听书', '疗愈'])
+PASS|QQMUSIC_MENU_up_finds_target_no_dup|observed=('accompaniment_menu_item', '伴奏设置', ['K歌', '伴奏', '音效', '伴奏设置'])
+=== SUMMARY === total=2 passed=2 failed=0

@@ -1,0 +1,6 @@
+=== candidate binding 2026-12-15 03:48:39 CST ===
+fetched fix branch HEAD (FETCH_HEAD): 60e8d737f5bd157e2977d722b7b44a041e12865f
+archive commit:  60e8d737f5bd157e2977d722b7b44a041e12865f
+origin fix branch: 60e8d737f5bd157e2977d722b7b44a041e12865f	refs/heads/fix/gift-receive-backfill-dedup
+PR 591: {"baseRefOid":"e493b7f68e5b2eda66f26487f0901c04a18117ca","headRefOid":"60e8d737f5bd157e2977d722b7b44a041e12865f","state":"OPEN","title":"fix(run36): 补漏扫描按物理行剔除快照重叠，消除 GIFT_RECEIVE 同批重复 dispatch"}
+prefix baseline: 645d3faf402a057abe7dc0e9bf6afc8e8aef767f (run36 fix base main)
