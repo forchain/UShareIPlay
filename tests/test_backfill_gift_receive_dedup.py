@@ -22,12 +22,18 @@ GIFT_8888 = "恭喜喜欢宫百万在此房间贡献出8888热力值"
 ANCHOR = "souler[喜欢宫百万]送给𝐎𝐫𝐞𝐨.！🍪"
 
 
-def _snapshot_xml(*contents: str) -> str:
-    nodes = "".join(
-        f'<node resource-id="message" text="{escape(content, {chr(34): "&quot;"})}"/>'
-        for content in contents
-    )
-    return f"<hierarchy>{nodes}</hierarchy>"
+def _snapshot_xml(*rows: str | tuple[str, int]) -> str:
+    nodes = []
+    for row in rows:
+        if isinstance(row, tuple):
+            content, top = row
+            bounds = f' bounds="[0,{top}][400,{top + 40}]"'
+        else:
+            content, bounds = row, ""
+        nodes.append(
+            f'<node resource-id="message" text="{escape(content, {chr(34): "&quot;"})}"{bounds}/>'
+        )
+    return f"<hierarchy>{''.join(nodes)}</hierarchy>"
 
 
 class _SnapshotDriver:
@@ -55,7 +61,7 @@ def _wire_scan(chat_window, monkeypatch, snapshots):
     handler.send_message = MagicMock()
 
     container = SimpleNamespace(
-        location={"x": 0, "y": 0}, size={"width": 100, "height": 100}
+        location={"x": 0, "y": 0}, size={"width": 400, "height": 1000}
     )
     candidate = MagicMock()
     element_finder = MagicMock()
@@ -101,7 +107,7 @@ def _scan_values(snapshots, direction):
     """走公开入口扫一遍快照序列，返回收集到的 attribute 值。"""
     element_finder = MagicMock()
     element_finder.wait_for_element_clickable.return_value = SimpleNamespace(
-        location={"x": 0, "y": 0}, size={"width": 100, "height": 100}
+        location={"x": 0, "y": 0}, size={"width": 400, "height": 1000}
     )
     element_finder.find_child_elements.return_value = []
     owner = SimpleNamespace(
@@ -203,10 +209,12 @@ def test_non_boundary_repeated_structure_does_not_drop_real_rows(
 
 
 def test_down_live_message_at_tail_keeps_shifted_overlap_deduped():
-    """down 扫描途中底部追加新消息：上一屏被挤到中间，仍只收集新行。"""
-    assert GestureHandler._rows_new_in_snapshot(
-        ["A", "B"], ["ANCHOR", "A", "B", "live"], "down"
-    ) == ["ANCHOR", "live"]
+    """down 扫描途中底部追加新消息：按 bounds 位移识别出的旧重叠仍被剔除。"""
+    snapshots = [
+        _snapshot_xml(("A", 0), ("B", 50)),
+        _snapshot_xml(("ANCHOR", 700), ("A", 800), ("B", 850), ("live", 950)),
+    ]
+    assert _scan_values(snapshots, "down") == ["live", "ANCHOR", "B", "A"]
 
 
 @pytest.mark.asyncio
@@ -274,8 +282,13 @@ async def test_new_message_arriving_mid_scan_does_not_duplicate_overlap(
     """扫描途中底部又冒出新消息：重叠区仍然只算一次，新消息也不能丢。"""
     new_live = "souler[Dave]说：新来的"
     snapshots = [
-        _snapshot_xml(GIFT_16666, "souler[Carol]说：最新"),
-        _snapshot_xml(ANCHOR, GIFT_16666, "souler[Carol]说：最新", new_live),
+        _snapshot_xml((GIFT_16666, 0), ("souler[Carol]说：最新", 50)),
+        _snapshot_xml(
+            (ANCHOR, 700),
+            (GIFT_16666, 800),
+            ("souler[Carol]说：最新", 850),
+            (new_live, 950),
+        ),
     ]
     manager = _wire_scan(chat_window, monkeypatch, snapshots)
 
@@ -338,18 +351,37 @@ async def test_pipeline_ambig_down_keeps_real_new_gift_rows(
             ["A", "B", "C", "X", "live"],
         ),
     ],
-    ids=["fallback1_head_repeat_real_new_rows", "fallback2_tailmost_match"],
+    ids=["geometry1_head_repeat_real_new_rows", "geometry2_tailmost_match"],
 )
-def test_fallback_prefers_tailmost_match_over_head_repeat(
+def test_geometry_prefers_shifted_overlap_over_unshifted_head_repeat(
     direction, previous, current, new_rows
 ):
-    """兜底从右向左找旧重叠：靠尾同形块是旧重叠，靠头同形块是真实新滚入的行。"""
-    snapshots = [_snapshot_xml(*previous), _snapshot_xml(*current)]
-    collected = list(previous) + list(new_rows)
-    expected = (
-        list(reversed(collected)) if direction in ("down", "right") else collected
-    )
-    assert _scan_values(snapshots, direction) == expected
+    """重叠按 bounds 位移对齐：落在滚动位移上的同形块是旧重叠，头部同形块是新行。"""
+    axis = 1 if direction == "down" else 0
+    shift = 800 if direction == "down" else 320
+
+    def bounds_at(pos):
+        return (0, pos, 400, pos + 40) if axis == 1 else (pos, 0, pos + 40, 400)
+
+    previous_bounds = [bounds_at(index * 20) for index in range(len(previous))]
+    current_bounds = []
+    overlap_len = len(current) - len(new_rows)
+    first_shifted = overlap_len + 1
+    for index in range(len(current)):
+        pos = (
+            shift + (index - first_shifted) * 20
+            if index >= first_shifted
+            else index * 20
+        )
+        current_bounds.append(bounds_at(pos))
+    assert GestureHandler._rows_new_in_snapshot(
+        previous,
+        current,
+        direction,
+        previous_bounds=previous_bounds,
+        current_bounds=current_bounds,
+        expected_shift=shift,
+    ) == new_rows
 
 
 @pytest.mark.asyncio
@@ -358,15 +390,21 @@ async def test_pipeline_fallback_down_keeps_real_new_gift_rows(
 ):
     """端到端兜底：旧重叠 [G1,G2] 靠尾，靠头真实新礼物行不得被删，热力值 71106。"""
     snapshots = [
-        _snapshot_xml(GIFT_16666, GIFT_9999, GIFT_8888, "souler[Dan]说：上一屏旧消息"),
         _snapshot_xml(
-            GIFT_16666,
-            GIFT_9999,
-            GIFT_8888,
-            ANCHOR,
-            GIFT_16666,
-            GIFT_9999,
-            "souler[Dave]说：新来的",
+            (GIFT_16666, 0),
+            (GIFT_9999, 50),
+            (GIFT_8888, 100),
+            ("souler[Dan]说：上一屏旧消息", 150),
+        ),
+        _snapshot_xml(
+            (GIFT_16666, 0),
+            (GIFT_9999, 50),
+            (GIFT_8888, 100),
+            (ANCHOR, 150),
+            (GIFT_16666, 800),
+            (GIFT_9999, 850),
+            (GIFT_8888, 900),
+            ("souler[Dave]说：新来的", 950),
         ),
     ]
     manager = _wire_scan(chat_window, monkeypatch, snapshots)
@@ -379,4 +417,63 @@ async def test_pipeline_fallback_down_keeps_real_new_gift_rows(
     assert critical.count(GIFT_16666) == 2
     assert critical.count(GIFT_9999) == 2
     assert critical.count(GIFT_8888) == 2
+
+
+@pytest.mark.parametrize("direction", ["down", "right"])
+def test_residual_tail_repeat_without_overlap_is_kept(direction):
+    """#592 探针：无物理重叠时，尾部同形新行不能按文本兜底当成旧重叠删掉。"""
+    assert GestureHandler._rows_new_in_snapshot(
+        ["A", "B", "C"], ["D", "E", "A", "B", "C", "LIVE"], direction
+    ) == ["D", "E", "A", "B", "C", "LIVE"]
+
+
+@pytest.mark.parametrize("direction", ["down", "right"])
+def test_residual_scan_keeps_repeated_tail_rows(direction):
+    """#592 探针（公开入口）：无 bounds 时保守保留全部当前屏行，不误删尾段。"""
+    snapshots = [
+        _snapshot_xml("A", "B", "C"),
+        _snapshot_xml("D", "E", "A", "B", "C", "LIVE"),
+    ]
+    collected = ["A", "B", "C"] + ["D", "E", "A", "B", "C", "LIVE"]
+    assert _scan_values(snapshots, direction) == list(reversed(collected))
+
+
+@pytest.mark.asyncio
+async def test_residual_down_pipeline_counts_repeated_tail_gifts(
+    chat_window, monkeypatch
+):
+    """#592 端到端（down）：尾部真实新行与旧屏文本同形时仍各计一次，热力值 74540。"""
+    g4 = "恭喜喜欢宫百万在此房间贡献出2222热力值"
+    g5 = "恭喜喜欢宫百万在此房间贡献出1212热力值"
+    d = "souler[Dan]说：上一屏旧消息"
+    live = "souler[Dave]说：新来的"
+    snapshots = [
+        _snapshot_xml(
+            (GIFT_16666, 0),
+            (GIFT_9999, 50),
+            (GIFT_8888, 100),
+            (d, 150),
+        ),
+        _snapshot_xml(
+            (g4, 0),
+            (g5, 50),
+            (ANCHOR, 100),
+            (GIFT_16666, 150),
+            (GIFT_9999, 200),
+            (GIFT_8888, 250),
+            (live, 300),
+        ),
+    ]
+    manager = _wire_scan(chat_window, monkeypatch, snapshots)
+
+    await manager.process_missed_messages()
+
+    user = await chat_window.controller.user_repository.get_by_username("喜欢宫百万")
+    assert user.heat_value == 2 * (16666 + 9999 + 8888) + 2222 + 1212
+    critical = _critical_lines(chat_window)
+    assert critical.count(GIFT_16666) == 2
+    assert critical.count(GIFT_9999) == 2
+    assert critical.count(GIFT_8888) == 2
+    assert critical.count(g4) == 1
+    assert critical.count(g5) == 1
 

@@ -1,0 +1,17 @@
+--- /Volumes/Data/orca/workspaces/UShareIPlay/run37-accept/docs/acceptance/blackbox-acceptance/2026-12-15-run37-snapshot-overlap-physical-row-identity/evidence/diff-prefix.txt	2026-12-15 05:50:58
++++ /Volumes/Data/orca/workspaces/UShareIPlay/run37-accept/docs/acceptance/blackbox-acceptance/2026-12-15-run37-snapshot-overlap-physical-row-identity/evidence/diff-candidate.txt	2026-12-15 05:50:58
+@@ -8,10 +8,10 @@
+ AMBIG_DOWN_REPEAT|["X", "B", "A", "D", "C", "B", "A"]
+ UP_NO_OVERLAP|["A", "B", "C", "D", "E", "F"]
+ LEFT_NO_OVERLAP|["A", "B", "C", "D", "E", "F"]
+-CROSS_SCREEN_REPEAT_NO_OVERLAP|["X", "G", "D", "Carol", "G"]
+-RESIDUAL_DOWN_NO_BOUNDS|["LIVE", "E", "D", "C", "B", "A"]
+-RESIDUAL_RIGHT_NO_BOUNDS|["LIVE", "E", "D", "C", "B", "A"]
+-DOWN_APPEND_LIVE_NO_BOUNDS|["live", "ANCHOR", "B", "A"]
++CROSS_SCREEN_REPEAT_NO_OVERLAP|["X", "G", "G", "D", "Carol", "G"]
++RESIDUAL_DOWN_NO_BOUNDS|["LIVE", "C", "B", "A", "E", "D", "C", "B", "A"]
++RESIDUAL_RIGHT_NO_BOUNDS|["LIVE", "C", "B", "A", "E", "D", "C", "B", "A"]
++DOWN_APPEND_LIVE_NO_BOUNDS|["live", "B", "A", "ANCHOR", "B", "A"]
+ DOWN_APPEND_LIVE_WITH_BOUNDS|["live", "ANCHOR", "B", "A"]
+ RIGHT_APPEND_LIVE_WITH_BOUNDS|["live", "ANCHOR", "B", "A"]
+ DOWN_BOUNDS_TAIL_OVERLAP_HEAD_REPEAT|["live", "X", "B", "A", "B", "A"]

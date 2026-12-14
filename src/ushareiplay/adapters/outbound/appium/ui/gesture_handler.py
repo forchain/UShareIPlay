@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import traceback
 from typing import Optional, Tuple
 
@@ -151,7 +152,95 @@ class GestureHandler:
         return list(reversed(lst)) if direction in ("down", "right") else lst
 
     @staticmethod
-    def _rows_new_in_snapshot(previous: list[str], current: list[str], direction: str) -> list[str]:
+    def _parse_bounds(raw: Optional[str]) -> Optional[Tuple[int, int, int, int]]:
+        if not raw:
+            return None
+        match = re.fullmatch(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]", raw)
+        if match is None:
+            return None
+        return tuple(int(part) for part in match.groups())
+
+    @staticmethod
+    def _kept_row_indices(
+        previous: list[str],
+        current: list[str],
+        direction: str,
+        previous_bounds: Optional[list[Optional[Tuple[int, int, int, int]]]] = None,
+        current_bounds: Optional[list[Optional[Tuple[int, int, int, int]]]] = None,
+        expected_shift: int = 0,
+    ) -> list[int]:
+        if not previous or not current:
+            return list(range(len(current)))
+        old_rows_at_head = direction in ("down", "right")
+        max_size = min(len(previous), len(current))
+        for size in range(max_size, 0, -1):
+            if old_rows_at_head:
+                if current[-size:] == previous[:size]:
+                    return list(range(len(current) - size))
+            elif current[:size] == previous[-size:]:
+                return list(range(size, len(current)))
+        if not old_rows_at_head:
+            return list(range(len(current)))
+
+        # 严格边界未命中时按物理 bounds 位移对齐；没有位置证据就不删，避免文本误判。
+        if (
+            not previous_bounds
+            or not current_bounds
+            or len(previous_bounds) != len(previous)
+            or len(current_bounds) != len(current)
+            or any(bounds is None for bounds in previous_bounds)
+            or any(bounds is None for bounds in current_bounds)
+        ):
+            return list(range(len(current)))
+
+        axis = 1 if direction == "down" else 0
+        candidates = sorted({
+            current_bound[axis] - previous_bound[axis]
+            for p_text, previous_bound in zip(previous, previous_bounds)
+            for c_text, current_bound in zip(current, current_bounds)
+            if p_text == c_text and current_bound[axis] - previous_bound[axis] >= 0
+        })
+        if expected_shift > 0:
+            tolerance = max(4, expected_shift // 5)
+            candidates = [
+                delta for delta in candidates
+                if abs(delta - expected_shift) <= tolerance
+            ]
+        if not candidates:
+            return list(range(len(current)))
+
+        def matched_indices(delta: int) -> list[int]:
+            return [
+                index
+                for index, (c_text, current_bound) in enumerate(
+                    zip(current, current_bounds)
+                )
+                if any(
+                    p_text == c_text
+                    and abs((current_bound[axis] - previous_bound[axis]) - delta) <= 2
+                    for p_text, previous_bound in zip(previous, previous_bounds)
+                )
+            ]
+
+        best_delta = max(
+            candidates,
+            key=lambda delta: (
+                len(matched_indices(delta)),
+                -abs(delta - expected_shift),
+            ),
+        )
+        dropped = set(matched_indices(best_delta))
+        return [index for index in range(len(current)) if index not in dropped]
+
+    @staticmethod
+    def _rows_new_in_snapshot(
+        previous: list[str],
+        current: list[str],
+        direction: str,
+        previous_bounds: Optional[list[Optional[Tuple[int, int, int, int]]]] = None,
+        current_bounds: Optional[list[Optional[Tuple[int, int, int, int]]]] = None,
+        expected_shift: int = 0,
+    ) -> list[str]:
         """相邻两屏之间只保留新滚入的物理行。
 
         滚动后上一屏仍可见的行会在下一屏里连续出现并保持原顺序；去掉这段重叠，
@@ -159,28 +248,21 @@ class GestureHandler:
         是屏幕上真实的多行（如用户连发两次同一礼物），不在这里合并。
 
         重叠段只在扫动方向的边界上：up/left 是上一屏尾段接当前屏头段，
-        down/right 是上一屏头段接当前屏尾段。重复结构屏上同形块可能出现在
-        中间，不能按任意位置匹配，否则会把真实新滚入的行误判成重叠删掉。
-        down/right 扫描途中底部又追加了新消息时，上一屏会被挤离尾部边界，
-        此时才退回到在屏内查找上一屏头段：真实旧重叠始终最靠近尾部，靠头的
-        同形块是新滚入的行，所以从右向左找第一个命中，同位置取最长匹配。
+        down/right 是上一屏头段接当前屏尾段。down/right 边界未命中（如底部
+        追加了实时消息）时，按节点 bounds 在扫动方向上的共同位移对齐物理行：
+        只有位置恰好落在滚动位移上的当前行才是旧重叠，文本相同但位移不符的
+        行是新滚入的真实行。没有 bounds（或位移不可信）时保守保留全部当前行，
+        不再按文本猜重叠，避免 #592 那样误删真实新行。
         """
-        if not previous or not current:
-            return current
-        old_rows_at_head = direction in ("down", "right")
-        max_size = min(len(previous), len(current))
-        for size in range(max_size, 0, -1):
-            if old_rows_at_head:
-                if current[-size:] == previous[:size]:
-                    return current[:-size]
-            elif current[:size] == previous[-size:]:
-                return current[size:]
-        if old_rows_at_head:
-            for start in range(len(current) - 1, -1, -1):
-                for size in range(min(max_size, len(current) - start), 0, -1):
-                    if current[start:start + size] == previous[:size]:
-                        return current[:start] + current[start + size:]
-        return current
+        indices = GestureHandler._kept_row_indices(
+            previous,
+            current,
+            direction,
+            previous_bounds,
+            current_bounds,
+            expected_shift,
+        )
+        return [current[index] for index in indices]
 
     @with_driver_recovery(retry=False, op="write")
     def _perform_swipe(
@@ -244,14 +326,27 @@ class GestureHandler:
         # 收集所有找到的元素的 attribute 值列表
         attribute_values_list = []
         previous_snapshot_values: list[str] = []
+        previous_snapshot_bounds: list[Optional[Tuple[int, int, int, int]]] = []
+        last_shift = 0
 
-        def append_snapshot(values: list[str], scan_direction: str) -> None:
-            nonlocal previous_snapshot_values
-            attribute_values_list.extend(
-                self._rows_new_in_snapshot(previous_snapshot_values, values, scan_direction)
+        def append_snapshot(
+            values: list[str],
+            bounds: list[Optional[Tuple[int, int, int, int]]],
+            scan_direction: str,
+        ) -> None:
+            nonlocal previous_snapshot_values, previous_snapshot_bounds
+            indices = self._kept_row_indices(
+                previous_snapshot_values,
+                values,
+                scan_direction,
+                previous_snapshot_bounds,
+                bounds,
+                last_shift,
             )
+            attribute_values_list.extend(values[index] for index in indices)
             if values:
                 previous_snapshot_values = values
+                previous_snapshot_bounds = bounds
 
         try:
             def snapshot() -> tuple[str, int]:
@@ -261,24 +356,28 @@ class GestureHandler:
                 except Exception:
                     return "", 0
 
-            def target_values(source: str) -> tuple[list[str], bool]:
+            def target_values(
+                source: str,
+            ) -> tuple[list[str], list[Optional[Tuple[int, int, int, int]]], bool]:
                 value = self.config.maybe_element(element_key)
                 if not source or value is None:
-                    return [], False
+                    return [], [], False
                 locator = Locator.from_value(value)
                 root = etree.fromstring(source.encode("utf-8"))
                 elements = root.xpath(locator.absolute_xpath)
                 attrs = attribute_name.split("|") if attribute_name else ["content-desc", "text"]
                 values = []
+                bounds = []
                 matched = False
                 for element in elements:
                     element_values = [element.get(attr) for attr in attrs]
                     value = next((item for item in element_values if item and item != "null"), None)
                     if value is not None:
                         values.append(value)
+                        bounds.append(self._parse_bounds(element.get("bounds")))
                     if attribute_value is None or attribute_value in element_values:
                         matched = True
-                return values, matched
+                return values, bounds, matched
 
             # 获取容器（横滑区等父节点可能不可点击，回退为仅存在即可）
             # 容器排在目标判断之前：等容器期间 UI 才渲染好，此时再看目标在不在，
@@ -314,8 +413,8 @@ class GestureHandler:
                 return None
 
             page_source, prev_hash = snapshot()
-            values, matched = target_values(page_source)
-            append_snapshot(values, direction)
+            values, bounds, matched = target_values(page_source)
+            append_snapshot(values, bounds, direction)
 
             # 目标就在当前视口里就别滚：UI 渲染慢的页面（搜索结果页）上，
             # 容器等到时目标往往已经露脸，再滑一次只会把它推出视口。
@@ -370,8 +469,8 @@ class GestureHandler:
             # 查找目标元素的辅助函数
             def find_target_element(source: str, scan_direction: str) -> Optional[WebElement]:
                 """先用 page source 判断命中，再解析对应的可见元素。"""
-                values, matched = target_values(source)
-                append_snapshot(values, scan_direction)
+                values, bounds, matched = target_values(source)
+                append_snapshot(values, bounds, scan_direction)
                 if not matched:
                     return None
                 return find_visible_target()
@@ -382,7 +481,7 @@ class GestureHandler:
                 返回 (目标元素, 是否彻底中止)：目标没找到但还能换方向时中止位为
                 False；手势本身失败时为 True（换方向也没用，直接收工）。
                 """
-                nonlocal prev_hash
+                nonlocal prev_hash, last_shift
                 stable_rounds = 0
                 max_stable_rounds = 2  # 连续多次无变化则认为到达边界
 
@@ -397,6 +496,7 @@ class GestureHandler:
                         return None, True
 
                     # 滑动后再试一次（元素可能已进入可视区）
+                    last_shift = (ey - sy) if sweep_direction in ("up", "down") else (ex - sx)
                     page_source, cur_hash = snapshot()
                     element = find_target_element(page_source, sweep_direction)
                     if element:

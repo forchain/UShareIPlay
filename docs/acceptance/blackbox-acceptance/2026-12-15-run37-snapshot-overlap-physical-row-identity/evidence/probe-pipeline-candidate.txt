@@ -1,0 +1,8 @@
+AC-RESIDUAL-2|observed_heat=74540|expected_heat=74540|delta=0|counts={'G1': 2, 'G2': 2, 'G3': 2, 'G4': 1, 'G5': 1}|thanks=8
+.AC-RESIDUAL-2-BOUNDS|observed_heat=74540|expected_heat=74540|G1=2 G2=2 G3=2 G4=1 G5=1
+.AC-REG1-STRICT|observed_heat=12345|GIFT_count=1|thanks=1
+.AC-REG1-BOUNDS|observed_heat=12345|GIFT_count=1|live_count=1
+.AC-REG3-SAME-SCREEN|observed_heat=24690|GIFT_count=2|thanks=2
+.AC-REG3-CROSS-BATCH|observed_heat=24690|GIFT_count=2
+.
+6 passed in 0.15s
