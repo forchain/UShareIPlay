@@ -644,7 +644,8 @@ class MessageManager:
             if stripped in known_chats:
                 continue
             # 同一次扫描里的同文本行可能是屏幕上的两条真实消息（真的有两行
-            # 「在」），不能按文本合并；跨轮次的重复由账本挡住。
+            # 「在」），不能按文本合并；同一物理行被相邻快照重读的重叠已由
+            # `scroll_container_until_element` 剔除，跨轮次的重复由账本挡住。
             missed_lines.append(chat)
 
         commands = await self.dispatch(

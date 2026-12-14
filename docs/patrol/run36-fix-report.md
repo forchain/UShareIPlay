@@ -1,0 +1,188 @@
+# run36 修复报告（#589 GIFT_RECEIVE 同批 backfill 重复 dispatch）
+
+- 主控 task：`task_dedff9bd1168`；dispatch：`ctx_92c0b02d9b34`；阶段：run36 修复。
+- 工作区：`/Volumes/Data/orca/workspaces/UShareIPlay/run36-fix`；分支：`fix/gift-receive-backfill-dedup`；base：`645d3fa`（main，已含 run36 健康/巡检报告）。
+- 输入：`docs/patrol/run36-patrol-report.md` §4/§7/§8、`run36-health-report.md`、`gh issue view 589 --repo forchain/UShareIPlay`、协调者 handoff 消息。
+- 范围：**仅 #589**（协调者 handoff 明确「巡检已判定范围仅 #589」）。P2 外部链路、`:next` 同批重复观察、N4/O16/O17/O15/N2 等观察项均未动。
+- 未部署、未改远端、未动 issue 状态、未发房间消息、未开 PR（按交付边界留待 PR/部署阶段）。
+
+---
+
+## 0. 结论速览
+
+| 项 | 结论 |
+|---|---|
+| 必修 issue | **#589**：`[BUG] GIFT_RECEIVE 同批 backfill 重复 dispatch，热力值存在二次计数风险` |
+| 真实根因 | `GestureHandler.scroll_container_until_element` 每次滑动快照都把**整屏** `message_content` 文本追加进 `attribute_values`；相邻快照重叠的**同一物理行**被重复送进补漏批次 |
+| 修复点 | `src/ushareiplay/adapters/outbound/appium/ui/gesture_handler.py`：按连续快照的物理行重叠剔除旧行，只收集新滚入行 |
+| 为什么不在 `message_manager` 做同批文本去重 | 补漏批次只有 `list[str]`，**没有物理行身份**；文本去重会把「用户真的连发两次同一礼物」（屏幕上的两行真实消息）一起吃掉 |
+| 测试 | 新增 `tests/test_backfill_gift_receive_dedup.py` 5 用例；修复前 4 红 1 绿，修复后 5 绿 |
+| 相关测试 | 9 文件 **94 passed**（2.43s） |
+| 全量测试 | **3262 passed**（298.20s / 0:04:58） |
+| 真机验证 | **未做**（本阶段不部署）；需部署后在真机补漏日志复核 |
+
+---
+
+## 1. 现象（已由 run36 巡检证实）
+
+同一 `chat_backfill` 会话（`18:55:31→18:55:42`）内，礼物热力值公告被重复派发：
+
+```text
+12-14 18:55:42 [I]dispatch_intake:403 - Heat contribution received from user '喜欢宫百万': +16666 heat
+12-14 18:55:42 [I]handle_gift_receive:482 - ... cumulative_heat=75554
+12-14 18:55:42 [I]dispatch_intake:403 - Heat contribution received from user '喜欢宫百万': +16666 heat
+12-14 18:55:42 [I]handle_gift_receive:482 - ... cumulative_heat=92220      ← 多计 16666
+12-14 18:55:42 [I]dispatch_intake:403 - Heat contribution received from user '喜欢宫百万': +9999 heat
+12-14 18:55:42 [I]dispatch_intake:403 - Heat contribution received from user '喜欢宫百万': +99990 heat
+12-14 18:55:42 [I]dispatch_intake:403 - Heat contribution received from user '喜欢宫百万': +99990 heat
+12-14 18:55:42 [I]handle_gift_receive:482 - ... cumulative_heat=302199     ← 多计 99990
+```
+
+合法热力值 `16666 + 9999 + 99990 = 126655`，期望累计 `58888 + 126655 = 185543`，实际 `302199`，**多计 `116656`**。
+
+---
+
+## 2. 根因定位（文件:行）
+
+### 2.1 直接代码路径
+
+| 层 | 文件:行 | 说明 |
+|---|---|---|
+| 补漏派发 | `src/ushareiplay/adapters/inbound/runtime/message_manager.py:306-441`（`dispatch_intake`） | 把 `missed_lines` 逐行分类派发 |
+| 同批去重 | `message_manager.py:344-347, 364-371` | `backfill_system_seen` 只覆盖 `_is_unwrapped_system_line`（`533-543`，要求 `kind == PLAIN_CHAT` 且无发送者包裹） |
+| 礼物分支 | `message_manager.py:399-411` | `GIFT_RECEIVE` 直接 `chat_logger.critical` → 热力值日志 → `handle_gift_receive`，不进入 `backfill_system_seen` |
+| 热力记账 | `message_manager.py:467-489` | 每次 `handle_gift_receive` 都 `record_heat_contribution` 并入队一条感谢消息 |
+| 补漏扫描 | `message_manager.py:602-655`（`_scan_missed_history`） | `attribute_values` 中非 anchor、非账本已知的行全部进入 `missed_lines`；注释明确不能按同文本合并（可能是屏幕上的两条真实消息） |
+
+### 2.2 真正的重复来源（根因确认）
+
+`missed_lines` 只是 `list[str]`，本身不带行身份。我沿数据流往回追到快照层：
+
+- `src/ushareiplay/adapters/outbound/appium/ui/gesture_handler.py`（修复前 `271-276`、`328-335`）：
+  - 初始化快照与**每次滑动后的快照**都调用 `target_values(page_source)`；
+  - 每次都 `attribute_values_list.extend(values)`，即把**该屏全部** `message_content` 文本追加到同一个列表。
+- 滚动一屏时，上一屏下半部分仍在新屏中可见，这些**同一物理行**被再次追加；扫描结果因此出现重复行。
+- `message_manager` 不能靠同文本去重补救：`#586` 只对「无发送者包裹的 PLAIN_CHAT 系统公告」做了同批去重，而带包裹用户发言与 `GIFT_RECEIVE` 都刻意不按文本合并——屏幕上可能有两条相同内容的真实消息（用户真的连发两次礼物）。
+- 因此 `GIFT_RECEIVE` 绕过同批去重只是**暴露面**；修 `message_manager` 的文本去重会误杀真实连发，必须回到仍持有「物理行顺序」的快照层去掉**同一物理行的重读**。
+
+### 2.3 复现（先写的失败测试）
+
+新增 `tests/test_backfill_gift_receive_dedup.py`，用真实 `GestureHandler.scroll_container_until_element` + 假 `page_source` 快照序列驱动 `MessageManager.process_missed_messages`。修复前：
+
+```text
+tests/test_backfill_gift_receive_dedup.py
+- test_overlapping_snapshot_gift_announcement_is_dispatched_once  失败：heat=33332，期望 16666
+- test_two_identical_gift_announcements_on_one_screen_are_both_dispatched 失败：heat=66664，期望 33332
+- test_mixed_batch_keeps_genuine_pair_and_drops_overlap_reread    失败：heat=53330，期望 43331
+- test_new_message_arriving_mid_scan_does_not_duplicate_overlap   失败：heat=33332，期望 16666
+4 failed, 1 passed
+```
+
+---
+
+## 3. 去重判据：如何区分「扫描重读」与「真连发」（评审重点）
+
+判据放在快照层，依据的是**物理行的连续顺序重叠**，不是文本全局集合：
+
+1. **同一物理行跨快照**：一次滚动扫描里，相邻两屏可见行都保持布局顺序；上一屏仍留在下一屏的部分一定是上一屏的一段**连续行**，并且在新屏里连续出现。
+   - `direction in ("down", "right")`（内容向下/右拖动，新行从头部滚入）：保留下来的是上一屏的**前缀** `previous[:k]`；在下一屏里找到这段连续块后，只把块外的新滚入行追加进扫描结果（块可能在中间，因此扫描途中底部新到的实时消息仍会保留）。
+   - `direction in ("up", "left")`（新行从尾部滚入）：保留下来的是上一屏的**后缀** `previous[-k:]`，同理从下一屏中删掉该连续块，只留块外新行。
+2. **同一屏里的真连发**：用户真的连发两次同一礼物时，屏幕上同时存在两条相同文本的物理行——它们在**同一快照**里是两个独立元素，`_rows_new_in_snapshot` 只在「上一屏 ∩ 当前屏」之间剔除重叠，从不合并单屏内的重复行；两行都会进入 `missed_lines`、各记一次热力值、各入队一次感谢。
+3. **跨批 / 跨轮次**：去重用的 `previous_snapshot_values` 是 `scroll_container_until_element` 调用内的局部状态，调用结束即丢弃；不会给 `message_manager` 增加任何跨批文本集合，也不改原有 `_backfilled` 账本语义。同文本礼物在另一批补漏里仍会被正常处理。
+4. **方向由实际扫动方向决定**：反向兜底扫使用当前 `sweep_direction`；`_scan_missed_history` 使用 `bidirectional=False`，只单向扫。
+5. **为什么可靠地覆盖 #589**：同一 `chat_backfill` 会话里同文本礼物公告被 dispatch 两次，必然意味着同一物理行被相邻快照重复收集，或屏幕上真的有两行相同公告。前者现在由快照重叠剔除；后者按需求必须保留。此判据不依赖时间窗，也不是同批文本去重。
+
+---
+
+## 4. 改动清单（diff 摘要）
+
+### 4.1 生产代码
+
+- `src/ushareiplay/adapters/outbound/appium/ui/gesture_handler.py`
+  - 新增 `GestureHandler._rows_new_in_snapshot(previous, current, direction)`（`:154-170`）：在相邻快照间按方向定位保留段的连续块，返回当前屏里真正新滚入的行；单屏内相同文本不去重。
+  - `scroll_container_until_element` 内新增局部 `append_snapshot(values, scan_direction)`（`:234-240`），记录上一快照并只追加新行；初始快照 `:304` 与每次滑动后的 `find_target_element`（`:357-387`）都走它。
+  - `find_target_element` 增加 `scan_direction` 参数，滑动循环传入当前 `sweep_direction`。
+  - 返回三元组 `(key, element, attribute_values)` 的签名与 `_reversed_if_needed` 最终顺序逻辑未变；其它调用方均忽略第三个返回值。
+- `src/ushareiplay/adapters/inbound/runtime/message_manager.py`
+  - 仅更新 `_scan_missed_history` 的说明注释（`:646-648`），指向快照层已剔除同一物理行的重读；逻辑零改动。
+
+### 4.2 测试
+
+- 新增 `tests/test_backfill_gift_receive_dedup.py`（5 用例）：
+  1. 相邻重叠快照中的同一礼物公告 → 热力值只记一次、`chat_logger.critical` 一次、感谢消息一条；
+  2. 同一屏两行相同礼物公告（真连发）→ 热力值记两次、感谢两条；
+  3. 混合批（重扫重复 + 屏幕真实两行）→ 重扫项只处理一次、真实两行各一次；
+  4. 扫描途中底部新增实时消息 → 重叠区不重复且新消息不丢；
+  5. 跨批（两次独立 `dispatch_intake`）同文本礼物 → 两次都处理，无全局文本去重。
+
+### 4.3 文档
+
+- `docs/patrol/run36-fix-report.md`（本报告）。
+- 未改动 `docs/patrol/run36-health-report.md`、`run36-patrol-report.md`（已在 base `645d3fa` 中）。
+
+### 4.4 回归测试结果
+
+新增用例（修复前先红，修复后）：
+
+```text
+$ PYTHONPATH=src /Volumes/Data/github.com/forchain/UShareIPlay/.venv/bin/python -m pytest -q tests/test_backfill_gift_receive_dedup.py
+.....                                                                    [100%]
+5 passed in 0.14s
+```
+
+直接相关 9 文件（新增文件 + gesture/backfill/gift/intake 相关）：
+
+```text
+$ PYTHONPATH=src /Volumes/Data/github.com/forchain/UShareIPlay/.venv/bin/python -m pytest -q \
+  tests/test_backfill_gift_receive_dedup.py tests/test_gesture_handler.py \
+  tests/test_chat_backfill_dedup.py tests/test_message_content_gift.py \
+  tests/test_backfill_anchor_log_level.py tests/test_quoted_message_propagation.py \
+  tests/test_runtime_queue_pipeline.py tests/test_ui_component_boundaries.py \
+  tests/test_music_adapter_tab_navigation.py
+94 passed in 2.43s
+```
+
+全量：
+
+```text
+$ PYTHONPATH=src /Volumes/Data/github.com/forchain/UShareIPlay/.venv/bin/python -m pytest -q
+3262 passed in 298.20s (0:04:58)
+```
+
+静态检查（改动文件无 F/E9 级错误）：
+
+```text
+$ uvx --python 3.13 --isolated ruff check --select F,E9 \
+  src/ushareiplay/adapters/outbound/appium/ui/gesture_handler.py \
+  tests/test_backfill_gift_receive_dedup.py \
+  src/ushareiplay/adapters/inbound/runtime/message_manager.py
+All checks passed!
+```
+
+---
+
+## 5. 影响面与回滚
+
+### 5.1 影响面
+
+- `scroll_container_until_element` 的第三个返回值（`attribute_values`）在跨多次滑动快照时不再重复包含重叠的物理行；返回值类型、前两项、最终 `_reversed_if_needed` 方向逻辑不变。
+- 调用方检查：
+  - `message_manager._scan_missed_history`：唯一使用第三返回值的地方，直接受益；同屏真实重复行仍逐条派发，跨轮次去重仍由 `_backfilled` 账本负责。
+  - `qq_music_handler` / `qq_music_ui_driver`：仅取第二个返回值（元素），忽略第三项，不受影响。
+  - 现有单快照测试断言 `result[2] == ["anchor", "older"]` 不变。
+- 无新增日志、无新增配置/开关/兼容层、无 DB schema 改动、无反射 `getattr`、无座位/麦位术语改动；单屏真实重复（热力值/感谢消息）行为保持原语义。
+
+### 5.2 回滚方式
+
+- 单 commit 修复；直接 `git revert <commit>` 即可恢复原行为，无数据迁移或配置回滚。
+
+---
+
+## 6. 遗留项 / 边界
+
+| 项 | 说明 |
+|---|---|
+| 真机验证 | 本阶段不部署；部署后需在带 `chat_backfill` 的真机日志确认礼物公告同批不再重复 `+heat`，且真连发两次仍各记一次（验收阶段关注 `dispatch_intake:403 - Heat contribution` 同批计数与 `handle_gift_receive` cumulative_heat）。 |
+| 跨轮次文本账本 | `MessageManager._backfilled` 仍是 `strip_quoted_segment(content)` 文本键、TTL 600s（run23 既有设计）；本次未改。同一文本礼物若分属**不同补漏轮次**且落在 TTL 内、中间未被实时派发，仍受既有账本策略约束；若需彻底按行 ID 去重，需要真机 `page_source` 确认是否存在稳定消息行 ID 后再升级（沿用 run23 §7.1 未验证项）。 |
+| 快照对齐的文本启发式 | 物理行身份目前由快照连续顺序重叠表达（Android `tvContent` 节点未见独立消息 ID）；屏幕上同时存在的相同文本行保持独立，理论上若两个无重叠视口的文本序列恰好完全同形会被误判为重叠，属文本启发式边界，报告如实记录。 |
+| 未修项（按巡检/协调者边界） | P2 4 次 Note9 `adbExec` 停机（外部链路、N2 无守护）；`:next` 同批重复观察（待 triage）；N4/O16/O17/O15/P3/seat 10/房间重建自愈等观察项；P4 AC-PROD 未验证。均未改代码。 |
