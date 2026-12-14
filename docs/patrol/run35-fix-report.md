@@ -166,3 +166,12 @@ tests/test_timer_batch_guard.py
 | Issue | 症状 | 修复点 |
 |---|---|---|
 | `#587` | `:next` 的明确回执要等 `play_next` 阻塞约 20-30s 后才发 | `src/ushareiplay/adapters/inbound/chat/next.py:12-20`（先发确认）→ `:21`（再执行）；回归测试 `tests/test_next_command_acknowledgement.py` |
+
+---
+
+## 7. 提交与推送
+
+- 修复 commit：`26a382c`（`fix(run35): :next 先发受理确认再执行阻塞入队 (#587)`），基于 `origin/main` = `9e2b4d1`。
+- 推送：`git push -u origin fix/run35-patrol-regressions` → **成功**；`git ls-remote origin refs/heads/fix/run35-patrol-regressions` = `26a382c115e5a83aa617710d351ea2357c0063d0`，本地与远程一致。
+- 推送时按 AGENTS.md 临时切到 `forchain`（`remote.origin` 属主）并使用 `gh auth git-credential` 作为本次命令的 credential helper，完成后已切回原账号 `OutlierChainer`。
+- 未提交项：`.commandcode/`（按口径不提交）。**未**开 PR、**未**合并、**未**部署、**未**关 issue。
