@@ -1,0 +1,1 @@
+PASS|AC_REG4_ACK_BEFORE_PLAY_NEXT|order=['screen', 'play_next']

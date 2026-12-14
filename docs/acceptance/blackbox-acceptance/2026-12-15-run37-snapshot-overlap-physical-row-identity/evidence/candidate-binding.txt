@@ -1,0 +1,6 @@
+=== candidate binding ===
+PR head: 2b5b7fddaf71ae9ac4b72dee3a78ce7ffa7756c2
+branch remote: 2b5b7fddaf71ae9ac4b72dee3a78ce7ffa7756c2
+archive commit: 2b5b7fddaf71ae9ac4b72dee3a78ce7ffa7756c2
+base main: 07867f46b7136d12bcb6e0311368ac08a9cab269
+PR body first line: Closes #592

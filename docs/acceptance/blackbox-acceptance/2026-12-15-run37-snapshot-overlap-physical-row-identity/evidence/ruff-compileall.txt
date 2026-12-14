@@ -1,0 +1,5 @@
+=== ruff ===
+All checks passed!
+RUFF_EXIT=0
+=== compileall ===
+COMPILEALL_EXIT=0

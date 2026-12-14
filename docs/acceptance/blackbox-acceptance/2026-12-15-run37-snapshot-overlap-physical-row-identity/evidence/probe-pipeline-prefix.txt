@@ -1,0 +1,86 @@
+AC-RESIDUAL-2|observed_heat=38987|expected_heat=74540|delta=-35553|counts={'G1': 1, 'G2': 1, 'G3': 1, 'G4': 1, 'G5': 1}|thanks=5
+FAC-RESIDUAL-2-BOUNDS|observed_heat=38987|expected_heat=74540|G1=1 G2=1 G3=1 G4=1 G5=1
+FAC-REG1-STRICT|observed_heat=12345|GIFT_count=1|thanks=1
+.AC-REG1-BOUNDS|observed_heat=12345|GIFT_count=1|live_count=1
+.AC-REG3-SAME-SCREEN|observed_heat=24690|GIFT_count=2|thanks=2
+.AC-REG3-CROSS-BATCH|observed_heat=24690|GIFT_count=2
+.
+=================================== FAILURES ===================================
+______________ test_ac_residual_2_exact_brief_scenario_no_bounds _______________
+
+chat_window = namespace(manager=<ushareiplay.adapters.inbound.runtime.message_manager.MessageManager object at 0x10941cad0>, logger=...0941c050>, command_manager=<ushareiplay.adapters.inbound.runtime.command_manager.CommandManager object at 0x10941c830>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1093062c0>
+
+    @pytest.mark.asyncio
+    async def test_ac_residual_2_exact_brief_scenario_no_bounds(chat_window, monkeypatch):
+        """AC-RESIDUAL-2：期望热力值 74540（= 2*(G1+G2+G3)+G4+G5），全部 8 条礼物行各派发。"""
+        manager = _wire(
+            chat_window,
+            monkeypatch,
+            [
+                _xml_plain(G1, G2, G3, D),
+                _xml_plain(G4, G5, ANCHOR, G1, G2, G3, LIVE),
+            ],
+        )
+        await manager.process_missed_messages()
+    
+        user = await chat_window.controller.user_repository.get_by_username("喜欢宫百万")
+        critical = _critical(chat_window)
+        thanks = await _queued(chat_window)
+        observed_heat = user.heat_value
+        counts = {name: critical.count(text) for name, text in
+                  (("G1", G1), ("G2", G2), ("G3", G3), ("G4", G4), ("G5", G5))}
+        print(
+            "AC-RESIDUAL-2|"
+            f"observed_heat={observed_heat}|expected_heat=74540|"
+            f"delta={observed_heat - 74540}|counts={counts}|"
+            f"thanks={thanks.count('@喜欢宫百万 谢谢')}"
+        )
+>       assert observed_heat == 74540, f"heat observed={observed_heat}"
+E       AssertionError: heat observed=38987
+E       assert 38987 == 74540
+
+tests/_acceptance_run37_pipeline_probe.py:128: AssertionError
+________________________ test_ac_residual_2_with_bounds ________________________
+
+chat_window = namespace(manager=<ushareiplay.adapters.inbound.runtime.message_manager.MessageManager object at 0x10945a210>, logger=...09459950>, command_manager=<ushareiplay.adapters.inbound.runtime.command_manager.CommandManager object at 0x109459f90>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109544050>
+
+    @pytest.mark.asyncio
+    async def test_ac_residual_2_with_bounds(chat_window, monkeypatch):
+        """AC-RESIDUAL-2（带 bounds，生产式 page_source）：尾部真实新行不被几何误删。"""
+        manager = _wire(
+            chat_window,
+            monkeypatch,
+            [
+                _xml_y((G1, 0), (G2, 60), (G3, 120), (D, 180)),
+                _xml_y(
+                    (G4, 0),
+                    (G5, 60),
+                    (ANCHOR, 120),
+                    (G1, 180),
+                    (G2, 240),
+                    (G3, 300),
+                    (LIVE, 360),
+                ),
+            ],
+        )
+        await manager.process_missed_messages()
+    
+        user = await chat_window.controller.user_repository.get_by_username("喜欢宫百万")
+        critical = _critical(chat_window)
+        print(
+            "AC-RESIDUAL-2-BOUNDS|"
+            f"observed_heat={user.heat_value}|expected_heat=74540|"
+            f"G1={critical.count(G1)} G2={critical.count(G2)} G3={critical.count(G3)} "
+            f"G4={critical.count(G4)} G5={critical.count(G5)}"
+        )
+>       assert user.heat_value == 74540
+E       AssertionError: assert 38987 == 74540
+E        +  where 38987 = User(id=1, username=CanonicalName(value='喜欢宫百万'), level=6, heat_value=38987, canonical_user_id=None).heat_value
+
+tests/_acceptance_run37_pipeline_probe.py:167: AssertionError
+=========================== short test summary info ============================
+FAILED tests/_acceptance_run37_pipeline_probe.py::test_ac_residual_2_exact_brief_scenario_no_bounds
+FAILED tests/_acceptance_run37_pipeline_probe.py::test_ac_residual_2_with_bounds
+2 failed, 4 passed in 0.17s

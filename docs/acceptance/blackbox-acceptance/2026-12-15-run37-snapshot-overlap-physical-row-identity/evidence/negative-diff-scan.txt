@@ -1,0 +1,14 @@
+=== PR #593 CI / mergeState ===
+{"baseRefOid":"07867f46b7136d12bcb6e0311368ac08a9cab269","headRefOid":"2b5b7fddaf71ae9ac4b72dee3a78ce7ffa7756c2","mergeStateStatus":"CLEAN","mergeable":"MERGEABLE","number":593,"statusCheckRollup":[{"__typename":"CheckRun","completedAt":"2026-12-14T21:38:13Z","conclusion":"SUCCESS","detailsUrl":"https://github.com/forchain/UShareIPlay/actions/runs/49398143480/job/152040253087","name":"Test","startedAt":"2026-12-14T21:32:46Z","status":"COMPLETED","workflowName":"CI"}],"title":"fix(scroll): 快照重叠按物理行身份消歧，避免文本兜底误删真实新行 (#592)","url":"https://github.com/forchain/UShareIPlay/pull/593"}
+=== diff scope ===
+ docs/patrol/run37-fix-report.md                    | 178 +++++++++++++++++++++
+ .../adapters/outbound/appium/ui/gesture_handler.py | 170 ++++++++++++++++----
+ tests/test_backfill_gift_receive_dedup.py          | 159 ++++++++++++++----
+ 3 files changed, 441 insertions(+), 66 deletions(-)
+=== changed src lines ===
+178	0	docs/patrol/run37-fix-report.md
+135	35	src/ushareiplay/adapters/outbound/appium/ui/gesture_handler.py
+128	31	tests/test_backfill_gift_receive_dedup.py
+=== negative checks in added src lines ===
+     135 /tmp/run37_added_src.txt
+no forbidden patterns in added src lines
