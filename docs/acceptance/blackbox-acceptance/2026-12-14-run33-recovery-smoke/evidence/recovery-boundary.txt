@@ -1,0 +1,19 @@
+=== EXTRA 2026-12-14 10:26:33 CST ===
+ROTATED_TAIL_BEGIN
+3. 检查防火墙或局域网路由配置是否放行了该端口
+12-14 08:44:10 [E]_init_driver:445 - 初始化 Appium Remote Driver 失败:
+[网络连接诊断] 无法连接到 Appium 服务器 (http://192.168.8.103:4723): ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+
+【排查建议】
+1. 请确认 Appium 服务是否已在目标地址 (192.168.8.103:4723) 正常监听
+2. 可以在终端执行: curl -v http://192.168.8.103:4723/status 验证服务可用性
+3. 检查防火墙或局域网路由配置是否放行了该端口
+12-14 08:44:11 [I]stop:94 - Timer manager stopped
+12-14 08:44:11 [I]stop:407 - Application stopped
+ROTATED_TAIL_END
+CURRENT_HEAD_BEGIN
+12-14 10:10:04 [D]__init__:24 - AppHandler logger 设置完成: SoulHandler
+12-14 10:10:04 [D]__init__:31 - AppHandler.__init__ 完成: SoulHandler
+12-14 10:10:04 [D]__init__:15 - SoulHandler AppHandler 初始化完成
+12-14 10:10:04 [D]__init__:20 - SoulHandler.__init__ 完成
+CURRENT_HEAD_END

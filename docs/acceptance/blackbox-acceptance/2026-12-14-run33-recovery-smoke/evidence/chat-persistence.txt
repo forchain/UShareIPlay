@@ -1,0 +1,13 @@
+CHAT_FILES_BEGIN
+-rw-rw-r-- 1 tony tony      129 2026-12-13 16:09 /home/tony/github.com/forchain/logs/chat_2026-12-13_16-09-43.log
+-rw-rw-r-- 1 tony tony     6586 2026-12-13 22:00 /home/tony/github.com/forchain/logs/chat_2026-12-13_22-00-07.log
+-rw-rw-r-- 1 tony tony       92 2026-12-13 22:29 /home/tony/github.com/forchain/logs/chat_2026-12-13_22-29-12.log
+-rw-rw-r-- 1 tony tony     5296 2026-12-14 04:11 /home/tony/github.com/forchain/logs/chat_2026-12-14_04-11-08.log
+-rw-rw-r-- 1 tony tony     2084 2026-12-14 08:16 /home/tony/github.com/forchain/logs/chat_2026-12-14_08-16-12.log
+-rw-rw-r-- 1 tony tony      113 2026-12-14 10:10 /home/tony/github.com/forchain/logs/chat.log
+CHAT_FILES_END
+CHAT_RECORDS_SINCE_RECOVERY_BEGIN
+12-14 10:10:49 [I] 进来好久了，邀请我上麦吧
+12-14 10:10:49 [I] 蛋蛋 订阅了群主的派对提醒
+CHAT_RECORDS_SINCE_RECOVERY_END
+=== EXTRA END ===

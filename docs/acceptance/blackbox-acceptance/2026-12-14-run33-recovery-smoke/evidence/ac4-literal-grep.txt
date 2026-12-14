@@ -1,0 +1,9 @@
+=== AC4 literal grep (current UShareIPlay.log, 2026-12-14 10:27 CST) ===
+PAUSED_STOPPED=0 TB=0 E=0 W=0
+
+# command executed on remote w1:p9:
+# cd /home/tony/github.com/forchain/logs && \
+#   echo PAUSED_STOPPED=$(grep -ciE 'paused|Application stopped' UShareIPlay.log) \
+#        TB=$(grep -c 'Traceback' UShareIPlay.log) \
+#        E=$(grep -cE '^[0-9-]+ [0-9:]+ \[E\]' UShareIPlay.log) \
+#        W=$(grep -cE '^[0-9-]+ [0-9:]+ \[W\]' UShareIPlay.log)

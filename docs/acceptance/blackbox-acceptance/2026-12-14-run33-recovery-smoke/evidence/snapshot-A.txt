@@ -1,0 +1,107 @@
+=== ACCEPTANCE SNAPSHOT A ===
+2026-12-14 10:23:50 CST
+EPOCH=1797215030
+MACHINE=ubuntu-24  USER=tony
+UPTIME=up 25 weeks, 5 days, 8 hours, 21 minutes
+HEAD=1634fc73136cf06d6547871451d7aaa12dbd419d | fix(run32): 歌单守护拒绝不再触发通用重试与假 WARNING (#585)
+GS_BEGIN
+ M appium.sh
+?? "-o pid=,stat=,etime=,lstart=,cmd= -p 1651679 -p 1651704 -p 1651707"
+?? 260
+?? 300
+GS_END
+PROCS_BEGIN
+1708031 Mon Dec 14 10:09:50 2026       13:58 bash ./run.sh
+1708051 Mon Dec 14 10:09:51 2026       13:58 uv run ushareiplay
+1708055 Mon Dec 14 10:09:51 2026       13:58 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+PROCS_END
+APPIUM_PROC_BEGIN
+1707058 Mon Dec 14 10:08:17 2026       15:32 /bin/bash ./appium.sh
+1707061 Mon Dec 14 10:08:17 2026       15:32 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+APPIUM_PROC_END
+APPC=200
+APPIUM_BODY_BEGIN
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+APPIUM_BODY_END
+ADB_BEGIN
+List of devices attached
+emulator-5554   device
+goldens-galaxy-note9.tail70818.ts.net:5555      device
+
+ADB_END
+ADB_PROBE_BEGIN
+SERIAL=emulator-5554 RC=0 REL=13
+SERIAL=goldens-galaxy-note9.tail70818.ts.net:5555 RC=0 REL=10
+ADB_PROBE_END
+PORT4723_BEGIN
+LISTEN 0      511                                   0.0.0.0:4723       0.0.0.0:*
+PORT4723_END
+LOGSTAT_BEGIN
+mtime=2026-12-14 10:21:31.072625490 +0800 size=11381 file=/home/tony/github.com/forchain/logs/UShareIPlay.log
+NOW_EPOCH=1797215030 MTIME_EPOCH=1797214891 LOG_AGE_SEC=139
+LOGSTAT_END
+CHATSTAT_BEGIN
+mtime=2026-12-14 10:10:49.879817349 +0800 size=113 file=/home/tony/github.com/forchain/logs/chat.log
+CHAT_NOW_EPOCH=1797215030 CHAT_MTIME_EPOCH=1797214249 CHAT_AGE_SEC=781
+CHAT_TAIL_BEGIN
+12-14 10:10:49 [I] 进来好久了，邀请我上麦吧
+12-14 10:10:49 [I] 蛋蛋 订阅了群主的派对提醒
+CHAT_TAIL_END
+CHATSTAT_END
+FIXCODE_BEGIN
+src/ushareiplay/modules/playback/domain.py:202:            return {"error": self.error, "rejected": True}
+src/ushareiplay/modules/command/use_cases.py:261:                    and not result.get("rejected")
+FIXCODE_END
+LOGFILE_HEADS_BEGIN
+-rw-rw-r-- 1 tony tony    7024 2026-12-13 19:57 /home/tony/github.com/forchain/logs/UShareIPlay_2026-12-13_19-57-06.log
+-rw-rw-r-- 1 tony tony  184899 2026-12-13 22:02 /home/tony/github.com/forchain/logs/UShareIPlay_2026-12-13_22-02-08.log
+-rw-rw-r-- 1 tony tony   19298 2026-12-13 22:29 /home/tony/github.com/forchain/logs/UShareIPlay_2026-12-13_22-29-31.log
+-rw-rw-r-- 1 tony tony   89669 2026-12-14 05:54 /home/tony/github.com/forchain/logs/UShareIPlay_2026-12-14_05-54-33.log
+-rw-rw-r-- 1 tony tony   85716 2026-12-14 08:44 /home/tony/github.com/forchain/logs/UShareIPlay_2026-12-14_08-44-11.log
+-rw-rw-r-- 1 tony tony   11381 2026-12-14 10:21 /home/tony/github.com/forchain/logs/UShareIPlay.log
+LOGFILE_HEADS_END
+=== ANALYSIS ===
+TOTAL_RECS=132 D=27 I=105 W=0 E=0 C=0 TB=0
+RECOVERY(cut=12-14 10:10:04) n=132 D=27 I=105 W=0 E=0 C=0 TB=0
+RECOVERY_FIRST=12-14 10:10:04
+RECOVERY_LAST=12-14 10:21:31
+PAT APPLICATION_STOPPED_OR_PAUSED count=0
+PAT RETRYING_1_1 count=0
+PAT PLAYBACK_REJECTED_GUARD count=0
+PAT PLAYBACK_STARTED count=0
+PAT SEND_PLAYING_MESSAGE count=3
+   12-14 10:14:14 [I] 12-14 10:14:14 [I]send_playing_message:123 - Hidden "雨にぬれても - 小野丽莎 (小野リサ) • My Favorite Songs (我最喜欢的歌) 2015-07-01"
+   12-14 10:18:11 [I] 12-14 10:18:11 [I]send_playing_message:123 - Hidden "Tequila - Button Down Brass • Baby Driver (Music from the Motion Picture) [Explicit] 2014-05-19"
+   12-14 10:21:31 [I] 12-14 10:21:31 [I]send_playing_message:123 - Hidden "Tell Laura I Love Her - Ray Peterson • #60'spop (Remastered) 2015-01-18"
+PAT EXECUTE_COMMAND_MESSAGES count=1
+   12-14 10:11:21 [I] 12-14 10:11:21 [I]execute_command_messages:439 - 1/1 commands processed
+PAT COMMANDS_PROCESSED count=1
+   12-14 10:11:21 [I] 12-14 10:11:21 [I]execute_command_messages:439 - 1/1 commands processed
+PAT SEAT_OR_ROOM_FLOW count=4
+   12-14 10:10:06 [I] 12-14 10:10:06 [I]_request_full_scan:641 - Focus divergence detected: focus_count=5, known_seated=0. Triggering active expansion rescan.
+   12-14 10:10:48 [I] 12-14 10:10:48 [I]expand_rescan_and_collapse:761 - [FocusSeatObservation] 专注麦位状态变更 (触发源: 专注人数背离展开重扫, 专注人数: 5):
+   12-14 10:11:04 [I] 12-14 10:11:04 [I]update_online_users:243 - Updated online users list: 5 users
+   12-14 10:11:04 [I] 12-14 10:11:04 [I]update_online_users:244 - Online users: Joyer, Macaron, Outlier, 蛋蛋, 𝐎𝐫𝐞𝐨.！🍪
+PAT AGENT_SPOOL count=0
+PAT SILENT_SUPPRESS count=2
+   12-14 10:11:05 [I] 12-14 10:11:05 [I]send_screen_message:63 - Silent command suppressed screen message: [10:11:05] seat ... @不约儿童~𝓨o🐏🐏
+   12-14 10:11:21 [I] 12-14 10:11:21 [I]send_screen_message:63 - Silent command suppressed screen message: Failed to apply for seat, because User Macaron has no empty adjacent seat
+ALLFILE_RETRYING=0
+ALLFILE_REJECTED_GUARD=0
+RECOVERY_HEAD_BEGIN
+12-14 10:10:04 [D] 12-14 10:10:04 [D]__init__:24 - AppHandler logger 设置完成: SoulHandler
+12-14 10:10:04 [D] 12-14 10:10:04 [D]__init__:31 - AppHandler.__init__ 完成: SoulHandler
+12-14 10:10:04 [D] 12-14 10:10:04 [D]__init__:15 - SoulHandler AppHandler 初始化完成
+12-14 10:10:04 [D] 12-14 10:10:04 [D]__init__:20 - SoulHandler.__init__ 完成
+12-14 10:10:04 [D] 12-14 10:10:04 [D]__init__:24 - AppHandler logger 设置完成: QQMusicHandler
+12-14 10:10:04 [D] 12-14 10:10:04 [D]__init__:31 - AppHandler.__init__ 完成: QQMusicHandler
+RECOVERY_HEAD_END
+RECOVERY_TAIL_BEGIN
+12-14 10:11:21 [D] 12-14 10:11:21 [D]acquire:101 - [ui_lock] released: command:seat
+12-14 10:11:21 [I] 12-14 10:11:21 [I]send_screen_message:63 - Silent command suppressed screen message: Failed to apply for seat, because User Macaron has no empty adjacent seat
+12-14 10:11:21 [I] 12-14 10:11:21 [I]execute_command_messages:439 - 1/1 commands processed
+12-14 10:14:14 [I] 12-14 10:14:14 [I]send_playing_message:123 - Hidden "雨にぬれても - 小野丽莎 (小野リサ) • My Favorite Songs (我最喜欢的歌) 2015-07-01"
+12-14 10:18:11 [I] 12-14 10:18:11 [I]send_playing_message:123 - Hidden "Tequila - Button Down Brass • Baby Driver (Music from the Motion Picture) [Explicit] 2014-05-19"
+12-14 10:21:31 [I] 12-14 10:21:31 [I]send_playing_message:123 - Hidden "Tell Laura I Love Her - Ray Peterson • #60'spop (Remastered) 2015-01-18"
+RECOVERY_TAIL_END
+=== SNAPSHOT A END ===
