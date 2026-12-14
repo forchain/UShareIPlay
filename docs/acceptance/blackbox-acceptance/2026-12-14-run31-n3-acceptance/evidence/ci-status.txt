@@ -1,0 +1,12 @@
+# CI snapshot
+timestamp: 2026-12-14 11:25:37 CST
+PR: forchain/UShareIPlay#586 head b5eb3a37218ce1dc36e61ded9de809813b440a3f base main=bdaa88c761e6dd9b2d34c0cbc659aa39b417d19e
+
+## gh pr checks 586
+Test	pass	5m56s	https://github.com/forchain/UShareIPlay/actions/runs/49203760735/job/151367096878	
+
+## gh pr checks 586 --json
+[{"bucket":"pass","completedAt":"2026-12-14T03:19:00Z","link":"https://github.com/forchain/UShareIPlay/actions/runs/49203760735/job/151367096878","name":"Test","state":"SUCCESS"}]
+
+## gh pr view 586 (state/mergeable)
+{"headRefOid":"b5eb3a37218ce1dc36e61ded9de809813b440a3f","mergeable":"MERGEABLE","number":586,"state":"OPEN","title":"fix(run31): 补漏路径补上对称回声检查，消除系统公告同批重复落盘 (#583)"}

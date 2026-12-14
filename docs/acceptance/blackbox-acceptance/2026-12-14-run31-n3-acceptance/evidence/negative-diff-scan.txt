@@ -1,0 +1,27 @@
+# AC-DIFF negative static scan (added src lines only)
+timestamp: 2026-12-14 11:25:27 CST
+source: git diff origin/main...HEAD -- src
+
+## files touched (origin/main...HEAD -- src tests)
+src/ushareiplay/adapters/inbound/runtime/message_manager.py
+tests/test_chat_backfill_dedup.py
+
+## added src line count: 41
+
+## forbidden-pattern audit on added src lines
+print(                                   0
+pdb/breakpoint                           0
+logging.disable/setLevel/basicConfig     0
+os.environ/getenv                        0
+except/bare-except                       0
+fallback/compat/alias/deprecated         0
+enable_/disable_/flags                   0
+new logger calls (.info/.warning/...)    0
+terminology 麦位 (mic vs seat misuse)  0
+
+## any match detail (empty = none)
+-- print/pdb/breakpoint --
+-- logging control/env --
+-- logger calls --
+-- except --
+-- 麦位 --
