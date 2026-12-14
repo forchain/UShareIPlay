@@ -218,6 +218,7 @@ async def test_next_command_records_a_successful_enqueue(
     controller = SimpleNamespace(
         soul_handler=MagicMock(),
         music_handler=next_driver,
+        message_dispatch=MagicMock(),
         play_next=PlayNext(next_driver=next_driver, playlist_session=playlist_session),
     )
     command = NextCommand(controller)
@@ -243,6 +244,7 @@ async def test_next_command_does_not_record_when_play_next_fails(
     controller = SimpleNamespace(
         soul_handler=MagicMock(),
         music_handler=next_driver,
+        message_dispatch=MagicMock(),
         play_next=PlayNext(next_driver=next_driver, playlist_session=playlist_session),
     )
     command = NextCommand(controller)
@@ -277,6 +279,7 @@ async def test_next_command_does_not_record_when_the_handler_play_next_raises(
         SimpleNamespace(
             soul_handler=MagicMock(),
             music_handler=handler,
+            message_dispatch=MagicMock(),
             play_next=PlayNext(next_driver=handler, playlist_session=playlist_session),
         )
     )
