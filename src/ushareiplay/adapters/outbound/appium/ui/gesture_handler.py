@@ -157,15 +157,29 @@ class GestureHandler:
         滚动后上一屏仍可见的行会在下一屏里连续出现并保持原顺序；去掉这段重叠，
         一个物理行在一次滚动扫描里就只被收集一次。同一屏里重复出现的相同文本
         是屏幕上真实的多行（如用户连发两次同一礼物），不在这里合并。
+
+        重叠段只在扫动方向的边界上：up/left 是上一屏尾段接当前屏头段，
+        down/right 是上一屏头段接当前屏尾段。重复结构屏上同形块可能出现在
+        中间，不能按任意位置匹配，否则会把真实新滚入的行误判成重叠删掉。
+        down/right 扫描途中底部又追加了新消息时，上一屏会被挤离尾部边界，
+        此时才退回到在屏内查找上一屏头段。
         """
         if not previous or not current:
             return current
         old_rows_at_head = direction in ("down", "right")
-        for size in range(min(len(previous), len(current)), 0, -1):
-            block = previous[:size] if old_rows_at_head else previous[-size:]
-            for start in range(len(current) - size + 1):
-                if current[start:start + size] == block:
-                    return current[:start] + current[start + size:]
+        max_size = min(len(previous), len(current))
+        for size in range(max_size, 0, -1):
+            if old_rows_at_head:
+                if current[-size:] == previous[:size]:
+                    return current[:-size]
+            elif current[:size] == previous[-size:]:
+                return current[size:]
+        if old_rows_at_head:
+            for size in range(max_size, 0, -1):
+                block = previous[:size]
+                for start in range(len(current) - size + 1):
+                    if current[start:start + size] == block:
+                        return current[:start] + current[start + size:]
         return current
 
     @with_driver_recovery(retry=False, op="write")

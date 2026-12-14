@@ -96,6 +96,118 @@ def _logged_lines(chat_window):
     return [call.args[0] for call in calls]
 
 
+def _scan_values(snapshots, direction):
+    """走公开入口扫一遍快照序列，返回收集到的 attribute 值。"""
+    element_finder = MagicMock()
+    element_finder.wait_for_element_clickable.return_value = SimpleNamespace(
+        location={"x": 0, "y": 0}, size={"width": 100, "height": 100}
+    )
+    element_finder.find_child_elements.return_value = []
+    owner = SimpleNamespace(
+        driver=_SnapshotDriver(snapshots),
+        logger=MagicMock(),
+        config=ConfigSectionView(
+            "soul",
+            {"room_owner": "Joyer", "elements": {"message_content": "message"}},
+        ),
+        element_finder=element_finder,
+    )
+    gesture_handler = GestureHandler(owner)
+    gesture_handler._perform_swipe = MagicMock(return_value=True)
+    _, _, values = gesture_handler.scroll_container_until_element(
+        "message_content",
+        "message_list",
+        direction,
+        "content-desc|text",
+        None,
+        max_swipes=10,
+        bidirectional=False,
+    )
+    return values
+
+
+@pytest.mark.parametrize(
+    ("direction", "snapshots", "expected"),
+    [
+        (
+            "down",
+            [
+                _snapshot_xml("A", "B", "C", "D"),
+                _snapshot_xml("E", "A", "B", "C"),
+            ],
+            ["E", "D", "C", "B", "A"],
+        ),
+        (
+            "right",
+            [
+                _snapshot_xml("A", "B", "C", "D"),
+                _snapshot_xml("E", "A", "B", "C"),
+            ],
+            ["E", "D", "C", "B", "A"],
+        ),
+        (
+            "up",
+            [
+                _snapshot_xml("A", "B", "C", "D"),
+                _snapshot_xml("C", "D", "E", "F"),
+            ],
+            ["A", "B", "C", "D", "E", "F"],
+        ),
+        (
+            "left",
+            [
+                _snapshot_xml("A", "B", "C", "D"),
+                _snapshot_xml("C", "D", "E", "F"),
+            ],
+            ["A", "B", "C", "D", "E", "F"],
+        ),
+    ],
+)
+def test_boundary_overlap_is_removed_per_direction(direction, snapshots, expected):
+    """四个方向都只在边界上剔除重叠：down/right 去当前尾，up/left 去当前头。"""
+    assert _scan_values(snapshots, direction) == expected
+
+
+@pytest.mark.parametrize(
+    ("direction", "previous", "current", "expected"),
+    [
+        (
+            "up",
+            ["A", "B", "C"],
+            ["C", "A", "B", "C"],
+            ["A", "B", "C"],
+        ),
+        (
+            "up",
+            ["A", "B", "C", "D"],
+            ["D", "D", "B", "C", "D"],
+            ["D", "B", "C", "D"],
+        ),
+        (
+            "down",
+            ["A", "B", "C", "D"],
+            ["A", "B", "X", "A"],
+            ["A", "B", "X"],
+        ),
+    ],
+    ids=["ambig_up_repeated_suffix", "ambig_up2_long_repeated", "ambig_down_prefix"],
+)
+def test_non_boundary_repeated_structure_does_not_drop_real_rows(
+    direction, previous, current, expected
+):
+    """重复结构屏上的同形块不在边界上，不得当成重叠把真实新行删掉。"""
+    assert (
+        GestureHandler._rows_new_in_snapshot(previous, current, direction) == expected
+    )
+
+
+def test_down_live_message_at_tail_keeps_shifted_overlap_deduped():
+    """down 扫描途中底部追加新消息：上一屏被挤到中间，仍只收集新行。"""
+    assert GestureHandler._rows_new_in_snapshot(
+        ["A", "B"], ["ANCHOR", "A", "B", "live"], "down"
+    ) == ["ANCHOR", "live"]
+
+
 @pytest.mark.asyncio
 async def test_overlapping_snapshot_gift_announcement_is_dispatched_once(
     chat_window, monkeypatch
@@ -184,3 +296,27 @@ async def test_same_gift_in_a_later_batch_is_processed_again(chat_window):
     user = await chat_window.controller.user_repository.get_by_username("喜欢宫百万")
     assert user.heat_value == 33332
     assert _critical_lines(chat_window).count(GIFT_16666) == 2
+
+
+@pytest.mark.asyncio
+async def test_pipeline_ambig_down_keeps_real_new_gift_rows(
+    chat_window, monkeypatch
+):
+    """端到端：重复结构屏只按尾部边界重叠剔除，真实新滚入的礼物行一条不丢。"""
+    snapshots = [
+        _snapshot_xml(
+            GIFT_16666,
+            GIFT_9999,
+            "souler[Carol]说：上一屏旧消息一",
+            "souler[Dan]说：上一屏旧消息二",
+        ),
+        _snapshot_xml(GIFT_16666, GIFT_9999, ANCHOR, GIFT_16666),
+    ]
+    manager = _wire_scan(chat_window, monkeypatch, snapshots)
+
+    await manager.process_missed_messages()
+
+    user = await chat_window.controller.user_repository.get_by_username("喜欢宫百万")
+    assert user.heat_value == 2 * 16666 + 2 * 9999
+    assert _critical_lines(chat_window).count(GIFT_16666) == 2
+    assert _critical_lines(chat_window).count(GIFT_9999) == 2

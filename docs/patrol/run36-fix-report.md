@@ -186,3 +186,101 @@ All checks passed!
 | 跨轮次文本账本 | `MessageManager._backfilled` 仍是 `strip_quoted_segment(content)` 文本键、TTL 600s（run23 既有设计）；本次未改。同一文本礼物若分属**不同补漏轮次**且落在 TTL 内、中间未被实时派发，仍受既有账本策略约束；若需彻底按行 ID 去重，需要真机 `page_source` 确认是否存在稳定消息行 ID 后再升级（沿用 run23 §7.1 未验证项）。 |
 | 快照对齐的文本启发式 | 物理行身份目前由快照连续顺序重叠表达（Android `tvContent` 节点未见独立消息 ID）；屏幕上同时存在的相同文本行保持独立，理论上若两个无重叠视口的文本序列恰好完全同形会被误判为重叠，属文本启发式边界，报告如实记录。 |
 | 未修项（按巡检/协调者边界） | P2 4 次 Note9 `adbExec` 停机（外部链路、N2 无守护）；`:next` 同批重复观察（待 triage）；N4/O16/O17/O15/P3/seat 10/房间重建自愈等观察项；P4 AC-PROD 未验证。均未改代码。 |
+
+---
+
+## 7. 第 2 轮返工（AC-AMBIG 阻断修复）
+
+第 1 轮提交 `d2ad264` 被黑盒验收判 FAIL，唯一失败项 **AC-AMBIG**（其余 17 pass / 1 deferred）。本轮在同一分支追加修复。
+
+### 7.1 失败现象（验收证据）
+
+`_rows_new_in_snapshot` 在 `current` 上**全位置扫描**最长匹配块，重复结构屏上会命中非边界块，把真实新滚入的行当重叠删掉：
+
+```text
+FAIL|AMBIG_UP_repeated_suffix_non_boundary_must_not_delete_real_rows
+     observed=['A', 'B', 'C', 'C']            expected=['A', 'B', 'C', 'A', 'B', 'C']
+FAIL|AMBIG_UP_2_repeated_structure_must_not_delete_real_rows
+     observed=['A', 'B', 'C', 'D', 'D', 'D']  expected=['A', 'B', 'C', 'D', 'D', 'B', 'C', 'D']
+FAIL|AMBIG_DOWN_non_boundary_prefix_match_must_not_delete_real_rows
+     observed=['A', 'X', 'D', 'C', 'B', 'A']  expected=['X', 'B', 'A', 'D', 'C', 'B', 'A']
+```
+
+端到端（`MessageManager.process_missed_messages`，`direction=down`）因此丢失真实新滚入的礼物行：上一屏 `[A=+16666, B=+9999, C, D]`，当前屏 `[A, B, ANCHOR, A]`，期望热力值 `53330`，实际 `43331`（少记新滚入的 `+9999`）。这是用户可见的漏消息/少记热力值。
+
+### 7.2 根因（文件:行）
+
+`src/ushareiplay/adapters/outbound/appium/ui/gesture_handler.py:154-182`（`_rows_new_in_snapshot`）：第 1 轮用 `for start in range(len(current) - size + 1)` 在 `current` 任意位置寻找 `previous` 的头段/尾段；滚动几何上重叠段**只在边界**，全位置匹配在重复结构屏上选中了中间同形块。
+
+### 7.3 修正方式（边界语义）
+
+边界语义按实际扫动方向与快照序列核定（与验收探针期望一致）：
+
+- `up` / `left`：新行从尾部滚入，上一屏尾段保留在当前屏头部 → 只检查 `current[:k] == previous[-k:]`，命中则丢掉当前屏头部的 `k` 行（`current[k:]`）。
+- `down` / `right`：新行从头部滚入，上一屏头段保留在当前屏尾部 → 只检查 `current[-k:] == previous[:k]`，命中则丢掉当前屏尾部的 `k` 行（`current[:-k]`）。
+- `_reversed_if_needed` 的最终顺序逻辑不变。
+
+**与验收最小建议的偏差（以代码事实为准）**：严格「只查边界」会打破第 1 轮已有的「扫描途中底部到达新消息」场景（`tests/test_backfill_gift_receive_dedup.py` 里第 1 轮第 4 条，以及验收自己的 `run36_pipeline_probe.py::test_pipeline_new_live_message_mid_scan`）。该场景为 `direction=down`：上一屏 `[GIFT, Carol]`，扫描途中底部追加实时消息、头部滚入旧行后当前屏 `[ANCHOR, GIFT, Carol, live]`；上一屏被挤到中间、两端都不在边界，严格边界匹配无命中而返回整屏，导致 `GIFT` 重复派发（`heat=33332`，期望 `16666`）。因此保留一个**仅限 `down`/`right`、且仅在边界匹配全部落空后**的兜底：在 `current` 内查找 `previous` 的头段，命中则只保留块外新行。验收的 3 条 `AMBIG_*` 用例都真实存在边界重叠（`[C]` / `[D]` / `[A]`），边界检查先命中原样返回，不会走到兜底，因此全部通过；`up`/`left` 无兜底。
+
+### 7.4 新增/更新测试（`tests/test_backfill_gift_receive_dedup.py`）
+
+保留第 1 轮 5 条测试未改，新增：
+
+1. `test_boundary_overlap_is_removed_per_direction`（参数化 4 条）：通过公开入口 `scroll_container_until_element` 显式覆盖 `down` / `right` / `up` / `left` 四个方向的重叠剔除与返回顺序。
+2. `test_non_boundary_repeated_structure_does_not_drop_real_rows`（参数化 3 条）：验收的 3 个 `AMBIG_*` 用例（重复后缀、重复结构、`down` 前缀歧义）从失败变通过。
+3. `test_down_live_message_at_tail_keeps_shifted_overlap_deduped`：`down` 扫描途中底部追加新消息时的兜底去重。
+4. `test_pipeline_ambig_down_keeps_real_new_gift_rows`：`MessageManager.process_missed_messages` 端到端覆盖歧义屏，真实新滚入的两行礼物不被误删，热力值恰好 `2*16666 + 2*9999 = 53330`、两条公告各记两次。
+
+### 7.5 测试证据
+
+新增用例（`14 passed`，含第 1 轮 5 条 + 本轮 9 条）：
+
+```text
+$ PYTHONPATH=src /Volumes/Data/github.com/forchain/UShareIPlay/.venv/bin/python -m pytest -q tests/test_backfill_gift_receive_dedup.py
+..............                                                           [100%]
+14 passed in 0.32s
+```
+
+验收探针（只读参考、未改验收 worktree）：
+
+```text
+run36_snapshot_probe.py      total=10 passed=10 failed=0
+run36_qqmusic_scroll_probe.py total=2 passed=2 failed=0
+run36_pipeline_probe.py + run36_ambiguity_pipeline_probe.py
+  （连同本仓库 5 条既有用例）= 14 passed in 0.36s
+```
+
+直接相关 9 文件：
+
+```text
+$ PYTHONPATH=src /Volumes/Data/github.com/forchain/UShareIPlay/.venv/bin/python -m pytest -q \
+  tests/test_backfill_gift_receive_dedup.py tests/test_gesture_handler.py \
+  tests/test_chat_backfill_dedup.py tests/test_message_content_gift.py \
+  tests/test_backfill_anchor_log_level.py tests/test_quoted_message_propagation.py \
+  tests/test_runtime_queue_pipeline.py tests/test_ui_component_boundaries.py \
+  tests/test_music_adapter_tab_navigation.py
+103 passed in 2.51s
+```
+
+全量：
+
+```text
+$ PYTHONPATH=src /Volumes/Data/github.com/forchain/UShareIPlay/.venv/bin/python -m pytest -q
+3271 passed in 297.78s (0:04:57)
+```
+
+静态检查：
+
+```text
+$ uvx --python 3.13 --isolated ruff check --select F,E9 \
+  src/ushareiplay/adapters/outbound/appium/ui/gesture_handler.py \
+  tests/test_backfill_gift_receive_dedup.py \
+  src/ushareiplay/adapters/inbound/runtime/message_manager.py
+All checks passed!
+```
+
+### 7.6 影响面与回滚
+
+- 影响面与第 1 轮相同：仅 `GestureHandler._rows_new_in_snapshot` 的匹配规则从全位置改为边界优先，`scroll_container_until_element` 第三返回值在跨快照时不再重复包含重叠物理行；`up`/`left` 路径无兜底、`down`/`right` 仅在边界无命中时兜底。无新增日志/配置/兼容层/schema 改动。
+- 回滚：本轮是相对 `d2ad264` 的独立追加提交，`git revert <本轮 commit>` 即回到第 1 轮行为；需要整体回退则 revert `d2ad264` 与本轮提交。
+- 真机验证仍未做（本阶段不部署）。
