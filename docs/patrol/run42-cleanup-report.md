@@ -102,6 +102,14 @@ aac6415c4ad54203ff91696079e860f9935de725aad91db6fc02e3300d670df0  docs/patrol/ru
 - `git worktree list`：只剩主工作区。
 - `git status --short`：仅历史未跟踪 `.commandcode/`，无本轮残留产物。
 
+### 4.5 收尾 worker 自身释放（协调者补记）
+
+本报告提交时，本收尾 worker `ctx_6c66d87e146b` 仍处于 `liveness=live` / `reclaimable`（它已发 `worker_done`，
+但 agent 终端尚未进入自动释放窗口）。协调者在其 `worker_done` 之后补做一次释放，避免占用资源：
+
+- `orca orchestration worker-release --dispatch ctx_6c66d87e146b` → `state=released`、`processAction=closed_agent_terminal`、`archive=transcript [captured]`。
+- 终态复核 `worker-list --run run_7b83dbecbe5e`：`ctx_c60b6d7b9c7d` = `exited/released`、`ctx_6c66d87e146b` = `exited/released`，**本轮无残留 live worker**。
+
 ---
 
 ## 5. 本轮未做事项
