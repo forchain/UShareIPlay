@@ -1,0 +1,23 @@
+date: 2026-12-17 00:44:00 CST
+PR: {"baseRefOid":"b0458ed8e59e68303c9e6143b1925f5ea35b39d9","headRefName":"fix/timer-restart-backlog-cascade","headRefOid":"4c1f216fb55f7ef22b65bf606a76232c153154f6","mergeStateStatus":"CLEAN","mergeable":"MERGEABLE","number":594,"state":"OPEN","title":"fix(timer): 重启动跳过过期重复定时器积压"}
+ls-remote: 4c1f216fb55f7ef22b65bf606a76232c153154f6	refs/heads/fix/timer-restart-backlog-cascade
+worktree-head: 4c1f216fb55f7ef22b65bf606a76232c153154f6
+worktree-status: 
+main-head: b0458ed8e59e68303c9e6143b1925f5ea35b39d9
+archive-candidate-commit: 4c1f216fb55f7ef22b65bf606a76232c153154f6 (git archive 4c1f216)
+diff-fix-commit:
+50c1858ef702cae9d57cd40d6623b4e2d3dab0fe fix(timer): 重启动跳过过期重复定时器积压
+
+ src/ushareiplay/modules/timer/use_cases.py |  1 +
+ tests/test_timer_pause.py                  | 83 ++++++++++++++++++++++++++++++
+ 2 files changed, 84 insertions(+)
+diff-docs-commit:
+4c1f216fb55f7ef22b65bf606a76232c153154f6 docs: 归档 run46 修复报告（Timer 重启积压补发风暴）
+
+ docs/patrol/run46-fix-report.md | 72 +++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 72 insertions(+)
+changed-src-tests-vs-main:
+ docs/patrol/run46-fix-report.md            | 72 ++++++++++++++++++++++++++
+ src/ushareiplay/modules/timer/use_cases.py |  1 +
+ tests/test_timer_pause.py                  | 83 ++++++++++++++++++++++++++++++
+ 3 files changed, 156 insertions(+)

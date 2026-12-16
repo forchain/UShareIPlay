@@ -1,0 +1,9 @@
+Timer manager is already running
+FAIL|R1_restart_skips_expired_repeat|messages=[{'content': '/keyword run 专注', 'nickname': 'Timer', 'sleep_exempt': True}] mem_next=2026-01-02 13:00:00 repo_next=2026-01-02 13:00:00 now=2026-01-01 14:00:00
+PASS|R2_not_expired_repeat_still_fires|no_fire_yet=True messages=[{'content': '/keyword run 欧美', 'nickname': 'Timer', 'sleep_exempt': True}] mem_next=2026-01-02 13:00:00 repo_next=2026-01-02 13:00:00
+FAIL|R3_multi_backlog_all_skipped|messages=[{'content': '/keyword run a', 'nickname': 'Timer', 'sleep_exempt': True}, {'content': '/keyword run b', 'nickname': 'Timer', 'sleep_exempt': True}, {'content': '/keyword run c', 'nickname': 'Timer', 'sleep_exempt': True}] next={'a': '2026-01-02 13:00:00', 'b': '2026-01-02 14:00:00', 'c': '2026-01-02 15:00:00'}
+PASS|R4_fresh_start_reschedules_persisted_repeat|messages=[] mem_next=2026-01-02 11:00:00 repo_next=2026-01-02 11:00:00
+PASS|R5_pause_resume_skips_expired_repeat|messages=[] mem_next=2026-01-03 13:00:00 repo_next=2026-01-03 13:00:00
+PASS|R6_restart_expired_one_shot_still_fires|messages=[{'content': ':say 时间到', 'nickname': 'Timer', 'sleep_exempt': True}] mem=None repo=None
+PASS|R7_double_start_no_duplicate_loop|messages=[{'content': ':say hi', 'nickname': 'Timer', 'sleep_exempt': True}]
+SUMMARY|passed=5|failed=2|total=7

@@ -1,0 +1,50 @@
+# 远端只读健康冒烟（部署前，验收阶段）
+# 命令：herdr --machine ushare-play-103 pane run w1:p9 "echo <base64> | base64 -d > /tmp/run46_deploy_snap.sh && bash /tmp/run46_deploy_snap.sh > /tmp/run46_deploy_snap.out 2>&1"
+# 读取：herdr --machine ushare-play-103 pane run w1:p9 "cat /tmp/run46_deploy_snap.out"
+=== SNAP_DATE ===
+2026-12-17 00:45:34 CST
+ubuntu-24
+=== HEAD ===
+e7017793a72758ec1bcdd7b8623ae457367f122e
+main
+e7017793 fix(scroll): 快照重叠按物理行身份消歧，避免文本兜底误删真实新行 (#592) (#593)
+=== GIT_STATUS ===
+ M appium.sh
+?? 200
+?? 260
+?? 300
+=== PROCS ===
+1871612 4183306 Mon Dec 14 22:35:47 2026 /bin/bash ./appium.sh
+1871615 1871612 Mon Dec 14 22:35:47 2026 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+2218109 4183315 Tue Dec 15 23:52:05 2026 bash ./run.sh
+2218132 2218109 Tue Dec 15 23:52:06 2026 uv run ushareiplay
+2218136 2218132 Tue Dec 15 23:52:06 2026 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+2544625 1871615 Wed Dec 16 23:50:35 2026 /home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell am instrument -w -e disableAnalytics true io.appium.uiautomator2.server.test/androidx.test.runner.AndroidJUnitRunner
+=== APP_STATUS ===
+HTTP=200
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+=== ADB ===
+List of devices attached
+emulator-5554          device product:lineage_waydroid_x86_64 model:WayDroid_x86_64_Device device:waydroid_x86_64 transport_id:1
+goldens-galaxy-note9.tail70818.ts.net:5555 device product:crownltexx model:SM_N960F device:crownlte transport_id:35
+
+=== MAIN_LOG_STAT ===
+size=903086 mtime=2026-12-17 00:42:31.058070985 +0800
+=== MAIN_LOG_TAIL ===
+12-17 00:38:00 [I]user_count:112 - User count updated: 4 -> 3
+12-17 00:38:00 [I]_log_info:336 - User leave skipped for 'Chainer': avatars still online: {'Outlier', 'Joyer'}
+12-17 00:38:09 [I]send_playing_message:123 - Hidden "Love Story - James Galway/Francis Lai • Love Song 2021-10-01"
+12-17 00:41:09 [I]send_playing_message:123 - Hidden "物語の始まり (故事的开始) - 北宇治高校吹奏楽部 • 映画『リズと青い鳥』オリジナルサウンドトラック「girls,dance,staircase」 (动画电影《莉
+12-17 00:42:31 [I]send_playing_message:123 - Hidden "お月さま (月亮) - 伍伍慧 (satoshi gogo) • MELODY 2005-02-15"
+=== LEVELS ===
+D=4045
+I=4782
+W=134
+E=18
+C=128
+Traceback=6
+=== MARKERS ===
+Application stopped=0
+logger 设置完成=2
+开始主监控循环=1
+=== END ===

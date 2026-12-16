@@ -1,0 +1,4 @@
+date: 2026-12-17 00:44:48 CST
+{"mergeStateStatus":"CLEAN","mergeable":"MERGEABLE","state":"OPEN","statusCheckRollup":[{"__typename":"CheckRun","completedAt":"2026-12-16T16:43:23Z","conclusion":"SUCCESS","detailsUrl":"https://github.com/forchain/UShareIPlay/actions/runs/49848640303/job/153601487577","name":"Test","startedAt":"2026-12-16T16:38:32Z","status":"COMPLETED","workflowName":"CI"}]}
+--- checks ---
+Test	pass	4m51s	https://github.com/forchain/UShareIPlay/actions/runs/49848640303/job/153601487577	

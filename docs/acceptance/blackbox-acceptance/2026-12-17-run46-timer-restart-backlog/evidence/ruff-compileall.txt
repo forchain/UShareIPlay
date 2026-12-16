@@ -1,0 +1,46 @@
+$ ruff check --select F,E9 src/ushareiplay/modules/timer/use_cases.py tests/test_timer_pause.py
+F841 Local variable `enabled_timers` is assigned to but never used
+   --> src/ushareiplay/modules/timer/use_cases.py:118:21
+    |
+117 |                 if loop_count % 60 == 0:
+118 |                     enabled_timers = sum(1 for t in self._timers.values() if t.enabled)
+    |                     ^^^^^^^^^^^^^^
+119 |
+120 |                 for timer_key, timer in list(self._timers.items()):
+    |
+help: Remove assignment to unused variable `enabled_timers`
+    |
+117 |                 if loop_count % 60 == 0:
+    -                     enabled_timers = sum(1 for t in self._timers.values() if t.enabled)
+118 +                     sum(1 for t in self._timers.values() if t.enabled)
+119 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+Found 1 error.
+1 unsafe fix available with `--fix --unsafe-fixes`.
+RUFF_EXIT=1
+$ python -m compileall -q src
+COMPILEALL_EXIT=0
+--- prefix ruff (same command) ---
+F841 Local variable `enabled_timers` is assigned to but never used
+   --> src/ushareiplay/modules/timer/use_cases.py:117:21
+    |
+116 |                 if loop_count % 60 == 0:
+117 |                     enabled_timers = sum(1 for t in self._timers.values() if t.enabled)
+    |                     ^^^^^^^^^^^^^^
+118 |
+119 |                 for timer_key, timer in list(self._timers.items()):
+    |
+help: Remove assignment to unused variable `enabled_timers`
+    |
+116 |                 if loop_count % 60 == 0:
+    -                     enabled_timers = sum(1 for t in self._timers.values() if t.enabled)
+117 +                     sum(1 for t in self._timers.values() if t.enabled)
+118 |
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+Found 1 error.
+1 unsafe fix available with `--fix --unsafe-fixes`.
+PREFIX_RUFF_EXIT=1

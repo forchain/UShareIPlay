@@ -1,0 +1,3 @@
+import ok; main callable = True
+config keys: 10
+STARTUP_EXIT=0
