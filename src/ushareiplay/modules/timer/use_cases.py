@@ -77,6 +77,7 @@ class TimerUseCases:
             self._initialized = True
             self._logger.info(f"Loaded {len(self._timers)} timers on startup")
 
+        await self._skip_expired_repeat_timers()
         self._running = True
         self._task = asyncio.create_task(self._timer_loop())
         self._logger.info("Timer manager started")

@@ -5,6 +5,7 @@ import pytest
 
 from tests.fakes.fake_clock import FakeClock
 from tests.fakes.in_memory_timer_repository import InMemoryTimerRepository
+from tests.fakes.recording_timer_message_sink import RecordingTimerMessageSink
 from ushareiplay.adapters.inbound.runtime.timer_message_sink import (
     QueueTimerMessageSink,
 )
@@ -122,6 +123,88 @@ async def test_timer_manager_resume_skips_expired_repeat_timers():
 
     assert use_cases.get_timer("theme_home").next_trigger > clock.now()
     assert (await repository.get_by_key("theme_home")).next_trigger > clock.now()
+
+
+class _YieldingClock(FakeClock):
+    """让出事件循环但不推进时间的假时钟，避免 _timer_loop 同步自旋。"""
+
+    def __init__(self, current):
+        super().__init__(current)
+        self.scans = 0
+
+    async def sleep(self, seconds):
+        self.scans += 1
+        await asyncio.sleep(0)
+
+
+async def _wait_for_scans(clock: _YieldingClock, count: int) -> None:
+    while clock.scans < count:
+        await asyncio.sleep(0)
+
+
+@pytest.mark.asyncio
+async def test_timer_manager_restart_skips_expired_repeat_timers():
+    clock = _YieldingClock(NOW)
+    repository = InMemoryTimerRepository()
+    sink = RecordingTimerMessageSink()
+    use_cases = TimerUseCases(repository=repository, clock=clock, sink=sink)
+
+    await use_cases.create_timer(
+        key="keyword_12",
+        message="/keyword run 专注",
+        target_time="13:00",
+        repeat=True,
+    )
+    await use_cases.start()
+    await _wait_for_scans(clock, 1)
+    await use_cases.stop()
+
+    # 停止期间跨过触发时刻（对应生产 11:00 /timer stop → 23:26 timer start）
+    clock.advance(2 * 3600)
+    scans_before_restart = clock.scans
+
+    await use_cases.start()
+    try:
+        await _wait_for_scans(clock, scans_before_restart + 1)
+    finally:
+        await use_cases.stop()
+
+    assert sink.messages == []
+    assert use_cases.get_timer("keyword_12").next_trigger > clock.now()
+    assert (await repository.get_by_key("keyword_12")).next_trigger > clock.now()
+
+
+@pytest.mark.asyncio
+async def test_timer_manager_restart_still_fires_expired_one_shot():
+    clock = _YieldingClock(NOW)
+    repository = InMemoryTimerRepository()
+    sink = RecordingTimerMessageSink()
+    use_cases = TimerUseCases(repository=repository, clock=clock, sink=sink)
+
+    await use_cases.create_timer(
+        key="alarm",
+        message=":say 时间到",
+        target_time="13:00",
+        repeat=False,
+    )
+    await use_cases.start()
+    await _wait_for_scans(clock, 1)
+    await use_cases.stop()
+
+    clock.advance(2 * 3600)
+    scans_before_restart = clock.scans
+
+    await use_cases.start()
+    try:
+        await _wait_for_scans(clock, scans_before_restart + 1)
+    finally:
+        await use_cases.stop()
+
+    assert sink.messages == [
+        {"content": ":say 时间到", "nickname": "Timer", "sleep_exempt": True}
+    ]
+    assert use_cases.get_timer("alarm") is None
+    assert await repository.get_by_key("alarm") is None
 
 
 @pytest.mark.asyncio
