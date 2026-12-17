@@ -8,6 +8,10 @@ from selenium.common.exceptions import StaleElementReferenceException, WebDriver
 from ushareiplay.modules.room.ports import PartyDriverPort
 
 
+class PartySearchTabNotFound(RuntimeError):
+    """搜索结果页没有「派对」标签：无法判断目标派对是否存在。"""
+
+
 class SoulPartyDriver(PartyDriverPort):
     """基于 SoulHandler 的派对 UI 驱动。"""
 
@@ -174,31 +178,54 @@ class SoulPartyDriver(PartyDriverPort):
         self.logger.info("Clicked search button")
         return True
 
-    def _check_target_party_online(self) -> tuple[Optional[Any], Optional[Any]]:
-        key, result_element = self.handler.element_finder.wait_for_any_element(
-            ['party_online', 'room_card', 'parties_search', 'party_search_empty', 'no_party_from_hall'],
-            timeout=5,
-        )
+    def _switch_to_party_search_tab(self) -> bool:
+        """把搜索结果切到「派对」标签。
 
-        room_card = self.handler.element_finder.try_find_element('room_card', log=False)
+        Soul 搜索结果默认停在「全部」标签，只有「派对」标签下才会渲染派对卡片；
+        不切标签就会把在线派对误判成「已关闭」。
+        """
+        finder = self.handler.element_finder
+        tab = finder.try_find_element('party_search_tab', log=False)
+        if not tab:
+            tab = finder.wait_for_element('party_search_tab', timeout=5, quiet=True)
+        if not tab:
+            return False
+        tab.click()
+        self.logger.info("Switched search results to 派对 tab")
+        return True
+
+    def _check_target_party_online(self) -> tuple[Optional[Any], Optional[Any]]:
+        finder = self.handler.element_finder
+        keys = ['party_online', 'room_card', 'parties_search', 'party_search_empty', 'no_party_from_hall']
+
+        key, result_element = finder.wait_for_any_element(keys, timeout=2, quiet=True)
+        if key is None:
+            # 「全部」标签下看不到派对卡片，切到「派对」标签再找
+            if not self._switch_to_party_search_tab():
+                raise PartySearchTabNotFound(
+                    '搜索结果页未找到「派对」标签，无法确认目标派对是否存在'
+                )
+            key, result_element = finder.wait_for_any_element(keys, timeout=5)
+
+        room_card = finder.try_find_element('room_card', log=False)
         if not room_card:
             if key == 'parties_search' and result_element:
                 room_card = (
-                    self.handler.element_finder.find_child_element(result_element, 'party_id')
-                    or self.handler.element_finder.find_child_element(result_element, 'room_card')
+                    finder.find_child_element(result_element, 'party_id')
+                    or finder.find_child_element(result_element, 'room_card')
                     or result_element
                 )
             elif key in ('party_online', 'room_card') and result_element:
                 room_card = result_element
 
-        party_online = self.handler.element_finder.try_find_element('party_online', log=False)
+        party_online = finder.try_find_element('party_online', log=False)
         if not party_online:
             if key == 'party_online' and result_element:
                 party_online = result_element
             elif key == 'parties_search' and result_element:
                 party_online = (
-                    self.handler.element_finder.find_child_element(result_element, 'party_online')
-                    or self.handler.element_finder.find_child_element(result_element, 'party_id')
+                    finder.find_child_element(result_element, 'party_online')
+                    or finder.find_child_element(result_element, 'party_id')
                 )
 
         return room_card, party_online
@@ -208,10 +235,9 @@ class SoulPartyDriver(PartyDriverPort):
         return bool(room_card and party_online)
 
     def enter_searched_party(self) -> bool:
-        room_card = self.handler.element_finder.wait_for_element_clickable('room_card')
+        room_card, _ = self._check_target_party_online()
         if not room_card:
-            room_card, _ = self._check_target_party_online()
-
+            room_card = self.handler.element_finder.wait_for_element_clickable('room_card', timeout=3)
         if not room_card:
             return False
 
@@ -307,6 +333,7 @@ class SoulPartyDriver(PartyDriverPort):
             return False
         search_button.click()
         self.logger.info("Clicked search button")
+        self._switch_to_party_search_tab()
 
         room_card = self.handler.element_finder.wait_for_element('room_card')
         if not room_card:

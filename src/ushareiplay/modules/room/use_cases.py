@@ -1146,7 +1146,7 @@ class PartyService:
             self._room_state.room_id = party_id
             return {'party_id': party_id, 'user': requester_nickname}
         except Exception as e:
-            self.logger.error(f"Error inviting to party: {traceback.format_exc()}")
+            self.logger.error(f"Error inviting to party {party_id}: {traceback.format_exc()}")
             self._driver.restore_current_party()
             return {'error': str(e), 'party_id': party_id}
 
