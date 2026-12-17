@@ -1,0 +1,22 @@
+# 候选绑定 — PR #596 feat/auto-accept-invite-dialogs
+date: 2026-12-18 00:28:10 CST
+--- gh pr view 596 ---
+{"baseRefName":"main","headRefName":"feat/auto-accept-invite-dialogs","headRefOid":"f96f792dc0bfba5cec48935b8a59f566d9fbaf86","mergeStateStatus":"UNSTABLE","mergeable":"MERGEABLE","number":596,"state":"OPEN","title":"feat(ui): 自动接受上座与上麦邀请弹窗","url":"https://github.com/forchain/UShareIPlay/pull/596"}
+--- git ls-remote origin refs/heads/feat/auto-accept-invite-dialogs ---
+f96f792dc0bfba5cec48935b8a59f566d9fbaf86	refs/heads/feat/auto-accept-invite-dialogs
+--- worktree HEAD ---
+f96f792dc0bfba5cec48935b8a59f566d9fbaf86
+--- local main HEAD ---
+e32ed2cd65fe854ef8a60d40707b629081af0e0e
+e32ed2cd65fe854ef8a60d40707b629081af0e0e
+--- diff stat origin/main...origin/feat/auto-accept-invite-dialogs ---
+ config.yaml                                        |   7 +
+ docs/feat/auto-accept-invite-dialogs.md            |  80 +++++++
+ .../adapters/inbound/ui_events/event_manager.py    |   3 +
+ .../inbound/ui_events/mic_invite_accept.py         |  40 ++++
+ .../inbound/ui_events/seat_invite_accept.py        |  40 ++++
+ tests/test_auto_accept_invite_dialogs.py           | 245 +++++++++++++++++++++
+ 6 files changed, 415 insertions(+)
+--- commits in branch ---
+f96f792 docs: 补充自动接受邀请弹窗实现报告
+c376f6b feat(ui): 自动接受上座与上麦邀请弹窗

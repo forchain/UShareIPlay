@@ -1,0 +1,5 @@
+date: 2026-12-18 00:35 CST
+--- gh pr checks 596 ---
+Test	pass	5m38s	https://github.com/forchain/UShareIPlay/actions/runs/50100487729/job/154470486674
+--- gh pr view 596 --json mergeable,mergeStateStatus,state,headRefOid ---
+{"headRefOid":"f96f792dc0bfba5cec48935b8a59f566d9fbaf86","mergeStateStatus":"CLEAN","mergeable":"MERGEABLE","state":"OPEN"}

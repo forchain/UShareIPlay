@@ -1,0 +1,12 @@
+seat_invite_dialog = True
+seat_invite_agree = True
+mic_invite_dialog = True
+mic_invite_accept = True
+auto_accept_seat_invite = True
+auto_accept_mic_invite = True
+seat __event__ = SeatInviteAcceptEvent elements = ['seat_invite_dialog']
+mic __event__ = MicInviteAcceptEvent elements = ['mic_invite_dialog']
+priority has seat = True
+priority has mic = True
+IMPORT_OK
+SELFCHECK_EXIT=0

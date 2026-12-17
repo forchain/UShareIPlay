@@ -1,0 +1,69 @@
+# 部署后快照 1（w1:p9 只读脚本 /tmp/feat_post_snap.sh → /tmp/feat_post_snap1.out）
+=== SNAP_DATE ===
+2026-12-18 00:34:39 CST
+ubuntu-24
+=== HEAD ===
+38a22d7a7979d21d9351b60887fb558ee4b1041d
+main
+38a22d7a feat(ui): 自动接受上座与上麦邀请弹窗 (#596)
+=== GIT_STATUS ===
+ M appium.sh
+?? 200
+?? 260
+?? 300
+=== PROCS ===
+ 331827 2069012 Thu Dec 10 16:20:34 2026 io.appium.settings
+2880692 4183306 Thu Dec 17 22:08:50 2026 /bin/bash ./appium.sh
+2880695 2880692 Thu Dec 17 22:08:50 2026 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+2913756 4183315 Fri Dec 18 00:34:18 2026 bash ./run.sh
+2913777 2913756 Fri Dec 18 00:34:19 2026 uv run ushareiplay
+2913780 2913777 Fri Dec 18 00:34:19 2026 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+2913845 2880695 Fri Dec 18 00:34:23 2026 /home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell am instrument -w -e disableAnalytics true io.appium.uiautomator2.server.test/androidx.test.runner.AndroidJUnitRunner
+=== APP_STATUS ===
+HTTP=200
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+=== ADB ===
+List of devices attached
+emulator-5554          device product:lineage_waydroid_x86_64 model:WayDroid_x86_64_Device device:waydroid_x86_64 transport_id:1
+goldens-galaxy-note9.tail70818.ts.net:5555 device product:crownltexx model:SM_N960F device:crownlte transport_id:35
+
+=== MAIN_LOG_STAT ===
+size=7036 mtime=2026-12-18 00:34:39.026693646 +0800
+=== LEVELS ===
+D=13
+I=75
+W=0
+E=0
+C=0
+Traceback=0
+=== MARKERS ===
+Application stopped=0
+logger 设置完成=2
+开始主监控循环=1
+=== STARTUP ===
+1:12-18 00:34:31 [D]__init__:24 - AppHandler logger 设置完成: SoulHandler
+5:12-18 00:34:31 [D]__init__:24 - AppHandler logger 设置完成: QQMusicHandler
+65:12-18 00:34:31 [I]_load_timers:203 - Loaded 33 timers from database
+66:12-18 00:34:31 [I]start:78 - Loaded 33 timers on startup
+67:12-18 00:34:31 [I]start:83 - Timer manager started
+74:12-18 00:34:32 [I]verify_current_room:1095 - Room verified at startup: FM16319751
+75:12-18 00:34:32 [I]start_monitoring:330 - 开始主监控循环...
+=== ACCEPT_MARKERS ===
+已接受房主的上座邀请=0
+已接受群主的上麦邀请=0
+上座不可点击warning=0
+上麦不可点击warning=0
+=== LOG_TAIL ===
+12-18 00:34:36 [D]acquire:95 - [ui_lock] acquired: seat_inspect
+12-18 00:34:36 [I]inspect_occupant:384 - Inspecting occupant on seat 2 (right side)
+12-18 00:34:38 [D]press_back:70 - Pressed back button
+12-18 00:34:38 [D]acquire:101 - [ui_lock] released: seat_inspect
+12-18 00:34:38 [I]_sync_desks:517 - [FocusSeatObservation] 专注麦位状态变更 (触发源: 可视区域变更, 专注人数: 5):
+  第一排: [1号: 空闲] [2号: Chainer]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: 空闲] [6号: 空闲]  |  [7号: 空闲] [8号: 空闲]
+  第三排: [9号: 空闲] [10号: 空闲]  |  [11号: 空闲] [12号: 空闲]
+12-18 00:34:38 [D]_sync_desks:541 - [seat-obs] 变更去向不明 [(5, 'appear'), (6, 'appear'), (7, 'appear'), (8, 'appear')]
+12-18 00:34:38 [I]_request_full_scan:641 - Focus divergence detected: focus_count=5, known_seated=1. Triggering active expansion rescan.
+12-18 00:34:38 [D]acquire:95 - [ui_lock] acquired: seat_expansion
+12-18 00:34:39 [I]expand:349 - Expanded seat panel
+=== END ===

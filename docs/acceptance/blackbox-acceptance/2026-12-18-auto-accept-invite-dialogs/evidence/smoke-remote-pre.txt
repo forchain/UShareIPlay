@@ -1,0 +1,54 @@
+# 远端只读健康冒烟（部署前）
+# 命令：herdr --machine ushare-play-103 pane run w1:p9 "echo <base64> | base64 -d > /tmp/feat_pre_snap.sh && bash /tmp/feat_pre_snap.sh > /tmp/feat_pre_snap.out 2>&1"
+# 读取：herdr --machine ushare-play-103 pane run w1:p9 "cat /tmp/feat_pre_snap.out"
+=== SNAP_DATE ===
+2026-12-18 00:27:52 CST
+ubuntu-24
+=== HEAD ===
+e32ed2cd65fe854ef8a60d40707b629081af0e0e
+main
+e32ed2cd fix(invite): 搜索派对前切到「派对」标签，避免把在线派对误判为已关闭 (#595)
+=== GIT_STATUS ===
+ M appium.sh
+?? 200
+?? 260
+?? 300
+=== PROCS ===
+ 331827 2069012 Thu Dec 10 16:20:34 2026 io.appium.settings
+2880692 4183306 Thu Dec 17 22:08:50 2026 /bin/bash ./appium.sh
+2880695 2880692 Thu Dec 17 22:08:50 2026 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+2904351 4183315 Fri Dec 18 00:01:35 2026 bash ./run.sh
+2904371 2904351 Fri Dec 18 00:01:36 2026 uv run ushareiplay
+2904374 2904371 Fri Dec 18 00:01:36 2026 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+2907466 2880695 Fri Dec 18 00:11:03 2026 /home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell am instrument -w -e disableAnalytics true io.appium.uiautomator2.server.test/androidx.test.runner.AndroidJUnitRunner
+=== APP_STATUS ===
+HTTP=200
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+=== ADB ===
+List of devices attached
+emulator-5554          device product:lineage_waydroid_x86_64 model:WayDroid_x86_64_Device device:waydroid_x86_64 transport_id:1
+goldens-galaxy-note9.tail70818.ts.net:5555 device product:crownltexx model:SM_N960F device:crownlte transport_id:35
+
+=== MAIN_LOG_STAT ===
+size=47774 mtime=2026-12-18 00:04:46.063367821 +0800
+=== LEVELS ===
+D=169
+I=324
+W=26
+E=6
+C=7
+Traceback=0
+=== MARKERS ===
+Application stopped=0
+logger 设置完成=2
+开始主监控循环=1
+=== LOG_TAIL ===
+12-18 00:04:45 [I]send_screen_message:63 - Silent command suppressed screen message: Failed to apply for seat, because 当前处于他人房间，仅支持点歌功能，群管理功能已禁用
+12-18 00:04:45 [I]execute_command_messages:439 - 4/4 commands processed
+12-18 00:04:45 [C]_console_input:173 - !stop
+12-18 00:04:45 [C]toggle_paused:324 - paused: True
+12-18 00:04:45 [I]send_screen_message:63 - Silent command suppressed screen message: [00:04:45] recommend ... @Macaron
+12-18 00:04:45 [I]pause:60 - Timer manager paused
+12-18 00:04:45 [W]drain:167 - Command '/recommend off;/gift;/admin 1;/seat 3;糖糖，欢迎回家' cancelled by administrative !stop
+12-18 00:04:46 [I]_process_events_once:626 - Stopping event processing: runtime is paused by !stop
+=== END ===

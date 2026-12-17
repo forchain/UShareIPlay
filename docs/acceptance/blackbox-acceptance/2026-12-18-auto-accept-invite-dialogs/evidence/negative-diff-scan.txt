@@ -1,0 +1,103 @@
+# 差分负面扫描 — origin/main(e32ed2c) ... origin/feat/auto-accept-invite-dialogs(f96f792)
+date: 2026-12-18 00:32:17 CST
+--- name-status ---
+M	config.yaml
+A	docs/feat/auto-accept-invite-dialogs.md
+M	src/ushareiplay/adapters/inbound/ui_events/event_manager.py
+A	src/ushareiplay/adapters/inbound/ui_events/mic_invite_accept.py
+A	src/ushareiplay/adapters/inbound/ui_events/seat_invite_accept.py
+A	tests/test_auto_accept_invite_dialogs.py
+--- src added lines ---
++        # 邀请弹窗是模态的，会挡住房间页面其它事件与元素识别，必须先处理
++        "seat_invite_dialog",
++        "mic_invite_dialog",
++"""
++群主「上麦」邀请弹窗自动接受事件处理器。
++
++同一个弹窗只点一次「接受」，弹窗消失后复位状态，等待下一次邀请。
++"""
++
++__event__ = "MicInviteAcceptEvent"
++__elements__ = ["mic_invite_dialog"]
++
++from ushareiplay.adapters.inbound.ui_events.base_event import BaseEvent
++
++
++class MicInviteAcceptEvent(BaseEvent):
++    """上麦邀请弹窗事件处理器。"""
++
++    def __init__(self, handler, runtime=None):
++        super().__init__(handler, runtime=runtime)
++        self._handled = False
++
++    async def handle(self, key: str, element_wrapper) -> bool:
++        if self._handled or not self.handler.config.value("auto_accept_mic_invite", True):
++            return False
++        if self.is_ui_busy():
++            return False
++
++        self._handled = True
++        async with self.ui_session("mic_invite_accept"):
++            button = self.handler.element_finder.wait_for_element_clickable(
++                "mic_invite_accept", timeout=2
++            )
++            if not button:
++                self.logger.warning("上麦邀请弹窗的「接受」按钮不可点击，跳过本次邀请")
++                return False
++            button.click()
++            self.logger.info("已接受群主的上麦邀请")
++            return True
++
++    async def on_element_absent(self, key: str):
++        if key == "mic_invite_dialog":
++            self._handled = False
++"""
++房主「上座」邀请弹窗自动接受事件处理器。
++
++同一个弹窗只点一次「同意」，弹窗消失后复位状态，等待下一次邀请。
++"""
++
++__event__ = "SeatInviteAcceptEvent"
++__elements__ = ["seat_invite_dialog"]
++
++from ushareiplay.adapters.inbound.ui_events.base_event import BaseEvent
++
++
++class SeatInviteAcceptEvent(BaseEvent):
++    """上座邀请弹窗事件处理器。"""
++
++    def __init__(self, handler, runtime=None):
++        super().__init__(handler, runtime=runtime)
++        self._handled = False
++
++    async def handle(self, key: str, element_wrapper) -> bool:
++        if self._handled or not self.handler.config.value("auto_accept_seat_invite", True):
++            return False
++        if self.is_ui_busy():
++            return False
++
++        self._handled = True
++        async with self.ui_session("seat_invite_accept"):
++            button = self.handler.element_finder.wait_for_element_clickable(
++                "seat_invite_agree", timeout=2
++            )
++            if not button:
++                self.logger.warning("上座邀请弹窗的「同意」按钮不可点击，跳过本次邀请")
++                return False
++            button.click()
++            self.logger.info("已接受房主的上座邀请")
++            return True
++
++    async def on_element_absent(self, key: str):
++        if key == "seat_invite_dialog":
++            self._handled = False
+--- suspicious patterns in added lines (getattr/print/except/pass/TODO) ---
+none
+--- config.yaml added lines ---
++  auto_accept_seat_invite: true  # 收到「上座」邀请弹窗时自动点「同意」
++  auto_accept_mic_invite: true   # 收到「上麦」邀请弹窗时自动点「接受」
++    # ── 客主侧邀请弹窗（机器人自己被邀请时自动同意）──
++    seat_invite_dialog: "//*[@resource-id='cn.soulapp.android:id/dialogContainer']//android.widget.TextView[@resource-id='cn.soulapp.android:id/tv_title' and contains(@text,'上座')]"
++    seat_invite_agree: "//*[@resource-id='cn.soulapp.android:id/dialogContainer']//android.widget.TextView[@resource-id='cn.soulapp.android:id/tv_btn' and @text='同意']"
++    mic_invite_dialog: "//*[@resource-id='cn.soulapp.android:id/dialogContainer']//android.widget.TextView[@resource-id='cn.soulapp.android:id/tv_title' and contains(@text,'上麦')]"
++    mic_invite_accept: "//*[@resource-id='cn.soulapp.android:id/dialogContainer']//android.widget.TextView[@resource-id='cn.soulapp.android:id/tv_btn' and @text='接受']"

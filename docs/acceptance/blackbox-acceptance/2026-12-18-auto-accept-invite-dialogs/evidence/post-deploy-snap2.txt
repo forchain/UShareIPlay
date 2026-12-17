@@ -1,0 +1,71 @@
+# 部署后快照 2（w1:p9 只读脚本 /tmp/feat_post_snap.sh → /tmp/feat_post_snap2.out；与快照 1 间隔 5 分 35 秒）
+=== SNAP_DATE ===
+2026-12-18 00:40:14 CST
+ubuntu-24
+=== HEAD ===
+38a22d7a7979d21d9351b60887fb558ee4b1041d
+main
+38a22d7a feat(ui): 自动接受上座与上麦邀请弹窗 (#596)
+=== GIT_STATUS ===
+ M appium.sh
+?? 200
+?? 260
+?? 300
+=== PROCS ===
+ 331827 2069012 Thu Dec 10 16:20:34 2026 io.appium.settings
+2880692 4183306 Thu Dec 17 22:08:50 2026 /bin/bash ./appium.sh
+2880695 2880692 Thu Dec 17 22:08:50 2026 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+2913756 4183315 Fri Dec 18 00:34:18 2026 bash ./run.sh
+2913777 2913756 Fri Dec 18 00:34:19 2026 uv run ushareiplay
+2913780 2913777 Fri Dec 18 00:34:19 2026 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+2913845 2880695 Fri Dec 18 00:34:23 2026 /home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell am instrument -w -e disableAnalytics true io.appium.
+uiautomator2.server.test/androidx.test.runner.AndroidJUnitRunner
+=== APP_STATUS ===
+HTTP=200
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+=== ADB ===
+List of devices attached
+emulator-5554          device product:lineage_waydroid_x86_64 model:WayDroid_x86_64_Device device:waydroid_x86_64 transport_id:1
+goldens-galaxy-note9.tail70818.ts.net:5555 device product:crownltexx model:SM_N960F device:crownlte transport_id:35
+
+=== MAIN_LOG_STAT ===
+size=11190 mtime=2026-12-18 00:40:06.920073616 +0800
+=== LEVELS ===
+D=28
+I=101
+W=0
+E=0
+C=0
+Traceback=0
+=== MARKERS ===
+Application stopped=0
+logger 设置完成=2
+开始主监控循环=1
+=== STARTUP ===
+1:12-18 00:34:31 [D]__init__:24 - AppHandler logger 设置完成: SoulHandler
+5:12-18 00:34:31 [D]__init__:24 - AppHandler logger 设置完成: QQMusicHandler
+65:12-18 00:34:31 [I]_load_timers:203 - Loaded 33 timers from database
+66:12-18 00:34:31 [I]start:78 - Loaded 33 timers on startup
+67:12-18 00:34:31 [I]start:83 - Timer manager started
+74:12-18 00:34:32 [I]verify_current_room:1095 - Room verified at startup: FM16319751
+75:12-18 00:34:32 [I]start_monitoring:330 - 开始主监控循环...
+120:12-18 00:35:23 [I]send_screen_message:63 - Silent command suppressed screen message: Failed to apply for seat, because 当前处于他人房间，仅支持点歌功能，群管理功能已禁用
+=== ACCEPT_MARKERS ===
+已接受房主的上座邀请=0
+已接受群主的上麦邀请=0
+上座不可点击warning=0
+上麦不可点击warning=0
+=== LOG_TAIL ===
+12-18 00:39:55 [I]skip_song:213 - Skipped When Joanna Loved Me by Paul desmond/Jim Hall/Eugene Wright/Connie Kay
+12-18 00:39:55 [I]handle_song_quality_check:414 - Skipped low quality song: When Joanna Loved Me
+12-18 00:39:58 [I]send_playing_message:123 - Hidden "Confidential (Album Version) - Peter White • Confidential 2004-03-23"
+12-18 00:39:59 [D]_scan_missed_history:610 - last_chat=souler[Joyer]送给𝐎𝐫𝐞𝐨.！🍪
+【怦然心动】
+12-18 00:40:00 [D]wait_for_element_clickable:111 - Found clickable element: message_list
+12-18 00:40:04 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+12-18 00:40:06 [D]wait_for_element_clickable:111 - Found clickable element: input_box
+12-18 00:40:06 [I]ensure_chat_window_closed:57 - Chat window is open, attempting to close it
+12-18 00:40:06 [D]click_element_at:144 - Clicked element at position (335, 1054)
+12-18 00:40:06 [D]wait_for_element_disappear:142 - Element input_box disappeared dynamically
+12-18 00:40:06 [I]ensure_chat_window_closed:70 - Chat window closed successfully via click outside
+=== END ===
