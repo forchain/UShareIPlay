@@ -153,6 +153,9 @@ soul:
     party_search_empty: "cn.soulapp.android:id/llEmpty"
     party_search_result: "cn.soulapp.android:id/searchViewPager"
     party_search_entry: "cn.soulapp.android:id/roomCard"
+    # 搜索结果页标签栏「派对」：Soul 搜索默认停在「全部」标签，只有「派对」标签下才渲染派对卡片。
+    # 用文案定位，不依赖 resource-id；排除底部主导航（main_tab_*）与结果页 ViewPager 内部。
+    party_search_tab: "//*[(@text='派对' or @content-desc='派对' or starts-with(@text,'派对')) and not(@text='派对大厅') and not(starts-with(@resource-id,'cn.soulapp.android:id/main_tab')) and not(ancestor::*[starts-with(@resource-id,'cn.soulapp.android:id/main_tab')]) and not(ancestor::*[@resource-id='cn.soulapp.android:id/searchViewPager'])]"
     content_container: "android:id/content"
     reminder_ok: "cn.soulapp.android:id/tvOk"
     party_name_violation_later: "cn.soulapp.android:id/tvLater" # 派对名违规等弹窗「稍后再说」
