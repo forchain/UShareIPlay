@@ -57,6 +57,9 @@ class EventManager:
         "party_name_violation_later",
         # 发帖退出底部菜单与 left_top_close 同时存在时须先点「不保存」，否则会反复点关闭
         "post_draft_dont_save",
+        # 邀请弹窗是模态的，会挡住房间页面其它事件与元素识别，必须先处理
+        "seat_invite_dialog",
+        "mic_invite_dialog",
     )
 
     @property
