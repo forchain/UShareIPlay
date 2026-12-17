@@ -61,6 +61,8 @@ soul:
   create_party_recommendation: true
   # 创建派对时是否切换派对类型（新版 Soul 界面默认即为听歌唱歌，无需选择聊天类型）：true(开启) / false(关闭)
   change_party_type: false
+  auto_accept_seat_invite: true  # 收到「上座」邀请弹窗时自动点「同意」
+  auto_accept_mic_invite: true   # 收到「上麦」邀请弹窗时自动点「接受」
 
 
   # 新建派对成功后的自动化（仅投递命令到 MessageQueue）
@@ -210,6 +212,11 @@ soul:
     seat_invite_name: "cn.soulapp.android:id/tvName"              # 行内昵称
     seat_invite_operation: "cn.soulapp.android:id/tvOperation"    # 行内操作按钮（邀请 / 已上座）
     seat_invite_close: "cn.soulapp.android:id/ivClose"            # 弹窗右上角 X
+    # ── 客主侧邀请弹窗（机器人自己被邀请时自动同意）──
+    seat_invite_dialog: "//*[@resource-id='cn.soulapp.android:id/dialogContainer']//android.widget.TextView[@resource-id='cn.soulapp.android:id/tv_title' and contains(@text,'上座')]"
+    seat_invite_agree: "//*[@resource-id='cn.soulapp.android:id/dialogContainer']//android.widget.TextView[@resource-id='cn.soulapp.android:id/tv_btn' and @text='同意']"
+    mic_invite_dialog: "//*[@resource-id='cn.soulapp.android:id/dialogContainer']//android.widget.TextView[@resource-id='cn.soulapp.android:id/tv_title' and contains(@text,'上麦')]"
+    mic_invite_accept: "//*[@resource-id='cn.soulapp.android:id/dialogContainer']//android.widget.TextView[@resource-id='cn.soulapp.android:id/tv_btn' and @text='接受']"
     chat_room_title: "cn.soulapp.android:id/tvChatRoomTitle"
     room_name_in_dialog: "cn.soulapp.android:id/tv_room_name"
     chat_room_notice: "cn.soulapp.android:id/tv_notice"
