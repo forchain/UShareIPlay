@@ -94,7 +94,7 @@ class _MockHandler:
     def wait_for_element_clickable(self, key, timeout=None, **kwargs):
         return self.elements.get(key)
 
-    def wait_for_any_element(self, keys, timeout=None):
+    def wait_for_any_element(self, keys, timeout=None, quiet=False):
         for k in keys:
             if k in self.elements and self.elements[k] is not None:
                 return k, self.elements[k]
@@ -770,6 +770,157 @@ async def test_join_party_recovers_from_stale_element_on_party_back():
     assert planet_tab.clicked is True
     assert party_hall_entry.clicked is True
     assert fresh_party_back.clicked is True
+
+
+class _TabElement(_Element):
+    """点击「派对」标签后，搜索结果才切到派对列表。"""
+
+    def __init__(self, handler):
+        super().__init__('party_search_tab')
+        self._handler = handler
+
+    def click(self):
+        super().click()
+        self._handler.tab_clicked = True
+
+
+class _PartySearchTabHandler(_MockHandler):
+    """Soul 搜索结果默认停在「全部」标签：派对卡片只有切到「派对」标签后才可见。"""
+
+    CARD_KEYS = ('room_card', 'party_online', 'parties_search')
+
+    def __init__(self, elements=None, tab_available=True, card_visible_without_tab=False):
+        super().__init__(elements=elements)
+        self.tab_available = tab_available
+        self.card_visible_without_tab = card_visible_without_tab
+        self.tab_clicked = False
+        if tab_available:
+            self.elements['party_search_tab'] = _TabElement(self)
+
+    @property
+    def card_visible(self):
+        return self.tab_clicked or self.card_visible_without_tab
+
+    def try_find_element(self, key, log=True):
+        if key in self.CARD_KEYS and not self.card_visible:
+            return None
+        return super().try_find_element(key, log=log)
+
+    def wait_for_element(self, key, timeout=None, **kwargs):
+        if key in self.CARD_KEYS and not self.card_visible:
+            return None
+        return super().wait_for_element(key, timeout=timeout, **kwargs)
+
+    def wait_for_any_element(self, keys, timeout=None, quiet=False):
+        if not self.card_visible and any(k in self.CARD_KEYS for k in keys):
+            return None, None
+        return super().wait_for_any_element(keys, timeout=timeout, quiet=quiet)
+
+
+@pytest.mark.asyncio
+async def test_invite_user_switches_to_party_tab_before_checking_online():
+    """
+    线上场景：Soul 搜索结果默认停在「全部」标签，只有切到「派对」标签才出现派对卡片。
+    不切标签就会把在线派对误判成「已关闭」。
+    """
+    manager = _PartyHarness()
+
+    search_entry = _Element("search_entry")
+    search_box = _Element("search_box")
+    search_button = _Element("search_button")
+    room_card = _Element("room_card")
+    party_online = _Element("party_online")
+    floating_entry = _Element("floating_entry")
+    exit_room_btn = _Element("exit_room_btn")
+    confirm_end = _Element("confirm_end")
+
+    handler = _PartySearchTabHandler(elements={
+        "minimize_room": _Element("minimize_room"),
+        "search_entry": search_entry,
+        "search_box": search_box,
+        "search_button": search_button,
+        "room_card": room_card,
+        "party_online": party_online,
+        "floating_entry": floating_entry,
+        "exit_room_btn": exit_room_btn,
+        "confirm_end": confirm_end,
+    })
+
+    manager._handler = handler
+    manager._logger = handler.logger
+
+    msg = MessageInfo(nickname="Alice", content=":room FM16319751")
+    result = await manager.invite_user(msg, "FM16319751")
+
+    assert 'error' not in result
+    assert result['party_id'] == "FM16319751"
+    assert handler.tab_clicked is True
+    assert room_card.clicked is True
+    assert handler.grabbed_mic is True
+
+
+@pytest.mark.asyncio
+async def test_invite_user_missing_party_tab_reports_unverified_not_closed():
+    """找不到「派对」标签时不能谎报「派对已关闭」，必须说明无法确认。"""
+    manager = _PartyHarness()
+
+    handler = _PartySearchTabHandler(
+        elements={
+            "minimize_room": _Element("minimize_room"),
+            "search_entry": _Element("search_entry"),
+            "search_box": _Element("search_box"),
+            "search_button": _Element("search_button"),
+            "floating_entry": _Element("floating_entry"),
+        },
+        tab_available=False,
+    )
+
+    manager._handler = handler
+    manager._logger = handler.logger
+
+    msg = MessageInfo(nickname="Alice", content=":room FM16319751")
+    result = await manager.invite_user(msg, "FM16319751")
+
+    assert 'error' in result
+    assert 'closed or not found' not in result['error']
+    assert '「派对」标签' in result['error']
+    assert result['party_id'] == 'FM16319751'
+
+
+@pytest.mark.asyncio
+async def test_invite_user_finds_party_card_without_party_tab():
+    """没有标签栏但当前页已有派对卡片时，不应误判失败。"""
+    manager = _PartyHarness()
+
+    room_card = _Element("room_card")
+    party_online = _Element("party_online")
+
+    handler = _PartySearchTabHandler(
+        elements={
+            "minimize_room": _Element("minimize_room"),
+            "search_entry": _Element("search_entry"),
+            "search_box": _Element("search_box"),
+            "search_button": _Element("search_button"),
+            "room_card": room_card,
+            "party_online": party_online,
+            "floating_entry": _Element("floating_entry"),
+            "exit_room_btn": _Element("exit_room_btn"),
+            "confirm_end": _Element("confirm_end"),
+        },
+        tab_available=False,
+        card_visible_without_tab=True,
+    )
+
+    manager._handler = handler
+    manager._logger = handler.logger
+
+    msg = MessageInfo(nickname="Alice", content=":room FM16319751")
+    result = await manager.invite_user(msg, "FM16319751")
+
+    assert 'error' not in result
+    assert result['party_id'] == "FM16319751"
+    assert room_card.clicked is True
+    assert handler.tab_clicked is False
 
 
 
