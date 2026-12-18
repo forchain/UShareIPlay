@@ -1,0 +1,14 @@
+=== CANDIDATE CHANGED PY FILES ===
+
+Found 1 error.
+[*] 1 fixable with `--fix`.
+=== BASELINE SAME FILES ===
+
+Found 1 error.
+[*] 1 fixable with `--fix`.
+=== CANDIDATE WHOLE REPO ===
+Found 169 errors.
+[*] 131 fixable with `--fix` (14 unsafe fixes available with `--fix --unsafe-fixes`).
+=== BASELINE WHOLE REPO ===
+Found 169 errors.
+[*] 131 fixable with `--fix` (14 unsafe fixes available with `--fix --unsafe-fixes`).

@@ -1,0 +1,10 @@
+=== BASELINE (main bd4efc7 / code=7cf8567) ===
+RemoteConnection.get_timeout() = None
+candidate constant missing: ImportError cannot import name 'APPIUM_HTTP_TIMEOUT_SECONDS' from 'ushareiplay.bootstrap.container' (/Volumes/Data/github.com/forchain/UShareIPlay/src/ushareiplay/bootstrap/container.py)
+config appium keys = ['host', 'port']
+=== CANDIDATE (run57-fix 4055b28) ===
+APPIUM_HTTP_TIMEOUT_SECONDS = 90.0 APPIUM_ADB_EXEC_TIMEOUT_MS = 60000
+config appium = {'host': '192.168.8.103', 'port': 4723, 'http_timeout': 90}
+executor type = AppiumConnection pool timeout/retries = {'timeout': 90.0, 'retries': False}
+pool kwargs via _pool_manager? custom options = check-attr
+get_timeout() = None

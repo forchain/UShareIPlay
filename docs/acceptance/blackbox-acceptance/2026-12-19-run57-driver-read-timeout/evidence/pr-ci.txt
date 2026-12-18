@@ -1,0 +1,17 @@
+=== gh pr view 598 ===
+{"baseRefName":"main","headRefName":"fix/driver-read-timeout","headRefOid":"4055b283af3df6bc75641e66eba6b619d27c5688","mergeCommit":null,"mergeStateStatus":"CLEAN","mergeable":"MERGEABLE","mergedAt":null,"number":598,"state":"OPEN","title":"fix(appium): 驱动读请求有界超时并为 driver.reinit 补充上下文与退避","url":"https://github.com/forchain/UShareIPlay/pull/598"}
+
+=== gh pr checks 598 ===
+Test	pass	5m27s	https://github.com/forchain/UShareIPlay/actions/runs/50396543405/job/155487892733	
+EXIT=0
+=== candidate binding ===
+PR head: 4055b283af3df6bc75641e66eba6b619d27c5688
+worktree HEAD: 4055b283af3df6bc75641e66eba6b619d27c5688
+remote branch: 4055b283af3df6bc75641e66eba6b619d27c5688	refs/heads/fix/driver-read-timeout
+merge-base with main(bd4efc7): 7cf8567a293dbbe4041af317a9f8b7d8e84d0ece
+
+=== post-merge main CI ===
+completed	success	fix(appium): 驱动读请求有界超时并为 driver.reinit 补充上下文与退避	PR Tag & Release	fix/driver-read-timeout	pull_request	50398028239	23s	2026-12-18T22:04:55Z
+completed	success	fix(appium): 驱动读请求有界超时并为 driver.reinit 补充上下文与退避 (#598)	CI	main	push	50398028113	6m16s	2026-12-18T22:04:55Z
+completed	success	fix(appium): 驱动读请求有界超时并为 driver.reinit 补充上下文与退避	CI	fix/driver-read-timeout	pull_request	50396543405	5m44s	2026-12-18T21:55:50Z
+completed	success	docs: 归档 run56 巡检报告	CI	main	push	50341618681	6m44s	2026-12-18T16:45:42Z

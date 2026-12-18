@@ -1,0 +1,188 @@
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+_______________ test_stalled_source_read_times_out_without_retry _______________
+
+    def test_stalled_source_read_times_out_without_retry():
+>       from ushareiplay.bootstrap.container import _apply_http_timeout
+E       ImportError: cannot import name '_apply_http_timeout' from 'ushareiplay.bootstrap.container' (/Volumes/Data/github.com/forchain/UShareIPlay/src/ushareiplay/bootstrap/container.py)
+
+docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/probes/probe_run57_accept.py:81: ImportError
+_______________ test_vm_appium_http_timeout_config_and_defaults ________________
+
+    def test_vm_appium_http_timeout_config_and_defaults():
+        from ushareiplay.bootstrap import container
+    
+        with open("config.yaml", encoding="utf-8") as fh:
+            config = yaml.safe_load(fh)
+>       assert config["appium"]["http_timeout"] == 90
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'http_timeout'
+
+docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/probes/probe_run57_accept.py:108: KeyError
+____________ test_reinit_emits_structured_ctx_and_backs_off_repeats ____________
+
+    def test_reinit_emits_structured_ctx_and_backs_off_repeats():
+        now = [1000.0]
+        sleeps = []
+        created = []
+    
+        def clock():
+            return now[0]
+    
+        def fake_sleep(seconds):
+            sleeps.append(seconds)
+            now[0] += seconds
+    
+        def factory():
+            created.append(_FakeDriver(f"d{len(created)}"))
+            now[0] += 0.5
+            return created[-1]
+    
+        obs = _RecordingObs()
+>       lifecycle = DriverLifecycle(
+            factory=factory, obs=obs, sleep=fake_sleep, clock=clock, recovery_delay=1.0
+        )
+E       TypeError: DriverLifecycle.__init__() got an unexpected keyword argument 'clock'
+
+docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/probes/probe_run57_accept.py:136: TypeError
+___________________ test_reinit_error_event_carries_context ____________________
+
+    def test_reinit_error_event_carries_context():
+        obs = _RecordingObs()
+    
+        def failing_factory():
+            raise RuntimeError("appium down")
+    
+>       lifecycle = DriverLifecycle(
+            factory=failing_factory,
+            obs=obs,
+            sleep=lambda _s: None,
+            clock=lambda: 500.0,
+        )
+E       TypeError: DriverLifecycle.__init__() got an unexpected keyword argument 'clock'
+
+docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/probes/probe_run57_accept.py:185: TypeError
+__________ test_read_timeout_emits_warning_and_recovers_with_context ___________
+
+    def test_read_timeout_emits_warning_and_recovers_with_context():
+        context, obs, reinit_calls = _make_context()
+        err = ReadTimeoutError(None, "/session/x/source", "Read timed out.")
+        worker = _ReadWorker(context, err, delay=0.05)
+    
+>       assert worker.get_page_source() == "<page/>"
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/probes/probe_run57_accept.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/ushareiplay/adapters/outbound/appium/driver_decorator.py:44: in wrapper
+    return f(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <probe_run57_accept._ReadWorker object at 0x10c3fbb60>
+
+    @with_driver_recovery
+    def get_page_source(self):
+        self.calls += 1
+        if self.calls <= self.fail_times:
+            if self.delay:
+                time.sleep(self.delay)
+>           raise self.exc
+E           urllib3.exceptions.ReadTimeoutError: None: Read timed out.
+
+docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/probes/probe_run57_accept.py:234: ReadTimeoutError
+__________ test_non_timeout_http_error_recovers_without_timeout_event __________
+
+    def test_non_timeout_http_error_recovers_without_timeout_event():
+        context, obs, reinit_calls = _make_context()
+        err = ProtocolError("Connection aborted.")
+        worker = _ReadWorker(context, err)
+    
+>       assert worker.get_page_source() == "<page/>"
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/probes/probe_run57_accept.py:276: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/ushareiplay/adapters/outbound/appium/driver_decorator.py:44: in wrapper
+    return f(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <probe_run57_accept._ReadWorker object at 0x10c634a50>
+
+    @with_driver_recovery
+    def get_page_source(self):
+        self.calls += 1
+        if self.calls <= self.fail_times:
+            if self.delay:
+                time.sleep(self.delay)
+>           raise self.exc
+E           urllib3.exceptions.ProtocolError: Connection aborted.
+
+docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/probes/probe_run57_accept.py:234: ProtocolError
+__________ test_failed_recovery_emits_failed_with_blocked_and_elapsed __________
+
+    def test_failed_recovery_emits_failed_with_blocked_and_elapsed():
+        context, obs, _ = _make_context(result=False)
+        err = ReadTimeoutError(None, "/session/x/source", "Read timed out.")
+        worker = _ReadWorker(context, err)
+    
+>       assert worker.get_page_source() is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/probes/probe_run57_accept.py:288: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/ushareiplay/adapters/outbound/appium/driver_decorator.py:44: in wrapper
+    return f(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <probe_run57_accept._ReadWorker object at 0x10c3efed0>
+
+    @with_driver_recovery
+    def get_page_source(self):
+        self.calls += 1
+        if self.calls <= self.fail_times:
+            if self.delay:
+                time.sleep(self.delay)
+>           raise self.exc
+E           urllib3.exceptions.ReadTimeoutError: None: Read timed out.
+
+docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/probes/probe_run57_accept.py:234: ReadTimeoutError
+_________________ test_write_path_does_not_retry_after_timeout _________________
+
+    def test_write_path_does_not_retry_after_timeout():
+        context, obs, reinit_calls = _make_context()
+        err = ReadTimeoutError(None, "/session/x/source", "Read timed out.")
+        worker = _ReadWorker(context, err)
+    
+>       assert worker.trigger_write() is None
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/probes/probe_run57_accept.py:301: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/ushareiplay/adapters/outbound/appium/driver_decorator.py:44: in wrapper
+    return f(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <probe_run57_accept._ReadWorker object at 0x10c46b360>
+
+    @with_driver_recovery(retry=False, op="write")
+    def trigger_write(self):
+        self.calls += 1
+>       raise self.exc
+E       urllib3.exceptions.ReadTimeoutError: None: Read timed out.
+
+docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/probes/probe_run57_accept.py:240: ReadTimeoutError
+=========================== short test summary info ============================
+FAILED docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/probes/probe_run57_accept.py::test_stalled_source_read_times_out_without_retry
+FAILED docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/probes/probe_run57_accept.py::test_vm_appium_http_timeout_config_and_defaults
+FAILED docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/probes/probe_run57_accept.py::test_reinit_emits_structured_ctx_and_backs_off_repeats
+FAILED docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/probes/probe_run57_accept.py::test_reinit_error_event_carries_context
+FAILED docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/probes/probe_run57_accept.py::test_read_timeout_emits_warning_and_recovers_with_context
+FAILED docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/probes/probe_run57_accept.py::test_non_timeout_http_error_recovers_without_timeout_event
+FAILED docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/probes/probe_run57_accept.py::test_failed_recovery_emits_failed_with_blocked_and_elapsed
+FAILED docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/probes/probe_run57_accept.py::test_write_path_does_not_retry_after_timeout
+8 failed in 0.32s
+BASE_EXIT=1

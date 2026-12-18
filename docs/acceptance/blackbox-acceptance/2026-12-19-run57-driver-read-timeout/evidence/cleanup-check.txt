@@ -1,0 +1,7 @@
+=== run-show run_f865f4064845 ===
+run_f865f4064845 UShareIPlay 巡检 run57（2026-12-19 05:0x CST）：单棵编排树 = 根巡检主控 run57-patrol（claude yolo，主工作区；远端 herdr 面板 ushare-play-103 健康检查 → 停机则按序恢复 appium.sh（adb 建不起来即终止）→ run.sh → 24h+增量日志复核（按 cd8113a 分段）+ GitHub issue 巡检：forchain + ready-for-agent 的 open issue 纳入本轮开发计划）→ run57-fix（子节点，独立 worktree，/systematic-debugging + /pr，仅在 patrol 判定 A 时启动）→ run57-accept（子节点，/blackbox-acceptance-gate + squash 合并 + herdr 面板部署 + issue 关闭并挂 PR 链接 + 归档报告 + 收尾清理：删 worktree、关 agent）。所有节点同一 Run、父子串联，不平铺。
+
+=== worker-list (local, run57 dispatches) ===
+ctx_6831569b9956 task_69cdac480024 state=ready outcome=in_progress liveness=live terminalState=active agent=claude/deepseek-v4.1-flash[1m]
+ctx_4c997fdeb06e task_6d0129159753 state=succeeded outcome=None liveness=exited terminalState=released agent=None
+ctx_00e27480d1db task_07a679440bb5 state=succeeded outcome=None liveness=exited terminalState=released agent=None

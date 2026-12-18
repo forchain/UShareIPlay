@@ -1,0 +1,9 @@
+=== TS ===
+2026-12-19 06:06:12 CST
+OLD_PIDS=3149078
+3149106
+3149110
+KILL_TERM_RC=0
+REMAINING=[]
+2880692 Thu Dec 17 22:08:50 2026 /bin/bash ./appium.sh
+2880695 Thu Dec 17 22:08:50 2026 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload

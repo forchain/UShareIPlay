@@ -1,0 +1,115 @@
+=== TS ===
+2026-12-19 06:05:48 CST
+=== PRE-PULL ===
+cd8113a50a2386f1becca41fcb23d5139da567da
+ M appium.sh
+?? 200
+?? 260
+?? 300
+=== FETCH ===
+From https://github.com/forchain/UShareIPlay
+   cd8113a5..52e2f00f  main       -> origin/main
+ * [new tag]           v0.348.1   -> v0.348.1
+FETCH_RC=0
+=== PULL ===
+From https://github.com/forchain/UShareIPlay
+ * branch              main       -> FETCH_HEAD
+Updating cd8113a5..52e2f00f
+Fast-forward
+ config.yaml                                        |   2 +
+ .../acceptance-contract.md                         |  75 +++
+ .../evidence/candidate-binding.txt                 |   8 +
+ .../evidence/cleanup-check.txt                     |  30 ++
+ .../evidence/issue-check.txt                       |   5 +
+ .../evidence/merge-result.txt                      |  21 +
+ .../evidence/post-deploy-snap1.txt                 |  67 +++
+ .../evidence/post-deploy-snap2.txt                 |  67 +++
+ .../evidence/post-deploy-snap3.txt                 |  67 +++
+ .../evidence/pr-ci.txt                             |   4 +
+ .../evidence/pre-deploy-snap.txt                   |  38 ++
+ .../evidence/precondition-snap-1609.txt            |  37 ++
+ .../evidence/probe-candidate.txt                   |  20 +
+ .../evidence/probe-prefix-negative-control.txt     |  14 +
+ .../evidence/pytest-full-candidate.txt             |  49 ++
+ .../evidence/pytest-smoke-candidate.txt            |  15 +
+ .../evidence/pytest-targeted-candidate.txt         |   7 +
+ .../evidence/ruff.txt                              |  18 +
+ .../execution-report.md                            | 212 ++++++++
+ .../precondition-report.md                         |  37 ++
+ .../probes/probe_run54_accept.py                   | 447 ++++++++++++++++
+ .../testing-checklist.md                           |  48 ++
+ docs/config.md                                     |   2 +-
+ docs/patrol/run54-cleanup-report.md                |  93 ++++
+ docs/patrol/run54-deploy-report.md                 | 257 ++++++++++
+ docs/patrol/run54-health-report.md                 | 311 ++++++++++++
+ docs/patrol/run54-patrol-report.md                 | 560 +++++++++++++++++++++
+ docs/patrol/run55-cleanup-report.md                | 124 +++++
+ docs/patrol/run55-deploy-report.md                 | 294 +++++++++++
+ docs/patrol/run55-health-report.md                 | 340 +++++++++++++
+ docs/patrol/run55-patrol-report.md                 | 541 ++++++++++++++++++++
+ docs/patrol/run56-cleanup-report.md                | 119 +++++
+ docs/patrol/run56-deploy-report.md                 | 497 ++++++++++++++++++
+ docs/patrol/run56-health-report.md                 | 502 ++++++++++++++++++
+ docs/patrol/run56-patrol-report.md                 | 509 +++++++++++++++++++
+ .../adapters/outbound/appium/driver_decorator.py   |  40 +-
+ .../adapters/outbound/appium/driver_lifecycle.py   |  56 ++-
+ src/ushareiplay/bootstrap/container.py             |  30 +-
+ src/ushareiplay/core/runtime_context.py            |   2 +-
+ tests/test_app_controller_bridge_reuse.py          |  60 ++-
+ tests/test_driver_decorator_runtime_context.py     |  92 +++-
+ tests/test_driver_lifecycle.py                     |  80 ++-
+ tests/test_event_manager_runtime_context.py        |   2 +-
+ 43 files changed, 5780 insertions(+), 19 deletions(-)
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/acceptance-contract.md
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/evidence/candidate-binding.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/evidence/cleanup-check.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/evidence/issue-check.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/evidence/merge-result.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/evidence/post-deploy-snap1.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/evidence/post-deploy-snap2.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/evidence/post-deploy-snap3.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/evidence/pr-ci.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/evidence/pre-deploy-snap.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/evidence/precondition-snap-1609.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/evidence/probe-candidate.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/evidence/probe-prefix-negative-control.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/evidence/pytest-full-candidate.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/evidence/pytest-smoke-candidate.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/evidence/pytest-targeted-candidate.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/evidence/ruff.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/execution-report.md
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/precondition-report.md
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/probes/probe_run54_accept.py
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/testing-checklist.md
+ create mode 100644 docs/patrol/run54-cleanup-report.md
+ create mode 100644 docs/patrol/run54-deploy-report.md
+ create mode 100644 docs/patrol/run54-health-report.md
+ create mode 100644 docs/patrol/run54-patrol-report.md
+ create mode 100644 docs/patrol/run55-cleanup-report.md
+ create mode 100644 docs/patrol/run55-deploy-report.md
+ create mode 100644 docs/patrol/run55-health-report.md
+ create mode 100644 docs/patrol/run55-patrol-report.md
+ create mode 100644 docs/patrol/run56-cleanup-report.md
+ create mode 100644 docs/patrol/run56-deploy-report.md
+ create mode 100644 docs/patrol/run56-health-report.md
+ create mode 100644 docs/patrol/run56-patrol-report.md
+PULL_RC=0
+=== POST-PULL ===
+52e2f00f154c25c1f41e8eb6b9196290e27c913a
+52e2f00f fix(appium): 驱动读请求有界超时并为 driver.reinit 补充上下文与退避 (#598)
+ M appium.sh
+?? 200
+?? 260
+?? 300
+=== HEALTH RECHECK ===
+APPIUM_HTTP 200
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+List of devices attached
+emulator-5554   device
+goldens-galaxy-note9.tail70818.ts.net:5555      device
+
+2880692 Thu Dec 17 22:08:50 2026 /bin/bash ./appium.sh
+2880695 Thu Dec 17 22:08:50 2026 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+3149078 Fri Dec 18 16:15:23 2026 bash ./run.sh
+3149106 Fri Dec 18 16:15:24 2026 uv run ushareiplay
+3149110 Fri Dec 18 16:15:24 2026 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay

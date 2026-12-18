@@ -1,0 +1,199 @@
+=== TS ===
+2026-12-19 06:00:40 CST
+=== HEAD ===
+cd8113a50a2386f1becca41fcb23d5139da567da
+main
+cd8113a5 fix(ui): 修复 run54 巡检发现的 3 项命令失败缺陷 (#597)
+=== GIT STATUS ===
+ M appium.sh
+?? 200
+?? 260
+?? 300
+=== PROCESSES ===
+2880692 Thu Dec 17 22:08:50 2026 /bin/bash ./appium.sh
+2880695 Thu Dec 17 22:08:50 2026 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+3149078 Fri Dec 18 16:15:23 2026 bash ./run.sh
+3149106 Fri Dec 18 16:15:24 2026 uv run ushareiplay
+3149110 Fri Dec 18 16:15:24 2026 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+=== APPIUM STATUS ===
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+HTTP 200
+=== ADB DEVICES ===
+List of devices attached
+emulator-5554   device
+goldens-galaxy-note9.tail70818.ts.net:5555      device
+
+=== LOG FILES ===
+-rw-rw-r-- 1 tony tony  359963 Dec 19 05:59 /home/tony/github.com/forchain/logs/UShareIPlay.log
+-rw-rw-r-- 1 tony tony  393443 Dec 18 16:13 /home/tony/github.com/forchain/logs/UShareIPlay_2026-12-18_16-13-16.log
+-rw-rw-r-- 1 tony tony   47774 Dec 18 00:04 /home/tony/github.com/forchain/logs/UShareIPlay_2026-12-18_00-04-46.log
+-rw-rw-r-- 1 tony tony  119588 Dec 17 23:23 /home/tony/github.com/forchain/logs/UShareIPlay_2026-12-17_23-23-30.log
+-rw-rw-r-- 1 tony tony  458911 Dec 17 22:00 /home/tony/github.com/forchain/logs/UShareIPlay_2026-12-17_22-00-08.log
+=== MAIN LOG ===
+359963 2026-12-19 05:59:21.511100915 +0800 /home/tony/github.com/forchain/logs/UShareIPlay.log
+3973 /home/tony/github.com/forchain/logs/UShareIPlay.log
+=== MAIN LOG COUNTS (whole current file) ===
+LINES=3973 W=31 E=3 TB=1
+=== MAIN LOG LAST 5 ===
+12-19 05:43:38 [I]send_playing_message:123 - Hidden "Scarborough Fair - Sarah Brightman • La Luna 2000-08-29"
+12-19 05:47:39 [I]send_playing_message:123 - Hidden "South China Moon - Bishop Allen • Grrr... 2009-03-10"
+12-19 05:50:33 [I]send_playing_message:123 - Hidden "Craigie Hill - Cara Dillon • 世界上最动听的歌超级天籁系列合集 下 2009-01-01"
+12-19 05:55:08 [I]send_playing_message:123 - Hidden "Infinite Horizons - Nature Recordings/Celtic Harp Soundscapes/Childrens Music • ”#1 Relaxing Zen Meditation” 2020-02-05"
+12-19 05:59:21 [I]send_playing_message:123 - Hidden "Unyielding Spirit - Chillout Jazz Collective/Piano Masters/Piano Mood • 50 Calming Piano Classics for Wellness & Meditation 2022-10-15"
+=== ARTIFACTS DIRS ===
+total 5744
+drwxrwxr-x 2 tony tony 4096 Dec 19 06:00 20261218-161526-48e41a06
+drwxrwxr-x 2 tony tony 4096 Dec 18 16:15 20261218-003420-af43e5cb
+drwxrwxr-x 2 tony tony 4096 Dec 18 00:04 20261217-235643-af18218b
+RUN=20261218-161526-48e41a06
+=== EVENTS LINES ===
+65894 artifacts/20261218-161526-48e41a06/events.jsonl
+=== EVENT COUNTS ===
+"event": "driver.reinit.start" = 3
+"event": "driver.reinit.ok" = 3
+"event": "driver.reinit.error" = 0
+"event": "recovery.reinitialized" = 3
+"event": "recovery.failed" = 0
+"event": "recovery.retry_failed" = 0
+"event": "driver.request_timeout" = 0
+=== LAST 5 EVENTS ===
+{"schema_version": 1, "ts": "2026-12-19T06:00:38+08:00", "level": "INFO", "event": "state.ready", "run_id": "20261218-161526-48e41a06", "ctx": {"name": "CommandReady", "anchors": ["message_content", "input_box_entry"], "foreground_app": "Soul"}}
+{"schema_version": 1, "ts": "2026-12-19T06:00:38+08:00", "level": "INFO", "event": "automation.post_party_create.signal", "run_id": "20261218-161526-48e41a06", "ctx": {"signal": "command_ready"}}
+{"schema_version": 1, "ts": "2026-12-19T06:00:40+08:00", "level": "INFO", "event": "state.snapshot", "run_id": "20261218-161526-48e41a06", "ctx": {"foreground_app": "Soul", "anchors": ["message_content", "input_box_entry"]}}
+{"schema_version": 1, "ts": "2026-12-19T06:00:40+08:00", "level": "INFO", "event": "state.ready", "run_id": "20261218-161526-48e41a06", "ctx": {"name": "CommandReady", "anchors": ["message_content", "input_box_entry"], "foreground_app": "Soul"}}
+{"schema_version": 1, "ts": "2026-12-19T06:00:40+08:00", "level": "INFO", "event": "automation.post_party_create.signal", "run_id": "20261218-161526-48e41a06", "ctx": {"signal": "command_ready"}}
+=== LAST 3 STATE.READY ===
+{"schema_version": 1, "ts": "2026-12-19T06:00:36+08:00", "level": "INFO", "event": "state.ready", "run_id": "20261218-161526-48e41a06", "ctx": {"name": "CommandReady", "anchors": ["message_content", "input_box_entry"], "foreground_app": "Soul"}}
+{"schema_version": 1, "ts": "2026-12-19T06:00:38+08:00", "level": "INFO", "event": "state.ready", "run_id": "20261218-161526-48e41a06", "ctx": {"name": "CommandReady", "anchors": ["message_content", "input_box_entry"], "foreground_app": "Soul"}}
+{"schema_version": 1, "ts": "2026-12-19T06:00:40+08:00", "level": "INFO", "event": "state.ready", "run_id": "20261218-161526-48e41a06", "ctx": {"name": "CommandReady", "anchors": ["message_content", "input_box_entry"], "foreground_app": "Soul"}}
+=== STATUS JSON ===
+{
+  "foreground_app": "Soul",
+  "soul_ui_state": "InChatReady",
+  "qqmusic_ui_state": "Unknown",
+  "anchors": [
+    "message_content",
+    "input_box_entry"
+  ],
+  "pipeline": {
+    "ui_lock": "unlocked",
+    "queue_size": 0
+  },
+  "business": {
+    "party_id_current": "FM15321640",
+    "party_id_target": "FM15321640",
+    "timers_running": false,
+    "playback_info_summary": null
+  },
+  "schema_version": 1,
+  "run_id": "20261218-161526-48e41a06",
+  "ts": "2026-12-19T06:00:40+08:00"
+}
+=== ROOM STATE ===
+27 2026-12-18 11:19:49.777667382 +0800 data/room_state.json
+{"expected_party_id": null}
+=== CONFIG LOCAL KEYS ===
+3:  #default_party_id: "FM18633292"
+4:  #party_restart_minutes: 600
+6:  default_party_id: "FM15321640"
+7:  party_restart_minutes: 60
+tony@ubuntu-24 ~/github.com/forchain/UShareIPlay (main*?) $ cat /tmp/run57acc_pre_snap.out
+=== TS ===
+2026-12-19 06:00:40 CST
+=== HEAD ===
+cd8113a50a2386f1becca41fcb23d5139da567da
+main
+cd8113a5 fix(ui): 修复 run54 巡检发现的 3 项命令失败缺陷 (#597)
+=== GIT STATUS ===
+ M appium.sh
+?? 200
+?? 260
+?? 300
+=== PROCESSES ===
+2880692 Thu Dec 17 22:08:50 2026 /bin/bash ./appium.sh
+2880695 Thu Dec 17 22:08:50 2026 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+3149078 Fri Dec 18 16:15:23 2026 bash ./run.sh
+3149106 Fri Dec 18 16:15:24 2026 uv run ushareiplay
+3149110 Fri Dec 18 16:15:24 2026 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+=== APPIUM STATUS ===
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+HTTP 200
+=== ADB DEVICES ===
+List of devices attached
+emulator-5554   device
+goldens-galaxy-note9.tail70818.ts.net:5555      device
+
+=== LOG FILES ===
+-rw-rw-r-- 1 tony tony  359963 Dec 19 05:59 /home/tony/github.com/forchain/logs/UShareIPlay.log
+-rw-rw-r-- 1 tony tony  393443 Dec 18 16:13 /home/tony/github.com/forchain/logs/UShareIPlay_2026-12-18_16-13-16.log
+-rw-rw-r-- 1 tony tony   47774 Dec 18 00:04 /home/tony/github.com/forchain/logs/UShareIPlay_2026-12-18_00-04-46.log
+-rw-rw-r-- 1 tony tony  119588 Dec 17 23:23 /home/tony/github.com/forchain/logs/UShareIPlay_2026-12-17_23-23-30.log
+-rw-rw-r-- 1 tony tony  458911 Dec 17 22:00 /home/tony/github.com/forchain/logs/UShareIPlay_2026-12-17_22-00-08.log
+=== MAIN LOG ===
+359963 2026-12-19 05:59:21.511100915 +0800 /home/tony/github.com/forchain/logs/UShareIPlay.log
+3973 /home/tony/github.com/forchain/logs/UShareIPlay.log
+=== MAIN LOG COUNTS (whole current file) ===
+LINES=3973 W=31 E=3 TB=1
+=== MAIN LOG LAST 5 ===
+12-19 05:43:38 [I]send_playing_message:123 - Hidden "Scarborough Fair - Sarah Brightman • La Luna 2000-08-29"
+12-19 05:47:39 [I]send_playing_message:123 - Hidden "South China Moon - Bishop Allen • Grrr... 2009-03-10"
+12-19 05:50:33 [I]send_playing_message:123 - Hidden "Craigie Hill - Cara Dillon • 世界上最动听的歌超级天籁系列合集 下 2009-01-01"
+12-19 05:55:08 [I]send_playing_message:123 - Hidden "Infinite Horizons - Nature Recordings/Celtic Harp Soundscapes/Childrens Music • ”#1 Relaxing Zen Meditation” 2020-02-05"
+12-19 05:59:21 [I]send_playing_message:123 - Hidden "Unyielding Spirit - Chillout Jazz Collective/Piano Masters/Piano Mood • 50 Calming Piano Classics for Wellness & Meditation 2022-10-15"
+=== ARTIFACTS DIRS ===
+total 5744
+drwxrwxr-x 2 tony tony 4096 Dec 19 06:00 20261218-161526-48e41a06
+drwxrwxr-x 2 tony tony 4096 Dec 18 16:15 20261218-003420-af43e5cb
+drwxrwxr-x 2 tony tony 4096 Dec 18 00:04 20261217-235643-af18218b
+RUN=20261218-161526-48e41a06
+=== EVENTS LINES ===
+65894 artifacts/20261218-161526-48e41a06/events.jsonl
+=== EVENT COUNTS ===
+"event": "driver.reinit.start" = 3
+"event": "driver.reinit.ok" = 3
+"event": "driver.reinit.error" = 0
+"event": "recovery.reinitialized" = 3
+"event": "recovery.failed" = 0
+"event": "recovery.retry_failed" = 0
+"event": "driver.request_timeout" = 0
+=== LAST 5 EVENTS ===
+{"schema_version": 1, "ts": "2026-12-19T06:00:38+08:00", "level": "INFO", "event": "state.ready", "run_id": "20261218-161526-48e41a06", "ctx": {"name": "CommandReady", "anchors": ["message_content", "input_box_entry"], "foreground_app": "Soul"}}
+{"schema_version": 1, "ts": "2026-12-19T06:00:38+08:00", "level": "INFO", "event": "automation.post_party_create.signal", "run_id": "20261218-161526-48e41a06", "ctx": {"signal": "command_ready"}}
+{"schema_version": 1, "ts": "2026-12-19T06:00:40+08:00", "level": "INFO", "event": "state.snapshot", "run_id": "20261218-161526-48e41a06", "ctx": {"foreground_app": "Soul", "anchors": ["message_content", "input_box_entry"]}}
+{"schema_version": 1, "ts": "2026-12-19T06:00:40+08:00", "level": "INFO", "event": "state.ready", "run_id": "20261218-161526-48e41a06", "ctx": {"name": "CommandReady", "anchors": ["message_content", "input_box_entry"], "foreground_app": "Soul"}}
+{"schema_version": 1, "ts": "2026-12-19T06:00:40+08:00", "level": "INFO", "event": "automation.post_party_create.signal", "run_id": "20261218-161526-48e41a06", "ctx": {"signal": "command_ready"}}
+=== LAST 3 STATE.READY ===
+{"schema_version": 1, "ts": "2026-12-19T06:00:36+08:00", "level": "INFO", "event": "state.ready", "run_id": "20261218-161526-48e41a06", "ctx": {"name": "CommandReady", "anchors": ["message_content", "input_box_entry"], "foreground_app": "Soul"}}
+{"schema_version": 1, "ts": "2026-12-19T06:00:38+08:00", "level": "INFO", "event": "state.ready", "run_id": "20261218-161526-48e41a06", "ctx": {"name": "CommandReady", "anchors": ["message_content", "input_box_entry"], "foreground_app": "Soul"}}
+{"schema_version": 1, "ts": "2026-12-19T06:00:40+08:00", "level": "INFO", "event": "state.ready", "run_id": "20261218-161526-48e41a06", "ctx": {"name": "CommandReady", "anchors": ["message_content", "input_box_entry"], "foreground_app": "Soul"}}
+=== STATUS JSON ===
+{
+  "foreground_app": "Soul",
+  "soul_ui_state": "InChatReady",
+  "qqmusic_ui_state": "Unknown",
+  "anchors": [
+    "message_content",
+    "input_box_entry"
+  ],
+  "pipeline": {
+    "ui_lock": "unlocked",
+    "queue_size": 0
+  },
+  "business": {
+    "party_id_current": "FM15321640",
+    "party_id_target": "FM15321640",
+    "timers_running": false,
+    "playback_info_summary": null
+  },
+  "schema_version": 1,
+  "run_id": "20261218-161526-48e41a06",
+  "ts": "2026-12-19T06:00:40+08:00"
+}
+=== ROOM STATE ===
+27 2026-12-18 11:19:49.777667382 +0800 data/room_state.json
+{"expected_party_id": null}
+=== CONFIG LOCAL KEYS ===
+3:  #default_party_id: "FM18633292"
+4:  #party_restart_minutes: 600
+6:  default_party_id: "FM15321640"
+7:  party_restart_minutes: 60

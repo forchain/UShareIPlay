@@ -1,0 +1,84 @@
+=== TS ===
+2026-12-19 06:06:49 CST
+=== HEAD ===
+52e2f00f154c25c1f41e8eb6b9196290e27c913a
+main
+52e2f00f fix(appium): 驱动读请求有界超时并为 driver.reinit 补充上下文与退避 (#598)
+=== GIT STATUS ===
+ M appium.sh
+?? 200
+?? 260
+?? 300
+=== PROCESSES ===
+2880692 Thu Dec 17 22:08:50 2026 /bin/bash ./appium.sh
+2880695 Thu Dec 17 22:08:50 2026 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+3334672 Sat Dec 19 06:06:23 2026 bash ./run.sh
+3334700 Sat Dec 19 06:06:24 2026 uv run ushareiplay
+3334703 Sat Dec 19 06:06:24 2026 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+=== APPIUM STATUS ===
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+HTTP 200
+=== ADB DEVICES ===
+List of devices attached
+emulator-5554   device
+goldens-galaxy-note9.tail70818.ts.net:5555      device
+
+=== LOG FILES ===
+-rw-rw-r-- 1 tony tony    6006 Dec 19 06:06 /home/tony/github.com/forchain/logs/UShareIPlay.log
+-rw-rw-r-- 1 tony tony  360567 Dec 19 06:05 /home/tony/github.com/forchain/logs/UShareIPlay_2026-12-19_06-05-46.log
+-rw-rw-r-- 1 tony tony  393443 Dec 18 16:13 /home/tony/github.com/forchain/logs/UShareIPlay_2026-12-18_16-13-16.log
+-rw-rw-r-- 1 tony tony   47774 Dec 18 00:04 /home/tony/github.com/forchain/logs/UShareIPlay_2026-12-18_00-04-46.log
+=== MAIN LOG ===
+6006 2026-12-19 06:06:39.936030229 +0800 /home/tony/github.com/forchain/logs/UShareIPlay.log
+79 /home/tony/github.com/forchain/logs/UShareIPlay.log
+=== MAIN LOG COUNTS (whole current file) ===
+LINES=79 W=0 E=0 TB=0
+=== STARTUP MARKERS ===
+1:12-19 06:06:37 [D]__init__:24 - AppHandler logger 设置完成: SoulHandler
+5:12-19 06:06:37 [D]__init__:24 - AppHandler logger 设置完成: QQMusicHandler
+65:12-19 06:06:37 [I]_load_timers:203 - Loaded 33 timers from database
+66:12-19 06:06:37 [I]start:78 - Loaded 33 timers on startup
+67:12-19 06:06:37 [I]start:83 - Timer manager started
+73:12-19 06:06:38 [I]room_id:134 - Room ID updated: None -> FM15321640
+74:12-19 06:06:38 [I]verify_current_room:1107 - Room verified at startup: FM15321640
+=== MAIN LOG LAST 8 ===
+12-19 06:06:37 [I]start_monitoring:323 - 控制台输入线程已启动
+12-19 06:06:38 [I]room_id:134 - Room ID updated: None -> FM15321640
+12-19 06:06:38 [I]verify_current_room:1107 - Room verified at startup: FM15321640
+12-19 06:06:38 [I]start_monitoring:330 - 开始主监控循环...
+12-19 06:06:39 [I]focus_count:124 - Focus count updated: None -> 4
+12-19 06:06:39 [I]_request_full_scan:641 - Focus divergence detected: focus_count=4, known_seated=0. Triggering active expansion rescan.
+12-19 06:06:39 [D]acquire:95 - [ui_lock] acquired: seat_expansion
+12-19 06:06:39 [I]expand:355 - Expanded seat panel
+=== ARTIFACTS DIRS ===
+total 5748
+drwxrwxr-x 2 tony tony 4096 Dec 19 06:06 20261219-060627-94198657
+drwxrwxr-x 2 tony tony 4096 Dec 19 06:06 20261218-161526-48e41a06
+RUN=20261219-060627-94198657
+=== EVENTS LINES ===
+3 artifacts/20261219-060627-94198657/events.jsonl
+=== EVENT COUNTS ===
+"event": "driver.reinit.start" = 0
+"event": "driver.reinit.ok" = 0
+"event": "driver.reinit.error" = 0
+"event": "recovery.reinitialized" = 0
+"event": "recovery.failed" = 0
+"event": "recovery.retry_failed" = 0
+"event": "driver.request_timeout" = 0
+"event": "state.ready" = 0
+"event": "command.result" = 0
+=== REINIT/RECOVERY EVENTS (first 10) ===
+=== LAST 4 EVENTS ===
+{"schema_version": 1, "ts": "2026-12-19T06:06:27+08:00", "level": "INFO", "event": "app.start", "run_id": "20261219-060627-94198657", "ctx": {"component": "AppContainer"}}
+{"schema_version": 1, "ts": "2026-12-19T06:06:27+08:00", "level": "INFO", "event": "driver.init.start", "run_id": "20261219-060627-94198657", "ctx": {}}
+{"schema_version": 1, "ts": "2026-12-19T06:06:35+08:00", "level": "INFO", "event": "driver.init.ok", "run_id": "20261219-060627-94198657", "ctx": {}}
+=== STATUS JSON ===
+cat: artifacts/20261219-060627-94198657/status.json: No such file or directory
+=== ROOM STATE ===
+27 2026-12-18 11:19:49.777667382 +0800 data/room_state.json
+{"expected_party_id": null}
+=== CONFIG LOCAL KEYS ===
+3:  #default_party_id: "FM18633292"
+4:  #party_restart_minutes: 600
+6:  default_party_id: "FM15321640"
+7:  party_restart_minutes: 60

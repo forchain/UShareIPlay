@@ -1,0 +1,24 @@
+=== MERGE ===
+gh account: forchain (active)
+command: gh pr merge 598 --squash --delete-branch
+output: ! Could not remove worktree /Volumes/Data/orca/workspaces/UShareIPlay/run57-fix; skipping local branch delete (fix worktree had untracked report)
+MERGE_EXIT=0
+
+=== gh pr view 598 ===
+{"headRefName":"fix/driver-read-timeout","mergeCommit":{"oid":"52e2f00f154c25c1f41e8eb6b9196290e27c913a"},"mergedAt":"2026-12-18T22:04:52Z","number":598,"state":"MERGED","url":"https://github.com/forchain/UShareIPlay/pull/598"}
+
+=== refs ===
+origin/main = 52e2f00f154c25c1f41e8eb6b9196290e27c913a
+local main (post rebase) = f94792f28555c1829a9a2e910aa78976db507b81
+pre-merge origin/main = 7cf8567a293dbbe4041af317a9f8b7d8e84d0ece
+commits 7cf8567..origin/main = 1
+commits 7cf8567..52e2f00 = 1
+diff 4055b28 vs origin/main:        0 lines (0 = identical tree)
+origin branch fix/driver-read-timeout:        0 refs (deleted)
+
+=== local main log (post-rebase) ===
+f94792f docs: 归档 run57 巡检报告（判定 A / P2：driver.reinit 复发 2 次）
+52e2f00 fix(appium): 驱动读请求有界超时并为 driver.reinit 补充上下文与退避 (#598)
+7cf8567 docs: 归档 run56 巡检报告
+origin/main..main:
+f94792f docs: 归档 run57 巡检报告（判定 A / P2：driver.reinit 复发 2 次）
