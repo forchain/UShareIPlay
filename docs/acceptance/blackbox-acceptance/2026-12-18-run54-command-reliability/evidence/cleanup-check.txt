@@ -1,0 +1,30 @@
+=== cleanup check 2026-12-18 16:17:19 CST ===
+--- git worktree list ---
+/Volumes/Data/github.com/forchain/UShareIPlay cd8113a [main]
+--- run54-fix dir ---
+ls: /Volumes/Data/orca/workspaces/UShareIPlay/run54-fix: No such file or directory
+--- workspace dir listing ---
+total 24
+drwxr-xr-x@  6 tonyoutlier  staff   192 Dec 18 16:14 .
+drwxr-xr-x@ 16 tonyoutlier  staff   512 Nov  7 21:45 ..
+-rw-r--r--@  1 tonyoutlier  staff  8196 Sep 30 08:04 .DS_Store
+drwxr-xr-x@  3 tonyoutlier  staff    96 Sep 25 16:48 anchovy
+drwxr-xr-x@  8 tonyoutlier  staff   256 Aug 15 03:05 logs
+drwxr-xr-x@ 19 tonyoutlier  staff   608 Nov  2 22:14 spec477-notes
+--- fix terminal show ---
+handle: term_4c98da6d-116f-4302-90fa-dfa121d6c3cc
+title: (untitled)
+worktree: 
+branch: 
+leaf: c19092d0-8bb8-4228-a63f-9afcee97bbe0
+ptyId: e47d7c81-5581-4b33-b723-e3b8c02fba8f::/Volumes/Data/orca/workspaces/UShareIPlay/run54-fix@@f43d1a1e
+orphaned: true
+connected: false
+writable: false
+agentWait: unknown (not evaluated)
+preview: p-permissions'
+1 turn                      ⌀ 25m 42s / turn            after la t changeBB
+--- fix terminal in live list count ---
+0
+--- pgrep claude --permission-mode ---
+(none)

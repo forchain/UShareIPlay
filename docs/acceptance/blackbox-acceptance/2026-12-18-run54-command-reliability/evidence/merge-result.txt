@@ -1,0 +1,21 @@
+=== merge result 2026-12-18 16:16:06 CST ===
+{"headRefName":"fix/run54-command-reliability","mergeCommit":"cd8113a50a2386f1becca41fcb23d5139da567da","mergedAt":"2026-12-18T08:14:14Z","state":"MERGED"}
+origin/main=cd8113a50a2386f1becca41fcb23d5139da567da
+cd8113a fix(ui): 修复 run54 巡检发现的 3 项命令失败缺陷 (#597)
+local main=cd8113a50a2386f1becca41fcb23d5139da567da
+commits 4431bf1..cd8113a: 1
+
+=== releases ===
+v0.347.3 - fix(ui): 修复 run54 巡检发现的 3 项命令失败缺陷	Latest	v0.347.3	2026-12-18T08:14:33Z
+v0.346.2 - feat(ui): 自动接受上座与上麦邀请弹窗		v0.346.2	2026-12-17T16:33:49Z
+v0.345.2 - fix(timer): 重启动跳过过期重复定时器积压		v0.345.2	2026-12-16T16:51:23Z
+=== workflow run ===
+completed	success	fix(ui): 修复 run54 巡检发现的 3 项命令失败缺陷	PR Tag & Release	fix/run54-command-reliability	pull_request	50254917535	19s	2026-12-18T08:14:17Z
+completed	success	feat(ui): 自动接受上座与上麦邀请弹窗	PR Tag & Release	feat/auto-accept-invite-dialogs	pull_request	50102414890	21s	2026-12-17T16:33:31Z
+completed	skipped	fix(invite): 搜索派对前切到「派对」标签，避免把在线派对误判为已关闭	PR Tag & Release	fix/invite-user-party-search-tab	pull_request	50095861796	53s	2026-12-17T16:03:57Z
+=== tags ===
+0b4dc2f96ad593790a51e67331b5cb5042ff0d86	refs/tags/v0.345.2^{}
+6121a39a94824f4e269e44f56bdfc65de1bcfee7	refs/tags/v0.346.2
+38a22d7a7979d21d9351b60887fb558ee4b1041d	refs/tags/v0.346.2^{}
+f26549659b4a2af7b9bf37fe8b8f4fbe9431f470	refs/tags/v0.347.3
+cd8113a50a2386f1becca41fcb23d5139da567da	refs/tags/v0.347.3^{}

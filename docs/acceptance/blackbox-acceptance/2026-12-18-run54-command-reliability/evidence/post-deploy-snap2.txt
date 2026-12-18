@@ -1,0 +1,67 @@
+=== TS ===
+2026-12-18 16:20:48 CST
+=== HEAD ===
+cd8113a50a2386f1becca41fcb23d5139da567da
+main
+cd8113a5 fix(ui): 修复 run54 巡检发现的 3 项命令失败缺陷 (#597)
+=== GIT STATUS ===
+ M appium.sh
+?? 200
+?? 260
+?? 300
+=== PROCESSES ===
+2880692 Thu Dec 17 22:08:50 2026 /bin/bash ./appium.sh
+2880695 Thu Dec 17 22:08:50 2026 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+3149078 Fri Dec 18 16:15:23 2026 bash ./run.sh
+3149106 Fri Dec 18 16:15:24 2026 uv run ushareiplay
+3149110 Fri Dec 18 16:15:24 2026 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+=== APPIUM STATUS ===
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+HTTP 200
+=== ADB DEVICES ===
+List of devices attached
+emulator-5554   device
+goldens-galaxy-note9.tail70818.ts.net:5555      device
+
+=== LOG FILES (recent) ===
+-rw-rw-r-- 1 tony tony   11764 2026-12-18 16:17:01.099820257 +0800 /home/tony/github.com/forchain/logs/UShareIPlay.log
+-rw-rw-r-- 1 tony tony  393443 2026-12-18 16:13:16.878029602 +0800 /home/tony/github.com/forchain/logs/UShareIPlay_2026-12-18_16-13-16.log
+-rw-rw-r-- 1 tony tony   47774 2026-12-18 00:04:46.063367821 +0800 /home/tony/github.com/forchain/logs/UShareIPlay_2026-12-18_00-04-46.log
+-rw-rw-r-- 1 tony tony  119588 2026-12-17 23:23:30.950639641 +0800 /home/tony/github.com/forchain/logs/UShareIPlay_2026-12-17_23-23-30.log
+-rw-rw-r-- 1 tony tony  458911 2026-12-17 22:00:08.225868434 +0800 /home/tony/github.com/forchain/logs/UShareIPlay_2026-12-17_22-00-08.log
+=== MAIN LOG WC ===
+  145 11764 /home/tony/github.com/forchain/logs/UShareIPlay.log
+-rw-rw-r-- 1 tony tony 11764 2026-12-18 16:17:01.099820257 +0800 /home/tony/github.com/forchain/logs/UShareIPlay.log
+=== COUNT W ===
+0
+=== COUNT E ===
+0
+=== COUNT TRACEBACK ===
+0
+=== COUNT APPLICATION STOPPED ===
+0
+=== COUNT TOGGLE PAUSED ===
+0
+=== STARTUP MARKERS ===
+1:12-18 16:15:37 [D]__init__:24 - AppHandler logger 设置完成: SoulHandler
+5:12-18 16:15:37 [D]__init__:24 - AppHandler logger 设置完成: QQMusicHandler
+65:12-18 16:15:37 [I]_load_timers:203 - Loaded 33 timers from database
+66:12-18 16:15:37 [I]start:78 - Loaded 33 timers on startup
+74:12-18 16:15:38 [I]verify_current_room:1107 - Room verified at startup: FM15321640
+=== W/E/TB LINES ===
+=== MAIN LOG TAIL ===
+12-18 16:16:57 [I]accompany_user:1713 - Found user 'Tate' at desk 3, left side
+12-18 16:16:59 [I]accompany_user:1702 - Checked right seat at desk 4 to check user
+12-18 16:16:59 [D]press_back:70 - Pressed back button
+12-18 16:16:59 [I]accompany_user:1713 - Found user 'Macaron' at desk 4, right side
+12-18 16:17:00 [I]collapse:370 - Collapsed seat panel
+12-18 16:17:01 [I]_log_seating_layout:26 - [FocusSeatObservation] 专注麦位状态变更 (触发源: seat命令执行, 专注人数: 5):
+  第一排: [1号: 蛋蛋] [2号: 空闲]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: Tate] [6号: 空闲]  |  [7号: 群主(Joyer)] [8号: Macaron]
+  第三排: [9号: 空闲] [10号: 𝐎𝐫𝐞𝐨.！🍪]  |  [11号: 空闲] [12号: 空闲]
+12-18 16:17:01 [D]acquire:101 - [ui_lock] released: command:seat
+12-18 16:17:01 [I]send_screen_message:63 - Silent command suppressed screen message: Failed to apply for seat, because User Macaron has no empty adjacent seat
+12-18 16:17:01 [I]execute_command_messages:439 - 1/1 commands processed
+=== ROOM STATE ===
+{"expected_party_id": null}
+DONE_SNAP2

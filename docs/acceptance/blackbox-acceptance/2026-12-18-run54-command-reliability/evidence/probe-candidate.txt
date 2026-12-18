@@ -1,0 +1,20 @@
+=== candidate worktree fcfa85baae2fd1953b6e199addaffebb3bc4ff6d 2026-12-18 16:08:10 CST ===
+============================= test session starts ==============================
+platform darwin -- Python 3.13.5, pytest-9.0.2, pluggy-1.6.0 -- /Volumes/Data/orca/workspaces/UShareIPlay/run54-fix/.venv/bin/python
+rootdir: /Volumes/Data/orca/workspaces/UShareIPlay/run54-fix
+configfile: pyproject.toml
+plugins: anyio-4.12.1, asyncio-1.3.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 8 items
+
+::test_a1_profile_card_falls_back_to_in_page_close_key_without_blind_back PASSED [ 12%]
+::test_a1_close_profile_card_retries_while_holding_the_ui_lock PASSED    [ 25%]
+::test_a1_already_admin_closes_card_and_drawer_before_releasing_next_command PASSED [ 37%]
+::test_a2_seat_check_collapses_panel_and_recommend_opens_settings_once PASSED [ 50%]
+::test_a3_slow_radar_page_within_budget_succeeds_in_one_combined_wait PASSED [ 62%]
+::test_a3_radar_page_with_only_singer_first_waits_for_song PASSED        [ 75%]
+::test_a3_never_ready_radar_page_returns_failed_and_never_reports_started PASSED [ 87%]
+::test_a3_one_missing_radar_element_returns_failed PASSED                [100%]
+
+============================== 8 passed in 1.65s ===============================
+EXIT=0

@@ -1,0 +1,15 @@
+=== smoke files 2026-12-18 16:14:00 CST ===
+tests/test_driver_lifecycle.py
+tests/test_event_manager_runtime_context.py
+tests/test_timer_use_cases.py
+tests/test_timer_message_sink.py
+tests/test_command_manager_event_routing.py
+tests/test_radio_seam.py
+tests/test_online_drawer_manager.py
+tests/test_seat_check.py
+tests/test_party_settings_recommendation.py
+=== run ===
+........................................................................ [ 90%]
+.......................                                                  [100%]
+239 passed in 5.32s
+SMOKE_EXIT=0

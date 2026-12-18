@@ -1,0 +1,67 @@
+=== TS ===
+2026-12-18 16:15:54 CST
+=== HEAD ===
+cd8113a50a2386f1becca41fcb23d5139da567da
+main
+cd8113a5 fix(ui): 修复 run54 巡检发现的 3 项命令失败缺陷 (#597)
+=== GIT STATUS ===
+ M appium.sh
+?? 200
+?? 260
+?? 300
+=== PROCESSES ===
+2880692 Thu Dec 17 22:08:50 2026 /bin/bash ./appium.sh
+2880695 Thu Dec 17 22:08:50 2026 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+3149078 Fri Dec 18 16:15:23 2026 bash ./run.sh
+3149106 Fri Dec 18 16:15:24 2026 uv run ushareiplay
+3149110 Fri Dec 18 16:15:24 2026 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+=== APPIUM STATUS ===
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+HTTP 200
+=== ADB DEVICES ===
+List of devices attached
+emulator-5554   device
+goldens-galaxy-note9.tail70818.ts.net:5555      device
+
+=== LOG FILES (recent) ===
+-rw-rw-r-- 1 tony tony    6830 2026-12-18 16:15:54.085464818 +0800 /home/tony/github.com/forchain/logs/UShareIPlay.log
+-rw-rw-r-- 1 tony tony  393443 2026-12-18 16:13:16.878029602 +0800 /home/tony/github.com/forchain/logs/UShareIPlay_2026-12-18_16-13-16.log
+-rw-rw-r-- 1 tony tony   47774 2026-12-18 00:04:46.063367821 +0800 /home/tony/github.com/forchain/logs/UShareIPlay_2026-12-18_00-04-46.log
+-rw-rw-r-- 1 tony tony  119588 2026-12-17 23:23:30.950639641 +0800 /home/tony/github.com/forchain/logs/UShareIPlay_2026-12-17_23-23-30.log
+-rw-rw-r-- 1 tony tony  458911 2026-12-17 22:00:08.225868434 +0800 /home/tony/github.com/forchain/logs/UShareIPlay_2026-12-17_22-00-08.log
+=== MAIN LOG WC ===
+   89 6830 /home/tony/github.com/forchain/logs/UShareIPlay.log
+-rw-rw-r-- 1 tony tony 6830 2026-12-18 16:15:54.085464818 +0800 /home/tony/github.com/forchain/logs/UShareIPlay.log
+=== COUNT W ===
+0
+=== COUNT E ===
+0
+=== COUNT TRACEBACK ===
+0
+=== COUNT APPLICATION STOPPED ===
+0
+=== COUNT TOGGLE PAUSED ===
+0
+=== STARTUP MARKERS ===
+1:12-18 16:15:37 [D]__init__:24 - AppHandler logger 设置完成: SoulHandler
+5:12-18 16:15:37 [D]__init__:24 - AppHandler logger 设置完成: QQMusicHandler
+65:12-18 16:15:37 [I]_load_timers:203 - Loaded 33 timers from database
+66:12-18 16:15:37 [I]start:78 - Loaded 33 timers on startup
+74:12-18 16:15:38 [I]verify_current_room:1107 - Room verified at startup: FM15321640
+=== W/E/TB LINES ===
+=== MAIN LOG TAIL ===
+12-18 16:15:39 [I]inspect_occupant:384 - Inspecting occupant on seat 1 (left side)
+12-18 16:15:41 [D]press_back:70 - Pressed back button
+12-18 16:15:41 [D]acquire:101 - [ui_lock] released: seat_inspect
+12-18 16:15:41 [I]_sync_desks:517 - [FocusSeatObservation] 专注麦位状态变更 (触发源: 可视区域变更, 专注人数: 5):
+  第一排: [1号: 蛋蛋] [2号: 空闲]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: 空闲] [6号: 空闲]  |  [7号: 空闲] [8号: 空闲]
+  第三排: [9号: 空闲] [10号: 空闲]  |  [11号: 空闲] [12号: 空闲]
+12-18 16:15:41 [D]_sync_desks:541 - [seat-obs] 变更去向不明 [(5, 'appear'), (7, 'appear'), (8, 'appear')]
+12-18 16:15:41 [I]_request_full_scan:641 - Focus divergence detected: focus_count=5, known_seated=1. Triggering active expansion rescan.
+12-18 16:15:41 [D]acquire:95 - [ui_lock] acquired: seat_expansion
+12-18 16:15:42 [I]expand:355 - Expanded seat panel
+12-18 16:15:54 [I]scroll_to_row:499 - Scrolled seat panel to row 1 for desk 1
+=== ROOM STATE ===
+{"expected_party_id": null}
+DONE_SNAP1

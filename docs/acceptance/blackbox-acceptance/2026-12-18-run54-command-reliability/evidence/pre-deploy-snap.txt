@@ -1,0 +1,38 @@
+=== TS ===
+REMOTE 2026-12-18 16:14:43 CST
+=== HEAD ===
+38a22d7a7979d21d9351b60887fb558ee4b1041d
+main
+38a22d7a feat(ui): 自动接受上座与上麦邀请弹窗 (#596)
+=== GIT STATUS ===
+ M appium.sh
+?? 200
+?? 260
+?? 300
+=== PROCESSES ===
+2880692 Thu Dec 17 22:08:50 2026 /bin/bash ./appium.sh
+2880695 Thu Dec 17 22:08:50 2026 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+2913756 Fri Dec 18 00:34:18 2026 bash ./run.sh
+2913777 Fri Dec 18 00:34:19 2026 uv run ushareiplay
+2913780 Fri Dec 18 00:34:19 2026 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+=== APPIUM STATUS ===
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+HTTP 200
+=== ADB DEVICES ===
+List of devices attached
+emulator-5554   device
+goldens-galaxy-note9.tail70818.ts.net:5555      device
+
+=== MAIN LOG ===
+-rw-rw-r-- 1 tony tony 393443 2026-12-18 16:13:16.878029602 +0800 /home/tony/github.com/forchain/logs/UShareIPlay.log
+  4286 393443 /home/tony/github.com/forchain/logs/UShareIPlay.log
+=== MAIN LOG TAIL ===
+12-18 16:05:29 [I]ensure_chat_window_closed:70 - Chat window closed successfully via click outside
+12-18 16:05:29 [D]acquire:101 - [ui_lock] released: chat_backfill
+12-18 16:06:05 [I]send_playing_message:123 - Hidden "Countryside - Curtis Cole/Nono • Me Myself and I 2021-10-29"
+12-18 16:08:53 [I]send_playing_message:123 - Hidden "唯爱人间 - 卫兰 • Love Diaries 2010-10-27"
+12-18 16:13:16 [I]send_playing_message:123 - Hidden "Broken - Kelly Rowland • Diva Deluxe 2008-04-01"
+=== ROOM STATE ===
+{"expected_party_id": null}
+-rw-rw-r-- 1 tony tony 27 2026-12-18 11:19:49.777667382 +0800 data/room_state.json
+DONE_DSNAP

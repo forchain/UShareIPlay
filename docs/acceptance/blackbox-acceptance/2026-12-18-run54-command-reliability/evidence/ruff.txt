@@ -1,0 +1,18 @@
+=== changed files on candidate 2026-12-18 16:08:50 CST ===
+src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_ui_driver.py:1540:9: F841 Local variable `element_key` is assigned to but never used
+src/ushareiplay/adapters/outbound/appium/soul/seat_panel_driver.py:7:47: F401 [*] `typing.Tuple` imported but unused
+src/ushareiplay/adapters/outbound/appium/soul/seat_panel_driver.py:16:5: F401 [*] `ushareiplay.modules.seat.domain.MIN_INTERACTABLE_DESK_HEIGHT` imported but unused
+Found 3 errors.
+[*] 2 fixable with `--fix` (1 unsafe fix available with `--fix --unsafe-fixes`).
+CANDIDATE_CHANGED_EXIT=1
+=== full repo candidate ===
+tests/test_username_identity_resolution.py:15:8: F401 [*] `asyncio` imported but unused
+Found 162 errors.
+[*] 124 fixable with `--fix` (14 unsafe fixes available with `--fix --unsafe-fixes`).
+=== changed files on prefix main ===
+src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_ui_driver.py:1505:9: F841 Local variable `element_key` is assigned to but never used
+src/ushareiplay/adapters/outbound/appium/soul/seat_panel_driver.py:7:47: F401 [*] `typing.Tuple` imported but unused
+src/ushareiplay/adapters/outbound/appium/soul/seat_panel_driver.py:16:5: F401 [*] `ushareiplay.modules.seat.domain.MIN_INTERACTABLE_DESK_HEIGHT` imported but unused
+Found 3 errors.
+[*] 2 fixable with `--fix` (1 unsafe fix available with `--fix --unsafe-fixes`).
+MAIN_CHANGED_EXIT=1

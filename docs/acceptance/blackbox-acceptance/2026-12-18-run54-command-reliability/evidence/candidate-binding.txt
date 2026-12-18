@@ -1,0 +1,8 @@
+=== binding 2026-12-18 16:08:20 CST ===
+PR head: fcfa85baae2fd1953b6e199addaffebb3bc4ff6d
+PR branch: fix/run54-command-reliability
+remote branch: fcfa85baae2fd1953b6e199addaffebb3bc4ff6d
+fix worktree HEAD: fcfa85baae2fd1953b6e199addaffebb3bc4ff6d
+fix worktree status:
+base main: 4431bf17e1155c4884b4706a44b55c77fbcae829
+PR mergeable: MERGEABLE state: OPEN

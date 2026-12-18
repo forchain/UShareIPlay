@@ -1,0 +1,14 @@
+=== prefix main 4431bf17e1155c4884b4706a44b55c77fbcae829 2026-12-18 16:08:12 CST ===
+
+docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/probes/probe_run54_accept.py:447: AssertionError
+=========================== short test summary info ============================
+FAILED docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/probes/probe_run54_accept.py::test_a1_profile_card_falls_back_to_in_page_close_key_without_blind_back
+FAILED docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/probes/probe_run54_accept.py::test_a1_close_profile_card_retries_while_holding_the_ui_lock
+FAILED docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/probes/probe_run54_accept.py::test_a1_already_admin_closes_card_and_drawer_before_releasing_next_command
+FAILED docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/probes/probe_run54_accept.py::test_a2_seat_check_collapses_panel_and_recommend_opens_settings_once
+FAILED docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/probes/probe_run54_accept.py::test_a3_slow_radar_page_within_budget_succeeds_in_one_combined_wait
+FAILED docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/probes/probe_run54_accept.py::test_a3_radar_page_with_only_singer_first_waits_for_song
+FAILED docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/probes/probe_run54_accept.py::test_a3_never_ready_radar_page_returns_failed_and_never_reports_started
+FAILED docs/acceptance/blackbox-acceptance/2026-12-18-run54-command-reliability/probes/probe_run54_accept.py::test_a3_one_missing_radar_element_returns_failed
+============================== 8 failed in 0.67s ===============================
+EXIT=1
