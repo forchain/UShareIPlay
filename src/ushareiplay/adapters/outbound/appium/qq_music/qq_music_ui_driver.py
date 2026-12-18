@@ -74,6 +74,12 @@ RADIO_COLLECTION_STATE_KEYS = ["pause_collection", "play_collection"]
 # 精选推荐读歌名时元素失效（频道自己刷新了卡片）就重新找，最多几次。
 RADIO_STALE_RETRIES = 3
 
+# 雷达页就绪判据：页面先渲染出任一节点即算就绪，再补等另一个节点。
+# 旧实现顺序各等 10s：第一个超时后即便第二个已经出现也仍判失败（12-18 15:00
+# 定时两次尝试各超时 20s）；12-17 成功路径点击导航后约 8~9s 才渲染出来。
+RADAR_PAGE_READY_KEYS = ["radar_song", "radar_singer"]
+RADAR_PAGE_READY_TIMEOUT = 15
+
 # 收藏筛选关键字 → 房间标题。粤语/英语用简称，房间名更短。
 # 标题与 current_playlist_name 同源，因此只在这里映射一次。
 _FAVOURITE_FILTER_TITLES = {
@@ -1096,10 +1102,39 @@ class QQMusicUIDriver(MusicUIDriverPort):
         return None
 
     def _radio_radar_collect(self, session: _PlaybackSession) -> PlaybackOutcome:
-        handler = session.handler
-        song_element = handler.element_finder.wait_for_element_clickable("radar_song")
-        singer_element = handler.element_finder.wait_for_element_clickable("radar_singer")
+        finder = session.handler.element_finder
+        key, element = finder.wait_for_any_element(
+            RADAR_PAGE_READY_KEYS, timeout=RADAR_PAGE_READY_TIMEOUT, quiet=True
+        )
+        if key not in ("radar_song", "radar_singer") or not element:
+            self.logger.warning(
+                f"Radar page did not become ready within {RADAR_PAGE_READY_TIMEOUT}s: "
+                "neither radar_song nor radar_singer appeared"
+            )
+            return PlaybackOutcome.failed(
+                "Failed to locate radar song or singer elements"
+            )
+
+        # 页面已就绪：先到的那个直接复用，缺失的那个再按同一预算等它渲染出来。
+        song_element = (
+            element
+            if key == "radar_song"
+            else finder.wait_for_element_clickable(
+                "radar_song", timeout=RADAR_PAGE_READY_TIMEOUT
+            )
+        )
+        singer_element = (
+            element
+            if key == "radar_singer"
+            else finder.wait_for_element_clickable(
+                "radar_singer", timeout=RADAR_PAGE_READY_TIMEOUT
+            )
+        )
         if not song_element or not singer_element:
+            self.logger.warning(
+                "Radar page rendered one element but the other did not appear within "
+                f"{RADAR_PAGE_READY_TIMEOUT}s"
+            )
             return PlaybackOutcome.failed(
                 "Failed to locate radar song or singer elements"
             )

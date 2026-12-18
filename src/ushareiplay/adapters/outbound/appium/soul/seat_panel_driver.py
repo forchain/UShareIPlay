@@ -286,7 +286,13 @@ class SeatPanelDriver(SeatPanelPort):
     def _toggle(self, target_text: str) -> bool:
         button = self._expand_button()
         if not button:
-            self.logger.warning(f"未找到座位面板按钮，无法切到 '{target_text}' 状态")
+            # 刚在 expand_and_find_desks 里报过「面板按钮不在页面」的真实原因后，
+            # 收尾的收起不再重复一条同因 W；其余场景仍按未找到告警。
+            message = f"未找到座位面板按钮，无法切到 '{target_text}' 状态"
+            if target_text == COLLAPSE_LABEL and self._last_failure_reason:
+                self.logger.debug(message)
+            else:
+                self.logger.warning(message)
             return False
 
         text = getattr(button, "text", "") or ""

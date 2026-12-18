@@ -402,6 +402,24 @@ async def test_the_scan_failure_reason_is_cleared_by_a_successful_scan():
     assert driver.last_failure_reason is None
 
 
+async def test_collapse_after_an_unreachable_scan_does_not_repeat_the_toggle_warning():
+    """12:18：扫描已报「面板按钮不在页面」的真实原因后，收尾收起不再记同因 W。"""
+    handler = make_panel_handler(button_text=EXPAND_LABEL, desks=[])
+    finder = _VanishingButtonFinder(handler.element_finder.elements, visible_reads=2)
+    handler.element_finder = finder
+    driver = SeatPanelDriver(handler)
+
+    assert await driver.expand_and_find_desks() is None
+    assert driver.last_failure_reason is not None
+    assert driver.expanded is True, "面板仍是上次座检展开后的缓存状态"
+
+    assert await driver.collapse() is False
+    warning_messages = [call.args[0] for call in handler.logger.warning.call_args_list]
+    assert not any("未找到座位面板按钮" in msg for msg in warning_messages)
+    debug_messages = [call.args[0] for call in handler.logger.debug.call_args_list]
+    assert any("未找到座位面板按钮" in msg for msg in debug_messages)
+
+
 class _StaleDesk:
     """读几何时被界面重绘顶掉的桌位节点（真机座位面板是 RecyclerView，会重绑）。"""
 

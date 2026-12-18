@@ -357,9 +357,10 @@ class SoulOnlineDrawerDriver(OnlineDrawerDriverPort):
             self._log_warning("缺少手势处理器，无法收起资料卡")
             return False
 
-        # 卡片与抽屉共用 ivClose，所以这里复用抽屉的关闭键组而不是另找一套手势 ——
-        # 这也顺带保证了这里永远不会出现盲按返回。
-        for key in CLOSE_KEYS:
+        # 卡片与抽屉共用 ivClose，先试抽屉的关闭键组；真机 12-18 12:18/12:58 已管理员
+        # 路径上两个共用 key 都 1.5s 未找到，再补试房管确认框的页内 X（含 close_button_1）。
+        # 补试组仍是页内关闭键，绝不盲按返回。
+        for key in dict.fromkeys((*CLOSE_KEYS, *ADMIN_CONFIRM_CLOSE_KEYS)):
             try:
                 close_btn = None
                 if hasattr(finder, "wait_for_element_clickable"):

@@ -1241,23 +1241,31 @@ class SeatService:
             self.logger.info("Operator command pending; aborting seat check")
             return
         async with self._ui_session(f"seat_check:{seat_number}"):
-            self.logger.info("expanding seats for check")
-            seat_desks = await self.expand_and_find_desks()
-            if not seat_desks:
-                return
-            self.logger.info(f"found {len(seat_desks)} seat desks")
-            self.logger.info(f"checking specific seat {seat_number} for user {username}")
+            try:
+                self.logger.info("expanding seats for check")
+                seat_desks = await self.expand_and_find_desks()
+                if not seat_desks:
+                    return
+                self.logger.info(f"found {len(seat_desks)} seat desks")
+                self.logger.info(f"checking specific seat {seat_number} for user {username}")
 
-            desk_index = (seat_number - 1) // 2
-            self.scroll_to_row(desk_index, seat_desks, duration=1000)
-            if desk_index // 2 in (0, 2):
-                await asyncio.sleep(0.5)
+                desk_index = (seat_number - 1) // 2
+                self.scroll_to_row(desk_index, seat_desks, duration=1000)
+                if desk_index // 2 in (0, 2):
+                    await asyncio.sleep(0.5)
 
-            if self._has_pending_input():
-                self.logger.info("Operator command pending; aborting seat check")
-                return
+                if self._has_pending_input():
+                    self.logger.info("Operator command pending; aborting seat check")
+                    return
 
-            await self._handle_occupied_seat(username, seat_desks, seat_number)
+                await self._handle_occupied_seat(username, seat_desks, seat_number)
+            finally:
+                # 座检展开的面板必须自己收起：留在展开态会挡住随后同批的 /recommend
+                # 设置面板（11:30 真机），也把「已展开」的缓存状态甩给下一条命令。
+                try:
+                    await self.collapse_seats()
+                except Exception as e:
+                    self.logger.error(f"Failed to collapse seats: {e}")
 
     async def _handle_occupied_seat(
         self, username: str, seat_desks: List[DeskSnapshot], seat_number: int

@@ -685,6 +685,70 @@ class _ProdHandler:
             self.element_finder.elements.pop(key, None)
 
 
+@pytest.mark.asyncio
+async def test_seat_check_collapses_the_panel_so_recommend_opens_settings_first_try():
+    """11:30 真机：座检展开座位面板后未收起，紧接的 /recommend 打不开设置面板。
+
+    fake panel 记录展开态、fake settings driver 在面板展开时拒绝打开；座检自己
+    finally 收起面板后，同批 /recommend 立刻能一次打开设置面板。
+    """
+    from tests.fakes.in_memory_seat_reservation_repository import (
+        InMemorySeatReservationRepository,
+    )
+    from tests.fakes.in_memory_user_repository import InMemoryUserRepository
+    from tests.test_seat_use_cases import (
+        FakeSeatInvite,
+        FakeSeatPanel,
+        _desk,
+        _empty_reading,
+    )
+    from ushareiplay.modules.seat.use_cases import SeatService
+
+    class _PanelAwareSettingsDriver(InMemoryPartySettingsDriver):
+        def __init__(self, panel):
+            super().__init__(status_text=CLOSED_TEXT)
+            self.panel = panel
+            self.open_attempts_while_expanded = 0
+
+        def open(self):
+            if self.panel.expanded:
+                self.open_attempts_while_expanded += 1
+                return False
+            return super().open()
+
+    panel = FakeSeatPanel()
+    panel.desks_to_return = [
+        _desk(i, _empty_reading(i * 2 + 1), _empty_reading(i * 2 + 2))
+        for i in range(6)
+    ]
+    seat_service = SeatService(
+        panel=panel,
+        invite_driver=FakeSeatInvite(),
+        reservations=InMemorySeatReservationRepository(),
+        users=InMemoryUserRepository(),
+        room_state=RoomStateService(),
+    )
+
+    async def _noop_check(*_args, **_kwargs):
+        return None
+
+    seat_service._handle_occupied_seat = _noop_check
+
+    driver = _PanelAwareSettingsDriver(panel)
+    profile = _profile(driver, room_state=RoomStateService())
+
+    await seat_service.check_user_specific_seat("Outlier", 5)
+
+    assert panel.expanded is False, "座检结束必须收起它展开的座位面板"
+
+    result = profile.set_recommendation(True)
+
+    assert result == {'success': True, 'recommendation_enabled': True}
+    assert driver.open_attempts_while_expanded == 0
+    assert driver.opened == 1
+    assert driver.close_calls == 1
+
+
 def test_an_exception_from_the_driver_becomes_a_user_facing_error():
     class _ExplodingDriver(InMemoryPartySettingsDriver):
         def is_open(self):
