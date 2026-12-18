@@ -15,6 +15,7 @@ from typing import Optional
 
 from appium import webdriver
 from appium.options.common import AppiumOptions
+from appium.webdriver.appium_connection import AppiumConnection
 from selenium.common import StaleElementReferenceException, WebDriverException
 
 from ushareiplay.adapters.inbound.runtime.command_manager import CommandManager
@@ -148,6 +149,27 @@ from ushareiplay.modules.user.use_cases import UserMemoryService
 # Appium 进程直接退出。把单条 adb 命令的上限放宽到 60s（客户端侧能力），慢链路
 # 不再被当成致命故障；进程级兜底仍是 #570 的启动退避重试。
 APPIUM_ADB_EXEC_TIMEOUT_MS = 60_000
+
+# WebDriver 客户端 HTTP 超时（秒）：约束 /source 等请求，避免 Appium 挂起时
+# 状态循环无限同步阻塞。须大于 APPIUM_ADB_EXEC_TIMEOUT_MS（60s），否则会提前
+# 掐断合法的慢 adb 命令；正常 /source 仅秒级，90s 留足余量。
+APPIUM_HTTP_TIMEOUT_SECONDS = 90.0
+
+
+def _apply_http_timeout(driver, timeout_seconds: float) -> None:
+    """Bound every WebDriver HTTP call on this driver.
+
+    Selenium 4.15 only exposes a process-global timeout and urllib3 retries a
+    timed-out request 3 times; swap in a per-driver Appium connection with an
+    explicit timeout and no retries so a hung /source fails once and enters
+    the existing single recovery retry.
+    """
+    executor = driver.command_executor
+    driver.command_executor = AppiumConnection(
+        executor._url,
+        keep_alive=executor.keep_alive,
+        init_args_for_pool_manager={"timeout": timeout_seconds, "retries": False},
+    )
 
 
 class AppContainer:
@@ -446,6 +468,10 @@ class AppContainer:
             else:
                 print(f"初始化 Appium Remote Driver 失败:\n{diag}")
             raise
+        _apply_http_timeout(
+            driver,
+            float(appium.value("http_timeout", APPIUM_HTTP_TIMEOUT_SECONDS)),
+        )
         driver.update_settings({
             "waitForIdleTimeout": 0,
             "waitForSelectorTimeout": 2000,
@@ -456,8 +482,8 @@ class AppContainer:
     def register_driver_subscriber(self, component) -> None:
         self.driver_lifecycle.attach(component)
 
-    def reinitialize_driver(self) -> bool:
-        return self.driver_lifecycle.reinitialize()
+    def reinitialize_driver(self, **kwargs) -> bool:
+        return self.driver_lifecycle.reinitialize(**kwargs)
 
     @property
     def driver(self):

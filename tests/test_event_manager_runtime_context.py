@@ -81,7 +81,7 @@ class FakeRecoveryContext:
         self.reinitialize_calls = 0
         self.events = []
 
-    def reinitialize_driver(self):
+    def reinitialize_driver(self, **kwargs):
         self.reinitialize_calls += 1
         self.driver.recovered = True
         return True

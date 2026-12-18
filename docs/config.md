@@ -76,7 +76,7 @@ llm:
 | `commands` | 命令表（38 条）。每条命令可含 `prefix`、`level`、`subcommands`、`guest_allowed`、`description`、`help`、`help_order`、`retry`、`response_template`、`error_template` |
 | `old_song_filter` | 老歌过滤：`old_song_filter.enabled`、`old_song_filter.cutoff_date`、`old_song_filter.radio_max_refreshes`、`old_song_filter.artist_whitelist` |
 | `sleep` | 睡眠守卫：`sleep.enabled`、`sleep.start`、`sleep.end`、`sleep.blocked_commands` |
-| `appium` | Appium server 连接：`appium.host`、`appium.port` |
+| `appium` | Appium server 连接：`appium.host`、`appium.port`、`appium.http_timeout`（客户端 HTTP 超时秒数，默认 90，须大于 adbExecTimeout 60s） |
 | `logging` | 日志目录：`logging.directory` |
 | `device` | 设备：`device.name`（ADB 地址）、`device.platform_name`、`device.platform_version`、`device.automation_name`、`device.no_reset` |
 | `llm` | OpenAI 兼容协议的 LLM 配置：`llm.enabled`、`llm.base_url`、`llm.api_key`、`llm.model`、`llm.timeout`、`llm.system_prompt`、`llm.memory.*` |

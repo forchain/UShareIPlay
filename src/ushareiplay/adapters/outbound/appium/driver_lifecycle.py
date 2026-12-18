@@ -24,6 +24,9 @@ from __future__ import annotations
 import time
 from typing import Any, Callable, Iterable
 
+# 同一运行窗口内重复触发 reinit 的判定窗口（秒）。
+REINIT_REPEAT_WINDOW_SECONDS = 600.0
+
 
 class DriverLifecycle:
     """Deep Appium driver lifecycle."""
@@ -36,6 +39,7 @@ class DriverLifecycle:
         on_reinit: Callable[[Any], None] | None = None,
         obs: Any = None,
         sleep: Callable[[float], None] = time.sleep,
+        clock: Callable[[], float] = time.monotonic,
         recovery_delay: float = 1.0,
     ):
         self._factory = factory
@@ -43,10 +47,12 @@ class DriverLifecycle:
         self._on_reinit = on_reinit
         self._obs = obs
         self._sleep = sleep
+        self._clock = clock
         self._recovery_delay = recovery_delay
         self._driver = None
         self._subscribers: list[Any] = []
         self._reentry = False
+        self._recent_reinits: list[float] = []
 
     @property
     def driver(self):
@@ -88,22 +94,50 @@ class DriverLifecycle:
         if self._driver is not None:
             component.driver = self._driver
 
-    def reinitialize(self) -> bool:
+    def reinitialize(
+        self,
+        *,
+        trigger_method: str = "unknown",
+        op: str = "unknown",
+        blocked_seconds: float = 0.0,
+    ) -> bool:
         """Quit, rebuild, and reattach. Reentry-guarded so call sites can
         decorate many methods without stacking driver restarts.
+
+        Repeated reinits within ``REINIT_REPEAT_WINDOW_SECONDS`` are logged at
+        WARNING level and back off linearly (``recovery_delay * attempt_index``);
+        the first reinit in a window keeps the base delay.
         """
         if self._reentry:
             return False
         self._reentry = True
+        started_at = self._clock()
+        recent = [
+            ts for ts in self._recent_reinits
+            if started_at - ts <= REINIT_REPEAT_WINDOW_SECONDS
+        ]
+        recent.append(started_at)
+        self._recent_reinits = recent
+        attempt_index = len(recent)
+        ctx = {
+            "trigger_method": trigger_method,
+            "op": op,
+            "blocked_seconds": round(blocked_seconds, 3),
+            "attempt_index": attempt_index,
+        }
         try:
             if self._obs is not None:
-                self._obs.emit("driver.reinit.start")
+                self._obs.emit(
+                    "driver.reinit.start",
+                    level="WARNING" if attempt_index >= 2 else "INFO",
+                    ctx=dict(ctx),
+                )
             if self._driver is not None:
                 try:
                     self._driver.quit()
                 except Exception:
                     pass
-            self._sleep(self._recovery_delay)
+            self._sleep(self._recovery_delay * attempt_index)
             self._driver = self._factory()
             if self._settings and self._driver is not None:
                 self._driver.update_settings(self._settings)
@@ -114,14 +148,24 @@ class DriverLifecycle:
                 except Exception:
                     pass
             if self._obs is not None:
-                self._obs.emit("driver.reinit.ok")
+                self._obs.emit(
+                    "driver.reinit.ok",
+                    ctx={
+                        **ctx,
+                        "duration_ms": round((self._clock() - started_at) * 1000),
+                    },
+                )
             return True
-        except Exception:
+        except Exception as e:
             if self._obs is not None:
                 self._obs.emit(
                     "driver.reinit.error",
                     level="ERROR",
-                    ctx={},
+                    ctx={
+                        **ctx,
+                        "duration_ms": round((self._clock() - started_at) * 1000),
+                        "error": str(e),
+                    },
                 )
             return False
         finally:

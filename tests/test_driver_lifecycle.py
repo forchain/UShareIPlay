@@ -136,7 +136,9 @@ def test_reinitialize_emits_reinit_ok_on_success_and_error_on_failure():
     ok = lifecycle.reinitialize()
 
     assert ok is False
-    assert any(event[0] == "driver.reinit.error" for event in events)
+    error = [kwargs for event, kwargs in events if event == "driver.reinit.error"][-1]
+    assert error["ctx"]["attempt_index"] == 1
+    assert error["ctx"]["error"] == "kaboom"
 
 
 def test_attach_ignores_objects_without_driver_attribute():
@@ -146,3 +148,79 @@ def test_attach_ignores_objects_without_driver_attribute():
     lifecycle.attach(object())
 
     assert lifecycle.subscribers == []
+
+
+def test_reinitialize_emits_structured_ctx_and_duration():
+    events = []
+
+    class _Obs:
+        def emit(self, event, **kwargs):
+            events.append((event, kwargs))
+
+    now = [1000.0]
+
+    def factory():
+        now[0] += 0.012
+        return SimpleNamespace(update_settings=lambda _s: None)
+
+    lifecycle = DriverLifecycle(
+        factory=factory,
+        obs=_Obs(),
+        sleep=lambda _s: None,
+        clock=lambda: now[0],
+    )
+    lifecycle.initialize()
+    now[0] = 1010.0
+
+    ok = lifecycle.reinitialize(
+        trigger_method="get_page_source", op="read", blocked_seconds=12.3456
+    )
+
+    assert ok is True
+    start = [kwargs for event, kwargs in events if event == "driver.reinit.start"][-1]
+    done = [kwargs for event, kwargs in events if event == "driver.reinit.ok"][-1]
+    assert start["level"] == "INFO"
+    assert start["ctx"] == {
+        "trigger_method": "get_page_source",
+        "op": "read",
+        "blocked_seconds": 12.346,
+        "attempt_index": 1,
+    }
+    assert done["ctx"] == {
+        "trigger_method": "get_page_source",
+        "op": "read",
+        "blocked_seconds": 12.346,
+        "attempt_index": 1,
+        "duration_ms": 12,
+    }
+
+
+def test_repeated_reinitialize_in_window_backs_off_and_warns():
+    events = []
+    sleeps = []
+
+    class _Obs:
+        def emit(self, event, **kwargs):
+            events.append((event, kwargs))
+
+    now = [0.0]
+    lifecycle = DriverLifecycle(
+        factory=lambda: SimpleNamespace(update_settings=lambda _s: None),
+        obs=_Obs(),
+        sleep=sleeps.append,
+        clock=lambda: now[0],
+        recovery_delay=1.0,
+    )
+    lifecycle.initialize()
+
+    now[0] = 100.0
+    lifecycle.reinitialize(trigger_method="get_page_source", op="read", blocked_seconds=5.0)
+    now[0] = 160.0
+    lifecycle.reinitialize(trigger_method="get_page_source", op="read", blocked_seconds=5.0)
+    now[0] = 2000.0
+    lifecycle.reinitialize(trigger_method="get_page_source", op="read", blocked_seconds=5.0)
+
+    assert sleeps == [1.0, 2.0, 1.0]
+    starts = [kwargs for event, kwargs in events if event == "driver.reinit.start"]
+    assert [kwargs["level"] for kwargs in starts] == ["INFO", "WARNING", "INFO"]
+    assert [kwargs["ctx"]["attempt_index"] for kwargs in starts] == [1, 2, 1]
