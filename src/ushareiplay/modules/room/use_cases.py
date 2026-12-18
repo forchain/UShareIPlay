@@ -42,6 +42,8 @@ from ushareiplay.modules.room.ports import (
     LuckPackDriverPort,
     MemoryConsolidationSink,
     OnlineDrawerDriverPort,
+    PROFILE_CARD_CLOSE_ATTEMPTS,
+    PROFILE_CARD_RETRY_SETTLE_SECONDS,
     PartyDriverPort,
     PlaybackCacheQueryPort,
     PlaylistQueryPort,
@@ -660,20 +662,30 @@ class OnlineDrawer:
             if handover is None or not handover.released:
                 await self._ensure_closed()
 
-    async def close_profile_card(self) -> None:
-        """把资料卡连同抽屉收回房间；收不掉只记警告并保持原状，绝不盲按返回。"""
+    async def close_profile_card(self) -> bool:
+        """把资料卡连同抽屉收回房间；收不掉只记警告并保持原状，绝不盲按返回。
+
+        收尾期间始终持有 UI 锁：首次收不掉时在同一把锁内按落定停顿重试，资料卡确实
+        不在了才返回 True。返回 False 说明重试后卡片仍悬着，下一批命令会踩到浮层。
+        """
         try:
             async with self._ui_session("online_drawer:close_profile_card"):
                 driver = self._require_driver()
-                if not await driver.dismiss_profile_card():
-                    self.logger.warning(
-                        "[online_drawer] 未能通过 ivClose 收起资料卡，保持原状等待下一轮恢复"
-                    )
-                    return
-                self.logger.info("[online_drawer] 资料卡已收起")
+                for attempt in range(PROFILE_CARD_CLOSE_ATTEMPTS):
+                    if await driver.dismiss_profile_card():
+                        self.logger.info("[online_drawer] 资料卡已收起")
+                        return True
+                    if attempt + 1 < PROFILE_CARD_CLOSE_ATTEMPTS:
+                        self.logger.debug("[online_drawer] 资料卡未收起，重试收尾")
+                        await asyncio.sleep(PROFILE_CARD_RETRY_SETTLE_SECONDS)
+                self.logger.warning(
+                    "[online_drawer] 未能通过 ivClose 收起资料卡，保持原状等待下一轮恢复"
+                )
+                return False
         except Exception as e:
             # 收尾失败不能让调用方的正常结果变成异常。
             self.logger.warning(f"[online_drawer] 收起资料卡时出错: {e}")
+            return False
 
     async def dismiss_gift_popup(self) -> None:
         """把还盖在资料卡上的送礼弹窗收掉；收不掉只记警告并保持原状。"""

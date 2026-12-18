@@ -978,12 +978,116 @@ async def test_production_dismiss_profile_card_reports_false_when_the_card_will_
 
 
 async def test_production_dismiss_profile_card_reports_false_when_no_close_button_exists():
-    """两个关闭按钮都没渲染出来：如实 False。"""
+    """三个页内关闭键都没渲染出来：如实 False，绝不换成盲按返回。"""
     finder, _row, _container = _screen_with_card()
     finder.screen.pop("online_users_close")
     driver = _make_soul_adapter(finder)
 
     assert await driver.dismiss_profile_card() is False
+
+
+async def test_production_dismiss_profile_card_falls_back_to_close_button_1():
+    """共用 ivClose 两个 key 都等不到时补试 close_button_1（12-18 12:18/12:58 真机）。
+
+    卡片还悬着就返回 False 会让同批下一条命令踩在被盖住的座位面板上；补试房管确认框
+    那组页内 X 后卡片确实不在了才返回 True，仍然绝不盲按返回。
+    """
+    finder, _row, _container = _screen_with_card()
+    finder.screen.pop("online_users_close")
+    fallback_btn = _StubElement()
+    finder.screen["close_button_1"] = fallback_btn
+    gesture = _StubGesture()
+    driver = _make_soul_adapter(finder, gesture)
+
+    assert await driver.dismiss_profile_card() is True
+    assert [element for element, _ratio in gesture.clicks] == [fallback_btn]
+    assert "sender_nickname" not in finder.screen, "卡片要真的不在了才算收好"
+    unique_lookups = list(
+        dict.fromkeys(k for k in finder.looked_up if k != "sender_nickname")
+    )
+    assert unique_lookups == [
+        "online_users_close",
+        "close_button",
+        "close_button_1",
+    ], "先试共用 ivClose，再补试 close_button_1"
+
+
+class _FlakyCardDismissDriver:
+    """第一次收不掉、第二次才收掉的资料卡端口；记录每次尝试时 UI 锁是否在手里。"""
+
+    def __init__(self, lock, results=(False, True)):
+        self.lock = lock
+        self.results = list(results)
+        self.card_open = True
+        self.attempts = []
+
+    async def dismiss_profile_card(self):
+        self.attempts.append({"locked": self.lock.locked(), "card_open": self.card_open})
+        result = self.results.pop(0) if self.results else True
+        if result:
+            self.card_open = False
+        return result
+
+    async def is_profile_card_open(self):
+        return self.card_open
+
+
+async def test_close_profile_card_retries_under_the_ui_lock_until_the_card_is_gone():
+    """收尾重试全程持有 UI 锁，资料卡确实收起后才释放锁返回 True。"""
+    controller = _FakeController()
+    driver = _FlakyCardDismissDriver(controller.ui_lock)
+    manager = _make_manager(driver, controller=controller)
+
+    assert await manager.close_profile_card() is True
+    assert driver.attempts == [
+        {"locked": True, "card_open": True},
+        {"locked": True, "card_open": True},
+    ]
+    assert await driver.is_profile_card_open() is False
+    assert controller.ui_lock.locked() is False, "卡片确实收起后才释放锁"
+
+
+class _FallbackOnlyDismissDriver(InMemoryOnlineDrawerDriver):
+    """资料卡共用 ivClose 收不掉、只有备选页内 X 才收得掉（模拟 12-18 已管理员路径）。"""
+
+    def __init__(self, **kwargs):
+        kwargs.setdefault("members", ["小明"])
+        kwargs.setdefault("admin_invite_label", "解除管理")
+        super().__init__(**kwargs)
+        self.dismiss_attempts = 0
+
+    async def dismiss_profile_card(self) -> bool:
+        self.dismiss_attempts += 1
+        if self.dismiss_attempts == 1:
+            self._record("card:dismiss:shared-keys-missing")
+            return False
+        return await super().dismiss_profile_card()
+
+
+async def test_manage_admin_already_admin_closes_the_card_via_fallback_before_batch_continues():
+    """已是房管者抛 AlreadyRoomAdmin 后，收尾必须把资料卡/抽屉真正收掉再放手。
+
+    12:18/12:58 真机：`close_profile_card` 失败即释放 UI 锁，同批 `/seat` 随即踩在
+    仍悬着的资料卡/抽屉上失败。这里验证收尾在同一锁内重试并经备选页内 X 成功收卡，
+    下一批命令看到的是干净房间。
+    """
+    from ushareiplay.modules.room.domain import AlreadyRoomAdmin, RoomAdmins
+    from ushareiplay.modules.room.use_cases import ManageAdmin
+
+    journal = []
+    driver = _FallbackOnlyDismissDriver(journal=journal)
+    admins = RoomAdmins()
+    manager = ManageAdmin(drawer=OnlineDrawer(drawer=driver), admins=admins)
+
+    with pytest.raises(AlreadyRoomAdmin):
+        await manager.manage_admin(enable=True, target_nickname="小明")
+
+    assert driver.dismiss_attempts == 2
+    assert admins.is_admin("小明"), "屏幕说已是房管，本地名单同步修正"
+    assert driver.card_open is False
+    assert driver.drawer_open is False
+    assert driver.admin_confirm_pending is False
+    assert not any("back" in event for event in journal), journal
 
 
 async def test_production_open_member_home_clicks_the_card_avatar_at_the_kept_ratio():
