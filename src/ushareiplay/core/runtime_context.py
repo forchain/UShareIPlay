@@ -13,7 +13,7 @@ async def _no_pending_input() -> int:
 
 @dataclass(frozen=True)
 class DriverRecoveryContext:
-    reinitialize_driver: Callable[[], bool]
+    reinitialize_driver: Callable[..., bool]
     obs: Any = None
 
     def emit(self, event: str, **kwargs) -> None:

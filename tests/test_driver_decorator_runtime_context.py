@@ -1,4 +1,5 @@
 from selenium.common.exceptions import WebDriverException
+from urllib3.exceptions import ReadTimeoutError
 
 from ushareiplay.adapters.outbound.appium.driver_decorator import with_driver_recovery
 
@@ -15,10 +16,12 @@ class FakeRecoveryContext:
     def __init__(self, result=True):
         self.result = result
         self.reinitialize_calls = 0
+        self.reinitialize_kwargs = []
         self.obs = FakeObserver()
 
-    def reinitialize_driver(self):
+    def reinitialize_driver(self, **kwargs):
         self.reinitialize_calls += 1
+        self.reinitialize_kwargs.append(kwargs)
         return self.result
 
     def emit(self, event, **kwargs):
@@ -82,3 +85,90 @@ def test_owner_without_driver_recovery_context_returns_none():
 
     assert worker.read_value() is None
     assert worker.calls == 1
+
+
+def test_recovery_passes_trigger_context_and_reports_blocked_and_elapsed(monkeypatch):
+    context = FakeRecoveryContext()
+    worker = DecoratedWorker(owner=NestedOwner(context=context), fail_once=True)
+
+    ticks = iter([100.0, 112.5, 113.0])
+    monkeypatch.setattr(
+        "ushareiplay.adapters.outbound.appium.driver_decorator.time.monotonic",
+        lambda: next(ticks),
+    )
+
+    assert worker.read_value() == "ok"
+    assert context.reinitialize_kwargs == [
+        {"trigger_method": "read_value", "op": "read", "blocked_seconds": 12.5}
+    ]
+    events = dict(context.obs.events)
+    assert events["recovery.reinitialized"]["ctx"] == {
+        "method": "read_value",
+        "op": "read",
+        "retry": True,
+        "blocked_s": 12.5,
+        "elapsed_s": 13.0,
+    }
+
+
+def test_failed_recovery_reports_blocked_and_elapsed(monkeypatch):
+    context = FakeRecoveryContext(result=False)
+    worker = DecoratedWorker(owner=NestedOwner(context=context), fail_once=True)
+
+    ticks = iter([200.0, 205.25, 206.5])
+    monkeypatch.setattr(
+        "ushareiplay.adapters.outbound.appium.driver_decorator.time.monotonic",
+        lambda: next(ticks),
+    )
+
+    assert worker.read_value() is None
+    events = dict(context.obs.events)
+    failed = events["recovery.failed"]
+    assert failed["level"] == "ERROR"
+    assert failed["ctx"]["blocked_s"] == 5.25
+    assert failed["ctx"]["elapsed_s"] == 6.5
+
+
+def test_read_timeout_emits_event_and_enters_existing_single_retry(monkeypatch):
+    context = FakeRecoveryContext()
+    timeout_error = ReadTimeoutError(
+        None, "/session/x/source", "Read timed out."
+    )
+
+    class TimeoutWorker:
+        def __init__(self):
+            self.owner = NestedOwner(context=context)
+            self.calls = 0
+
+        @with_driver_recovery(op="read")
+        def read_value(self):
+            self.calls += 1
+            if self.calls == 1:
+                raise timeout_error
+            return "ok"
+
+    worker = TimeoutWorker()
+    ticks = iter([300.0, 330.0, 331.5])
+    monkeypatch.setattr(
+        "ushareiplay.adapters.outbound.appium.driver_decorator.time.monotonic",
+        lambda: next(ticks),
+    )
+
+    assert worker.read_value() == "ok"
+    assert worker.calls == 2
+    assert context.reinitialize_calls == 1
+    assert context.reinitialize_kwargs == [
+        {"trigger_method": "read_value", "op": "read", "blocked_seconds": 30.0}
+    ]
+    assert [event for event, _ in context.obs.events] == [
+        "driver.request_timeout",
+        "recovery.reinitialized",
+        "recovery.retry",
+    ]
+    timeout_event = context.obs.events[0][1]
+    assert timeout_event["level"] == "WARNING"
+    assert timeout_event["ctx"] == {
+        "method": "read_value",
+        "op": "read",
+        "elapsed_s": 30.0,
+    }

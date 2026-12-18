@@ -1,8 +1,13 @@
 import functools
+import time
 import traceback
 from selenium.common.exceptions import (
     InvalidSessionIdException,
     WebDriverException
+)
+from urllib3.exceptions import (
+    HTTPError as Urllib3HTTPError,
+    TimeoutError as Urllib3TimeoutError,
 )
 
 
@@ -40,16 +45,31 @@ def with_driver_recovery(func=None, *, retry: bool = True, op: str = "read"):
     def decorator(f):
         @functools.wraps(f)
         def wrapper(self, *args, **kwargs):
+            call_started_at = time.monotonic()
             try:
                 return f(self, *args, **kwargs)
-            except (InvalidSessionIdException, WebDriverException) as e:
+            except (InvalidSessionIdException, WebDriverException, Urllib3HTTPError) as e:
                 context = _get_driver_recovery_context(self)
                 if context is None:
                     return None
+                blocked_s = round(time.monotonic() - call_started_at, 3)
+                if isinstance(e, Urllib3TimeoutError):
+                    try:
+                        context.emit(
+                            "driver.request_timeout",
+                            level="WARNING",
+                            ctx={"method": f.__name__, "op": op, "elapsed_s": blocked_s},
+                        )
+                    except Exception:
+                        pass
 
                 ok = False
                 try:
-                    ok = bool(context.reinitialize_driver())
+                    ok = bool(context.reinitialize_driver(
+                        trigger_method=f.__name__,
+                        op=op,
+                        blocked_seconds=blocked_s,
+                    ))
                 except Exception:
                     ok = False
 
@@ -57,7 +77,13 @@ def with_driver_recovery(func=None, *, retry: bool = True, op: str = "read"):
                     if ok:
                         context.emit(
                             "recovery.reinitialized",
-                            ctx={"method": f.__name__, "op": op, "retry": retry},
+                            ctx={
+                                "method": f.__name__,
+                                "op": op,
+                                "retry": retry,
+                                "blocked_s": blocked_s,
+                                "elapsed_s": round(time.monotonic() - call_started_at, 3),
+                            },
                         )
                 except Exception:
                     pass
@@ -67,7 +93,13 @@ def with_driver_recovery(func=None, *, retry: bool = True, op: str = "read"):
                         context.emit(
                             "recovery.failed",
                             level="ERROR",
-                            ctx={"method": f.__name__, "op": op, "error": str(e)},
+                            ctx={
+                                "method": f.__name__,
+                                "op": op,
+                                "error": str(e),
+                                "blocked_s": blocked_s,
+                                "elapsed_s": round(time.monotonic() - call_started_at, 3),
+                            },
                         )
                     except Exception:
                         pass

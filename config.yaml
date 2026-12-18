@@ -715,6 +715,8 @@ sleep:
 appium:
   host: "192.168.8.103"
   port: 4723
+  # WebDriver 客户端 HTTP 超时（秒）；Appium /source 挂起时避免无限阻塞
+  http_timeout: 90
 
 logging:
   directory: "../logs"
