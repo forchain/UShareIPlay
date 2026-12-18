@@ -254,7 +254,7 @@ class _FakeElementFinder:
         self._actions.append(f"wait:{key}")
         return self._visible(key)
 
-    def wait_for_any_element(self, keys, timeout=None):
+    def wait_for_any_element(self, keys, timeout=None, quiet=False):
         self._actions.append(f"wait_any:{'/'.join(keys)}")
         for key in keys:
             element = self._visible(key)
@@ -482,7 +482,7 @@ def test_radar_channel_reads_the_streaming_song(music_manager):
         "home",
         "try_find:radar_nav",
         "click:radar_nav",
-        "wait_clickable:radar_song",
+        "wait_any:radar_song/radar_singer",
         "wait_clickable:radar_singer",
         "queue",
         "home",
@@ -493,6 +493,139 @@ def test_radar_channel_reads_the_streaming_song(music_manager):
     assert outcome.track.song == "正在播出"
     assert outcome.track.singer == "歌手甲"
     assert outcome.extra["playlist"] == "正在播出 - 歌手甲"
+
+
+class _DelayedRadarFinder(_FakeElementFinder):
+    """雷达页慢渲染：元素到 `ready_at[key]` 秒才出现，按等待预算推进虚拟时钟。
+
+    `wait_for_element_clickable` / `wait_for_any_element` 按传入的 timeout 推进时钟：
+    元素在预算内就绪就返回它，否则耗掉预算返回未找到。旧实现顺序各等默认 10s，
+    `radar_song` 延迟 12s 必失败；合并等待与单次补等才能在预算内成功。
+    """
+
+    def __init__(self, elements, actions, ready_at):
+        super().__init__(elements, actions)
+        self.now = 0.0
+        self.ready_at = dict(ready_at)
+
+    def _base_visible(self, key):
+        return _FakeElementFinder._visible(self, key)
+
+    def _wait_for(self, keys, timeout):
+        budget = 10 if timeout is None else timeout
+        deadline = self.now + budget
+        ready = [
+            (self.ready_at.get(key, 0.0), key)
+            for key in keys
+            if self._base_visible(key) is not None
+        ]
+        ready.sort()
+        if ready and ready[0][0] <= deadline:
+            self.now = max(self.now, ready[0][0])
+            key = ready[0][1]
+            return key, self._base_visible(key)
+        self.now = deadline
+        return "not_found", None
+
+    def wait_for_element_clickable(self, key, timeout=None):
+        self._actions.append(f"wait_clickable:{key}")
+        return self._wait_for([key], timeout)[1]
+
+    def wait_for_any_element(self, keys, timeout=None, quiet=False):
+        self._actions.append(f"wait_any:{'/'.join(keys)}")
+        return self._wait_for(keys, timeout)
+
+
+def _delayed_radar(actions, ready_at):
+    elements = {
+        "radar_nav": _FakeElement("radar_nav", actions=actions),
+        "radar_song": _FakeElement("radar_song", "正在播出", actions),
+        "radar_singer": _FakeElement("radar_singer", "歌手甲", actions),
+    }
+    driver, handler = _driver(elements, actions, queue="正在播出 - 歌手甲")
+    handler.element_finder = _DelayedRadarFinder(elements, actions, ready_at)
+    return driver, handler.element_finder
+
+
+def test_radar_channel_waits_for_a_slow_page_in_one_combined_wait(music_manager):
+    """12-18 15:00：雷达页渲染到 12s；旧实现每个元素顺序等 10s 必失败。"""
+    actions = []
+    driver, finder = _delayed_radar(
+        actions, ready_at={"radar_song": 12.0, "radar_singer": 12.0}
+    )
+
+    outcome = driver.start_playback(_radio("radar"))
+
+    assert outcome.ok
+    assert (outcome.track.song, outcome.track.singer) == ("正在播出", "歌手甲")
+    assert finder.now == 12.0, "一次合并等待到 12s 即可，不必吃满两个 10s"
+    assert actions.index("wait_any:radar_song/radar_singer") > actions.index(
+        "click:radar_nav"
+    )
+
+
+def test_radar_channel_waits_for_the_sibling_after_singer_renders_first(music_manager):
+    """雷达页先只出现 radar_singer：页面已就绪后要补等 radar_song，别直接判死。"""
+    actions = []
+    driver, finder = _delayed_radar(
+        actions, ready_at={"radar_song": 12.0, "radar_singer": 0.0}
+    )
+
+    outcome = driver.start_playback(_radio("radar"))
+
+    assert outcome.ok
+    assert (outcome.track.song, outcome.track.singer) == ("正在播出", "歌手甲")
+    assert finder.now == 12.0
+    assert actions[actions.index("wait_any:radar_song/radar_singer") + 1] == (
+        "wait_clickable:radar_song"
+    )
+
+
+def test_radar_channel_fails_clearly_when_the_page_never_becomes_ready(music_manager):
+    """始终等不到雷达页：明确 failed，不误报 started，也不去读队列或点歌。"""
+    actions = []
+    driver, finder = _delayed_radar(
+        actions, ready_at={"radar_song": 999.0, "radar_singer": 999.0}
+    )
+
+    outcome = driver.start_playback(_radio("radar"))
+
+    assert outcome.ok is False
+    assert outcome.error == "Failed to locate radar song or singer elements"
+    assert finder.now == 15.0
+    assert "queue" not in actions
+    assert actions.count("wait_clickable:radar_song") == 0
+    assert actions.count("wait_clickable:radar_singer") == 0
+
+
+def test_radar_channel_fails_clearly_when_only_one_element_never_renders(music_manager):
+    """页面已出现 singer 但 song 始终没渲染：同样明确 failed，不误报 started。"""
+    actions = []
+    driver, finder = _delayed_radar(
+        actions, ready_at={"radar_song": 999.0, "radar_singer": 0.0}
+    )
+
+    outcome = driver.start_playback(_radio("radar"))
+
+    assert outcome.ok is False
+    assert outcome.error == "Failed to locate radar song or singer elements"
+    assert finder.now == 15.0
+    assert "queue" not in actions
+
+
+def test_radar_channel_enter_reports_a_missing_radar_nav(music_manager):
+    """`_radio_radar_enter` 找不到导航入口时如实失败，不进入触发/收集。"""
+    actions = []
+    driver, _ = _driver(
+        {"radar_song": _FakeElement("radar_song", actions=actions)},
+        actions,
+    )
+
+    outcome = driver.start_playback(_radio("radar"))
+
+    assert outcome.ok is False
+    assert outcome.error == "Cannot find radar_nav"
+    assert "click:radar_nav" not in actions
 
 
 def test_unknown_channel_fails_loudly_without_touching_the_ui(music_manager):
