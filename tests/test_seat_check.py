@@ -71,6 +71,18 @@ class DummySeatUI:
         self.handler.driver.swipe(center_x, center_y, center_x, center_y + offset, duration)
 
 
+class RecordingSeatUI(DummySeatUI):
+    """记录座检收尾是否把展开的座位面板收起来的替身。"""
+
+    def __init__(self, handler):
+        super().__init__(handler)
+        self.collapse_calls = 0
+
+    async def collapse_seats(self):
+        self.collapse_calls += 1
+        return True
+
+
 def _desk():
     """替身桌位：宽高与真机 1080p 一致（见 tests/seat_fixtures.py 的 MOCK_DESK_*）。
 
@@ -82,22 +94,54 @@ def _desk():
     )
 
 
-def _manager(handler):
+def _manager(handler, seat_ui=None):
     controller = getattr(handler, "controller", None)
     return build_seat_service(
         handler,
-        seat_ui=DummySeatUI(handler),
+        seat_ui=seat_ui or DummySeatUI(handler),
         lease=controller.ui_session_lease if controller else None,
     )
 
 
 def test_check_user_specific_seat_stops_when_expansion_shows_four_desks():
     handler = DummyHandler([_desk() for _ in range(4)])
-    manager = _manager(handler)
+    ui = RecordingSeatUI(handler)
+    manager = _manager(handler, ui)
     asyncio.run(manager.check_user_specific_seat("Chainer", 9))
 
     assert handler.searched_desks == []
     assert handler.errors == ["seat expansion incomplete: found 4 desks, expected 6"]
+    assert ui.collapse_calls == 1, "扫描失败退出也要收起自己展开的面板"
+
+
+def test_check_user_specific_seat_collapses_the_panel_when_no_occupant(monkeypatch):
+    """11:29/12:18 真机：座检展开面板、读到空位早退后必须收起面板。"""
+    handler = DummyHandler([_desk() for _ in range(6)])
+    ui = RecordingSeatUI(handler)
+    manager = _manager(handler, ui)
+    monkeypatch.setattr(seat_check_module.asyncio, "sleep", AsyncMock())
+
+    asyncio.run(manager.check_user_specific_seat("Chainer", 9))
+
+    assert ui.collapse_calls == 1
+    assert list(handler.searched_desks)
+
+
+def test_check_user_specific_seat_collapses_the_panel_when_the_check_raises(monkeypatch):
+    handler = DummyHandler([_desk() for _ in range(6)])
+    ui = RecordingSeatUI(handler)
+    manager = _manager(handler, ui)
+    monkeypatch.setattr(seat_check_module.asyncio, "sleep", AsyncMock())
+
+    async def boom(*_args, **_kwargs):
+        raise RuntimeError("check boom")
+
+    monkeypatch.setattr(manager, "_handle_occupied_seat", boom)
+
+    with pytest.raises(RuntimeError, match="check boom"):
+        asyncio.run(manager.check_user_specific_seat("Chainer", 9))
+
+    assert ui.collapse_calls == 1
 
 
 def test_check_user_specific_seat_uses_global_index_when_all_desks_are_visible(monkeypatch):
@@ -253,7 +297,8 @@ async def test_occupied_seat_flow_survives_event_manager_fallback_back(monkeypat
 
     monkeypatch.setattr(seat_check_module.asyncio, "sleep", AsyncMock())
 
-    manager = _manager(handler)
+    ui = RecordingSeatUI(handler)
+    manager = _manager(handler, ui)
     manager._users = SimpleNamespace(get_by_username=get_by_username)
     manager._messenger = SimpleNamespace(send_screen_message=lambda *a, **k: None)
 
@@ -264,6 +309,7 @@ async def test_occupied_seat_flow_survives_event_manager_fallback_back(monkeypat
     assert dom.back_sources == ["seat_flow"], dom.back_sources
     assert dom.seat_off_clicked is True
     assert handler.errors == []
+    assert ui.collapse_calls == 1, "正常检测路径退出也要收起自己展开的面板"
 
 
 @pytest.mark.asyncio
