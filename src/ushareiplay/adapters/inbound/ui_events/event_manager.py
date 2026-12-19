@@ -47,9 +47,15 @@ class EventManager:
         self._back_sent_to_background = False
         self._runtime = None
         self._operator_input_yielded = False
+        self._non_ready_since: Optional[float] = None
 
     DEFAULT_UNKNOWN_PAGE_FORCE_CLOSE_THRESHOLD: int = 10
     _operator_input_yielded: bool = False
+
+    # 房间外壳（input_box_entry）在屏但缺 message_content 锚点的非就绪状态持续该秒数后，
+    # 即使本轮有事件命中（triggered_count>0）也进入恢复流程，避免被无关事件永久抑制。
+    NON_READY_RECOVERY_TIMEOUT: float = 20.0
+    _non_ready_since: Optional[float] = None
 
     # 在 _process_events_once 中优先匹配（先于兜底 press_back 相关逻辑）
     _PRIORITY_EVENT_KEYS: Tuple[str, ...] = (
@@ -445,12 +451,35 @@ class EventManager:
         self._consecutive_unknown_pages = 0
         self._back_sent_to_background = False
 
-    async def react_to_page(self, page_source: str) -> dict:
+    def _is_non_ready_room(self, screen: Optional[dict]) -> bool:
+        """Soul 前台、房间外壳（input_box_entry）在屏但缺 message_content 锚点。
+
+        screen 为 None 时（直接调用 react_to_page 的旧路径）不启用该判定。
+        """
+        if screen is None or screen["foreground_app"] != "Soul":
+            return False
+        anchors = screen["anchors"]
+        if "message_content" in anchors or "input_box_entry" not in anchors:
+            return False
+        return self.config.maybe_element("message_content") is not None
+
+    @staticmethod
+    def _is_ready_screen(screen: dict) -> bool:
+        return screen["foreground_app"] == "Soul" and "message_content" in screen["anchors"]
+
+    def _is_ready_page_source(self, page_source: str) -> bool:
+        return bool(page_source) and self._is_ready_screen(self.describe_screen(page_source))
+
+    async def react_to_page(
+        self, page_source: str, *, screen: Optional[dict] = None
+    ) -> dict:
         """
         处理事件：解析 page_source，检测元素并触发对应事件
         
         Args:
             page_source: 页面源码 XML 字符串
+            screen: 已算好的 describe_screen 结果（process_current_screen 传入，
+                避免重复解析；直接调用时省略则不做非就绪房间判定）。
             
         Returns:
             事件触发数量和未知页面恢复结果
@@ -469,6 +498,8 @@ class EventManager:
                     "force_closed": False,
                 },
             }
+
+        non_ready_room = self._is_non_ready_room(screen)
 
         is_soul_initial = self._is_soul_foreground(page_source)
         # 上一轮自己按的 back 若把 Soul 送回了后台，说明 back 对该页面无效，必须计入失败次数；
@@ -498,17 +529,36 @@ class EventManager:
         except Exception:
             self.logger.error(f"Error in process_events: {traceback.format_exc()}")
 
-        # 只要本轮触发了事件，就认为不在“连续未知页面”状态
-        if triggered_count > 0:
+        # 只要本轮触发了事件，就认为不在“连续未知页面”状态；
+        # 但房间已进入非就绪状态时不能靠无关事件把未知页计数清零。
+        if triggered_count > 0 and not non_ready_room:
             self._consecutive_unknown_pages = 0
             self._back_sent_to_background = False
 
-        # 如果没有事件处理，说明进入了未知页面，默认按 press_back 尝试退出
-        if triggered_count == 0:
+        non_ready_recovery_due = False
+        if non_ready_room and triggered_count > 0:
+            paused_now = hasattr(self.runtime, "is_paused") and self.runtime.is_paused()
+            if not paused_now and not yielded_for_operator and not self.runtime.is_ui_busy():
+                now = time.monotonic()
+                if self._non_ready_since is None:
+                    self._non_ready_since = now
+                non_ready_recovery_due = (
+                    now - self._non_ready_since >= self.NON_READY_RECOVERY_TIMEOUT
+                )
+            else:
+                self._non_ready_since = None
+        else:
+            self._non_ready_since = None
+
+        # 没有事件处理，或房间外壳在屏却长期缺 message_content（无关事件不断命中
+        # 会挡住 triggered_count==0 的恢复入口），都进入未知页面恢复流程。
+        if triggered_count == 0 or non_ready_recovery_due:
             if self.runtime and hasattr(self.runtime, "is_paused") and self.runtime.is_paused():
                 recovery["suppressed"] = "paused"
+                if non_ready_recovery_due:
+                    self._non_ready_since = None
                 return {
-                    "triggered_count": 0,
+                    "triggered_count": triggered_count if non_ready_recovery_due else 0,
                     "recovery": recovery,
                 }
             if yielded_for_operator:
@@ -516,17 +566,37 @@ class EventManager:
                 # 也不能用恢复流程的第二遍把整个批次再跑完（那会让命令继续等）。
                 recovery["suppressed"] = "operator_input_pending"
                 return {
-                    "triggered_count": 0,
+                    "triggered_count": triggered_count if non_ready_recovery_due else 0,
                     "recovery": recovery,
                 }
             try:
                 # 当 UI 正在被命令/后台任务占用时，禁止自动 back（否则会把命令弹窗当未知页面关掉）
                 if self.runtime.is_ui_busy():
                     recovery["suppressed"] = "ui_busy"
+                    if non_ready_recovery_due:
+                        self._non_ready_since = None
                     self.logger.debug(
                         "No events triggered, but UI is busy (ui_lock locked). Skip auto press_back.")
                 else:
                     recovery["attempted"] = True
+                    if non_ready_recovery_due:
+                        elapsed = now - self._non_ready_since
+                        self.logger.warning(
+                            "Soul room page missing message_content anchor for "
+                            f"{elapsed:.0f}s (anchors={screen['anchors']}); attempting recovery"
+                        )
+                        self.handler.ensure_chat_window_closed()
+                        fresh_source = self.get_page_source()
+                        if self._is_ready_page_source(fresh_source):
+                            recovery["ready_rechecked"] = True
+                            self._non_ready_since = None
+                            self.logger.info(
+                                "Recovered Soul ready page from non-ready state after closing chat window"
+                            )
+                            return {
+                                "triggered_count": triggered_count,
+                                "recovery": recovery,
+                            }
                     self.handler.key_actions.switch_to_app()
                     ready_source = await self._wait_page_source_ready_async(max_wait_s=2.5, interval_s=0.2)
                     if not ready_source:
@@ -536,11 +606,24 @@ class EventManager:
                             "PageSource not ready after switch_to_app; skip auto press_back this round.")
                     else:
                         recovery["ready_rechecked"] = True
-                        second_triggered = await self._process_events_once(ready_source)
-                        if second_triggered > 0:
-                            triggered_count = second_triggered
+                        if non_ready_recovery_due:
+                            # 本轮事件已在首次扫描里处理过，不再重复执行；只复检锚点。
+                            verified_source = self.get_page_source() or ready_source
+                            second_triggered = 0
+                            recovered = self._is_ready_page_source(verified_source)
+                        else:
+                            second_triggered = await self._process_events_once(ready_source)
+                            recovered = second_triggered > 0
+                        if recovered:
+                            if second_triggered > 0:
+                                triggered_count = second_triggered
                             self._consecutive_unknown_pages = 0
                             self._back_sent_to_background = False
+                            self._non_ready_since = None
+                            if non_ready_recovery_due:
+                                self.logger.info(
+                                    "Recovered Soul ready page from non-ready state after recheck"
+                                )
                         elif self._operator_input_yielded:
                             recovery["suppressed"] = "operator_input_pending"
                         elif back_bounced:
@@ -553,6 +636,8 @@ class EventManager:
                             self._consecutive_unknown_pages += 1
                             self._back_sent_to_background = False
                             self._maybe_force_close(recovery)
+                            if non_ready_recovery_due:
+                                self._non_ready_since = time.monotonic()
                         elif not is_soul_initial:
                             # 初始不是 Soul（例如从桌面切回），界面可能仍在初始化加载中，
                             # 严禁按返回键，否则会导致“返回桌面 -> 切回 -> 返回桌面”的死循环。
@@ -563,7 +648,14 @@ class EventManager:
                         else:
                             self.handler.key_actions.press_back()
                             recovery["pressed_back"] = True
-                            self.logger.warning("No events triggered, pressed back to exit unknown page")
+                            if non_ready_recovery_due:
+                                self.logger.warning(
+                                    "Non-ready Soul page still missing message_content after recovery; "
+                                    "pressed back to exit unknown page"
+                                )
+                                self._non_ready_since = time.monotonic()
+                            else:
+                                self.logger.warning("No events triggered, pressed back to exit unknown page")
                             self._consecutive_unknown_pages += 1
                             self._back_sent_to_background = True
                             self._maybe_force_close(recovery)
@@ -597,7 +689,7 @@ class EventManager:
             }
 
         screen = self.describe_screen(page_source)
-        reaction = await self.react_to_page(page_source)
+        reaction = await self.react_to_page(page_source, screen=screen)
         return {
             "page_source": page_source,
             "screen": screen,

@@ -861,6 +861,9 @@ class ManageAdmin:
 
             if not await driver.open_member_profile(visible_name):
                 self.logger.error(f"Failed to click user element: {visible_name}")
+                # 点击后资料卡可能延迟弹出；失败返回前先收掉可能残留的卡片/抽屉，
+                # 避免把未知页面留给主循环连续 press_back。
+                await self._close_admin_overlays()
                 return {'error': 'Failed to click user element', 'user': visible_name}
 
             self.logger.info(f"Clicked user element for {visible_name}")

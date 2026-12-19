@@ -64,6 +64,34 @@ async def test_profile_card_that_never_opens_reports_and_closes_the_drawer():
     assert not any("back" in event for event in journal), journal
 
 
+class _LateCardDriver(InMemoryOnlineDrawerDriver):
+    """点击后超时返回 False，但资料卡随后才弹出来。"""
+
+    async def open_member_profile(self, visible_username: str):
+        self.card_open = True
+        if self.journal is not None:
+            self.journal.append("card:late-open")
+        return False
+
+
+async def test_failed_profile_open_cleans_up_late_appearing_card_before_returning():
+    journal = []
+    driver = _LateCardDriver(members=["小明"], journal=journal)
+    manager = ManageAdmin(
+        drawer=OnlineDrawer(drawer=driver), admins=RoomAdmins()
+    )
+
+    result = await manager.manage_admin(enable=True, target_nickname="小明")
+
+    assert result == {"error": "Failed to click user element", "user": "小明"}
+    assert "card:late-open" in journal
+    assert "card:dismiss" in journal
+    assert journal.index("card:late-open") < journal.index("card:dismiss")
+    assert driver.card_open is False
+    assert driver.drawer_open is False
+    assert not any("back" in event for event in journal), journal
+
+
 async def test_card_without_the_admin_button_reports_and_closes_the_card():
     """卡片上没有房管开关：报旧文案，先收卡片再连抽屉一起收。"""
     journal = []

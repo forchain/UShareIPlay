@@ -57,6 +57,8 @@ from ushareiplay.modules.room.ports import (
     PRIVATE_MESSAGE_SEND_KEY,
     PROFILE_CARD_AVATAR_KEY,
     PROFILE_CARD_NICKNAME_KEY,
+    PROFILE_CARD_OPEN_ATTEMPTS,
+    PROFILE_CARD_RETRY_SETTLE_SECONDS,
     PROFILE_CARD_TIMEOUT,
     ROOM_ENTRY_KEYS,
     ROOM_RETURN_TIMEOUT,
@@ -138,11 +140,13 @@ class SoulOnlineDrawerDriver(OnlineDrawerDriverPort):
 
                 if close_btn:
                     close_btn.click()
+                    disappeared = True
                     if hasattr(finder, "wait_for_element_disappear"):
-                        finder.wait_for_element_disappear(
+                        disappeared = finder.wait_for_element_disappear(
                             key, timeout=2.0, poll_frequency=0.1
                         )
-                    return True
+                    if disappeared:
+                        return True
             except Exception as e:
                 self._log_warning(f"查找/点击关闭按钮 {key} 出错: {e}")
 
@@ -315,23 +319,36 @@ class SoulOnlineDrawerDriver(OnlineDrawerDriverPort):
         if finder is None:
             return False
 
-        row = self._find_row_element(finder, visible_username)
-        if row is None:
-            self._log_warning(f"在线用户抽屉里找不到 {visible_username} 那一行")
-            return False
+        for attempt in range(1, PROFILE_CARD_OPEN_ATTEMPTS + 1):
+            if attempt > 1 and await self.is_profile_card_open():
+                return True
+            # 每次重新定位行再点：列表刷新/重绘后点击前的行可能已失效，不复用旧元素。
+            row = self._find_row_element(finder, visible_username)
+            if row is None:
+                self._log_warning(f"在线用户抽屉里找不到 {visible_username} 那一行")
+                return False
 
-        try:
-            row.click()
-        except Exception as e:
-            self._log_warning(f"点击 {visible_username} 的在线用户行失败: {e}")
-            return False
+            try:
+                row.click()
+            except Exception as e:
+                self._log_warning(f"点击 {visible_username} 的在线用户行失败: {e}")
+                return False
 
-        # 点了不算开：资料卡是弹出动画，不等它出现在页面上就往下走，下一步读到的还是
-        # 抽屉那一帧，调用方会把「卡片没弹出来」误当成正常继续。
-        if not self._wait_for_profile_card(finder):
-            self._log_warning(f"点击 {visible_username} 后资料卡没有出现")
-            return False
-        return True
+            # 点了不算开：资料卡是弹出动画，不等它出现在页面上就往下走，下一步读到的还是
+            # 抽屉那一帧，调用方会把「卡片没弹出来」误当成正常继续。
+            if self._wait_for_profile_card(finder):
+                return True
+
+            if attempt < PROFILE_CARD_OPEN_ATTEMPTS:
+                self._log_warning(
+                    f"点击 {visible_username} 后资料卡未出现，重新定位并重试一次"
+                )
+                await asyncio.sleep(PROFILE_CARD_RETRY_SETTLE_SECONDS)
+
+        if await self.is_profile_card_open():
+            return True
+        self._log_warning(f"点击 {visible_username} 后资料卡没有出现")
+        return False
 
     async def is_profile_card_open(self) -> bool:
         finder = self._finder()
