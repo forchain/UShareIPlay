@@ -275,10 +275,27 @@ class SeatInviteDriver(SeatInvitePort):
 
         try:
             element.click()
+            return True
         except Exception as e:
-            self.logger.warning(f"点击邀请按钮失败: {e}")
+            self.logger.warning(f"点击邀请按钮失败，重新定位后重试一次: {e}")
+
+        # 弹窗列表是 RecyclerView：读行与点击之间界面重绘会让旧句柄失效
+        # （run61 22:45:12 StaleObjectException）。不复用旧元素，按昵称重找一行再点。
+        retry_row = self._find_reloaded_row(row.name)
+        if retry_row is None or not retry_row.invitable:
             return False
-        return True
+        try:
+            retry_row.operation_element.click()
+            return True
+        except Exception as e:
+            self.logger.warning(f"重试点击邀请按钮失败: {e}")
+            return False
+
+    def _find_reloaded_row(self, name: str) -> Optional[SeatInviteRow]:
+        for row in self.read_rows():
+            if row.name == name:
+                return row
+        return None
 
     def close(self) -> bool:
         finder = self._finder

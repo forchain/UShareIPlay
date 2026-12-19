@@ -373,8 +373,50 @@ def test_query_music_waits_for_search_entry_with_20s_timeout():
     assert search_box_elem.clicks == 1
 
 
+def test_query_music_opens_the_search_page_when_home_has_no_search_entry():
+    """首页没直接露出搜索入口：先点搜索框进搜索页再等一次，不要原地双试超时。"""
+    handler = QQMusicHandler.__new__(QQMusicHandler)
+    handler.logger = _Logger()
+    handler.key_actions = SimpleNamespace(
+        switch_to_app=lambda: True,
+        set_clipboard_text=lambda text: None,
+        paste_text=lambda: None,
+    )
+    handler.navigator = SimpleNamespace(
+        navigate_to_element=lambda target, stops: ("home_nav", None)
+    )
+
+    calls = []
+    search_box = _Element("search_box")
+    search_entry = _Element("search_entry")
+    attempts = {"search_entry": 0}
+
+    def wait_for_element(key, timeout=10, quiet=False):
+        calls.append((key, timeout, quiet))
+        if key == "search_entry":
+            attempts["search_entry"] += 1
+            return None if attempts["search_entry"] == 1 else search_entry
+        return None
+
+    def wait_for_element_clickable(key, timeout=10):
+        return search_box if key == "search_box" else None
+
+    handler.element_finder = SimpleNamespace(
+        wait_for_element=wait_for_element,
+        wait_for_element_clickable=wait_for_element_clickable,
+    )
+
+    assert handler.query_music("周杰伦") == "home_nav"
+    assert ("search_entry", 20, False) in calls
+    assert ("search_entry", 5, True) in calls, "换入口后的第二次等待不应再刷 W"
+    # 一次点开搜索页，一次点最终搜索框
+    assert search_box.clicks == 2
+    assert search_entry.clicks == 1
+
+
 class _StaleItem:
     """读文本时行句柄已被 RecyclerView 重绘顶掉（真机整点歌单刷新现场）。"""
+
 
     def find_elements(self, by, value):
         raise StaleElementReferenceException("queue re-rendered")

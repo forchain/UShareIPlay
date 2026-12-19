@@ -322,7 +322,17 @@ class QQMusicHandler(AppHandler):
         if key == 'home_nav':
             search_entry = self.element_finder.wait_for_element('search_entry', timeout=20)
             if not search_entry:
-                self.logger.info(f"Search entry not found")
+                # 首页没直接露出「搜索入口」时，先点搜索框进搜索页再试一次：
+                # run61 21:00 两次重试都走同一条 20s 等待，超时前从未换过入口。
+                search_box = self.element_finder.wait_for_element_clickable('search_box', timeout=5)
+                if search_box:
+                    search_box.click()
+                    self.logger.info("Opened QQ Music search page via search box")
+                    search_entry = self.element_finder.wait_for_element(
+                        'search_entry', timeout=5, quiet=True
+                    )
+            if not search_entry:
+                self.logger.warning("Search entry not found on QQ Music home page")
                 return None
             search_entry.click()
         elif key == 'search_box':

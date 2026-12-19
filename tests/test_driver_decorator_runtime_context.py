@@ -1,7 +1,11 @@
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+
 from selenium.common.exceptions import WebDriverException
 from urllib3.exceptions import ReadTimeoutError
 
 from ushareiplay.adapters.outbound.appium.driver_decorator import with_driver_recovery
+from ushareiplay.adapters.outbound.appium.ui.key_actions import KeyActions
 
 
 class FakeObserver:
@@ -127,6 +131,36 @@ def test_failed_recovery_reports_blocked_and_elapsed(monkeypatch):
     assert failed["level"] == "ERROR"
     assert failed["ctx"]["blocked_s"] == 5.25
     assert failed["ctx"]["elapsed_s"] == 6.5
+
+
+class _ActivateAppDriver:
+    def __init__(self):
+        self.calls = 0
+
+    def activate_app(self, _package):
+        self.calls += 1
+        if self.calls == 1:
+            raise WebDriverException("session lost after pause")
+
+
+def test_switch_to_app_retries_once_after_driver_recovery():
+    """`!stop` 恢复后首次切换失败会触发 reinit：重连成功后重试一次，不影响命令结果。"""
+    context = FakeRecoveryContext()
+    driver = _ActivateAppDriver()
+    owner = SimpleNamespace(
+        driver=driver,
+        config=SimpleNamespace(require=lambda _key: "cn.soulapp.android"),
+        logger=MagicMock(),
+        driver_recovery_context=context,
+    )
+
+    assert KeyActions(owner).switch_to_app() is True
+    assert driver.calls == 2
+    assert context.reinitialize_calls == 1
+    assert [event for event, _ in context.obs.events] == [
+        "recovery.reinitialized",
+        "recovery.retry",
+    ]
 
 
 def test_read_timeout_emits_event_and_enters_existing_single_retry(monkeypatch):

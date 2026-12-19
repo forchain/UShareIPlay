@@ -65,6 +65,7 @@ def _wire_scan(chat_window, monkeypatch, snapshots):
     )
     candidate = MagicMock()
     element_finder = MagicMock()
+    element_finder.is_interrupted.return_value = False
     element_finder.wait_for_element_clickable.return_value = container
     element_finder.find_child_elements.return_value = [candidate]
     element_finder.try_get_attribute.side_effect = (
@@ -106,6 +107,7 @@ def _logged_lines(chat_window):
 def _scan_values(snapshots, direction):
     """走公开入口扫一遍快照序列，返回收集到的 attribute 值。"""
     element_finder = MagicMock()
+    element_finder.is_interrupted.return_value = False
     element_finder.wait_for_element_clickable.return_value = SimpleNamespace(
         location={"x": 0, "y": 0}, size={"width": 400, "height": 1000}
     )

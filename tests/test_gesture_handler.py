@@ -148,6 +148,7 @@ def test_scroll_container_uses_deliberate_swipe_duration():
     driver.page_source = "<page />"
     handler = _make_handler(driver)
     handler.owner.element_finder = MagicMock()
+    handler.owner.element_finder.is_interrupted.return_value = False
     handler.owner.element_finder.wait_for_element_clickable.return_value = SimpleNamespace(
             location={"x": 0, "y": 0},
             size={"width": 100, "height": 100},
@@ -171,6 +172,7 @@ def test_scroll_container_reads_target_attributes_from_page_source_cache():
     handler = _make_handler(driver)
     handler.owner.config = ConfigSectionView("soul", {"elements": {"message_content": "message"}})
     handler.owner.element_finder = MagicMock()
+    handler.owner.element_finder.is_interrupted.return_value = False
     handler.owner.element_finder.wait_for_element_clickable.return_value = SimpleNamespace(
         location={"x": 0, "y": 0},
         size={"width": 100, "height": 100},
@@ -210,6 +212,7 @@ def test_scroll_container_returns_the_visible_element_matching_attribute_value()
     handler = _make_handler(driver)
     handler.owner.config = ConfigSectionView("soul", {"elements": {"online_user": "online-name"}})
     handler.owner.element_finder = MagicMock()
+    handler.owner.element_finder.is_interrupted.return_value = False
     container = SimpleNamespace(
         location={"x": 0, "y": 0},
         size={"width": 100, "height": 100},
@@ -318,6 +321,7 @@ def _tab_strip_handler(driver, tab_element=None):
     handler = _make_handler(driver)
     handler.owner.config = ConfigSectionView("soul", {"elements": {"playlist_tab": "playlist"}})
     handler.owner.element_finder = MagicMock()
+    handler.owner.element_finder.is_interrupted.return_value = False
     handler.owner.element_finder.wait_for_element_clickable.return_value = SimpleNamespace(
         location={"x": 0, "y": 0},
         size={"width": 720, "height": 120},
@@ -419,4 +423,81 @@ def test_scroll_container_skips_opposite_direction_when_bidirectional_false():
     # 所有滑动均为初始方向（向左滑：sx > ex），没有任何反向滑动
     assert swipes
     assert all(s[0] > s[2] for s in swipes)
+
+
+def test_scroll_container_aborts_without_swiping_while_paused():
+    """`!stop` 暂停期不再调用 driver.swipe（run61 22:40:33 的 InvalidElementStateException）。"""
+    driver = _FakePageSourceDriver([_RENDERED_TAB_STRIP])
+    handler = _tab_strip_handler(driver, tab_element=None)
+    handler.owner.element_finder.is_interrupted.return_value = True
+    handler.owner.element_finder.find_child_elements.return_value = []
+    handler._perform_swipe = MagicMock(return_value=True)
+
+    key, element, _values = handler.scroll_container_until_element(
+        "playlist_tab", "music_tabs", direction="left", max_swipes=5
+    )
+
+    assert (key, element) == (None, None)
+    handler._perform_swipe.assert_not_called()
+    handler.owner.logger.error.assert_not_called()
+    assert any(
+        "中止扫描" in call.args[0] for call in handler.owner.logger.info.call_args_list
+    )
+
+
+class _InvalidStateSwipeDriver:
+    def swipe(self, *_args, **_kwargs):
+        raise InvalidElementStateException("Unable to perform W3C actions")
+
+
+def test_perform_swipe_downgrades_invalid_element_state_to_warning():
+    """W3C 动作被拒是可自愈瞬态：记 W 返回 False，不再输出整段 Traceback。"""
+    owner = SimpleNamespace(
+        driver=_InvalidStateSwipeDriver(),
+        logger=MagicMock(),
+        config=ConfigSectionView("soul", {}),
+    )
+    handler = GestureHandler(owner)
+
+    assert handler.swipe(10, 20, 30, 40) is False
+    owner.logger.error.assert_not_called()
+    owner.logger.warning.assert_called_once()
+
+
+def test_scroll_container_matches_anchor_with_collapsed_whitespace():
+    """多行/换行横幅：锚点与 DOM 文本空白不一致时按折叠空白匹配。"""
+    driver = MagicMock()
+    driver.page_source = """
+        <hierarchy>
+          <node resource-id="message" text="恭喜莫念初&#10;抽中大奖" />
+        </hierarchy>
+    """
+    handler = _make_handler(driver)
+    handler.owner.config = ConfigSectionView(
+        "soul", {"elements": {"message_content": "message"}}
+    )
+    handler.owner.element_finder = MagicMock()
+    handler.owner.element_finder.is_interrupted.return_value = False
+    handler.owner.element_finder.wait_for_element_clickable.return_value = SimpleNamespace(
+        location={"x": 0, "y": 0},
+        size={"width": 100, "height": 100},
+    )
+    anchor = MagicMock()
+    handler.owner.element_finder.find_child_elements.return_value = [anchor]
+    handler.owner.element_finder.try_get_attribute.side_effect = (
+        lambda element, attribute: element.text if attribute == "text" else None
+    )
+    anchor.text = "恭喜莫念初 抽中大奖"
+
+    result = handler.scroll_container_until_element(
+        "message_content",
+        "message_list",
+        direction="down",
+        attribute_name="content-desc|text",
+        attribute_value="恭喜莫念初 抽中大奖",
+        normalize_match=True,
+    )
+
+    assert result[0] == "message_content"
+    assert result[1] is anchor
 

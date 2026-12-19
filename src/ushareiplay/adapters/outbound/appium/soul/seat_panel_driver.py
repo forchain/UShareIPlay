@@ -287,9 +287,11 @@ class SeatPanelDriver(SeatPanelPort):
         button = self._expand_button()
         if not button:
             # 刚在 expand_and_find_desks 里报过「面板按钮不在页面」的真实原因后，
-            # 收尾的收起不再重复一条同因 W；其余场景仍按未找到告警。
+            # 收尾的收起不再重复一条同因 W。收起本身也一样：按钮不在页面时
+            # （浮层遮挡 / 暂停中断）目标状态（面板不挡路）已经成立，收尾不必
+            # 再刷 W（run61 22:45:13 连续两条）。
             message = f"未找到座位面板按钮，无法切到 '{target_text}' 状态"
-            if target_text == COLLAPSE_LABEL and self._last_failure_reason:
+            if target_text == COLLAPSE_LABEL:
                 self.logger.debug(message)
             else:
                 self.logger.warning(message)

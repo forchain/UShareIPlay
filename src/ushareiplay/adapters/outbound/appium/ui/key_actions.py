@@ -32,9 +32,14 @@ class KeyActions:
     def error_count(self, value):
         self.owner.error_count = value
 
-    @with_driver_recovery(retry=False, op="write")
+    @with_driver_recovery(op="write")
     def switch_to_app(self):
-        """Switch to specified app"""
+        """Switch to specified app.
+
+        `activate_app` 是幂等的：`!stop` 恢复后首次调用若触发 driver 重初始化，
+        重连成功后再执行一次，不把这次恢复暴露成 `Failed to switch to Soul app`
+        （run61 22:39:55）。写操作默认不重试的策略在这里不适用。
+        """
         self.driver.activate_app(self.config.require("package_name"))
         time.sleep(0.1)
         return True
