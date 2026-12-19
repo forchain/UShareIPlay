@@ -1,0 +1,91 @@
+=== TS ===
+REMOTE 2026-12-19 10:25:47 CST
+=== 10:18:20-10:19:10 (I/W/E/C only) ===
+12-19 10:18:24 [I]inspect_occupant:384 - Inspecting occupant on seat 11 (left side)
+12-19 10:18:27 [I]scroll_to_row:499 - Scrolled seat panel to row 1 for desk 1
+12-19 10:18:27 [I]expand_rescan_and_collapse:761 - [FocusSeatObservation] 专注麦位状态变更 (触发源: 专注人数背离展开重扫, 专注人数: 2):
+12-19 10:18:28 [I]collapse:370 - Collapsed seat panel
+12-19 10:18:28 [I]_flush_row:881 - Attempting to update topic to 能量条已拉满
+12-19 10:18:34 [W]_classify:555 - Update topic too frequently, hide edit topic dialog
+12-19 10:18:34 [I]ensure_closed:757 - Room info window is open, attempting to close via close_drawer UI action
+12-19 10:18:36 [W]wait_for_element_clickable:114 - Clickable element room_info_close:cn.soulapp.android:id/iv_close not found within 2 seconds 
+12-19 10:18:38 [W]wait_for_element:66 - Element room_info_close:cn.soulapp.android:id/iv_close not found within 1 seconds 
+12-19 10:18:40 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 2 seconds 
+12-19 10:18:41 [W]wait_for_element:66 - Element close_button_1:cn.soulapp.android:id/iv_close not found within 1 seconds 
+12-19 10:18:41 [W]ensure_closed:762 - close_drawer did not close room info window, falling back to press_back
+12-19 10:18:41 [W]_flush_row:904 - Failed to update topic: update topic too frequently. Will retry in 5 minute(s).
+12-19 10:18:44 [I]initialize_from_ui:1514 - Initialized room name from UI: theme=听歌, title=R&B
+12-19 10:18:57 [W]sweep:518 - scroll_container_until_element: 达到最大滑动次数，未找到目标元素:message_content
+12-19 10:18:59 [I]ensure_chat_window_closed:57 - Chat window is open, attempting to close it
+12-19 10:19:00 [I]ensure_chat_window_closed:70 - Chat window closed successfully via click outside
+12-19 10:19:01 [I]drawer_session:645 - [online_drawer] state:scrape_online_users 已打开在线用户抽屉
+12-19 10:19:03 [I]_collect_online_user_names:95 - Detected no_more_data, stop scrolling online users.
+12-19 10:19:04 [I]_ensure_closed:734 - [online_drawer] 在线用户抽屉已关闭
+12-19 10:19:05 [I]drawer_session:645 - [online_drawer] state:scrape_online_users 已打开在线用户抽屉
+12-19 10:19:07 [I]_collect_online_user_names:95 - Detected no_more_data, stop scrolling online users.
+12-19 10:19:08 [I]_ensure_closed:734 - [online_drawer] 在线用户抽屉已关闭
+12-19 10:19:08 [C]update_online_users:240 - User entered: Tate
+12-19 10:19:08 [I]update_online_users:245 - Updated online users list: 4 users
+12-19 10:19:08 [I]update_online_users:246 - Online users: Joyer, Macaron, Tate, 𝐎𝐫𝐞𝐨.！🍪
+12-19 10:19:08 [I]user_count:114 - User count updated: None -> 2
+12-19 10:19:09 [I]send_screen_message:63 - Silent command suppressed screen message: [10:19:09] seat ... @不约儿童~𝓨o🐏🐏
+12-19 10:19:09 [I]execute:62 - 多个分身同时在线 ['Macaron', '𝐎𝐫𝐞𝐨.！🍪']，按稳定顺序使用 Macaron 作为可见昵称
+12-19 10:19:10 [I]expand:355 - Expanded seat panel
+=== 10:19:50-10:21:10 (I/W/E/C only) ===
+12-19 10:20:00 [I]scroll_to_row:499 - Scrolled seat panel to row 1 for desk 1
+12-19 10:20:00 [I]expand_rescan_and_collapse:761 - [FocusSeatObservation] 专注麦位状态变更 (触发源: 专注人数背离展开重扫, 专注人数: 2):
+12-19 10:20:00 [I]_log_info:338 - 专注人数联动命令触发 (ctx={'before': 2, 'after': 2}), 为 Joyer, Macaron 入队 1 条命令
+12-19 10:20:01 [I]collapse:370 - Collapsed seat panel
+12-19 10:20:01 [I]focus_count:124 - Focus count updated: 2 -> 4
+12-19 10:20:02 [I]send_playing_message:123 - Hidden "Butterflies - Alex G • Alex G 2014-09-09"
+12-19 10:20:02 [I]_flush_row:881 - Attempting to set notice to: U Share I Play
+12-19 10:20:02 [I]edit_row:367 - 准备设置notice: U Share I Play
+12-19 10:20:07 [I]_run_step:533 - 点击了编辑notice入口
+12-19 10:20:10 [I]_run_step:533 - 点击了自定义按钮
+12-19 10:20:10 [I]edit_row:400 - 输入了notice内容: U Share I Play
+12-19 10:20:11 [I]edit_row:409 - 点击了确认按钮
+12-19 10:20:13 [W]wait_for_element_clickable:119 - Stale element reference for soul_webview:cn.soulapp.android:id/webview_soul
+12-19 10:20:16 [I]_run_step:533 - 点击了关闭公告按钮
+12-19 10:20:16 [I]_notice_after_success:192 - 成功设置notice: U Share I Play
+12-19 10:20:17 [I]ensure_closed:757 - Room info window is open, attempting to close via close_drawer UI action
+12-19 10:20:17 [I]ensure_closed:759 - Successfully closed room info window via close_drawer
+12-19 10:20:21 [I]ensure_closed:757 - Room info window is open, attempting to close via close_drawer UI action
+12-19 10:20:22 [I]ensure_closed:759 - Successfully closed room info window via close_drawer
+12-19 10:20:30 [I]_notice_text_matches:336 - Notice published after 12s (the App took a while to sync it): U Share I Play
+12-19 10:20:30 [I]ensure_closed:757 - Room info window is open, attempting to close via close_drawer UI action
+12-19 10:20:31 [I]ensure_closed:759 - Successfully closed room info window via close_drawer
+12-19 10:20:31 [I]_flush_row:899 - Notice set successfully: U Share I Play
+12-19 10:20:33 [I]send_message:203 - Entered message (attempt 1): Notice updated to: U Share I Play
+12-19 10:20:48 [W]sweep:518 - scroll_container_until_element: 达到最大滑动次数，未找到目标元素:message_content
+12-19 10:20:49 [I]ensure_chat_window_closed:57 - Chat window is open, attempting to close it
+12-19 10:20:50 [I]ensure_chat_window_closed:70 - Chat window closed successfully via click outside
+12-19 10:20:50 [I]drawer_session:645 - [online_drawer] state:scrape_online_users 已打开在线用户抽屉
+12-19 10:20:52 [I]_collect_online_user_names:95 - Detected no_more_data, stop scrolling online users.
+12-19 10:20:53 [I]_ensure_closed:734 - [online_drawer] 在线用户抽屉已关闭
+12-19 10:20:53 [I]update_online_users:245 - Updated online users list: 4 users
+12-19 10:20:53 [I]update_online_users:246 - Online users: Joyer, Macaron, Tate, 𝐎𝐫𝐞𝐨.！🍪
+12-19 10:20:53 [I]user_count:114 - User count updated: 2 -> 4
+12-19 10:20:54 [I]send_screen_message:63 - Silent command suppressed screen message: [10:20:54] seat ... @不约儿童~𝓨o🐏🐏
+12-19 10:20:54 [I]execute:62 - 多个分身同时在线 ['Macaron', '𝐎𝐫𝐞𝐨.！🍪']，按稳定顺序使用 Macaron 作为可见昵称
+12-19 10:20:55 [I]expand:355 - Expanded seat panel
+12-19 10:21:06 [I]scroll_to_row:499 - Scrolled seat panel to row 1 for desk 1
+12-19 10:21:08 [I]accompany_user:1702 - Checked left seat at desk 4 to check user
+12-19 10:21:08 [I]accompany_user:1713 - Found user 'Macaron' at desk 4, left side
+12-19 10:21:09 [I]collapse:370 - Collapsed seat panel
+12-19 10:21:09 [I]_log_seating_layout:26 - [FocusSeatObservation] 专注麦位状态变更 (触发源: seat命令执行, 专注人数: 4):
+12-19 10:21:09 [I]send_screen_message:63 - Silent command suppressed screen message: Failed to apply for seat, because User Macaron has no empty adjacent seat
+12-19 10:21:09 [I]execute_command_messages:439 - 1/1 commands processed
+=== LINES CONTAINING topic/title/message_content near 10:18:20-10:19:00 (all levels, first 60) ===
+12-19 10:18:28 [I]_flush_row:881 - Attempting to update topic to 能量条已拉满
+12-19 10:18:31 [D]wait_for_element_clickable:111 - Found clickable element: room_topic
+12-19 10:18:31 [D]wait_for_element_clickable:111 - Found clickable element: edit_topic_bg_entry
+12-19 10:18:32 [D]wait_for_element_clickable:111 - Found clickable element: edit_topic_input
+12-19 10:18:32 [D]wait_for_element_clickable:111 - Found clickable element: edit_topic_confirm
+12-19 10:18:34 [W]_classify:555 - Update topic too frequently, hide edit topic dialog
+12-19 10:18:34 [D]wait_for_element_clickable:111 - Found clickable element: edit_topic_close
+12-19 10:18:36 [W]wait_for_element_clickable:114 - Clickable element room_info_close:cn.soulapp.android:id/iv_close not found within 2 seconds 
+12-19 10:18:38 [W]wait_for_element:66 - Element room_info_close:cn.soulapp.android:id/iv_close not found within 1 seconds 
+12-19 10:18:41 [W]_flush_row:904 - Failed to update topic: update topic too frequently. Will retry in 5 minute(s).
+12-19 10:18:44 [I]initialize_from_ui:1514 - Initialized room name from UI: theme=听歌, title=R&B
+12-19 10:18:57 [W]sweep:518 - scroll_container_until_element: 达到最大滑动次数，未找到目标元素:message_content
+=== PROBE3 DONE ===

@@ -1,0 +1,283 @@
+=== TS ===
+REMOTE 2026-12-19 10:25:08 CST
+=== ALL W/E LINES IN ACTIVE MAIN LOG ===
+325:12-19 07:34:46 [W]_handle_occupied_seat:1288 - No occupant for seat 10
+343:12-19 07:34:57 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 1.5 seconds 
+361:12-19 07:35:07 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 1.5 seconds 
+987:12-19 10:14:36 [W]verify_focus_consistency:624 - Rescan is not self-consistent: 4 seats occupied but focus count is 3 (occupied: [7, 8, 10, 11]); ledger reopened, will re-scan after 10.0s
+1045:12-19 10:15:49 [W]wait_for_element_clickable:114 - Clickable element input_box:cn.soulapp.android:id/etInputView not found within 10 seconds 
+1046:12-19 10:15:49 [E]send_message:174 - cannot find input box, might be in chat screen
+1055:12-19 10:15:55 [W]react_to_page:566 - No events triggered, pressed back to exit unknown page
+1071:12-19 10:16:04 [W]try_enter_existing_party:350 - 派对关闭了
+1083:12-19 10:16:12 [W]ensure_synced_on_return:1953 - Room profile not grounded, will retry on next return: Room title element or text not found
+1098:12-19 10:16:16 [W]_toggle:295 - 未找到座位面板按钮，无法切到 '展开' 状态
+1203:12-19 10:18:34 [W]_classify:555 - Update topic too frequently, hide edit topic dialog
+1206:12-19 10:18:36 [W]wait_for_element_clickable:114 - Clickable element room_info_close:cn.soulapp.android:id/iv_close not found within 2 seconds 
+1207:12-19 10:18:38 [W]wait_for_element:66 - Element room_info_close:cn.soulapp.android:id/iv_close not found within 1 seconds 
+1208:12-19 10:18:40 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 2 seconds 
+1209:12-19 10:18:41 [W]wait_for_element:66 - Element close_button_1:cn.soulapp.android:id/iv_close not found within 1 seconds 
+1210:12-19 10:18:41 [W]ensure_closed:762 - close_drawer did not close room info window, falling back to press_back
+1212:12-19 10:18:41 [W]_flush_row:904 - Failed to update topic: update topic too frequently. Will retry in 5 minute(s).
+1218:12-19 10:18:57 [W]sweep:518 - scroll_container_until_element: 达到最大滑动次数，未找到目标元素:message_content
+1310:12-19 10:20:13 [W]wait_for_element_clickable:119 - Stale element reference for soul_webview:cn.soulapp.android:id/webview_soul
+1348:12-19 10:20:48 [W]sweep:518 - scroll_container_until_element: 达到最大滑动次数，未找到目标元素:message_content
+=== END/RECREATE WINDOW 10:15:20-10:16:00 (all levels) ===
+12-19 10:15:20 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+12-19 10:15:22 [D]wait_for_element_clickable:111 - Found clickable element: input_box
+12-19 10:15:22 [I]ensure_chat_window_closed:57 - Chat window is open, attempting to close it
+12-19 10:15:22 [D]click_element_at:144 - Clicked element at position (335, 490)
+12-19 10:15:22 [D]wait_for_element_disappear:142 - Element input_box disappeared dynamically
+12-19 10:15:22 [I]ensure_chat_window_closed:70 - Chat window closed successfully via click outside
+12-19 10:15:25 [I]_resolve_natural_language:892 - Natural language resolution (command) executed for 𝐎𝐫𝐞𝐨.！🍪: :end
+12-19 10:15:25 [D]acquire:101 - [ui_lock] released: chat_backfill
+12-19 10:15:25 [D]acquire:95 - [ui_lock] acquired: event:refresh_online_users
+12-19 10:15:26 [I]drawer_session:645 - [online_drawer] state:scrape_online_users 已打开在线用户抽屉
+12-19 10:15:26 [D]wait_for_element:59 - Found  element: online_users
+12-19 10:15:28 [I]_collect_online_user_names:95 - Detected no_more_data, stop scrolling online users.
+12-19 10:15:28 [D]wait_for_element_clickable:111 - Found clickable element: online_users_close
+12-19 10:15:29 [D]wait_for_element_disappear:142 - Element online_users_close disappeared dynamically
+12-19 10:15:29 [I]_ensure_closed:734 - [online_drawer] 在线用户抽屉已关闭
+12-19 10:15:29 [C]update_online_users:234 - User left: 蛋蛋
+12-19 10:15:29 [C]update_online_users:234 - User left: Tate
+12-19 10:15:29 [I]update_online_users:245 - Updated online users list: 3 users
+12-19 10:15:29 [I]update_online_users:246 - Online users: Joyer, Macaron, 𝐎𝐫𝐞𝐨.！🍪
+12-19 10:15:29 [D]acquire:101 - [ui_lock] released: event:refresh_online_users
+12-19 10:15:29 [I]user_count:114 - User count updated: 5 -> 3
+12-19 10:15:29 [I]_log_info:338 - All avatars offline for '蛋蛋' → triggering user_leave as canonical '蛋蛋'
+12-19 10:15:29 [I]_log_info:338 - All avatars offline for 'Tate' → triggering user_leave as canonical 'Tate'
+12-19 10:15:30 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+12-19 10:15:31 [D]wait_for_element_clickable:111 - Found clickable element: input_box
+12-19 10:15:31 [I]send_message:203 - Entered message (attempt 1): [10:15:30] end ... @𝐎𝐫𝐞𝐨.！🍪
+12-19 10:15:31 [D]wait_for_element_clickable:111 - Found clickable element: button_send
+12-19 10:15:32 [D]acquire:95 - [ui_lock] acquired: command:end
+12-19 10:15:33 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+12-19 10:15:33 [D]wait_for_element_clickable:111 - Found clickable element: input_box
+12-19 10:15:33 [I]send_message:203 - Entered message (attempt 1): Ending party
+12-19 10:15:34 [D]wait_for_element_clickable:111 - Found clickable element: button_send
+12-19 10:15:34 [I]end_party_ui:44 - Switched to Soul app
+12-19 10:15:35 [I]end_party_ui:49 - Clicked exit room button directly
+12-19 10:15:36 [D]wait_for_element_clickable:111 - Found clickable element: confirm_end
+12-19 10:15:36 [I]end_party_ui:67 - Clicked confirm end button
+12-19 10:15:36 [I]clear:113 - Cleared seat observation snapshot
+12-19 10:15:36 [I]clear:189 - Cleared room state
+12-19 10:15:36 [D]acquire:101 - [ui_lock] released: command:end
+12-19 10:15:38 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+12-19 10:15:49 [W]wait_for_element_clickable:114 - Clickable element input_box:cn.soulapp.android:id/etInputView not found within 10 seconds 
+12-19 10:15:49 [E]send_message:174 - cannot find input box, might be in chat screen
+12-19 10:15:50 [I]execute_command_messages:439 - 1/1 commands processed
+12-19 10:15:51 [D]wait_for_element_clickable:111 - Found clickable element: close_button_1
+12-19 10:15:51 [I]handle:82 - Processed risk element: close_button_1
+12-19 10:15:51 [D]_process_events_once:662 - Event close_button_1 returned True, stopping event processing
+12-19 10:15:52 [D]wait_for_element_clickable:111 - Found clickable element: confirm_close
+12-19 10:15:52 [I]handle:82 - Processed risk element: confirm_close
+12-19 10:15:52 [D]_process_events_once:662 - Event confirm_close returned True, stopping event processing
+12-19 10:15:55 [D]press_back:70 - Pressed back button
+12-19 10:15:55 [W]react_to_page:566 - No events triggered, pressed back to exit unknown page
+12-19 10:15:57 [D]wait_for_element_clickable:111 - Found clickable element: party_ended
+12-19 10:15:57 [I]handle:82 - Processed risk element: party_ended
+12-19 10:15:57 [D]_process_events_once:662 - Event party_ended returned True, stopping event processing
+12-19 10:15:59 [I]enter_party_hall_from_home:287 - 发现首页，尝试进入派对
+12-19 10:16:00 [D]wait_for_element_clickable:111 - Found clickable element: party_hall_entry
+=== POST 10:17:30 NON-D/DEBUG LINES ===
+  第一排: [1号: 空闲] [2号: 空闲]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: 空闲] [6号: 空闲]  |  [7号: 群主(Joyer)] [8号: Macaron]
+  第三排: [9号: 管理(Outlier)] [10号: 𝐎𝐫𝐞𝐨.！🍪]  |  [11号: 空闲] [12号: 空闲]
+  第一排: [1号: 空闲] [2号: 空闲]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: 空闲] [6号: 空闲]  |  [7号: 群主(Joyer)] [8号: Macaron]
+  第三排: [9号: 管理(Outlier)] [10号: 𝐎𝐫𝐞𝐨.！🍪]  |  [11号: 空闲] [12号: 空闲]
+The Morning After - George Duke
+C’est Magnifique - Melody Gardot/Antonio Zambujo
+The Stars Above - Boney James/Rick Braun @Timer
+分享音乐 享受快乐
+  第一排: [1号: 空闲] [2号: 空闲]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: 空闲] [6号: 空闲]  |  [7号: 群主(Joyer)] [8号: Macaron]
+  第三排: [9号: 管理(Outlier)] [10号: 空闲]  |  [11号: 空闲] [12号: 空闲]
+  第一排: [1号: 空闲] [2号: 空闲]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: 空闲] [6号: 空闲]  |  [7号: 群主(Joyer)] [8号: Macaron]
+  第三排: [9号: 管理(Outlier)] [10号: 空闲]  |  [11号: 空闲] [12号: 空闲]
+  第一排: [1号: 空闲] [2号: 空闲]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: 空闲] [6号: 空闲]  |  [7号: 群主(Joyer)] [8号: Macaron]
+  第三排: [9号: 管理(Outlier)] [10号: 空闲]  |  [11号: 空闲] [12号: 空闲]
+  第一排: [1号: 空闲] [2号: 空闲]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: 空闲] [6号: 空闲]  |  [7号: 群主(Joyer)] [8号: Macaron]
+  第三排: [9号: 管理(Outlier)] [10号: 管理(𝐎𝐫𝐞𝐨.！🍪)]  |  [11号: 空闲] [12号: 空闲]
+  第一排: [1号: 空闲] [2号: 空闲]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: 空闲] [6号: 空闲]  |  [7号: 群主(Joyer)] [8号: Macaron]
+  第三排: [9号: 管理(Outlier)] [10号: 管理(𝐎𝐫𝐞𝐨.！🍪)]  |  [11号: 空闲] [12号: 空闲]
+Sleep Away - Bob Acri
+Til There Was You - Janet Seidel
+分享音乐 享受快乐
+  第一排: [1号: 空闲] [2号: 空闲]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: 空闲] [6号: 已占用]  |  [7号: 群主(Joyer)] [8号: Macaron]
+  第三排: [9号: 管理(Outlier)] [10号: 管理(𝐎𝐫𝐞𝐨.！🍪)]  |  [11号: 空闲] [12号: 空闲]
+  第一排: [1号: 空闲] [2号: 空闲]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: 空闲] [6号: 蛋蛋]  |  [7号: 群主(Joyer)] [8号: Macaron]
+  第三排: [9号: 管理(Outlier)] [10号: 管理(𝐎𝐫𝐞𝐨.！🍪)]  |  [11号: 空闲] [12号: 空闲]
+分享音乐 享受快乐
+Sick Of You - Mason Murphy/Parker Rudd
+WALK IN THE PARK - Kelsea Ballerini
+Puppy love (Feat. Nathania & Harms) - VIP @Timer
+分享音乐 享受快乐
+  第一排: [1号: 空闲] [2号: 空闲]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: 空闲] [6号: 蛋蛋]  |  [7号: 群主(Joyer)] [8号: Macaron]
+  第三排: [9号: 管理(Outlier)] [10号: 管理(𝐎𝐫𝐞𝐨.！🍪)]  |  [11号: Tate] [12号: 空闲]
+  第一排: [1号: 空闲] [2号: 空闲]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: 空闲] [6号: 蛋蛋]  |  [7号: 群主(Joyer)] [8号: Macaron]
+  第三排: [9号: 空闲] [10号: 管理(𝐎𝐫𝐞𝐨.！🍪)]  |  [11号: Tate] [12号: 空闲]
+7 Days - Craig David
+Not Afraid Of Love - Skylar Stecker
+한번만 말해줘 (再说一次) - JC智恩 (JC지은) @Timer
+分享音乐 享受快乐
+  第一排: [1号: 空闲] [2号: 空闲]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: 空闲] [6号: 空闲]  |  [7号: 群主(Joyer)] [8号: Macaron]
+  第三排: [9号: 空闲] [10号: 管理(𝐎𝐫𝐞𝐨.！🍪)]  |  [11号: Tate] [12号: 空闲]
+  第一排: [1号: 空闲] [2号: 空闲]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: 空闲] [6号: 空闲]  |  [7号: 群主(Joyer)] [8号: Macaron]
+  第三排: [9号: 空闲] [10号: 管理(𝐎𝐫𝐞𝐨.！🍪)]  |  [11号: 空闲] [12号: 空闲]
+分享音乐 享受快乐
+分享音乐 享受快乐
+欢迎@群主点歌 queued by system, will be updated soon
+分享音乐 享受快乐
+Wait For Me (Explicit) - J.Tajor
+Beyond the Horizon - Loving Caliber/Lauren Dunn/Jack Elphick @Joyer
+12-19 10:17:35 [I]inspect_occupant:384 - Inspecting occupant on seat 8 (right side)
+12-19 10:17:38 [I]scroll_to_row:499 - Scrolled seat panel to row 3 for desk 5
+12-19 10:17:47 [I]inspect_occupant:384 - Inspecting occupant on seat 10 (right side)
+12-19 10:17:50 [I]scroll_to_row:499 - Scrolled seat panel to row 1 for desk 1
+12-19 10:17:50 [I]expand_rescan_and_collapse:761 - [FocusSeatObservation] 专注麦位状态变更 (触发源: 专注人数背离展开重扫, 专注人数: 3):
+  第一排: [1号: 群主(Joyer)] [2号: 空闲]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: 空闲] [6号: 空闲]  |  [7号: 空闲] [8号: Macaron]
+  第三排: [9号: 空闲] [10号: 管理(𝐎𝐫𝐞𝐨.！🍪)]  |  [11号: 空闲] [12号: 空闲]
+12-19 10:17:50 [I]_log_info:338 - 专注人数联动命令触发 (ctx={'after': 3}), 为 Joyer, Macaron, 𝐎𝐫𝐞𝐨.！🍪 入队 1 条命令
+12-19 10:17:51 [I]collapse:370 - Collapsed seat panel
+12-19 10:17:51 [I]focus_count:124 - Focus count updated: None -> 2
+12-19 10:17:51 [I]_request_full_scan:641 - Focus divergence detected: focus_count=2, known_seated=3. Triggering active expansion rescan.
+12-19 10:17:52 [I]expand:355 - Expanded seat panel
+12-19 10:18:03 [I]scroll_to_row:499 - Scrolled seat panel to row 1 for desk 1
+12-19 10:18:14 [I]scroll_to_row:499 - Scrolled seat panel to row 3 for desk 5
+12-19 10:18:24 [I]inspect_occupant:384 - Inspecting occupant on seat 11 (left side)
+12-19 10:18:27 [I]scroll_to_row:499 - Scrolled seat panel to row 1 for desk 1
+12-19 10:18:27 [I]expand_rescan_and_collapse:761 - [FocusSeatObservation] 专注麦位状态变更 (触发源: 专注人数背离展开重扫, 专注人数: 2):
+  第一排: [1号: 群主(Joyer)] [2号: 空闲]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: 空闲] [6号: 空闲]  |  [7号: 空闲] [8号: Macaron]
+  第三排: [9号: 空闲] [10号: 管理(𝐎𝐫𝐞𝐨.！🍪)]  |  [11号: Tate] [12号: 空闲]
+12-19 10:18:28 [I]collapse:370 - Collapsed seat panel
+12-19 10:18:28 [I]_flush_row:881 - Attempting to update topic to 能量条已拉满
+12-19 10:18:34 [W]_classify:555 - Update topic too frequently, hide edit topic dialog
+12-19 10:18:34 [I]ensure_closed:757 - Room info window is open, attempting to close via close_drawer UI action
+12-19 10:18:36 [W]wait_for_element_clickable:114 - Clickable element room_info_close:cn.soulapp.android:id/iv_close not found within 2 seconds 
+12-19 10:18:38 [W]wait_for_element:66 - Element room_info_close:cn.soulapp.android:id/iv_close not found within 1 seconds 
+12-19 10:18:40 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 2 seconds 
+12-19 10:18:41 [W]wait_for_element:66 - Element close_button_1:cn.soulapp.android:id/iv_close not found within 1 seconds 
+12-19 10:18:41 [W]ensure_closed:762 - close_drawer did not close room info window, falling back to press_back
+12-19 10:18:41 [W]_flush_row:904 - Failed to update topic: update topic too frequently. Will retry in 5 minute(s).
+12-19 10:18:44 [I]initialize_from_ui:1514 - Initialized room name from UI: theme=听歌, title=R&B
+12-19 10:18:57 [W]sweep:518 - scroll_container_until_element: 达到最大滑动次数，未找到目标元素:message_content
+12-19 10:18:59 [I]ensure_chat_window_closed:57 - Chat window is open, attempting to close it
+12-19 10:19:00 [I]ensure_chat_window_closed:70 - Chat window closed successfully via click outside
+12-19 10:19:01 [I]drawer_session:645 - [online_drawer] state:scrape_online_users 已打开在线用户抽屉
+12-19 10:19:03 [I]_collect_online_user_names:95 - Detected no_more_data, stop scrolling online users.
+12-19 10:19:04 [I]_ensure_closed:734 - [online_drawer] 在线用户抽屉已关闭
+12-19 10:19:05 [I]drawer_session:645 - [online_drawer] state:scrape_online_users 已打开在线用户抽屉
+12-19 10:19:07 [I]_collect_online_user_names:95 - Detected no_more_data, stop scrolling online users.
+12-19 10:19:08 [I]_ensure_closed:734 - [online_drawer] 在线用户抽屉已关闭
+12-19 10:19:08 [C]update_online_users:240 - User entered: Tate
+12-19 10:19:08 [I]update_online_users:245 - Updated online users list: 4 users
+12-19 10:19:08 [I]update_online_users:246 - Online users: Joyer, Macaron, Tate, 𝐎𝐫𝐞𝐨.！🍪
+12-19 10:19:08 [I]user_count:114 - User count updated: None -> 2
+12-19 10:19:09 [I]send_screen_message:63 - Silent command suppressed screen message: [10:19:09] seat ... @不约儿童~𝓨o🐏🐏
+12-19 10:19:09 [I]execute:62 - 多个分身同时在线 ['Macaron', '𝐎𝐫𝐞𝐨.！🍪']，按稳定顺序使用 Macaron 作为可见昵称
+12-19 10:19:10 [I]expand:355 - Expanded seat panel
+12-19 10:19:21 [I]scroll_to_row:499 - Scrolled seat panel to row 1 for desk 1
+12-19 10:19:22 [I]accompany_user:1702 - Checked left seat at desk 4 to check user
+12-19 10:19:22 [I]accompany_user:1713 - Found user 'Macaron' at desk 4, left side
+12-19 10:19:22 [I]accompany_user:1734 - Sitting next to Macaron at desk 4, right side
+12-19 10:19:22 [I]_take_seat:1901 - Accompanying Macaron at desk 4, right seat
+12-19 10:19:23 [I]confirm_seat:714 - Confirmed seat selection
+12-19 10:19:24 [I]confirm_seat:718 - Hide bottom drawer
+12-19 10:19:25 [I]collapse:370 - Collapsed seat panel
+12-19 10:19:25 [I]_log_seating_layout:26 - [FocusSeatObservation] 专注麦位状态变更 (触发源: seat命令执行, 专注人数: 2):
+  第一排: [1号: 群主(Joyer)] [2号: 空闲]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: 空闲] [6号: 空闲]  |  [7号: 空闲] [8号: Macaron]
+  第三排: [9号: 空闲] [10号: 管理(𝐎𝐫𝐞𝐨.！🍪)]  |  [11号: Tate] [12号: 空闲]
+12-19 10:19:25 [I]send_screen_message:63 - Silent command suppressed screen message: Successfully took a seat @不约儿童~𝓨o🐏🐏
+12-19 10:19:25 [I]execute_command_messages:439 - 1/1 commands processed
+12-19 10:19:26 [I]_request_full_scan:641 - Visible seat band changed while seat identity is unknown (no numeric seat label anchor); triggering full rescan.
+12-19 10:19:26 [I]expand:355 - Expanded seat panel
+12-19 10:19:37 [I]scroll_to_row:499 - Scrolled seat panel to row 1 for desk 1
+12-19 10:19:47 [I]inspect_occupant:384 - Inspecting occupant on seat 7 (left side)
+12-19 10:19:49 [I]scroll_to_row:499 - Scrolled seat panel to row 3 for desk 5
+12-19 10:20:00 [I]scroll_to_row:499 - Scrolled seat panel to row 1 for desk 1
+12-19 10:20:00 [I]expand_rescan_and_collapse:761 - [FocusSeatObservation] 专注麦位状态变更 (触发源: 专注人数背离展开重扫, 专注人数: 2):
+  第一排: [1号: 空闲] [2号: 空闲]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: 空闲] [6号: 空闲]  |  [7号: Macaron] [8号: 群主(Joyer)]
+  第三排: [9号: 空闲] [10号: 管理(𝐎𝐫𝐞𝐨.！🍪)]  |  [11号: Tate] [12号: 空闲]
+12-19 10:20:00 [I]_log_info:338 - 专注人数联动命令触发 (ctx={'before': 2, 'after': 2}), 为 Joyer, Macaron 入队 1 条命令
+12-19 10:20:01 [I]collapse:370 - Collapsed seat panel
+12-19 10:20:01 [I]focus_count:124 - Focus count updated: 2 -> 4
+12-19 10:20:02 [I]send_playing_message:123 - Hidden "Butterflies - Alex G • Alex G 2014-09-09"
+12-19 10:20:02 [I]_flush_row:881 - Attempting to set notice to: U Share I Play
+分享音乐 享受快乐
+12-19 10:20:02 [I]edit_row:367 - 准备设置notice: U Share I Play
+分享音乐 享受快乐
+12-19 10:20:07 [I]_run_step:533 - 点击了编辑notice入口
+12-19 10:20:10 [I]_run_step:533 - 点击了自定义按钮
+12-19 10:20:10 [I]edit_row:400 - 输入了notice内容: U Share I Play
+分享音乐 享受快乐
+12-19 10:20:11 [I]edit_row:409 - 点击了确认按钮
+12-19 10:20:13 [W]wait_for_element_clickable:119 - Stale element reference for soul_webview:cn.soulapp.android:id/webview_soul
+12-19 10:20:16 [I]_run_step:533 - 点击了关闭公告按钮
+12-19 10:20:16 [I]_notice_after_success:192 - 成功设置notice: U Share I Play
+分享音乐 享受快乐
+12-19 10:20:17 [I]ensure_closed:757 - Room info window is open, attempting to close via close_drawer UI action
+12-19 10:20:17 [I]ensure_closed:759 - Successfully closed room info window via close_drawer
+12-19 10:20:21 [I]ensure_closed:757 - Room info window is open, attempting to close via close_drawer UI action
+12-19 10:20:22 [I]ensure_closed:759 - Successfully closed room info window via close_drawer
+12-19 10:20:30 [I]_notice_text_matches:336 - Notice published after 12s (the App took a while to sync it): U Share I Play
+分享音乐 享受快乐
+12-19 10:20:30 [I]ensure_closed:757 - Room info window is open, attempting to close via close_drawer UI action
+12-19 10:20:31 [I]ensure_closed:759 - Successfully closed room info window via close_drawer
+12-19 10:20:31 [I]_flush_row:899 - Notice set successfully: U Share I Play
+分享音乐 享受快乐
+=== LAST 40 LINES (all) ===
+12-19 10:24:13 [D]check_seats_on_entry:1090 - No reservation found for user 蛋蛋
+12-19 10:24:13 [I]handle:88 - Clicked greet button
+12-19 10:24:14 [D]wait_for_element_clickable:111 - Found clickable element: button_send
+12-19 10:24:14 [I]handle:100 - Sent greeting message
+12-19 10:24:15 [D]_process_events_once:662 - Event follower_message returned True, stopping event processing
+12-19 10:24:17 [I]send_playing_message:123 - Hidden "Domino - Jessie J • Who You Are (Platinum Edition) [Explicit] 2011-02-28"
+12-19 10:24:17 [I]_flush_row:881 - Attempting to update topic to 能量条已拉满
+12-19 10:24:19 [D]wait_for_element_clickable:111 - Found clickable element: room_topic
+12-19 10:24:19 [D]click_element_at:144 - Clicked element at position (360, 411)
+12-19 10:24:20 [D]wait_for_element_clickable:111 - Found clickable element: edit_topic_entry
+12-19 10:24:21 [D]wait_for_element_clickable:111 - Found clickable element: edit_topic_input
+12-19 10:24:21 [D]wait_for_element_clickable:111 - Found clickable element: edit_topic_confirm
+12-19 10:24:22 [I]_topic_after_success:187 - Topic updated successfully to: 能量条已拉满
+12-19 10:24:25 [I]_flush_row:899 - Topic updated successfully to: 能量条已拉满
+12-19 10:24:26 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+12-19 10:24:27 [D]wait_for_element_clickable:111 - Found clickable element: input_box
+12-19 10:24:28 [I]send_message:203 - Entered message (attempt 1): Updating topic to 能量条已拉满
+12-19 10:24:28 [D]wait_for_element_clickable:111 - Found clickable element: button_send
+12-19 10:24:30 [D]acquire:95 - [ui_lock] acquired: chat_backfill
+12-19 10:24:30 [D]_scan_missed_history:610 - last_chat=进来好久了，邀请我上麦吧
+12-19 10:24:31 [D]wait_for_element_clickable:111 - Found clickable element: message_list
+12-19 10:24:38 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+12-19 10:24:39 [D]wait_for_element_clickable:111 - Found clickable element: input_box
+12-19 10:24:39 [I]ensure_chat_window_closed:57 - Chat window is open, attempting to close it
+12-19 10:24:39 [D]click_element_at:144 - Clicked element at position (335, 490)
+12-19 10:24:40 [D]wait_for_element_disappear:142 - Element input_box disappeared dynamically
+12-19 10:24:40 [I]ensure_chat_window_closed:70 - Chat window closed successfully via click outside
+12-19 10:24:40 [I]dispatch_intake:377 - Own message skipped, not dispatched: souler[Joyer]说：Updating topic to 能量条已拉满
+12-19 10:24:40 [D]acquire:101 - [ui_lock] released: chat_backfill
+12-19 10:24:42 [I]send_playing_message:123 - Hidden "Wait For Me (Explicit) - J.Tajor • Wait For Me 2021-06-11"
+12-19 10:24:42 [D]acquire:95 - [ui_lock] acquired: chat_backfill
+12-19 10:24:42 [D]_scan_missed_history:610 - last_chat=souler[Joyer]说：@蛋蛋 关注你好久啦，一起聊聊天吧！
+12-19 10:24:43 [D]wait_for_element_clickable:111 - Found clickable element: message_list
+12-19 10:24:46 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+12-19 10:24:46 [D]wait_for_element_clickable:111 - Found clickable element: input_box
+12-19 10:24:46 [I]ensure_chat_window_closed:57 - Chat window is open, attempting to close it
+12-19 10:24:46 [D]click_element_at:144 - Clicked element at position (335, 490)
+12-19 10:24:47 [D]wait_for_element_disappear:142 - Element input_box disappeared dynamically
+12-19 10:24:47 [I]ensure_chat_window_closed:70 - Chat window closed successfully via click outside
+12-19 10:24:47 [D]acquire:101 - [ui_lock] released: chat_backfill
+=== PROBE2 DONE ===

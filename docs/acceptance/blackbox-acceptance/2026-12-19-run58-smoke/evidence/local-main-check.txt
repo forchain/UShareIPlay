@@ -1,0 +1,35 @@
+=== local check 2026-12-19 10:27:18 CST ===
+--- HEAD / origin/main ---
+c6b9550179a2b12f92b0521cd72bcd752a35e0c5
+c6b9550179a2b12f92b0521cd72bcd752a35e0c5
+c6b9550 docs: 归档 run57 巡检报告
+--- ls-remote origin main ---
+c6b9550179a2b12f92b0521cd72bcd752a35e0c5	refs/heads/main
+--- tags (latest) ---
+f26549659b4a2af7b9bf37fe8b8f4fbe9431f470	refs/tags/v0.347.3
+cd8113a50a2386f1becca41fcb23d5139da567da	refs/tags/v0.347.3^{}
+ae65ed55858e66f232d2a2805189d70ff71f6ee3	refs/tags/v0.348.1
+52e2f00f154c25c1f41e8eb6b9196290e27c913a	refs/tags/v0.348.1^{}
+--- gh auth status ---
+  ✓ Logged in to github.com account forchain (/Users/tonyoutlier/.config/gh/hosts.yml)
+  - Active account: true
+  ✓ Logged in to github.com account OutlierChainer (keyring)
+  - Active account: false
+--- issues open ---
+[]
+--- issues ready-for-agent (assignee=forchain) ---
+[]
+--- run58-fix worktree existence ---
+total 24
+drwxr-xr-x@  6 tonyoutlier  staff   192 Dec 19 06:07 .
+drwxr-xr-x@ 16 tonyoutlier  staff   512 Nov  7 21:45 ..
+-rw-r--r--@  1 tonyoutlier  staff  8196 Sep 30 08:04 .DS_Store
+drwxr-xr-x@  3 tonyoutlier  staff    96 Sep 25 16:48 anchovy
+drwxr-xr-x@  8 tonyoutlier  staff   256 Aug 15 03:05 logs
+drwxr-xr-x@ 19 tonyoutlier  staff   608 Nov  2 22:14 spec477-notes
+--- git worktree list ---
+/Volumes/Data/github.com/forchain/UShareIPlay c6b9550 [main]
+--- branches matching run58 ---
+(none)
+--- branches matching fix/run58 ---
+(none)

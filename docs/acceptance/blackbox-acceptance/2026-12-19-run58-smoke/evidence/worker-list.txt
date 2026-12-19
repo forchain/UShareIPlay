@@ -1,0 +1,5 @@
+=== worker-list (relevant dispatches) 2026-12-19 10:27:28 CST ===
+total_workers= 100
+{"dispatchId": "ctx_6c791a328ecc", "taskId": "task_728e1a570b29", "state": "ready", "outcome": "in_progress", "liveness": "live", "terminalState": "active", "terminal": "term_18f7a16d-3f2e-43bd-b6fb-e523d2b2c2fc", "workspace": "e47d7c81-5581-4b33-b723-e3b8c02fba8f::/Volumes/Data/github.com/forchain/UShareIPlay", "autoReleaseAt": null, "attention": null}
+{"dispatchId": "ctx_7a5e32b4cad4", "taskId": "task_d222e9206283", "state": "succeeded", "outcome": null, "liveness": "exited", "terminalState": "released", "terminal": "term_d94852ac-2914-4ebc-99cd-17aabecec824", "workspace": "e47d7c81-5581-4b33-b723-e3b8c02fba8f::/Volumes/Data/github.com/forchain/UShareIPlay", "autoReleaseAt": null, "attention": null}
+--- tasks run58 ---

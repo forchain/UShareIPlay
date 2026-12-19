@@ -1,0 +1,204 @@
+=== TS ===
+REMOTE 2026-12-19 10:24:33 CST
+=== W/E LINES (whole active main log, with line numbers) ===
+325:12-19 07:34:46 [W]_handle_occupied_seat:1288 - No occupant for seat 10
+343:12-19 07:34:57 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 1.5 seconds 
+361:12-19 07:35:07 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 1.5 seconds 
+987:12-19 10:14:36 [W]verify_focus_consistency:624 - Rescan is not self-consistent: 4 seats occupied but focus count is 3 (occupied: [7, 8, 10, 11]); ledger reopened, will re-scan after 10.0s
+1045:12-19 10:15:49 [W]wait_for_element_clickable:114 - Clickable element input_box:cn.soulapp.android:id/etInputView not found within 10 seconds 
+1046:12-19 10:15:49 [E]send_message:174 - cannot find input box, might be in chat screen
+1055:12-19 10:15:55 [W]react_to_page:566 - No events triggered, pressed back to exit unknown page
+1071:12-19 10:16:04 [W]try_enter_existing_party:350 - 派对关闭了
+1083:12-19 10:16:12 [W]ensure_synced_on_return:1953 - Room profile not grounded, will retry on next return: Room title element or text not found
+1098:12-19 10:16:16 [W]_toggle:295 - 未找到座位面板按钮，无法切到 '展开' 状态
+1203:12-19 10:18:34 [W]_classify:555 - Update topic too frequently, hide edit topic dialog
+1206:12-19 10:18:36 [W]wait_for_element_clickable:114 - Clickable element room_info_close:cn.soulapp.android:id/iv_close not found within 2 seconds 
+1207:12-19 10:18:38 [W]wait_for_element:66 - Element room_info_close:cn.soulapp.android:id/iv_close not found within 1 seconds 
+1208:12-19 10:18:40 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 2 seconds 
+1209:12-19 10:18:41 [W]wait_for_element:66 - Element close_button_1:cn.soulapp.android:id/iv_close not found within 1 seconds 
+1210:12-19 10:18:41 [W]ensure_closed:762 - close_drawer did not close room info window, falling back to press_back
+1212:12-19 10:18:41 [W]_flush_row:904 - Failed to update topic: update topic too frequently. Will retry in 5 minute(s).
+1218:12-19 10:18:57 [W]sweep:518 - scroll_container_until_element: 达到最大滑动次数，未找到目标元素:message_content
+1310:12-19 10:20:13 [W]wait_for_element_clickable:119 - Stale element reference for soul_webview:cn.soulapp.android:id/webview_soul
+1348:12-19 10:20:48 [W]sweep:518 - scroll_container_until_element: 达到最大滑动次数，未找到目标元素:message_content
+=== LINES AFTER 10:14:00 (selected: I/W/E/C + room/party/seat/gift/timer/command/event) ===
+12-19 10:14:02 [I]_request_full_scan:641 - Visible seat band changed while seat identity is unknown (no numeric seat label anchor); triggering full rescan.
+12-19 10:14:02 [D]acquire:95 - [ui_lock] acquired: seat_expansion
+12-19 10:14:03 [I]expand:355 - Expanded seat panel
+12-19 10:14:13 [I]scroll_to_row:499 - Scrolled seat panel to row 1 for desk 1
+12-19 10:14:24 [I]scroll_to_row:499 - Scrolled seat panel to row 3 for desk 5
+12-19 10:14:02 [I]_request_full_scan:641 - Visible seat band changed while seat identity is unknown (no numeric seat label anchor); triggering full rescan.
+12-19 10:14:03 [I]expand:355 - Expanded seat panel
+12-19 10:14:13 [I]scroll_to_row:499 - Scrolled seat panel to row 1 for desk 1
+12-19 10:14:24 [I]scroll_to_row:499 - Scrolled seat panel to row 3 for desk 5
+12-19 10:14:34 [I]scroll_to_row:499 - Scrolled seat panel to row 1 for desk 1
+12-19 10:14:35 [I]expand_rescan_and_collapse:761 - [FocusSeatObservation] 专注麦位状态变更 (触发源: 专注人数背离展开重扫, 专注人数: 5):
+12-19 10:14:35 [I]collapse:370 - Collapsed seat panel
+12-19 10:14:36 [W]verify_focus_consistency:624 - Rescan is not self-consistent: 4 seats occupied but focus count is 3 (occupied: [7, 8, 10, 11]); ledger reopened, will re-scan after 10.0s
+12-19 10:14:36 [I]focus_count:124 - Focus count updated: 5 -> 4
+12-19 10:14:38 [I]focus_count:124 - Focus count updated: 4 -> 3
+12-19 10:14:38 [I]_request_full_scan:641 - Focus divergence detected: focus_count=3, known_seated=4. Triggering active expansion rescan.
+12-19 10:14:39 [I]expand:355 - Expanded seat panel
+12-19 10:14:49 [I]scroll_to_row:499 - Scrolled seat panel to row 1 for desk 1
+12-19 10:15:00 [I]scroll_to_row:499 - Scrolled seat panel to row 3 for desk 5
+12-19 10:15:12 [I]scroll_to_row:499 - Scrolled seat panel to row 1 for desk 1
+12-19 10:15:12 [I]expand_rescan_and_collapse:761 - [FocusSeatObservation] 专注麦位状态变更 (触发源: 专注人数背离展开重扫, 专注人数: 3):
+12-19 10:15:13 [I]collapse:370 - Collapsed seat panel
+12-19 10:15:22 [I]ensure_chat_window_closed:57 - Chat window is open, attempting to close it
+12-19 10:15:22 [I]ensure_chat_window_closed:70 - Chat window closed successfully via click outside
+12-19 10:15:25 [I]_resolve_natural_language:892 - Natural language resolution (command) executed for 𝐎𝐫𝐞𝐨.！🍪: :end
+12-19 10:15:26 [I]drawer_session:645 - [online_drawer] state:scrape_online_users 已打开在线用户抽屉
+12-19 10:15:28 [I]_collect_online_user_names:95 - Detected no_more_data, stop scrolling online users.
+12-19 10:15:29 [I]_ensure_closed:734 - [online_drawer] 在线用户抽屉已关闭
+12-19 10:15:29 [C]update_online_users:234 - User left: 蛋蛋
+12-19 10:15:29 [C]update_online_users:234 - User left: Tate
+12-19 10:15:29 [I]update_online_users:245 - Updated online users list: 3 users
+12-19 10:15:29 [I]update_online_users:246 - Online users: Joyer, Macaron, 𝐎𝐫𝐞𝐨.！🍪
+12-19 10:15:29 [I]user_count:114 - User count updated: 5 -> 3
+12-19 10:15:29 [I]_log_info:338 - All avatars offline for '蛋蛋' → triggering user_leave as canonical '蛋蛋'
+12-19 10:15:29 [I]_log_info:338 - All avatars offline for 'Tate' → triggering user_leave as canonical 'Tate'
+12-19 10:15:31 [I]send_message:203 - Entered message (attempt 1): [10:15:30] end ... @𝐎𝐫𝐞𝐨.！🍪
+12-19 10:15:33 [I]send_message:203 - Entered message (attempt 1): Ending party
+12-19 10:15:34 [I]end_party_ui:44 - Switched to Soul app
+12-19 10:15:35 [I]end_party_ui:49 - Clicked exit room button directly
+12-19 10:15:36 [I]end_party_ui:67 - Clicked confirm end button
+12-19 10:15:36 [I]clear:113 - Cleared seat observation snapshot
+12-19 10:15:36 [I]clear:189 - Cleared room state
+12-19 10:15:49 [W]wait_for_element_clickable:114 - Clickable element input_box:cn.soulapp.android:id/etInputView not found within 10 seconds 
+12-19 10:15:49 [E]send_message:174 - cannot find input box, might be in chat screen
+12-19 10:15:50 [I]execute_command_messages:439 - 1/1 commands processed
+12-19 10:15:51 [I]handle:82 - Processed risk element: close_button_1
+12-19 10:15:52 [I]handle:82 - Processed risk element: confirm_close
+12-19 10:15:55 [W]react_to_page:566 - No events triggered, pressed back to exit unknown page
+12-19 10:15:57 [I]handle:82 - Processed risk element: party_ended
+12-19 10:15:59 [I]enter_party_hall_from_home:287 - 发现首页，尝试进入派对
+12-19 10:16:01 [I]enter_party_hall_from_home:295 - Clicked party hall entry
+12-19 10:16:01 [I]clear:113 - Cleared seat observation snapshot
+12-19 10:16:01 [I]clear:189 - Cleared room state
+12-19 10:16:02 [I]try_enter_existing_party:313 - Clicked search entry
+12-19 10:16:03 [I]try_enter_existing_party:329 - Entered party ID: FM15321640
+12-19 10:16:03 [I]try_enter_existing_party:335 - Clicked search button
+12-19 10:16:04 [I]_switch_to_party_search_tab:194 - Switched search results to 派对 tab
+12-19 10:16:04 [W]try_enter_existing_party:350 - 派对关闭了
+12-19 10:16:05 [I]_go_back_from_search:358 - Clicked search back
+12-19 10:16:05 [I]create_party_flow:389 - Clicked create party entry
+12-19 10:16:07 [I]create_party_flow:407 - Clicked new party entry: new_party_entry
+12-19 10:16:07 [I]create_party_flow:435 - Keep party recommendation enabled as configured (default '所有人')
+12-19 10:16:07 [I]create_party_flow:474 - Skip changing party type during creation (change_party_type=False)
+12-19 10:16:09 [I]create_party_flow:487 - Clicked create party button
+12-19 10:16:09 [I]recommendation_enabled:102 - Recommendation status updated: None -> True
+12-19 10:16:09 [I]reset_party_time:996 - Party creation time reset to: 2026-12-19 10:16:09
+12-19 10:16:12 [W]ensure_synced_on_return:1953 - Room profile not grounded, will retry on next return: Room title element or text not found
+12-19 10:16:12 [I]_after_party_created:1235 - Party recommendation configured during creation: True
+12-19 10:16:12 [I]_after_party_created:1239 - 派对创建成功，准备设置默认notice
+12-19 10:16:12 [I]set_default_notice:1213 - 准备设置默认notice: U Share I Play
+12-19 10:16:15 [I]set_notice:1105 - Notice U Share I Play
+12-19 10:16:15 [I]set_default_notice:1220 - 成功设置默认notice: U Share I Play
+12-19 10:16:15 [I]_after_party_created:1243 - 默认notice设置成功
+12-19 10:16:15 [I]_after_party_created:1247 - Attempting to seat owner after party creation
+12-19 10:16:16 [W]_toggle:295 - 未找到座位面板按钮，无法切到 '展开' 状态
+12-19 10:16:16 [I]_dismiss_blocking_overlay:339 - 座位面板按钮不在页面，点击 party_setting_close 关闭遮挡层后重试
+12-19 10:16:26 [I]scroll_to_row:499 - Scrolled seat panel to row 1 for desk 1
+12-19 10:16:26 [I]scroll_to_row:499 - Scrolled seat panel to row 1 for desk 2
+12-19 10:16:27 [I]scroll_to_row:499 - Scrolled seat panel to row 3 for desk 5
+12-19 10:16:27 [I]scroll_to_row:499 - Scrolled seat panel to row 3 for desk 6
+12-19 10:16:28 [I]scroll_to_row:499 - Scrolled seat panel to row 1 for desk 1
+12-19 10:16:28 [I]_take_seat:1905 - Taking empty left seat at desk 1
+12-19 10:16:29 [I]confirm_seat:714 - Confirmed seat selection
+12-19 10:16:29 [I]confirm_seat:718 - Hide bottom drawer
+12-19 10:16:29 [I]_after_party_created:1256 - Owner successfully seated
+12-19 10:16:29 [I]_log_info:56 - [post_party_create] firing (party_created_new), commands=1, wait_for_ready=True
+12-19 10:16:29 [I]handle:32 - Successfully handled planet_tab event via handle_join_party
+12-19 10:16:30 [I]send_screen_message:63 - Silent command suppressed screen message: [10:16:30] keyword ... @Joyer
+12-19 10:16:30 [I]do_process:38 - Keyword command received: original_content=/keyword run 旋律, parameters=['run', '旋律']
+12-19 10:16:30 [I]execute_keyword:818 - Keyword '旋律' executed by Joyer
+12-19 10:16:30 [I]send_screen_message:63 - Silent command suppressed screen message: 已执行关键字 "旋律" @Joyer
+12-19 10:16:30 [I]execute_command_messages:439 - 1/1 commands processed
+12-19 10:16:31 [I]room_id:134 - Room ID updated: None -> FM15321640
+12-19 10:16:31 [I]verify_current_room:1107 - Room verified at room_id_event: FM15321640
+12-19 10:16:31 [I]handle:82 - Processed risk element: collapse_seats
+12-19 10:16:32 [I]send_screen_message:63 - Silent command suppressed screen message: [10:16:32] playlist ... @Joyer
+12-19 10:16:33 [I]query_music:314 - Switched to QQ Music app
+12-19 10:16:33 [I]navigate_to_element:54 - 开始导航到目标元素: search_box
+12-19 10:16:36 [I]navigate_to_element:105 - 已回到首页: home_nav，无法继续返回
+12-19 10:16:41 [I]query_music:337 - Clicked search box
+12-19 10:16:42 [I]select_tab:486 - Tab 'playlist' (playlist_tab) not visible, scrolling container 'music_tabs' (left)
+12-19 10:16:45 [I]select_tab:516 - Selected playlist tab (playlist_tab)
+12-19 10:16:45 [I]_playlist_enter:1178 - Selected playlist tab
+12-19 10:16:48 [I]_playlist_enter:1195 - Selected playlist result
+12-19 10:16:50 [I]_click_play_all:483 - 已点击「全部播放」
+12-19 10:17:04 [I]get_playlist_info:596 - Scrolled playlist from y=880 to y=753
+12-19 10:17:04 [I]get_playlist_info:620 - Found 7 songs in playlist
+12-19 10:17:13 [I]navigate_to_home:257 - Back to home page
+12-19 10:17:13 [I]player_name:71 - Player name set to: Joyer
+12-19 10:17:13 [I]current_playlist_name:80 - Playlist name set to: 振奋人心|能量条已拉满
+12-19 10:17:13 [I]set_title:1346 - Title 振奋人心 queued by system, will be updated soon
+12-19 10:17:13 [I]set_topic:979 - Switched to Soul app
+12-19 10:17:13 [I]set_topic:986 - Topic 能量条已拉满 queued by system, will be updated soon
+12-19 10:17:13 [I]execute:386 - Playback started: mode=playlist, song=, requester=Joyer
+12-19 10:17:13 [I]send_screen_message:63 - Silent command suppressed screen message: Butterflies - Alex G
+12-19 10:17:13 [I]execute_command_messages:439 - 1/1 commands processed
+12-19 10:17:15 [I]_request_full_scan:641 - Focus divergence detected: focus_count=3, known_seated=0. Triggering active expansion rescan.
+12-19 10:17:15 [I]expand:355 - Expanded seat panel
+12-19 10:17:25 [I]scroll_to_row:499 - Scrolled seat panel to row 1 for desk 1
+=== TRACEBACK CONTEXT if any ===
+=== EVENTS around 10:14-10:17 (non state.* ) ===
+DIR=artifacts/20261219-060627-94198657/
+EVENT COUNTS 2026-12-19T10:13:50 2026-12-19T10:18:00 {'state.snapshot': 14, 'state.ready': 9, 'automation.post_party_create.signal': 10, 'queue.drain.start': 3, 'message.dispatch.screen': 3, 'command.received': 3, 'command.dispatch': 3, 'command.result': 3, 'queue.drain.end': 3, 'automation.post_party_create.fired': 1, 'message.dispatch.suppressed': 4}
+2026-12-19T10:13:51+08:00 [INFO] automation.post_party_create.signal {"signal": "command_ready"}
+2026-12-19T10:13:53+08:00 [INFO] automation.post_party_create.signal {"signal": "command_ready"}
+2026-12-19T10:13:55+08:00 [INFO] automation.post_party_create.signal {"signal": "command_ready"}
+2026-12-19T10:13:56+08:00 [INFO] automation.post_party_create.signal {"signal": "command_ready"}
+2026-12-19T10:13:58+08:00 [INFO] automation.post_party_create.signal {"signal": "command_ready"}
+2026-12-19T10:14:00+08:00 [INFO] automation.post_party_create.signal {"signal": "command_ready"}
+2026-12-19T10:14:36+08:00 [INFO] automation.post_party_create.signal {"signal": "command_ready"}
+2026-12-19T10:15:29+08:00 [INFO] automation.post_party_create.signal {"signal": "command_ready"}
+2026-12-19T10:15:30+08:00 [INFO] queue.drain.start {"count": 1}
+2026-12-19T10:15:32+08:00 [INFO] message.dispatch.screen {"message_len": 27, "sent": true}
+2026-12-19T10:15:32+08:00 [INFO] command.received {"prefix": "end", "raw": ":end", "nickname": "𝐎𝐫𝐞𝐨.！🍪"}
+2026-12-19T10:15:32+08:00 [INFO] command.dispatch {"prefix": "end", "parameters": [], "nickname": "𝐎𝐫𝐞𝐨.！🍪", "silent": false}
+2026-12-19T10:15:34+08:00 [INFO] message.dispatch.screen {"message_len": 12, "sent": true}
+2026-12-19T10:15:36+08:00 [INFO] command.result {"prefix": "end", "success": true, "deferred": false, "error": null, "response": "Party ended @𝐎𝐫𝐞𝐨.！🍪", "response_len": 20, "silent": false}
+2026-12-19T10:15:50+08:00 [INFO] message.dispatch.screen {"message_len": 20, "sent": false}
+2026-12-19T10:15:50+08:00 [INFO] queue.drain.end {"count": 1, "command_count": 1}
+2026-12-19T10:16:29+08:00 [INFO] automation.post_party_create.signal {"signal": "party_created_new"}
+2026-12-19T10:16:29+08:00 [INFO] automation.post_party_create.fired {"commands": ["/keyword run 旋律"], "trigger": "party_created_new", "wait_for_ready": true}
+2026-12-19T10:16:30+08:00 [INFO] queue.drain.start {"count": 1}
+2026-12-19T10:16:30+08:00 [INFO] message.dispatch.suppressed {"channel": "screen", "message_len": 29}
+2026-12-19T10:16:30+08:00 [INFO] command.received {"prefix": "keyword", "raw": "/keyword run 旋律", "nickname": "Joyer"}
+2026-12-19T10:16:30+08:00 [INFO] command.dispatch {"prefix": "keyword", "parameters": ["run", "旋律"], "nickname": "Joyer", "silent": true}
+2026-12-19T10:16:30+08:00 [INFO] command.result {"prefix": "keyword", "success": true, "deferred": false, "error": null, "response": "已执行关键字 \"旋律\" @Joyer", "response_len": 18, "silent": true}
+2026-12-19T10:16:30+08:00 [INFO] message.dispatch.suppressed {"channel": "screen", "message_len": 18}
+2026-12-19T10:16:30+08:00 [INFO] queue.drain.end {"count": 1, "command_count": 1}
+2026-12-19T10:16:31+08:00 [INFO] automation.post_party_create.signal {"signal": "command_ready"}
+2026-12-19T10:16:32+08:00 [INFO] queue.drain.start {"count": 1}
+2026-12-19T10:16:32+08:00 [INFO] message.dispatch.suppressed {"channel": "screen", "message_len": 30}
+2026-12-19T10:16:32+08:00 [INFO] command.received {"prefix": "playlist", "raw": "/playlist  振奋人心/能量条已拉满", "nickname": "Joyer"}
+2026-12-19T10:16:32+08:00 [INFO] command.dispatch {"prefix": "playlist", "parameters": ["振奋人心/能量条已拉满"], "nickname": "Joyer", "silent": true}
+2026-12-19T10:17:13+08:00 [INFO] command.result {"prefix": "playlist", "success": true, "deferred": false, "error": null, "response": "Butterflies - Alex G\nWait For Me (Explicit) - J.Tajor\n飞女正传 - 杨千嬅\nTwin - BRÍET\nHanabira - 3House\nColourful - Virginia To Vegas\nBeyond the Horizon - Loving Caliber/Lauren Dunn/Jack Elphick @Joyer", "response_l
+2026-12-19T10:17:13+08:00 [INFO] message.dispatch.suppressed {"channel": "screen", "message_len": 193}
+2026-12-19T10:17:13+08:00 [INFO] queue.drain.end {"count": 1, "command_count": 1}
+=== status.json full ===
+{
+  "foreground_app": "Soul",
+  "soul_ui_state": "InUnknownPage",
+  "qqmusic_ui_state": "Unknown",
+  "anchors": [
+    "input_box_entry"
+  ],
+  "pipeline": {
+    "ui_lock": "unlocked",
+    "queue_size": 0
+  },
+  "business": {
+    "party_id_current": "FM15321640",
+    "party_id_target": "FM15321640",
+    "timers_running": true,
+    "playback_info_summary": null
+  },
+  "schema_version": 1,
+  "run_id": "20261219-060627-94198657",
+  "ts": "2026-12-19T10:24:15+08:00"
+}
+
+=== PROBE1 DONE ===
