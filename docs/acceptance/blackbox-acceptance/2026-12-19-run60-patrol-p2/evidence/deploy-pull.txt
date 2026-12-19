@@ -1,0 +1,40 @@
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/evidence/post-deploy-probe-1602.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/evidence/post-deploy-probe-1603.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/evidence/post-deploy-snap1.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/evidence/post-deploy-snap2.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/evidence/post-deploy-snap3.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/evidence/pr-ci.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/evidence/pre-deploy-snap.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/evidence/pre-merge-state.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/evidence/precondition-local-check.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/evidence/probe-baseline-negative-control.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/evidence/probe-candidate.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/evidence/pytest-full-candidate.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/evidence/pytest-targeted-candidate.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/evidence/ruff.txt
+ create mode 100755 docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/evidence/snapshot-script.sh
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/evidence/worker-list.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/execution-report.md
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/precondition-report.md
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/probes/probe_run59_accept.py
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/testing-checklist.md
+ create mode 100644 docs/patrol/run59-cleanup-report.md
+ create mode 100644 docs/patrol/run59-deploy-report.md
+ create mode 100644 docs/patrol/run59-health-report.md
+ create mode 100644 docs/patrol/run59-patrol-report.md
+ create mode 100644 docs/patrol/run60-fix-report.md
+PULL_RC=0
+=== AFTER ===
+db32b83be6a81a5de092be3a47e3089aaafda693
+main
+db32b83b (HEAD -> main, tag: v0.350.2, origin/main, origin/HEAD) fix(runtime): 修复 run60 巡检两项 P2 缺陷（非就绪房间自愈、/admin 资料卡重试） (#600)
+ M appium.sh
+?? 200
+?? 260
+?? 300
+=== APPIUM PRE ===
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+HTTP_CODE=200
+PULL_DONE
+__PULL_END__
+tony@ubuntu-24 ~/github.com/forchain/UShareIPlay (main*?) $

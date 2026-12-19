@@ -1,0 +1,27 @@
+$ gh pr merge 600 --squash --delete-branch
+MERGE_RC=0（local worktree removal warning skipped due to untracked .commandcode）
+$ gh pr view 600 --json ...
+{"baseRefName":"main","headRefName":"fix/run60-patrol-p2","mergeCommit":{"oid":"db32b83be6a81a5de092be3a47e3089aaafda693"},"mergedAt":"2026-12-19T14:11:24Z","number":600,"state":"MERGED","url":"https://github.com/forchain/UShareIPlay/pull/600"}
+$ git fetch origin --prune
+From https://github.com/forchain/UShareIPlay
+ * [new tag]         v0.350.2   -> v0.350.2
+$ git log --oneline origin/main
+db32b83 fix(runtime): 修复 run60 巡检两项 P2 缺陷（非就绪房间自愈、/admin 资料卡重试） (#600)
+7ddbc32 docs: 归档 run59 巡检报告
+bddcb92 fix(runtime): 修复 run59 巡检三项 P2 缺陷（礼物重排回声、点击 stale、聊天窗收尾） (#599)
+$ git rev-list --count 7ddbc32..origin/main
+1
+$ git diff --stat 216af3d origin/main
+TREE_DIFF_EMPTY=0
+$ git ls-remote origin refs/heads/fix/run60-patrol-p2 | wc -l
+       0
+$ git ls-remote --tags origin
+4b2f85303200f455f0a6377352a092e511e02d5a	refs/tags/v0.349.2
+bddcb926a15d65c4f91f8a49c2805273e134d94a	refs/tags/v0.349.2^{}
+1cad510d88a9f2b9a59f0b8251a24a8c014a242a	refs/tags/v0.350.2
+db32b83be6a81a5de092be3a47e3089aaafda693	refs/tags/v0.350.2^{}
+$ gh run list --workflow pr-tag-release.yml --limit 1
+[{"conclusion":"success","createdAt":"2026-12-19T14:11:27Z","databaseId":50497271576,"displayTitle":"fix(runtime): 修复 run60 巡检两项 P2 缺陷（非就绪房间自愈、/admin 资料卡重试）","status":"completed"}]
+$ gh release list --limit 2
+v0.350.2 - fix(runtime): 修复 run60 巡检两项 P2 缺陷（非就绪房间自愈、/admin 资料卡重试）	Latest	v0.350.2	2026-12-19T14:11:44Z
+v0.349.2 - fix(runtime): 修复 run59 巡检三项 P2 缺陷（礼物重排回声、点击 stale、聊天窗收尾）		v0.349.2	2026-12-19T07:48:07Z

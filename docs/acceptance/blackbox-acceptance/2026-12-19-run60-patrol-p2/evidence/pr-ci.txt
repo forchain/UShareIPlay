@@ -1,0 +1,4 @@
+$ gh pr checks 600
+Test	pass	6m30s	https://github.com/forchain/UShareIPlay/actions/runs/50495727309/job/155807954595	
+$ gh pr view 600 --json ...
+{"baseRefName":"main","headRefName":"fix/run60-patrol-p2","headRefOid":"216af3d153859c437968261ea27931814a606164","mergeStateStatus":"CLEAN","mergeable":"MERGEABLE","number":600,"state":"OPEN","title":"fix(runtime): 修复 run60 巡检两项 P2 缺陷（非就绪房间自愈、/admin 资料卡重试）","url":"https://github.com/forchain/UShareIPlay/pull/600"}

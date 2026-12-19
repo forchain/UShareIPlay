@@ -1,0 +1,21 @@
+DIR= /home/tony/github.com/forchain/UShareIPlay/artifacts/20261219-154935-4c5b8ea5
+snapshots=8431 ready=8246 missing_message_content=185 anchors_only_runs=3 max_ready_gap=353.0s
+max_gap_pair= ('2026-12-19T21:11:48+08:00', '2026-12-19T21:17:41+08:00')
+top_anchors_only_runs:
+  2026-12-19T16:46:34+08:00 -> 2026-12-19T16:51:28+08:00 294.0s n=180
+  2026-12-19T16:25:26+08:00 -> 2026-12-19T16:25:26+08:00 0.0s n=1
+  2026-12-19T17:02:01+08:00 -> 2026-12-19T17:02:01+08:00 0.0s n=1
+snapshots_without_mc_present= True
+--- main log signatures ---
+  manage_admin:863 - Failed to click user element = 1
+  sender_nickname = 2
+  pressed back to exit unknown page = 2
+  Non-ready Soul page = 0
+  missing message_content anchor = 0
+  Recovered Soul ready page = 0
+  Timer manager stopped = 1
+  Timer manager started = 1
+  Loaded 33 timers on startup = 1
+last_log_line= 12-19 22:07:15 [I]user_count:114 - User count updated: 5 -> 4
+last_log_ts= 12-19 22:07:15 [I]u
+DONE_PROBE

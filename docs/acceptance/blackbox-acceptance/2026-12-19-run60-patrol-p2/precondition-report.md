@@ -1,0 +1,27 @@
+# Precondition Report — run60 巡检两项 P2 修复（PR #600）
+
+- skill_id: blackbox-acceptance-gate
+- workflow_id: run60-patrol-p2
+- skill_run_root: docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/
+- Verified at: 2026-12-19 22:00–22:10 CST (UTC+8)
+- Precheck Status: **passed** (all dependencies passed)
+
+| ID | Dependency | Probe (read-only) | Raw output / evidence | Result | Timestamp |
+| --- | --- | --- | --- | --- | --- |
+| RES-001 | 主工作区 git 仓库 | `git rev-parse HEAD` / `git status --short` / `git worktree list` | main `7ddbc32`（`docs: 归档 run59 巡检报告`）；untracked `docs/patrol/run60-health-report.md`、`docs/patrol/run60-patrol-report.md`、`.commandcode/`、本验收目录；worktree 主工作区 + `run60-fix`（`216af3d [fix/run60-patrol-p2]`） | passed | 22:05 CST |
+| RES-002 | 修复 worktree 与分支 | `git rev-parse HEAD`、`git status --short`（`/Volumes/Data/orca/workspaces/UShareIPlay/run60-fix`） | HEAD `216af3d153859c437968261ea27931814a606164`（`docs: 归档 run60 巡检修复报告`），代码提交 `1b138cfa9087d3ced6678fc1a2901a1336afe552`；工作区仅 `.commandcode/` untracked（未触碰）；`docs/patrol/run60-fix-report.md` 存在（sha256 `1aa169928df80707f823ebadaf932c2898aff2560623568e2f0bdd9d31ae0f39`，12643 B） | passed | 22:05 CST |
+| RES-003 | 修复 PR #600 | `gh pr view 600 --json ...` | state=`OPEN`，base=`main`，head=`fix/run60-patrol-p2` @ `216af3d`，2 commits（`1b138cf` 代码 + `216af3d` 报告），8 文件（4 源 + 3 测试 + fix 报告）；URL https://github.com/forchain/UShareIPlay/pull/600 | passed | 22:04 CST |
+| RES-004 | `gh` 账号与 `origin` 匹配 | `gh auth status`；`git remote -v` | 活跃账号 `forchain`（Active: true）；`origin` = `https://github.com/forchain/UShareIPlay`；另一账号 `OutlierChainer` 非活跃（无需切换） | passed | 22:09 CST |
+| RES-005 | GitHub issue 查询通道 | `gh issue list --repo forchain/UShareIPlay --state open --limit 50 --json number,title,labels,assignees,createdAt`；`--assignee forchain --state open --label ready-for-agent --json ...` | 两次均 `[]`（`evidence/issue-check.txt`） | passed | 22:09 CST |
+| RES-006 | Python / pytest 环境 | `/Volumes/Data/github.com/forchain/UShareIPlay/.venv/bin/python -m pytest --version` | Python 3.13.3，pytest 9.0.2，pytest-asyncio 1.3.0；`PYTHONPATH="$PWD/src:$PWD"` 驱动各自构建 | passed | 22:04 CST |
+| RES-007 | ruff 静态检查 | `uvx --python 3.13 --isolated ruff check --select F,E9`（候选/基线各 7 文件） | 候选 1 告警 / 基线 1 告警（均为既有 F541 `tests/test_admin_via_online_drawer.py:221`），改动行无新增（`evidence/ruff.txt`） | passed | 22:05 CST |
+| RES-008 | 远端 herdr 机器与面板 | `herdr --machine ushare-play-103 pane list` | 10 面板：`w1:p1` 标题 `./appium.sh`（Appium）；`w1:pB` 标题 `cd ... && bash ./run.sh`（SharePlay 服务，focused）；`w1:pA` cwd `~/github.com/forchain/UShareIPlay` 普通 shell（仓库 shell，部署脚本目标）；`w1:p3` tail chat.log；`w1:p5`/`w1:pC` logs；`w1:p6` sqlite_web；`w1:p9` 同目录 shell（按任务书禁止注入）；`w2:p1` ChainerTrader | passed | 22:06 CST |
+| RES-009 | 远端仓库与生产构建（部署前基线） | 只读快照脚本经 base64 上传 `w1:pA` 执行（`evidence/pre-deploy-snap.txt`） | 远端 HEAD `bddcb926a15d65c4f91f8a49c2805273e134d94a`（main，#599）；`git status --short`：` M appium.sh`、`?? 200/260/300`；SharePlay PIDs `3480724/3480750/3480753`（12-19 15:49:33 CST 起）；Appium PIDs `2880692/2880695`（12-17 22:08:50 起）；Appium HTTP 200 `ready:true` v2.13.1；adb `emulator-5554 device` + `goldens-galaxy-note9…:5555 device`；主日志 2982 行 / 275111 B / mtime `22:05:51`，TOTAL=2475 W=27 E=1 C=33 TB=0 STOPPED=0 PAUSED=0；启动标记 15:49:46（`Loaded 33 timers`/`Timer manager started`）、`Timer manager stopped` 1 次 @ 21:31:05；events run `20261219-154935-4c5b8ea5`：reinit 0/0/0、recovery.failed=0、request_timeout=0、`state.ready=8191`、`command.result=26`；`status.json` `InChatReady`、anchors `[message_content, input_box_entry]`、`ui_lock=unlocked`、`queue_size=0`、`party_id_current=party_id_target=FM15321640`、`timers_running=false`（操作者 21:31:05 停止）；`room_state.json` 27 B sha256 `71a68c27…`（mtime 12-19 10:16:09） | passed | 22:06:16 CST (remote) |
+| RES-010 | 远端遗留物只读确认 | 同上快照 | `M appium.sh`、`?? 200`、`?? 260`、`?? 300`；`logs/160` 存在；`config.local.yaml` 第 3/4 行注释、第 6/7 行 `default_party_id: "FM15321640"` / `party_restart_minutes: 60`；未改动 | passed | 22:06:16 CST (remote) |
+| RES-011 | 远端 P2 签名基线（独立日志探针） | `python3 /tmp/run60_accept_logprobe.py`（`w1:pA`；`evidence/baseline-external-probe.txt`） | run `20261219-154935-4c5b8ea5`：snapshots=8431、ready=8246、missing_message_content=185、anchors-only runs=3（最大 16:46:34→16:51:28 294.0s n=180）、max ready gap=353.0s（21:11:48→21:17:41）；main log：`manage_admin:863 - Failed to click user element`=1、`sender_nickname`=2、`pressed back to exit unknown page`=2、`Non-ready Soul page`=0、`missing message_content anchor`=0、`Recovered Soul ready page`=0 | passed（基线已复现 P2 签名） | 22:08 CST (remote) |
+| RES-012 | 独立探针可执行 | 候选 worktree 与基线 main 各跑 `probes/probe_run60_accept.py` | 候选 `216af3d`：13 passed in 0.11s；基线 `7ddbc32`：7 failed, 6 passed in 0.11s（核心失败：P2-A 2 例、P2-B 5 例；负向控制 6 例两边通过）；`evidence/probe-candidate.txt`、`evidence/probe-baseline-negative-control.txt` | passed | 22:04 CST |
+| RES-013 | Orca 上游 dispatch 状态 | `orca orchestration worker-list --environment local --json` | `ctx_822b7c14956e`（run60-patrol / `task_f4f2087d3cef`）state=succeeded、liveness=exited、terminalState=released；`ctx_a4ef13ae6418`（run60-fix / `task_0dd191a89a78`）state=succeeded、liveness=live、terminalState=retained（收尾阶段需提示退出 + worker-stop 兜底）；本节点 `ctx_51c1014766c7` ready/live/active | passed（记录；fix 待收尾停止） | 22:00 CST |
+
+## 结论
+
+全部 13 项外部依赖已只读探针验证通过，无 `failed` / `unclear` 项。无需 Precondition Shortage Alert。验收契约 `precheck_status` = passed。修复前生产基线（#599）已独立复现 P2-A/P2-B 可观测签名；候选独立探针全部通过。

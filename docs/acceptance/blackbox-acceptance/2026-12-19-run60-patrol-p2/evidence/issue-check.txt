@@ -1,0 +1,19 @@
+$ date '+%Y-%m-%d %H:%M:%S %Z'
+2026-12-19 22:08:55 CST
+$ gh auth status
+github.com
+  ✓ Logged in to github.com account forchain (/Users/tonyoutlier/.config/gh/hosts.yml)
+  - Active account: true
+  - Git operations protocol: https
+  - Token: gho_************************************
+  - Token scopes: 'gist', 'read:org', 'repo', 'workflow'
+
+  ✓ Logged in to github.com account OutlierChainer (keyring)
+  - Active account: false
+  - Git operations protocol: https
+  - Token: gho_************************************
+  - Token scopes: 'gist', 'read:org', 'repo', 'workflow'
+$ gh issue list --repo forchain/UShareIPlay --state open --limit 50 --json number,title,labels,assignees,createdAt
+[]
+$ gh issue list --repo forchain/UShareIPlay --assignee forchain --state open --label ready-for-agent --json number,title,labels,assignees,createdAt
+[]

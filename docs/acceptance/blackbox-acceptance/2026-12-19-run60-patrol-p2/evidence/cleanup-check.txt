@@ -1,0 +1,33 @@
+=== cleanup check TS ===
+2026-12-19 22:17:22 CST
+=== git worktree list ===
+/Volumes/Data/github.com/forchain/UShareIPlay db32b83 [main]
+=== branches run60 ===
+* main                                        db32b83 [origin/main] fix(runtime): 修复 run60 巡检两项 P2 缺陷（非就绪房间自愈、/admin 资料卡重试） (#600)
+=== branch list main ===
+* main                                        db32b83 [origin/main] fix(runtime): 修复 run60 巡检两项 P2 缺陷（非就绪房间自愈、/admin 资料卡重试） (#600)
+=== fix report sha256 ===
+1aa169928df80707f823ebadaf932c2898aff2560623568e2f0bdd9d31ae0f39  docs/patrol/run60-fix-report.md
+=== worktree dir ===
+ls: /Volumes/Data/orca/workspaces/UShareIPlay/run60-fix: No such file or directory
+=== worker-stop fix ===
+{"ok":true,"result":{"dispatchId":"ctx_a4ef13ae6418","state":"succeeded","alreadySettled":true,"processAction":"none","mutation":{"requestId":"710b5659-f9ff-48db-a14a-f1fa95c25488","replayed":false}}}
+=== worker-stop patrol ===
+{"ok":true,"result":{"dispatchId":"ctx_822b7c14956e","state":"succeeded","alreadySettled":true,"processAction":"none","mutation":{"requestId":"5af710b2-244f-448e-87ca-056837419f41","replayed":false}}}
+=== issue recheck ===
+$ gh issue list --state open
+[]
+$ gh issue list --assignee forchain --label ready-for-agent
+[]
+=== remote leftovers (from snap4) ===
+=== GIT STATUS ===
+ M appium.sh
+?? 200
+?? 260
+?? 300
+=== ROOM STATE ===
+{"expected_party_id": null}
+27 2026-12-19 10:16:09.123139980 +0800
+71a68c27510a17cc72d88e68a56d6c24453d57c8eb99e9d8c18c70fa65212fc5  /home/tony/github.com/forchain/UShareIPlay/data/room_state.json
+=== origin/main ===
+db32b83 fix(runtime): 修复 run60 巡检两项 P2 缺陷（非就绪房间自愈、/admin 资料卡重试） (#600)

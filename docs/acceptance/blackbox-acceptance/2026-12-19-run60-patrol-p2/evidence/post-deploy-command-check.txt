@@ -1,0 +1,62 @@
+=== CMD RESULT EVENTS ===
+{"schema_version": 1, "ts": "2026-12-19T22:15:57+08:00", "level": "INFO", "event": "command.result", "run_id": "20261219-221321-d292ee55", "ctx": {"prefix": "seat", "success": false, "deferred": false, "error": "User Macaron has no empty adjacent seat", "response": "Failed to apply for seat, because User Macaron has no empty adjacent seat", "response_len": 73, "silent": true}}
+=== LOG /seat WINDOW ===
+12-19 22:13:37 [I]focus_count:124 - Focus count updated: None -> 4
+12-19 22:13:37 [I]_request_full_scan:641 - Focus divergence detected: focus_count=4, known_seated=0. Triggering active expansion rescan.
+12-19 22:13:37 [D]acquire:95 - [ui_lock] acquired: seat_expansion
+12-19 22:13:38 [I]expand:355 - Expanded seat panel
+12-19 22:14:03 [I]scroll_to_row:499 - Scrolled seat panel to row 1 for desk 1
+12-19 22:14:30 [I]inspect_occupant:384 - Inspecting occupant on seat 7 (left side)
+12-19 22:14:33 [D]press_back:70 - Pressed back button
+12-19 22:14:34 [I]scroll_to_row:499 - Scrolled seat panel to row 3 for desk 5
+12-19 22:14:56 [I]inspect_occupant:384 - Inspecting occupant on seat 9 (left side)
+12-19 22:15:00 [D]press_back:70 - Pressed back button
+12-19 22:15:00 [I]inspect_occupant:384 - Inspecting occupant on seat 10 (right side)
+12-19 22:15:04 [D]press_back:70 - Pressed back button
+12-19 22:15:04 [I]scroll_to_row:499 - Scrolled seat panel to row 1 for desk 1
+12-19 22:15:05 [I]expand_rescan_and_collapse:761 - [FocusSeatObservation] 专注麦位状态变更 (触发源: 专注人数背离展开重扫, 专注人数: 4):
+  第一排: [1号: 空闲] [2号: 空闲]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: 空闲] [6号: 空闲]  |  [7号: Macaron] [8号: 群主(Joyer)]
+  第三排: [9号: Outlier] [10号: 𝐎𝐫𝐞𝐨.！🍪]  |  [11号: 空闲] [12号: 空闲]
+12-19 22:15:05 [I]_log_info:338 - 专注人数联动命令触发 (ctx={'after': 4}), 为 Macaron, Joyer, Outlier, 𝐎𝐫𝐞𝐨.！🍪 入队 1 条命令
+12-19 22:15:06 [I]collapse:370 - Collapsed seat panel
+12-19 22:15:06 [D]acquire:101 - [ui_lock] released: seat_expansion
+12-19 22:15:09 [D]wait_for_element_clickable:111 - Found clickable element: party_setting_button
+12-19 22:15:10 [D]wait_for_element:59 - Found  element: party_setting_title
+12-19 22:15:15 [D]inspect_current_ui_status:1873 - Inspected party recommendation status: False
+12-19 22:15:15 [I]recommendation_enabled:102 - Recommendation status updated: None -> False
+12-19 22:15:16 [D]wait_for_element_clickable:111 - Found clickable element: party_setting_close
+12-19 22:15:17 [D]wait_for_element_disappear:142 - Element party_setting_title disappeared dynamically
+12-19 22:15:19 [D]wait_for_element:64 - Element room_name_in_dialog:cn.soulapp.android:id/tv_room_name not found within 2 seconds
+12-19 22:15:19 [I]initialize_from_ui:1514 - Initialized room name from UI: theme=听歌, title=专注陪伴
+12-19 22:15:20 [D]acquire:95 - [ui_lock] acquired: event:refresh_online_users
+12-19 22:15:23 [I]drawer_session:645 - [online_drawer] state:scrape_online_users 已打开在线用户抽屉
+12-19 22:15:24 [D]wait_for_element:59 - Found  element: online_users
+12-19 22:15:28 [I]_collect_online_user_names:95 - Detected no_more_data, stop scrolling online users.
+12-19 22:15:29 [D]wait_for_element_clickable:111 - Found clickable element: online_users_close
+12-19 22:15:30 [D]wait_for_element_disappear:142 - Element online_users_close disappeared dynamically
+12-19 22:15:30 [I]_ensure_closed:734 - [online_drawer] 在线用户抽屉已关闭
+12-19 22:15:30 [I]update_online_users:245 - Updated online users list: 4 users
+12-19 22:15:30 [I]update_online_users:246 - Online users: Joyer, Macaron, Outlier, 𝐎𝐫𝐞𝐨.！🍪
+12-19 22:15:30 [D]acquire:101 - [ui_lock] released: event:refresh_online_users
+12-19 22:15:30 [I]user_count:114 - User count updated: None -> 4
+12-19 22:15:31 [I]send_screen_message:63 - Silent command suppressed screen message: [22:15:31] seat ... @不约儿童~𝓨o🐏🐏
+12-19 22:15:31 [D]acquire:95 - [ui_lock] acquired: command:seat
+12-19 22:15:31 [I]execute:62 - 多个分身同时在线 ['Macaron', '𝐎𝐫𝐞𝐨.！🍪']，按稳定顺序使用 Macaron 作为可见昵称
+12-19 22:15:32 [I]expand:355 - Expanded seat panel
+12-19 22:15:54 [I]scroll_to_row:499 - Scrolled seat panel to row 1 for desk 1
+12-19 22:15:55 [I]accompany_user:1702 - Checked left seat at desk 4 to check user
+12-19 22:15:55 [D]press_back:70 - Pressed back button
+12-19 22:15:56 [I]accompany_user:1713 - Found user 'Macaron' at desk 4, left side
+12-19 22:15:57 [I]collapse:370 - Collapsed seat panel
+12-19 22:15:57 [I]_log_seating_layout:26 - [FocusSeatObservation] 专注麦位状态变更 (触发源: seat命令执行, 专注人数: 4):
+  第一排: [1号: 空闲] [2号: 空闲]  |  [3号: 空闲] [4号: 空闲]
+=== W/E LINES ===
+=== CHAT LOG ===
+  8 655 chat.log
+快去看看>>
+12-19 22:15:58 [I] 哇塞，恭喜“K”在Soul星游乐场抽中价值52152Soul币的幸运大奖-霜焰同心(信物)，解锁一枚幸运勋章！
+速去沾沾喜气>>
+12-19 22:15:58 [I] 哇塞，恭喜“阿拒”在Soul星游乐场抽中价值52152Soul币的幸运大奖-霜焰同心(信物)，解锁一枚幸运勋章！
+速去沾沾喜气>>
+CMDCHECK_DONE

@@ -1,0 +1,42 @@
+== candidate ==
+F541 [*] f-string without any placeholders
+   --> tests/test_admin_via_online_drawer.py:221:12
+    |
+220 |     assert result == {"user": "链子", "action": "Invited"}
+221 |     assert f"card:open:链子" in journal, "点开的是分身名那一行，而不是找不到人"
+    |            ^^^^^^^^^^^^^^^^^
+222 |     assert manager.is_room_admin("链子")
+223 |     assert not manager.is_room_admin("forchain")
+    |
+help: Remove extraneous `f` prefix
+    |
+220 |     assert result == {"user": "链子", "action": "Invited"}
+    -     assert f"card:open:链子" in journal, "点开的是分身名那一行，而不是找不到人"
+221 +     assert "card:open:链子" in journal, "点开的是分身名那一行，而不是找不到人"
+222 |     assert manager.is_room_admin("链子")
+    |
+
+Found 1 error.
+[*] 1 fixable with `--fix`.
+CAND_RC=1
+== baseline ==
+F541 [*] f-string without any placeholders
+   --> tests/test_admin_via_online_drawer.py:193:12
+    |
+192 |     assert result == {"user": "链子", "action": "Invited"}
+193 |     assert f"card:open:链子" in journal, "点开的是分身名那一行，而不是找不到人"
+    |            ^^^^^^^^^^^^^^^^^
+194 |     assert manager.is_room_admin("链子")
+195 |     assert not manager.is_room_admin("forchain")
+    |
+help: Remove extraneous `f` prefix
+    |
+192 |     assert result == {"user": "链子", "action": "Invited"}
+    -     assert f"card:open:链子" in journal, "点开的是分身名那一行，而不是找不到人"
+193 +     assert "card:open:链子" in journal, "点开的是分身名那一行，而不是找不到人"
+194 |     assert manager.is_room_admin("链子")
+    |
+
+Found 1 error.
+[*] 1 fixable with `--fix`.
+BASE_RC=1

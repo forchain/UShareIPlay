@@ -1,0 +1,17 @@
+DIR= /home/tony/github.com/forchain/UShareIPlay/artifacts/20261219-221321-d292ee55
+snapshots=1 ready=1 missing_message_content=0 anchors_only_runs=0 max_ready_gap=0.0s
+top_anchors_only_runs:
+snapshots_without_mc_present= False
+--- main log signatures ---
+  manage_admin:863 - Failed to click user element = 0
+  sender_nickname = 0
+  pressed back to exit unknown page = 0
+  Non-ready Soul page = 0
+  missing message_content anchor = 0
+  Recovered Soul ready page = 0
+  Timer manager stopped = 0
+  Timer manager started = 1
+  Loaded 33 timers on startup = 1
+last_log_line= 12-19 22:15:57 [I]execute_command_messages:439 - 1/1 commands processed
+last_log_ts= 12-19 22:15:57 [I]e
+DONE_PROBE

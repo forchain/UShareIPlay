@@ -1,0 +1,162 @@
+FF....FFF.F.F                                                            [100%]
+=================================== FAILURES ===================================
+__ test_p2a_non_ready_room_recovers_after_threshold_despite_continuous_events __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107d0e190>
+
+    def test_p2a_non_ready_room_recovers_after_threshold_despite_continuous_events(monkeypatch):
+        """事件一直命中也不得永久抑制恢复：超过阈值后必须走恢复流程。"""
+        clock = [1000.0]
+        _pin_clock(monkeypatch, clock)
+        manager, handler, logger, driver, calls, state = _make_event_manager(PAGE_NON_READY)
+    
+        first = asyncio.run(manager.process_current_screen())
+        assert first["triggered_count"] == 1
+        assert first["recovery"]["attempted"] is False
+    
+        clock[0] += 21.0
+        second = asyncio.run(manager.process_current_screen())
+    
+>       assert second["recovery"]["attempted"] is True
+E       assert False is True
+
+docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/probes/probe_run60_accept.py:153: AssertionError
+_____ test_p2a_non_ready_room_recovers_by_closing_chat_window_without_back _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107755940>
+
+    def test_p2a_non_ready_room_recovers_by_closing_chat_window_without_back(monkeypatch):
+        """关闭聊天窗后锚点恢复就绪：不得再 switch_to_app / press_back。"""
+        clock = [2000.0]
+        _pin_clock(monkeypatch, clock)
+        manager, handler, logger, driver, calls, state = _make_event_manager(PAGE_NON_READY)
+    
+        original_close = handler.ensure_chat_window_closed
+    
+        def close_chat_and_recover():
+            original_close()
+            driver.page_source = PAGE_READY
+            return True
+    
+        handler.ensure_chat_window_closed = close_chat_and_recover
+    
+        asyncio.run(manager.process_current_screen())
+        clock[0] += 21.0
+        outcome = asyncio.run(manager.process_current_screen())
+    
+>       assert outcome["recovery"]["attempted"] is True
+E       assert False is True
+
+docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/probes/probe_run60_accept.py:179: AssertionError
+____ test_p2b_open_member_profile_retries_with_fresh_row_lookup_on_timeout _____
+
+    def test_p2b_open_member_profile_retries_with_fresh_row_lookup_on_timeout():
+        """首次等待卡片超时后重新定位行再点一次并成功。"""
+        row = _row_for("链子")
+        container = _Element()
+        screen = {"online_users": container}
+        finder = _Finder(screen=screen, rows=[row])
+        waits = {"count": 0}
+    
+        def wait_for_element(key, timeout=10):
+            if key == "sender_nickname":
+                waits["count"] += 1
+                if waits["count"] >= 2:
+                    screen["sender_nickname"] = _Element(text="链子")
+                    return screen["sender_nickname"]
+                return None
+            return screen.get(key)
+    
+        finder.wait_for_element = wait_for_element
+        driver, logger = _make_drawer_driver(finder)
+    
+        ok = asyncio.run(driver.open_member_profile("链子"))
+    
+>       assert ok is True
+E       assert False is True
+
+docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/probes/probe_run60_accept.py:358: AssertionError
+______ test_p2b_open_member_profile_accepts_late_card_without_reclicking _______
+
+    def test_p2b_open_member_profile_accepts_late_card_without_reclicking():
+        """首次超时后卡片才出现：复检发现卡片即成功，不再重点一次。"""
+        row = _row_for("链子")
+        container = _Element()
+        screen = {"online_users": container}
+        finder = _Finder(screen=screen, rows=[row])
+    
+        def wait_for_element(key, timeout=10):
+            if key == "sender_nickname":
+                screen["sender_nickname"] = _Element(text="链子")
+                return None
+            return screen.get(key)
+    
+        finder.wait_for_element = wait_for_element
+        driver, logger = _make_drawer_driver(finder)
+    
+        ok = asyncio.run(driver.open_member_profile("链子"))
+    
+>       assert ok is True
+E       assert False is True
+
+docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/probes/probe_run60_accept.py:381: AssertionError
+___________ test_p2b_open_member_profile_gives_up_after_two_attempts ___________
+
+    def test_p2b_open_member_profile_gives_up_after_two_attempts():
+        """两次都未出现卡片：最多 2 次重新定位点击后如实返回失败。"""
+        row = _row_for("链子")
+        container = _Element()
+        screen = {"online_users": container}
+        finder = _Finder(screen=screen, rows=[row])
+        driver, logger = _make_drawer_driver(finder)
+    
+        ok = asyncio.run(driver.open_member_profile("链子"))
+    
+        assert ok is False
+>       assert row.clicks == 2
+E       assert 1 == 2
+E        +  where 1 = <probe_run60_accept._Row object at 0x107ccb4d0>.clicks
+
+docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/probes/probe_run60_accept.py:396: AssertionError
+_____________ test_p2b_close_reports_false_when_close_button_stays _____________
+
+    def test_p2b_close_reports_false_when_close_button_stays():
+        """关闭键点了仍不消失：不得谎报关闭成功。"""
+        close_btn = _Element()
+        finder = _Finder(screen={"online_users_close": close_btn, "_disappears": False})
+        driver, logger = _make_drawer_driver(finder)
+    
+        closed = asyncio.run(driver.close())
+    
+>       assert closed is False
+E       assert True is False
+
+docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/probes/probe_run60_accept.py:425: AssertionError
+_____ test_p2b_manage_admin_cleans_up_late_appearing_card_before_returning _____
+
+    def test_p2b_manage_admin_cleans_up_late_appearing_card_before_returning():
+        """失败返回前要显式收起可能延迟弹出的资料卡（留未知页会引发 press_back×2）。"""
+        journal = []
+        driver = _LateCardDriver(members=["小明"], journal=journal)
+        manager = ManageAdmin(drawer=OnlineDrawer(drawer=driver), admins=RoomAdmins())
+    
+        result = asyncio.run(manager.manage_admin(enable=True, target_nickname="小明"))
+    
+        assert result == {"error": "Failed to click user element", "user": "小明"}
+        assert "card:late-open" in journal
+>       assert "card:dismiss" in journal
+E       AssertionError: assert 'card:dismiss' in ['drawer:open', 'drawer:settle', 'drawer:find:小明', 'card:late-open', 'drawer:close']
+
+docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/probes/probe_run60_accept.py:458: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    ushareiplay.modules.room.use_cases:use_cases.py:863 Failed to click user element: 小明
+=========================== short test summary info ============================
+FAILED docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/probes/probe_run60_accept.py::test_p2a_non_ready_room_recovers_after_threshold_despite_continuous_events
+FAILED docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/probes/probe_run60_accept.py::test_p2a_non_ready_room_recovers_by_closing_chat_window_without_back
+FAILED docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/probes/probe_run60_accept.py::test_p2b_open_member_profile_retries_with_fresh_row_lookup_on_timeout
+FAILED docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/probes/probe_run60_accept.py::test_p2b_open_member_profile_accepts_late_card_without_reclicking
+FAILED docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/probes/probe_run60_accept.py::test_p2b_open_member_profile_gives_up_after_two_attempts
+FAILED docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/probes/probe_run60_accept.py::test_p2b_close_reports_false_when_close_button_stays
+FAILED docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/probes/probe_run60_accept.py::test_p2b_manage_admin_cleans_up_late_appearing_card_before_returning
+7 failed, 6 passed in 0.11s
+BASE_RC=1
