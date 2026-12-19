@@ -11,12 +11,13 @@ from ushareiplay.adapters.outbound.appium.soul.soul_handler import SoulHandler
 class _Logger:
     def __init__(self):
         self.errors = []
+        self.warnings = []
 
     def info(self, *_args, **_kwargs):
         pass
 
-    def warning(self, *_args, **_kwargs):
-        pass
+    def warning(self, message, *_args, **_kwargs):
+        self.warnings.append(message)
 
     def error(self, message, *_args, **_kwargs):
         self.errors.append(message)
@@ -74,6 +75,7 @@ class _FakeElementFinder:
         self.disappear_calls = []
         self.paused = False
         self.missing_input_box_entry = False
+        self.missing_input_box_entry_calls = 0
 
         self._input_box_entry = _FakeElement(events, "input_box_entry")
         self._input_box = _FakeElement(events, "input_box")
@@ -100,6 +102,9 @@ class _FakeElementFinder:
 
     def wait_for_element_clickable(self, key, timeout=None):
         if key == "input_box_entry":
+            if self.missing_input_box_entry_calls > 0:
+                self.missing_input_box_entry_calls -= 1
+                return None
             if self.missing_input_box_entry:
                 return None
             return self._input_box_entry
@@ -322,8 +327,22 @@ def test_send_message_is_silent_while_the_runtime_is_paused():
     assert not any(event.startswith("send_keys:") for event in events), "暂停期不许发消息"
 
 
-def test_send_message_still_reports_a_genuinely_missing_input_entry():
-    """不暂停时输入框真的找不到：这条 ERROR 要保留下来。"""
+def test_send_message_retries_the_input_entry_once_after_it_appears():
+    """输入框入口晚一拍出现：收掉聊天窗后重试一次即可发送（run61 23:25:03）。"""
+    events = []
+    handler, finder = _make_handler(events, chat_open=False)
+    finder.missing_input_box_entry_calls = 1
+
+    result = handler.send_message("hello")
+
+    assert result is None or not (isinstance(result, dict) and "error" in result)
+    assert "click:input_box_entry" in events
+    assert "send_keys:input_box:hello" in events
+    assert handler.logger.errors == []
+
+
+def test_send_message_downgrades_a_genuinely_missing_input_entry_to_a_warning():
+    """重试一次仍找不到输入框：返回可恢复错误并记 W，不再打 E（瞬态 UI 覆盖不是故障）。"""
     events = []
     handler, finder = _make_handler(events, chat_open=False)
     finder.missing_input_box_entry = True
@@ -331,7 +350,8 @@ def test_send_message_still_reports_a_genuinely_missing_input_entry():
     result = handler.send_message("hello")
 
     assert isinstance(result, dict) and "error" in result
-    assert any("cannot find input box entry" in message for message in handler.logger.errors)
+    assert any("cannot find input box entry" in m for m in handler.logger.warnings)
+    assert handler.logger.errors == []
 
 
 def test_send_message_defers_before_ui_when_operator_pending():

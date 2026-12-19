@@ -648,6 +648,9 @@ class MessageManager:
             'content-desc|text',
             scroll_anchor,
             bidirectional=False,
+            # 横幅/多行公告在两次渲染之间的换行/空格可能不一致（run61 23:12–23:21
+            # 4 次 anchor 未找到）：按折叠空白后的文本匹配。
+            normalize_match=True,
         )
 
         # send empty message to scroll to bottom instantly (always, even if
@@ -656,9 +659,13 @@ class MessageManager:
         self._last_backfill_bottom_scroll_at = time.monotonic()
 
         if not key:
-            # 锚点不见了：补漏的连续性断了（最典型的是重进房间）。账本必须清空，
-            # 否则旧房间的行会一直压着新房间的同文本消息；进程重启本身是全新实例。
-            self._backfilled.clear()
+            # 锚点不见了：连续性断了，本轮不派发。账本保留 —— 补漏的下一轮会
+            # 从最新窗口重新建立锚点，若清空账本，已派发过的历史行会被重扫并
+            # 重复派发（重复命令比 10 分钟文本键抑制更糟）。账本自身的 TTL/容量
+            # 已经兜住长窗口。
+            self.handler.logger.info(
+                f"补漏锚点未找到，保留已派发账本并等待下一轮重建锚点: {scroll_anchor}"
+            )
             return None
 
         # 补漏的唯一去重来源是这个跨轮次的已派发账本。扫描结果与账本键两端都剥

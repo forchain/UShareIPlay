@@ -82,6 +82,7 @@ async def test_message_manager_backfills_inside_the_seat_chat_scan_session(monke
     manager = MessageManager()
     manager._handler = SimpleNamespace(
         logger=SimpleNamespace(
+            info=lambda message: None,
             error=lambda message: None,
             critical=lambda message: None,
             debug=lambda message: None,

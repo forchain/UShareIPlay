@@ -104,8 +104,8 @@ def test_two_backfill_rounds_queue_a_command_once(chat_window, monkeypatch):
     assert second_round == set()
 
 
-def test_missing_anchor_clears_the_ledger(chat_window, monkeypatch):
-    """锚点消失（重进房间最典型）时账本清空，旧行不会压住新房间的消息。"""
+def test_missing_anchor_keeps_the_ledger_for_the_next_round(chat_window, monkeypatch):
+    """锚点消失时保留账本：下一轮从新锚点续扫，已派发过的行不会被重复派发。"""
     line = "souler[Bob]说：在"
     manager = _prime_backfill(chat_window, monkeypatch, ["anchor", line])
     manager.observe(["anchor"])
@@ -120,7 +120,24 @@ def test_missing_anchor_clears_the_ledger(chat_window, monkeypatch):
     )
 
     assert _run(manager.process_missed_messages()) is None
-    assert manager._backfilled == {}
+    assert line in manager._backfilled
+    assert any(
+        "保留已派发账本" in call.args[0]
+        for call in chat_window.handler.logger.info.call_args_list
+    )
+
+
+def test_backfill_requests_whitespace_normalized_anchor_match(chat_window, monkeypatch):
+    """多行/横幅锚点在两次渲染间空白可能不同：扫描请求折叠空白后匹配。"""
+    manager = _prime_backfill(chat_window, monkeypatch, ["anchor", "line"])
+    manager.observe(["anchor"])
+
+    _run(manager.process_missed_messages())
+
+    kwargs = (
+        chat_window.handler.gesture_handler.scroll_container_until_element.call_args.kwargs
+    )
+    assert kwargs.get("normalize_match") is True
 
 
 def test_ledger_is_bounded_by_capacity(chat_window, monkeypatch):

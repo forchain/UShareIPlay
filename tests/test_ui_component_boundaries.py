@@ -35,6 +35,7 @@ def test_gesture_handler_uses_element_finder_for_container_lookup():
         element_finder=Mock(),
     )
     owner.element_finder.wait_for_element_clickable.return_value = container
+    owner.element_finder.is_interrupted.return_value = False
     owner.element_finder.find_child_element.return_value = None
 
     assert GestureHandler(owner).scroll_container_until_element("message", "message_list") == (

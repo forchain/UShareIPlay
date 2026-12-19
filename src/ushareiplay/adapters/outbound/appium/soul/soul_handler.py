@@ -154,7 +154,14 @@ class SoulHandler(AppHandler):
         # Click on the input box entry first
         input_box_entry = self.element_finder.wait_for_element_clickable('input_box_entry')
         if not input_box_entry:
-            self.logger.error(f'cannot find input box entry, might be in loading')
+            # 席板/资料卡/抽屉覆盖或房间转场时入口会短暂不在屏上（run61 23:25:03）。
+            # 暂停期等待返回 None 是主动跳过，不是「找不到输入框」。
+            if self.element_finder.is_interrupted():
+                return {'error': 'runtime paused, message not sent'}
+            self.ensure_chat_window_closed()
+            input_box_entry = self.element_finder.wait_for_element_clickable('input_box_entry')
+        if not input_box_entry:
+            self.logger.warning('cannot find input box entry after one retry, message not sent')
             return {'error': 'cannot find input box entry, might be in loading'}
         go_back = self.element_finder.try_find_element('go_back_1', log=False)
         if go_back:

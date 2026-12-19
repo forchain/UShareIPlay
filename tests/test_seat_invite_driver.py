@@ -386,6 +386,61 @@ def test_click_invite_without_a_row_is_false():
     assert driver.click_invite(None) is False
 
 
+class StaleOperation:
+    """点一次就抛 androidx StaleObjectException 的操作按钮（RecyclerView 重绘）。"""
+
+    def __init__(self, text):
+        self.text = text
+        self.clicked = 0
+
+    def click(self):
+        self.clicked += 1
+        raise RuntimeError("androidx.test.uiautomator.StaleObjectException")
+
+
+class StaleRow(InviteRow):
+    def __init__(self, name, operation, elements=None):
+        elements = elements or soul_elements()
+        super().__init__(name, operation, elements)
+        self.operation_node = StaleOperation(operation)
+        self.children = {
+            elements[NAME_KEY]: self.name_node,
+            elements[OPERATION_KEY]: self.operation_node,
+        }
+
+
+class RebindingFinder(InviteSheetFinder):
+    """每次读行都换一页：模拟点击后列表重绘、旧句柄失效。"""
+
+    def _next_page(self):
+        if len(self.pages) > 1:
+            return list(self.pages.pop(0))
+        return list(self.pages[0]) if self.pages else []
+
+    def find_elements(self, element_key):
+        if element_key == ROW_KEY:
+            return self._next_page()
+        return super().find_elements(element_key)
+
+
+def test_click_invite_relocates_the_row_and_retries_after_a_stale_click():
+    """run61 22:45:12：旧行句柄失效后必须重新定位再点一次，不能直接报 E。"""
+    stale_row = StaleRow("Alice", "邀请")
+    fresh_row = InviteRow("Alice", "邀请")
+    handler = make_invite_handler(pages=[])
+    handler.element_finder = RebindingFinder(
+        soul_elements(), pages=[[stale_row], [fresh_row]]
+    )
+    driver = SeatInviteDriver(handler)
+
+    row = driver.read_rows()[0]
+
+    assert driver.click_invite(row) is True
+    assert stale_row.operation_node.clicked == 1
+    assert fresh_row.operation_node.clicked is True
+    assert handler.logger.warning.called
+
+
 # ---------------------------------------------------------------------------
 # 关闭弹窗：只点 X，严禁 press_back
 # ---------------------------------------------------------------------------

@@ -5,7 +5,7 @@ import traceback
 from typing import Optional, Tuple
 
 from lxml import etree
-from selenium.common.exceptions import StaleElementReferenceException
+from selenium.common.exceptions import InvalidElementStateException, StaleElementReferenceException
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.actions import interaction
 from selenium.webdriver.common.actions.action_builder import ActionBuilder
@@ -290,6 +290,11 @@ class GestureHandler:
         try:
             self.driver.swipe(start_x, start_y, end_x, end_y, duration_ms)
             return True
+        except InvalidElementStateException as e:
+            # App 不在前台/会话暂态时 W3C 动作链无效：这是可自愈的瞬态，
+            # 不打 Traceback（run61 22:40:33），调用方按 False 收敛本轮扫描。
+            self.logger.warning(f"Swipe action rejected by driver (transient): {e}")
+            return False
         except Exception:
             self.logger.error(f"Error performing swipe: {traceback.format_exc()}")
             return False
@@ -303,7 +308,8 @@ class GestureHandler:
     @with_driver_recovery(op="read")
     def scroll_container_until_element(
             self, element_key: str, container_key: str, direction: str = "up", attribute_name: str = None,
-            attribute_value: str = None, max_swipes: int = 10, bidirectional: bool = True
+            attribute_value: str = None, max_swipes: int = 10, bidirectional: bool = True,
+            normalize_match: bool = False,
     ) -> Tuple[Optional[str], Optional[WebElement], list[str]]:
         """在指定容器内滚动，直到找到目标元素或无法继续滚动。
 
@@ -316,6 +322,8 @@ class GestureHandler:
             max_swipes: 最多滑动次数，默认 10 次
             bidirectional: 到达边界仍未找到时是否反方向再扫一遍兜底，默认 True；
                 False 时只扫 direction 一个方向（调用方自己负责把视图恢复到目标位置）
+            normalize_match: 匹配前把空白折叠成单个空格。用于文本在两次渲染之间
+                可能换行/空格不一致的场景（聊天历史锚点）；默认按原值精确匹配。
 
         策略：
             先等容器（容器可点 = 这一屏 UI 已渲染好），再判断目标在不在：
@@ -336,6 +344,15 @@ class GestureHandler:
         previous_snapshot_values: list[str] = []
         previous_snapshot_bounds: list[Optional[Tuple[int, int, int, int]]] = []
         last_shift = 0
+
+        def values_match(candidate: Optional[str]) -> bool:
+            if attribute_value is None:
+                return True
+            if candidate is None:
+                return False
+            if not normalize_match:
+                return candidate == attribute_value
+            return " ".join(candidate.split()) == " ".join(attribute_value.split())
 
         def append_snapshot(
             values: list[str],
@@ -383,7 +400,9 @@ class GestureHandler:
                     if value is not None:
                         values.append(value)
                         bounds.append(self._parse_bounds(element.get("bounds")))
-                    if attribute_value is None or attribute_value in element_values:
+                    if attribute_value is None or any(
+                        values_match(item) for item in element_values
+                    ):
                         matched = True
                 return values, bounds, matched
 
@@ -416,7 +435,7 @@ class GestureHandler:
                         value = self.owner.element_finder.try_get_attribute(
                             candidate, attr
                         )
-                        if value == attribute_value:
+                        if values_match(value):
                             return candidate
                 return None
 
@@ -494,6 +513,14 @@ class GestureHandler:
                 max_stable_rounds = 2  # 连续多次无变化则认为到达边界
 
                 for _ in range(max_swipes):
+                    # `!stop` 暂停期间 UI 动作链不可用：不再滑（避免 driver 抛
+                    # InvalidElementStateException），本轮扫描直接中止。
+                    if self.owner.element_finder.is_interrupted():
+                        self.logger.info(
+                            f"scroll_container_until_element: 运行时已暂停，中止扫描:{element_key}"
+                        )
+                        return None, True
+
                     # 计算滑动坐标并执行滑动
                     sx, sy, ex, ey = compute_points(sweep_direction)
                     ok = self._perform_swipe(sx, sy, ex, ey, duration_ms=300)
