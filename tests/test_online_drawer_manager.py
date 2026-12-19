@@ -582,8 +582,9 @@ class _StubFinder:
         # 真机上「等元素消失」就是元素不再出现在 dump 里，替身照此把它从屏上摘掉，
         # 好让「关掉了」这件事在后面的断言里是真的，而不是替身自己声称的。
         # `elements_stay=True` 描述「点了也赖着不走」的那种卡片。
-        if not self.elements_stay:
-            self.screen.pop(key, None)
+        if self.elements_stay:
+            return False
+        self.screen.pop(key, None)
         return True
 
     def wait_for_any_element(self, element_keys, timeout=10):
@@ -919,6 +920,110 @@ async def test_production_open_member_profile_reports_failure_when_the_card_neve
 
     assert await driver.open_member_profile("链子") is False
     assert row.clicked is True
+
+
+async def test_production_close_reports_false_when_iv_close_stays_after_click():
+    """点了关闭键按钮却没消失：不能声称关好了，继续试下一个 key 后如实 False。"""
+    close_btn = _StubElement()
+    finder = _StubFinder(screen={"online_users_close": close_btn}, elements_stay=True)
+    driver = _make_soul_adapter(finder)
+
+    assert await driver.close() is False
+    assert close_btn.clicked is True
+
+
+class _ClickCountingElement(_StubElement):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.click_count = 0
+
+    def click(self):
+        self.click_count += 1
+        super().click()
+
+
+class _SecondClickCardFinder(_StubFinder):
+    """第一次等卡片不出现，第二次等才出现；并记录每次重新查行。"""
+
+    def __init__(self, screen, children):
+        super().__init__(screen=screen, children=children)
+        self.card_waits = 0
+        self.child_lookups = 0
+
+    def find_child_elements(self, parent, key):
+        self.child_lookups += 1
+        return super().find_child_elements(parent, key)
+
+    def wait_for_element(self, key, timeout=10):
+        self.looked_up.append(key)
+        if key == "sender_nickname":
+            self.card_waits += 1
+            if self.card_waits >= 2:
+                self.screen["sender_nickname"] = _StubElement(text="链子")
+                return self.screen["sender_nickname"]
+            return None
+        return self.screen.get(key)
+
+
+async def test_production_open_member_profile_retries_with_fresh_row_lookup():
+    container = _StubElement()
+    row = _ClickCountingElement()
+    finder = _SecondClickCardFinder(
+        screen={"online_users": container},
+        children={
+            (container, "user_container"): [row],
+            (row, "online_user"): _StubElement(text="链子"),
+        },
+    )
+    driver = _make_soul_adapter(finder)
+
+    assert await driver.open_member_profile("链子") is True
+    assert row.click_count == 2
+    assert finder.child_lookups == 2
+
+
+async def test_production_open_member_profile_accepts_card_that_appears_after_timeout():
+    container = _StubElement()
+    row = _ClickCountingElement()
+
+    class _LateCardFinder(_StubFinder):
+        def wait_for_element(self, key, timeout=10):
+            self.looked_up.append(key)
+            if key == "sender_nickname":
+                self.screen["sender_nickname"] = _StubElement(text="链子")
+                return None
+            return self.screen.get(key)
+
+    finder = _LateCardFinder(
+        screen={"online_users": container},
+        children={
+            (container, "user_container"): [row],
+            (row, "online_user"): _StubElement(text="链子"),
+        },
+    )
+    driver = _make_soul_adapter(finder)
+
+    assert await driver.open_member_profile("链子") is True
+    assert row.click_count == 1
+
+
+async def test_production_open_member_profile_clicks_twice_then_reports_failure():
+    container = _StubElement()
+    row = _ClickCountingElement()
+    finder = _SecondClickCardFinder(
+        screen={"online_users": container},
+        children={
+            (container, "user_container"): [row],
+            (row, "online_user"): _StubElement(text="链子"),
+        },
+    )
+    # 让两次等待都失败。
+    finder.wait_for_element = lambda key, timeout=10: finder.looked_up.append(key) or None
+    driver = _make_soul_adapter(finder)
+
+    assert await driver.open_member_profile("链子") is False
+    assert row.click_count == 2
+    assert finder.child_lookups == 2
 
 
 async def test_production_open_member_profile_reports_failure_when_the_row_is_absent():

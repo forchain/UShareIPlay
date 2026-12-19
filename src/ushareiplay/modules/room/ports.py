@@ -206,6 +206,8 @@ AVATAR_CLICK_Y_RATIO = 0.7
 
 #: 等资料卡弹出、私聊各步、找返回入口的等待上限（秒）。分别沿用旧实现的 5 / 5 / 3 秒。
 PROFILE_CARD_TIMEOUT = 5
+#: 点行后资料卡未出现的重试次数（含首次）：每次重新定位行再点，最多共 2 次。
+PROFILE_CARD_OPEN_ATTEMPTS = 2
 # 收尾在同一把 UI 锁内重试一次并短暂等浮层落定，避免卡片还悬着就放手给下一条命令。
 PROFILE_CARD_CLOSE_ATTEMPTS = 2
 PROFILE_CARD_RETRY_SETTLE_SECONDS = 0.5

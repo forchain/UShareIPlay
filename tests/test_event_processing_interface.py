@@ -33,11 +33,20 @@ LAUNCHER_PAGE = '<hierarchy><node package="com.sec.android.app.launcher" /></hie
 
 
 class FakeLogger:
+    def __init__(self):
+        self.debug_messages = []
+        self.info_messages = []
+        self.warning_messages = []
+        self.error_messages = []
+
     def debug(self, *_args, **_kwargs):
         return None
 
-    def warning(self, *_args, **_kwargs):
-        return None
+    def info(self, message, *_args, **_kwargs):
+        self.info_messages.append(message)
+
+    def warning(self, message, *_args, **_kwargs):
+        self.warning_messages.append(message)
 
     def error(self, *_args, **_kwargs):
         return None
@@ -108,7 +117,7 @@ def test_process_current_screen_retries_empty_page_source_and_returns_outcome(mo
     def fake_get_page_source():
         return page_sources.pop(0)
 
-    async def fake_react_to_page(source):
+    async def fake_react_to_page(source, screen=None):
         processed.append(source)
         return {
             "triggered_count": 2,
@@ -502,6 +511,177 @@ def test_react_to_page_resets_counter_when_event_triggers():
     assert manager._consecutive_unknown_pages == 0
     assert outcome["recovery"]["force_closed"] is False
     assert closed_app == []
+
+
+NON_READY_ROOM_PAGE = """
+<hierarchy>
+  <node package="cn.soulapp.android" resource-id="com.app:id/input_box_entry" />
+</hierarchy>
+"""
+CHAT_WINDOW_OPEN_PAGE = """
+<hierarchy>
+  <node package="cn.soulapp.android" resource-id="com.app:id/input_box_entry" />
+  <node package="cn.soulapp.android" resource-id="com.app:id/input_box" />
+</hierarchy>
+"""
+READY_ROOM_PAGE = """
+<hierarchy>
+  <node package="cn.soulapp.android" resource-id="com.app:id/message_content" />
+  <node package="cn.soulapp.android" resource-id="com.app:id/input_box_entry" />
+</hierarchy>
+"""
+
+
+def test_non_ready_room_recovers_after_threshold_even_when_events_keep_triggering():
+    manager = make_event_manager()
+    logger = manager.handler.logger
+    close_calls = []
+    switch_calls = []
+    pressed_back = []
+    manager.handler.ensure_chat_window_closed = lambda: close_calls.append(True) or True
+    manager.handler.key_actions.switch_to_app = lambda: switch_calls.append(True)
+    manager.handler.key_actions.press_back = lambda: pressed_back.append(True)
+    manager.handler.key_actions.close_app = lambda: True
+    manager._runtime = SimpleNamespace(is_ui_busy=lambda: False, is_paused=lambda: False)
+
+    async def fake_process_once(_source):
+        return 1
+
+    async def fake_wait_ready(**_kwargs):
+        return NON_READY_ROOM_PAGE
+
+    manager._process_events_once = fake_process_once
+    manager._wait_page_source_ready_async = fake_wait_ready
+    manager.get_page_source = lambda: NON_READY_ROOM_PAGE
+    manager._non_ready_since = 0.0
+
+    screen = manager.describe_screen(NON_READY_ROOM_PAGE)
+    outcome = asyncio.run(manager.react_to_page(NON_READY_ROOM_PAGE, screen=screen))
+
+    assert outcome["triggered_count"] == 1
+    assert outcome["recovery"]["attempted"] is True
+    assert outcome["recovery"]["ready_rechecked"] is True
+    assert outcome["recovery"]["pressed_back"] is True
+    assert close_calls == [True]
+    assert switch_calls == [True]
+    assert pressed_back == [True]
+    assert any("missing message_content" in m for m in logger.warning_messages)
+    assert any("pressed back" in m for m in logger.warning_messages)
+
+
+def test_non_ready_room_waits_then_resets_on_ready_screen():
+    manager = make_event_manager()
+    manager.handler.key_actions.press_back = lambda: (_ for _ in ()).throw(
+        AssertionError("should not press back before threshold")
+    )
+    manager._runtime = SimpleNamespace(is_ui_busy=lambda: False, is_paused=lambda: False)
+
+    async def fake_process_once(_source):
+        return 1
+
+    manager._process_events_once = fake_process_once
+
+    screen = manager.describe_screen(NON_READY_ROOM_PAGE)
+    manager._non_ready_since = None
+    outcome = asyncio.run(manager.react_to_page(NON_READY_ROOM_PAGE, screen=screen))
+    assert outcome["recovery"]["attempted"] is False
+    assert manager._non_ready_since is not None
+
+    ready_screen = manager.describe_screen(READY_ROOM_PAGE)
+    outcome = asyncio.run(manager.react_to_page(READY_ROOM_PAGE, screen=ready_screen))
+    assert outcome["recovery"]["attempted"] is False
+    assert manager._non_ready_since is None
+
+
+def test_non_ready_room_recovers_after_closing_chat_window_without_back():
+    manager = make_event_manager()
+    logger = manager.handler.logger
+    state = {"closed": False}
+    close_calls = []
+    switch_calls = []
+    manager.handler.ensure_chat_window_closed = lambda: (
+        close_calls.append(True) or state.__setitem__("closed", True) or True
+    )
+    manager.handler.key_actions.switch_to_app = lambda: switch_calls.append(True)
+    manager.handler.key_actions.press_back = lambda: (_ for _ in ()).throw(
+        AssertionError("ready after closing chat window; must not press back")
+    )
+    manager.handler.key_actions.close_app = lambda: True
+    manager._runtime = SimpleNamespace(is_ui_busy=lambda: False, is_paused=lambda: False)
+
+    async def fake_process_once(_source):
+        return 1
+
+    manager._process_events_once = fake_process_once
+    manager.get_page_source = lambda: READY_ROOM_PAGE if state["closed"] else CHAT_WINDOW_OPEN_PAGE
+    manager._non_ready_since = 0.0
+
+    screen = manager.describe_screen(CHAT_WINDOW_OPEN_PAGE)
+    outcome = asyncio.run(manager.react_to_page(CHAT_WINDOW_OPEN_PAGE, screen=screen))
+
+    assert outcome["recovery"]["attempted"] is True
+    assert outcome["recovery"]["ready_rechecked"] is True
+    assert outcome["recovery"]["pressed_back"] is False
+    assert close_calls == [True]
+    assert switch_calls == []
+    assert manager._non_ready_since is None
+    assert any("Recovered Soul ready page" in m for m in logger.info_messages)
+
+
+def test_non_ready_room_recovers_after_recheck_without_replaying_events():
+    manager = make_event_manager()
+    logger = manager.handler.logger
+    switch_calls = []
+    manager.handler.ensure_chat_window_closed = lambda: True
+    manager.handler.key_actions.switch_to_app = lambda: switch_calls.append(True)
+    manager.handler.key_actions.press_back = lambda: (_ for _ in ()).throw(
+        AssertionError("ready after recheck; must not press back")
+    )
+    manager.handler.key_actions.close_app = lambda: True
+    manager._runtime = SimpleNamespace(is_ui_busy=lambda: False, is_paused=lambda: False)
+
+    processed = []
+
+    async def fake_process_once(source):
+        processed.append(source)
+        return 1
+
+    async def fake_wait_ready(**_kwargs):
+        return READY_ROOM_PAGE
+
+    sources = iter([NON_READY_ROOM_PAGE, READY_ROOM_PAGE])
+    manager._process_events_once = fake_process_once
+    manager._wait_page_source_ready_async = fake_wait_ready
+    manager.get_page_source = lambda: next(sources)
+    manager._non_ready_since = 0.0
+
+    screen = manager.describe_screen(NON_READY_ROOM_PAGE)
+    outcome = asyncio.run(manager.react_to_page(NON_READY_ROOM_PAGE, screen=screen))
+
+    assert outcome["recovery"]["attempted"] is True
+    assert outcome["recovery"]["ready_rechecked"] is True
+    assert outcome["recovery"]["pressed_back"] is False
+    assert switch_calls == [True]
+    assert processed == [NON_READY_ROOM_PAGE]
+    assert manager._non_ready_since is None
+    assert any("Recovered Soul ready page" in m for m in logger.info_messages)
+
+
+def test_non_ready_room_timer_resets_while_ui_busy():
+    manager = make_event_manager()
+    manager._runtime = SimpleNamespace(is_ui_busy=lambda: True, is_paused=lambda: False)
+
+    async def fake_process_once(_source):
+        return 1
+
+    manager._process_events_once = fake_process_once
+    manager._non_ready_since = 0.0
+
+    screen = manager.describe_screen(NON_READY_ROOM_PAGE)
+    outcome = asyncio.run(manager.react_to_page(NON_READY_ROOM_PAGE, screen=screen))
+
+    assert outcome["recovery"]["attempted"] is False
+    assert manager._non_ready_since is None
 
 
 def test_status_reporter_uses_supplied_screen_description():
