@@ -1,0 +1,668 @@
+== candidate ==
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_handler.py:312:30
+    |
+310 |         """Common logic for preparing music playback"""
+311 |         if not self.key_actions.switch_to_app():
+312 |             self.logger.info(f"Failed to switched to QQ Music app")
+    |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+313 |             return None
+314 |         self.logger.info(f"Switched to QQ Music app")
+    |
+help: Remove extraneous `f` prefix
+    |
+311 |         if not self.key_actions.switch_to_app():
+    -             self.logger.info(f"Failed to switched to QQ Music app")
+312 +             self.logger.info("Failed to switched to QQ Music app")
+313 |             return None
+    |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_handler.py:314:26
+    |
+312 |             self.logger.info(f"Failed to switched to QQ Music app")
+313 |             return None
+314 |         self.logger.info(f"Switched to QQ Music app")
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+315 |
+316 |         key, element = self.navigator.navigate_to_element(
+    |
+help: Remove extraneous `f` prefix
+    |
+313 |             return None
+    -         self.logger.info(f"Switched to QQ Music app")
+314 +         self.logger.info("Switched to QQ Music app")
+315 |
+    |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_handler.py:342:34
+    |
+340 |             if clear_search:
+341 |                 clear_search.click()
+342 |                 self.logger.info(f"Clear search")
+    |                                  ^^^^^^^^^^^^^^^
+343 |
+344 |         search_box = self.element_finder.wait_for_element_clickable('search_box')
+    |
+help: Remove extraneous `f` prefix
+    |
+341 |                 clear_search.click()
+    -                 self.logger.info(f"Clear search")
+342 +                 self.logger.info("Clear search")
+343 |
+    |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_handler.py:347:30
+    |
+345 |         if search_box:
+346 |             search_box.click()
+347 |             self.logger.info(f"Clicked search box")
+    |                              ^^^^^^^^^^^^^^^^^^^^^
+348 |         else:
+349 |             self.logger.error(f"failed to find search box")
+    |
+help: Remove extraneous `f` prefix
+    |
+346 |             search_box.click()
+    -             self.logger.info(f"Clicked search box")
+347 +             self.logger.info("Clicked search box")
+348 |         else:
+    |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_handler.py:349:31
+    |
+347 |             self.logger.info(f"Clicked search box")
+348 |         else:
+349 |             self.logger.error(f"failed to find search box")
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+350 |             return None
+    |
+help: Remove extraneous `f` prefix
+    |
+348 |         else:
+    -             self.logger.error(f"failed to find search box")
+349 +             self.logger.error("failed to find search box")
+350 |             return None
+    |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_handler.py:385:31
+    |
+383 |         first_song = element
+384 |         if not first_song:
+385 |             self.logger.error(f"Failed to find first song")
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+386 |             return None
+    |
+help: Remove extraneous `f` prefix
+    |
+384 |         if not first_song:
+    -             self.logger.error(f"Failed to find first song")
+385 +             self.logger.error("Failed to find first song")
+386 |             return None
+    |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_handler.py:393:34
+    |
+391 |             if song_version:
+392 |                 song_version.click()
+393 |                 self.logger.info(f"Clicked song version")
+    |                                  ^^^^^^^^^^^^^^^^^^^^^^^
+394 |
+395 |                 studio_version = self.element_finder.wait_for_element_clickable('studio_version')
+    |
+help: Remove extraneous `f` prefix
+    |
+392 |                 song_version.click()
+    -                 self.logger.info(f"Clicked song version")
+393 +                 self.logger.info("Clicked song version")
+394 |
+    |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_handler.py:403:35
+    |
+401 |             first_song = self.element_finder.wait_for_element('first_song')
+402 |             if not first_song:
+403 |                 self.logger.error(f"Failed to find first song")
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+404 |                 return None
+    |
+help: Remove extraneous `f` prefix
+    |
+402 |             if not first_song:
+    -                 self.logger.error(f"Failed to find first song")
+403 +                 self.logger.error("Failed to find first song")
+404 |                 return None
+    |
+
+F841 [*] Local variable `e` is assigned to but never used
+   --> src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_handler.py:528:29
+    |
+526 |             self.logger.info(f"Selected {tab_name} tab ({element_key})")
+527 |             return True
+528 |         except Exception as e:
+    |                             ^
+529 |             self.logger.error(f"Error selecting {tab_name} tab: {traceback.format_exc()}")
+530 |             return False
+    |
+help: Remove assignment to unused variable `e`
+    |
+527 |             return True
+    -         except Exception as e:
+528 +         except Exception:
+529 |             self.logger.error(f"Error selecting {tab_name} tab: {traceback.format_exc()}")
+    |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_handler.py:543:30
+    |
+541 |             next_button = self.element_finder.wait_for_element_clickable('next_button')
+542 |             next_button.click()
+543 |             self.logger.info(f"Clicked next button")
+    |                              ^^^^^^^^^^^^^^^^^^^^^^
+544 |
+545 |             return playing_info
+    |
+help: Remove extraneous `f` prefix
+    |
+542 |             next_button.click()
+    -             self.logger.info(f"Clicked next button")
+543 +             self.logger.info("Clicked next button")
+544 |
+    |
+
+F401 [*] `typing.Tuple` imported but unused
+ --> src/ushareiplay/adapters/outbound/appium/soul/seat_panel_driver.py:7:47
+  |
+5 | import traceback
+6 | from contextlib import asynccontextmanager
+7 | from typing import Any, Dict, List, Optional, Tuple
+  |                                               ^^^^^
+8 |
+9 | from lxml import etree
+  |
+help: Remove unused import: `typing.Tuple`
+  |
+6 | from contextlib import asynccontextmanager
+  - from typing import Any, Dict, List, Optional, Tuple
+7 + from typing import Any, Dict, List, Optional
+8 |
+  |
+
+F401 [*] `ushareiplay.modules.seat.domain.MIN_INTERACTABLE_DESK_HEIGHT` imported but unused
+  --> src/ushareiplay/adapters/outbound/appium/soul/seat_panel_driver.py:16:5
+   |
+14 | from ushareiplay.adapters.outbound.appium.element_wrapper import ElementWrapper
+15 | from ushareiplay.modules.seat.domain import (
+16 |     MIN_INTERACTABLE_DESK_HEIGHT,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+17 |     AvatarTapPolicy,
+18 |     DeskSnapshot,
+   |
+help: Remove unused import: `ushareiplay.modules.seat.domain.MIN_INTERACTABLE_DESK_HEIGHT`
+   |
+15 | from ushareiplay.modules.seat.domain import (
+   -     MIN_INTERACTABLE_DESK_HEIGHT,
+16 |     AvatarTapPolicy,
+   |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/soul/soul_handler.py:177:31
+    |
+175 |         input_box = self.element_finder.wait_for_element_clickable('input_box')
+176 |         if not input_box:
+177 |             self.logger.error(f'cannot find input box, might be in chat screen')
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+178 |             self.ensure_chat_window_closed()
+179 |             return {
+    |
+help: Remove extraneous `f` prefix
+    |
+176 |         if not input_box:
+    -             self.logger.error(f'cannot find input box, might be in chat screen')
+177 +             self.logger.error('cannot find input box, might be in chat screen')
+178 |             self.ensure_chat_window_closed()
+    |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/soul/soul_handler.py:226:39
+    |
+224 |                 send_button = self.element_finder.wait_for_element_clickable('button_send', timeout=3)
+225 |                 if not send_button:
+226 |                     self.logger.error(f'cannot find send button')
+    |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+227 |                     return {
+228 |                         'error': 'Failed to find send button',
+    |
+help: Remove extraneous `f` prefix
+    |
+225 |                 if not send_button:
+    -                     self.logger.error(f'cannot find send button')
+226 +                     self.logger.error('cannot find send button')
+227 |                     return {
+    |
+
+F401 [*] `asyncio` imported but unused
+ --> tests/test_seat_management_interface.py:1:8
+  |
+1 | import asyncio
+  |        ^^^^^^^
+2 | import logging
+3 | from collections import deque
+  |
+help: Remove unused import: `asyncio`
+  |
+  - import asyncio
+1 | import logging
+  |
+
+F401 [*] `collections.deque` imported but unused
+ --> tests/test_seat_management_interface.py:3:25
+  |
+1 | import asyncio
+2 | import logging
+3 | from collections import deque
+  |                         ^^^^^
+4 | from contextlib import asynccontextmanager
+5 | from types import SimpleNamespace
+  |
+help: Remove unused import: `collections.deque`
+  |
+2 | import logging
+  - from collections import deque
+3 | from contextlib import asynccontextmanager
+  |
+
+F401 [*] `unittest.mock.MagicMock` imported but unused
+ --> tests/test_soul_handler_chat_window.py:4:27
+  |
+3 | from types import SimpleNamespace
+4 | from unittest.mock import MagicMock
+  |                           ^^^^^^^^^
+5 |
+6 | import pytest
+  |
+help: Remove unused import: `unittest.mock.MagicMock`
+  |
+3 | from types import SimpleNamespace
+  - from unittest.mock import MagicMock
+4 |
+  |
+
+F401 [*] `pytest` imported but unused
+ --> tests/test_soul_handler_chat_window.py:6:8
+  |
+4 | from unittest.mock import MagicMock
+5 |
+6 | import pytest
+  |        ^^^^^^
+7 |
+8 | from ushareiplay.adapters.outbound.appium.soul.soul_handler import SoulHandler
+  |
+help: Remove unused import: `pytest`
+  |
+5 |
+  - import pytest
+6 |
+  |
+
+Found 18 errors.
+[*] 18 fixable with `--fix`.
+CAND_RC=1
+== baseline ==
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_handler.py:312:30
+    |
+310 |         """Common logic for preparing music playback"""
+311 |         if not self.key_actions.switch_to_app():
+312 |             self.logger.info(f"Failed to switched to QQ Music app")
+    |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+313 |             return None
+314 |         self.logger.info(f"Switched to QQ Music app")
+    |
+help: Remove extraneous `f` prefix
+    |
+311 |         if not self.key_actions.switch_to_app():
+    -             self.logger.info(f"Failed to switched to QQ Music app")
+312 +             self.logger.info("Failed to switched to QQ Music app")
+313 |             return None
+    |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_handler.py:314:26
+    |
+312 |             self.logger.info(f"Failed to switched to QQ Music app")
+313 |             return None
+314 |         self.logger.info(f"Switched to QQ Music app")
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+315 |
+316 |         key, element = self.navigator.navigate_to_element(
+    |
+help: Remove extraneous `f` prefix
+    |
+313 |             return None
+    -         self.logger.info(f"Switched to QQ Music app")
+314 +         self.logger.info("Switched to QQ Music app")
+315 |
+    |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_handler.py:325:34
+    |
+323 |             search_entry = self.element_finder.wait_for_element('search_entry', timeout=20)
+324 |             if not search_entry:
+325 |                 self.logger.info(f"Search entry not found")
+    |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+326 |                 return None
+327 |             search_entry.click()
+    |
+help: Remove extraneous `f` prefix
+    |
+324 |             if not search_entry:
+    -                 self.logger.info(f"Search entry not found")
+325 +                 self.logger.info("Search entry not found")
+326 |                 return None
+    |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_handler.py:332:34
+    |
+330 |             if clear_search:
+331 |                 clear_search.click()
+332 |                 self.logger.info(f"Clear search")
+    |                                  ^^^^^^^^^^^^^^^
+333 |
+334 |         search_box = self.element_finder.wait_for_element_clickable('search_box')
+    |
+help: Remove extraneous `f` prefix
+    |
+331 |                 clear_search.click()
+    -                 self.logger.info(f"Clear search")
+332 +                 self.logger.info("Clear search")
+333 |
+    |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_handler.py:337:30
+    |
+335 |         if search_box:
+336 |             search_box.click()
+337 |             self.logger.info(f"Clicked search box")
+    |                              ^^^^^^^^^^^^^^^^^^^^^
+338 |         else:
+339 |             self.logger.error(f"failed to find search box")
+    |
+help: Remove extraneous `f` prefix
+    |
+336 |             search_box.click()
+    -             self.logger.info(f"Clicked search box")
+337 +             self.logger.info("Clicked search box")
+338 |         else:
+    |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_handler.py:339:31
+    |
+337 |             self.logger.info(f"Clicked search box")
+338 |         else:
+339 |             self.logger.error(f"failed to find search box")
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+340 |             return None
+    |
+help: Remove extraneous `f` prefix
+    |
+338 |         else:
+    -             self.logger.error(f"failed to find search box")
+339 +             self.logger.error("failed to find search box")
+340 |             return None
+    |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_handler.py:375:31
+    |
+373 |         first_song = element
+374 |         if not first_song:
+375 |             self.logger.error(f"Failed to find first song")
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+376 |             return None
+    |
+help: Remove extraneous `f` prefix
+    |
+374 |         if not first_song:
+    -             self.logger.error(f"Failed to find first song")
+375 +             self.logger.error("Failed to find first song")
+376 |             return None
+    |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_handler.py:383:34
+    |
+381 |             if song_version:
+382 |                 song_version.click()
+383 |                 self.logger.info(f"Clicked song version")
+    |                                  ^^^^^^^^^^^^^^^^^^^^^^^
+384 |
+385 |                 studio_version = self.element_finder.wait_for_element_clickable('studio_version')
+    |
+help: Remove extraneous `f` prefix
+    |
+382 |                 song_version.click()
+    -                 self.logger.info(f"Clicked song version")
+383 +                 self.logger.info("Clicked song version")
+384 |
+    |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_handler.py:393:35
+    |
+391 |             first_song = self.element_finder.wait_for_element('first_song')
+392 |             if not first_song:
+393 |                 self.logger.error(f"Failed to find first song")
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+394 |                 return None
+    |
+help: Remove extraneous `f` prefix
+    |
+392 |             if not first_song:
+    -                 self.logger.error(f"Failed to find first song")
+393 +                 self.logger.error("Failed to find first song")
+394 |                 return None
+    |
+
+F841 [*] Local variable `e` is assigned to but never used
+   --> src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_handler.py:518:29
+    |
+516 |             self.logger.info(f"Selected {tab_name} tab ({element_key})")
+517 |             return True
+518 |         except Exception as e:
+    |                             ^
+519 |             self.logger.error(f"Error selecting {tab_name} tab: {traceback.format_exc()}")
+520 |             return False
+    |
+help: Remove assignment to unused variable `e`
+    |
+517 |             return True
+    -         except Exception as e:
+518 +         except Exception:
+519 |             self.logger.error(f"Error selecting {tab_name} tab: {traceback.format_exc()}")
+    |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_handler.py:533:30
+    |
+531 |             next_button = self.element_finder.wait_for_element_clickable('next_button')
+532 |             next_button.click()
+533 |             self.logger.info(f"Clicked next button")
+    |                              ^^^^^^^^^^^^^^^^^^^^^^
+534 |
+535 |             return playing_info
+    |
+help: Remove extraneous `f` prefix
+    |
+532 |             next_button.click()
+    -             self.logger.info(f"Clicked next button")
+533 +             self.logger.info("Clicked next button")
+534 |
+    |
+
+F401 [*] `typing.Tuple` imported but unused
+ --> src/ushareiplay/adapters/outbound/appium/soul/seat_panel_driver.py:7:47
+  |
+5 | import traceback
+6 | from contextlib import asynccontextmanager
+7 | from typing import Any, Dict, List, Optional, Tuple
+  |                                               ^^^^^
+8 |
+9 | from lxml import etree
+  |
+help: Remove unused import: `typing.Tuple`
+  |
+6 | from contextlib import asynccontextmanager
+  - from typing import Any, Dict, List, Optional, Tuple
+7 + from typing import Any, Dict, List, Optional
+8 |
+  |
+
+F401 [*] `ushareiplay.modules.seat.domain.MIN_INTERACTABLE_DESK_HEIGHT` imported but unused
+  --> src/ushareiplay/adapters/outbound/appium/soul/seat_panel_driver.py:16:5
+   |
+14 | from ushareiplay.adapters.outbound.appium.element_wrapper import ElementWrapper
+15 | from ushareiplay.modules.seat.domain import (
+16 |     MIN_INTERACTABLE_DESK_HEIGHT,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+17 |     AvatarTapPolicy,
+18 |     DeskSnapshot,
+   |
+help: Remove unused import: `ushareiplay.modules.seat.domain.MIN_INTERACTABLE_DESK_HEIGHT`
+   |
+15 | from ushareiplay.modules.seat.domain import (
+   -     MIN_INTERACTABLE_DESK_HEIGHT,
+16 |     AvatarTapPolicy,
+   |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/soul/soul_handler.py:157:31
+    |
+155 |         input_box_entry = self.element_finder.wait_for_element_clickable('input_box_entry')
+156 |         if not input_box_entry:
+157 |             self.logger.error(f'cannot find input box entry, might be in loading')
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+158 |             return {'error': 'cannot find input box entry, might be in loading'}
+159 |         go_back = self.element_finder.try_find_element('go_back_1', log=False)
+    |
+help: Remove extraneous `f` prefix
+    |
+156 |         if not input_box_entry:
+    -             self.logger.error(f'cannot find input box entry, might be in loading')
+157 +             self.logger.error('cannot find input box entry, might be in loading')
+158 |             return {'error': 'cannot find input box entry, might be in loading'}
+    |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/soul/soul_handler.py:170:31
+    |
+168 |         input_box = self.element_finder.wait_for_element_clickable('input_box')
+169 |         if not input_box:
+170 |             self.logger.error(f'cannot find input box, might be in chat screen')
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+171 |             self.ensure_chat_window_closed()
+172 |             return {
+    |
+help: Remove extraneous `f` prefix
+    |
+169 |         if not input_box:
+    -             self.logger.error(f'cannot find input box, might be in chat screen')
+170 +             self.logger.error('cannot find input box, might be in chat screen')
+171 |             self.ensure_chat_window_closed()
+    |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/soul/soul_handler.py:219:39
+    |
+217 |                 send_button = self.element_finder.wait_for_element_clickable('button_send', timeout=3)
+218 |                 if not send_button:
+219 |                     self.logger.error(f'cannot find send button')
+    |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+220 |                     return {
+221 |                         'error': 'Failed to find send button',
+    |
+help: Remove extraneous `f` prefix
+    |
+218 |                 if not send_button:
+    -                     self.logger.error(f'cannot find send button')
+219 +                     self.logger.error('cannot find send button')
+220 |                     return {
+    |
+
+F401 [*] `asyncio` imported but unused
+ --> tests/test_seat_management_interface.py:1:8
+  |
+1 | import asyncio
+  |        ^^^^^^^
+2 | import logging
+3 | from collections import deque
+  |
+help: Remove unused import: `asyncio`
+  |
+  - import asyncio
+1 | import logging
+  |
+
+F401 [*] `collections.deque` imported but unused
+ --> tests/test_seat_management_interface.py:3:25
+  |
+1 | import asyncio
+2 | import logging
+3 | from collections import deque
+  |                         ^^^^^
+4 | from contextlib import asynccontextmanager
+5 | from types import SimpleNamespace
+  |
+help: Remove unused import: `collections.deque`
+  |
+2 | import logging
+  - from collections import deque
+3 | from contextlib import asynccontextmanager
+  |
+
+F401 [*] `unittest.mock.MagicMock` imported but unused
+ --> tests/test_soul_handler_chat_window.py:4:27
+  |
+3 | from types import SimpleNamespace
+4 | from unittest.mock import MagicMock
+  |                           ^^^^^^^^^
+5 |
+6 | import pytest
+  |
+help: Remove unused import: `unittest.mock.MagicMock`
+  |
+3 | from types import SimpleNamespace
+  - from unittest.mock import MagicMock
+4 |
+  |
+
+F401 [*] `pytest` imported but unused
+ --> tests/test_soul_handler_chat_window.py:6:8
+  |
+4 | from unittest.mock import MagicMock
+5 |
+6 | import pytest
+  |        ^^^^^^
+7 |
+8 | from ushareiplay.adapters.outbound.appium.soul.soul_handler import SoulHandler
+  |
+help: Remove unused import: `pytest`
+  |
+5 |
+  - import pytest
+6 |
+  |
+
+Found 20 errors.
+[*] 20 fixable with `--fix`.
+BASE_RC=1

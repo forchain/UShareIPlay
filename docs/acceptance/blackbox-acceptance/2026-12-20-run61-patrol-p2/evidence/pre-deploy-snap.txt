@@ -1,0 +1,136 @@
+=== TS ===
+REMOTE 2026-12-20 01:34:35 CST
+=== HEAD ===
+db32b83be6a81a5de092be3a47e3089aaafda693
+main
+db32b83b fix(runtime): 修复 run60 巡检两项 P2 缺陷（非就绪房间自愈、/admin 资料卡重试） (#600)
+ M appium.sh
+?? 200
+?? 260
+?? 300
+=== PROCESSES ===
+2880692 Thu Dec 17 22:08:50 2026 /bin/bash ./appium.sh
+2880695 Thu Dec 17 22:08:50 2026 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+3562736 Sat Dec 19 22:13:18 2026 bash ./run.sh
+3562764 Sat Dec 19 22:13:19 2026 uv run ushareiplay
+3562768 Sat Dec 19 22:13:19 2026 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+3608434 Sun Dec 20 01:34:34 2026 grep -E [a]ppium\.sh|[n]ode .*appium|bash \./run\.sh|uv run ushareiplay|[.]venv/bin/ushareiplay
+=== APPIUM STATUS ===
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+HTTP_CODE=200
+=== ADB DEVICES ===
+List of devices attached
+emulator-5554          device product:lineage_waydroid_x86_64 model:WayDroid_x86_64_Device device:waydroid_x86_64 transport_id:1
+goldens-galaxy-note9.tail70818.ts.net:5555 device product:crownltexx model:SM_N960F device:crownlte transport_id:35
+
+=== LOG FILES (recent) ===
+total 386216
+-rw-rw-r-- 1 tony tony   223478 2026-12-20 01:33 UShareIPlay.log
+-rw-rw-r-- 1 tony tony    28595 2026-12-20 01:32 chat.log
+-rw-rw-r-- 1 tony tony    35144 2026-12-19 22:12 chat_2026-12-19_22-12-36.log
+-rw-rw-r-- 1 tony tony   279125 2026-12-19 22:12 UShareIPlay_2026-12-19_22-12-29.log
+-rw-rw-r-- 1 tony tony   280409 2026-12-19 15:47 UShareIPlay_2026-12-19_15-47-29.log
+-rw-rw-r-- 1 tony tony    30743 2026-12-19 15:47 chat_2026-12-19_15-47-09.log
+-rw-rw-r-- 1 tony tony   360567 2026-12-19 06:05 UShareIPlay_2026-12-19_06-05-46.log
+-rw-rw-r-- 1 tony tony    57407 2026-12-19 04:57 chat_2026-12-19_04-57-56.log
+-rw-rw-r-- 1 tony tony    39055 2026-12-18 16:14 chat_2026-12-18_16-14-13.log
+-rw-rw-r-- 1 tony tony   393443 2026-12-18 16:13 UShareIPlay_2026-12-18_16-13-16.log
+-rw-rw-r-- 1 tony tony    47774 2026-12-18 00:04 UShareIPlay_2026-12-18_00-04-46.log
+-rw-rw-r-- 1 tony tony      640 2026-12-18 00:04 chat_2026-12-18_00-04-33.log
+-rw-rw-r-- 1 tony tony   119588 2026-12-17 23:23 UShareIPlay_2026-12-17_23-23-30.log
+=== ROOM STATE ===
+{"expected_party_id": null}
+27 2026-12-19 10:16:09.123139980 +0800
+71a68c27510a17cc72d88e68a56d6c24453d57c8eb99e9d8c18c70fa65212fc5  /home/tony/github.com/forchain/UShareIPlay/data/room_state.json
+=== CONFIG LOCAL ===
+3:  #default_party_id: "FM18633292"
+4:  #party_restart_minutes: 600
+6:  default_party_id: "FM15321640"
+7:  party_restart_minutes: 60
+=== MAIN LOG WC ===
+  2606 223478 UShareIPlay.log
+223478 2026-12-20 01:33:40.463001423 +0800
+=== CHAT LOG WC ===
+  345 28595 chat.log
+28595 2026-12-20 01:32:49.616921950 +0800
+=== COUNTS (main log, whole file) ===
+TOTAL=2133 W=29 E=4 C=66 D=978 I=1056 TB=1 STOPPED=0 PAUSED=8
+=== STARTUP MARKERS ===
+1:12-19 22:13:34 [D]__init__:24 - AppHandler logger 设置完成: SoulHandler
+5:12-19 22:13:34 [D]__init__:24 - AppHandler logger 设置完成: QQMusicHandler
+65:12-19 22:13:34 [I]_load_timers:203 - Loaded 33 timers from database
+66:12-19 22:13:34 [I]start:78 - Loaded 33 timers on startup
+67:12-19 22:13:34 [I]start:83 - Timer manager started
+73:12-19 22:13:35 [I]room_id:134 - Room ID updated: None -> FM15321640
+74:12-19 22:13:35 [I]verify_current_room:1110 - Room verified at startup: FM15321640
+380:12-19 22:37:42 [I]pause:60 - Timer manager paused
+388:12-19 22:39:55 [I]resume:66 - Timer manager resumed
+465:12-19 22:40:35 [I]pause:60 - Timer manager paused
+469:12-19 22:41:35 [I]resume:66 - Timer manager resumed
+668:12-19 22:45:13 [I]pause:60 - Timer manager paused
+674:12-19 23:10:03 [I]resume:66 - Timer manager resumed
+1400:12-19 23:33:44 [I]pause:60 - Timer manager paused
+1403:12-19 23:34:30 [I]resume:66 - Timer manager resumed
+=== P2 SIGNATURE COUNTS (main log) ===
+Error performing swipe=1
+Swipe action rejected=0
+invite_E=0
+cannot_find_input_box_entry=1
+cannot_find_after_retry=0
+Failed_to_switch_to_Soul=1
+Search_entry_not_found=0
+Opened_QQ_search_via_box=0
+sweep_max_swipes=5
+anchor_missing_keep_ledger=0
+missing_message_content_anchor=0
+Recovered_Soul_ready_page=0
+pause_abort_scroll=0
+toggle_collapse_not_found=6
+card_retry=0
+driver_reinitialized=3
+=== MAIN LOG TAIL ===
+12-20 01:28:32 [I]_title_after_success:216 - Updated current title to: Lofi Girl
+12-20 01:28:32 [D]wait_for_element:59 - Found  element: room_name_in_dialog
+12-20 01:28:33 [I]ensure_closed:757 - Room info window is open, attempting to close via close_drawer UI action
+12-20 01:28:33 [D]wait_for_element_clickable:111 - Found clickable element: room_info_close
+12-20 01:28:33 [D]wait_for_element_disappear:142 - Element room_info_close disappeared dynamically
+12-20 01:28:33 [I]ensure_closed:759 - Successfully closed room info window via close_drawer
+12-20 01:28:33 [I]clear_pending_ui_update:1450 - Cleared pending theme UI update flag
+12-20 01:28:33 [I]update:63 - 标题更新成功: Lofi Girl
+12-20 01:28:34 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+12-20 01:28:35 [D]wait_for_element_clickable:111 - Found clickable element: input_box
+12-20 01:28:35 [I]send_message:199 - Entered message (attempt 1): 标题已更新为: Lofi Girl
+12-20 01:28:36 [D]wait_for_element_clickable:111 - Found clickable element: button_send
+12-20 01:28:38 [I]dispatch_intake:389 - Own message skipped, not dispatched: souler[Joyer]说：标题已更新为: Lofi Girl
+12-20 01:31:39 [I]send_playing_message:123 - Hidden "Letter To Santa - Thaehan • Lofi Girl - Christmas 2023 2023-12-05"
+12-20 01:33:40 [I]send_playing_message:123 - Hidden "Snowballs - xander./Lucid Keys • Lofi Girl - Christmas 2023 2023-12-05"
+=== EVENTS ===
+DIR=artifacts/20261219-221321-d292ee55/
+reinit.start=3 reinit.ok=3 reinit.error=0 recovery.reinitialized=3 recovery.failed=0 recovery.retry_failed=0 request_timeout=1 state.ready=3628 command.result=20
+-- events last ts --
+last_ts= 2026-12-20T01:34:34+08:00 event= automation.post_party_create.signal
+-- status.json --
+{
+  "foreground_app": "Soul",
+  "soul_ui_state": "InChatReady",
+  "qqmusic_ui_state": "Unknown",
+  "anchors": [
+    "message_content",
+    "input_box_entry"
+  ],
+  "pipeline": {
+    "ui_lock": "unlocked",
+    "queue_size": 0
+  },
+  "business": {
+    "party_id_current": "FM15321640",
+    "party_id_target": "FM15321640",
+    "timers_running": true,
+    "playback_info_summary": null
+  },
+  "schema_version": 1,
+  "run_id": "20261219-221321-d292ee55",
+  "ts": "2026-12-20T01:34:34+08:00"
+}
+
+=== SNAP DONE ===

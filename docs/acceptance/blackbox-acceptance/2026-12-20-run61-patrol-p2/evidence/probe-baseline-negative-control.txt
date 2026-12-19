@@ -1,0 +1,82 @@
+FFF.FF.F.FF.F.FF.F.                                                      [100%]
+=================================== FAILURES ===================================
+___ test_p2a_swipe_transient_exception_degrades_to_warning_without_traceback ___
+docs/acceptance/blackbox-acceptance/2026-12-20-run61-patrol-p2/probes/probe_run61_accept.py:166: in test_p2a_swipe_transient_exception_degrades_to_warning_without_traceback
+    assert any("Swipe action rejected by driver" in w for w in logger.warnings)
+E   assert False
+E    +  where False = any(<generator object test_p2a_swipe_transient_exception_degrades_to_warning_without_traceback.<locals>.<genexpr> at 0x10bd88790>)
+________________ test_p2a_paused_scroll_aborts_without_swiping _________________
+docs/acceptance/blackbox-acceptance/2026-12-20-run61-patrol-p2/probes/probe_run61_accept.py:188: in test_p2a_paused_scroll_aborts_without_swiping
+    assert driver.swipes == []
+E   assert [(500, 100, 5...00, 900, 300)] == []
+E     
+E     Left contains 2 more items, first extra item: (500, 100, 500, 900, 300)
+E     Use -v to get more diff
+_________ test_p2a_scroll_normalize_match_folds_whitespace_for_anchor __________
+docs/acceptance/blackbox-acceptance/2026-12-20-run61-patrol-p2/probes/probe_run61_accept.py:204: in test_p2a_scroll_normalize_match_folds_whitespace_for_anchor
+    key, element, _values = handler.scroll_container_until_element(
+src/ushareiplay/adapters/outbound/appium/driver_decorator.py:50: in wrapper
+    return f(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: GestureHandler.scroll_container_until_element() got an unexpected keyword argument 'normalize_match'
+_________ test_p2b_click_invite_retries_with_reloaded_row_after_stale __________
+docs/acceptance/blackbox-acceptance/2026-12-20-run61-patrol-p2/probes/probe_run61_accept.py:299: in test_p2b_click_invite_retries_with_reloaded_row_after_stale
+    assert driver.click_invite(row) is True
+E   AssertionError: assert False is True
+E    +  where False = click_invite(SeatInviteRow(name='锦鲤想點', operation='邀请', invitable=True, element=<probe_run61_accept._InviteRawRow object at 0x10bd3d940>, operation_element=<probe_run61_accept._FakeElement object at 0x10bd1ee90>))
+E    +    where click_invite = <ushareiplay.adapters.outbound.appium.soul.seat_invite_driver.SeatInviteDriver object at 0x10bd3dbe0>.click_invite
+_____________ test_p2b_click_invite_gives_up_after_one_stale_retry _____________
+docs/acceptance/blackbox-acceptance/2026-12-20-run61-patrol-p2/probes/probe_run61_accept.py:318: in test_p2b_click_invite_gives_up_after_one_stale_retry
+    assert stale_op.clicks == 2
+E   assert 1 == 2
+E    +  where 1 = <probe_run61_accept._FakeElement object at 0x10be982b0>.clicks
+________ test_p2b_collapse_without_panel_button_logs_debug_not_warning _________
+docs/acceptance/blackbox-acceptance/2026-12-20-run61-patrol-p2/probes/probe_run61_accept.py:350: in test_p2b_collapse_without_panel_button_logs_debug_not_warning
+    assert logger.warnings == []
+E   assert ["未找到座位面板按钮，无法切到 '收起' 状态"] == []
+E     
+E     Left contains one more item: "未找到座位面板按钮，无法切到 '收起' 状态"
+E     Use -v to get more diff
+___ test_p2c_send_message_retries_input_box_entry_after_closing_chat_window ____
+docs/acceptance/blackbox-acceptance/2026-12-20-run61-patrol-p2/probes/probe_run61_accept.py:424: in test_p2c_send_message_retries_input_box_entry_after_closing_chat_window
+    assert result is None
+E   AssertionError: assert {'error': 'cannot find input box entry, might be in loading'} is None
+___________ test_p2c_send_message_warns_after_one_retry_still_fails ____________
+docs/acceptance/blackbox-acceptance/2026-12-20-run61-patrol-p2/probes/probe_run61_accept.py:440: in test_p2c_send_message_warns_after_one_retry_still_fails
+    assert finder.entry_waits == 2
+E   assert 1 == 2
+E    +  where 1 = <probe_run61_accept._ChatFinder object at 0x10bd1ee90>.entry_waits
+________ test_p2d_switch_to_app_retries_once_after_reinit_and_succeeds _________
+docs/acceptance/blackbox-acceptance/2026-12-20-run61-patrol-p2/probes/probe_run61_accept.py:506: in test_p2d_switch_to_app_retries_once_after_reinit_and_succeeds
+    assert result is True
+E   assert None is True
+___ test_p2e_query_music_falls_back_to_search_box_when_search_entry_missing ____
+docs/acceptance/blackbox-acceptance/2026-12-20-run61-patrol-p2/probes/probe_run61_accept.py:578: in test_p2e_query_music_falls_back_to_search_box_when_search_entry_missing
+    assert result == "home_nav"
+E   AssertionError: assert None == 'home_nav'
+_______ test_p2e_query_music_warns_when_both_search_entry_attempts_fail ________
+docs/acceptance/blackbox-acceptance/2026-12-20-run61-patrol-p2/probes/probe_run61_accept.py:597: in test_p2e_query_music_warns_when_both_search_entry_attempts_fail
+    assert finder.entry_calls == 2
+E   assert 1 == 2
+E    +  where 1 = <probe_run61_accept._QqFinder object at 0x10bd1e350>.entry_calls
+___ test_p2f_scan_missed_history_requests_normalized_anchor_and_keeps_ledger ___
+docs/acceptance/blackbox-acceptance/2026-12-20-run61-patrol-p2/probes/probe_run61_accept.py:647: in test_p2f_scan_missed_history_requests_normalized_anchor_and_keeps_ledger
+    assert kwargs.get("normalize_match") is True
+E   AssertionError: assert None is True
+E    +  where None = <built-in method get of dict object at 0x10bdccb40>('normalize_match')
+E    +    where <built-in method get of dict object at 0x10bdccb40> = {'bidirectional': False}.get
+=========================== short test summary info ============================
+FAILED docs/acceptance/blackbox-acceptance/2026-12-20-run61-patrol-p2/probes/probe_run61_accept.py::test_p2a_swipe_transient_exception_degrades_to_warning_without_traceback
+FAILED docs/acceptance/blackbox-acceptance/2026-12-20-run61-patrol-p2/probes/probe_run61_accept.py::test_p2a_paused_scroll_aborts_without_swiping
+FAILED docs/acceptance/blackbox-acceptance/2026-12-20-run61-patrol-p2/probes/probe_run61_accept.py::test_p2a_scroll_normalize_match_folds_whitespace_for_anchor
+FAILED docs/acceptance/blackbox-acceptance/2026-12-20-run61-patrol-p2/probes/probe_run61_accept.py::test_p2b_click_invite_retries_with_reloaded_row_after_stale
+FAILED docs/acceptance/blackbox-acceptance/2026-12-20-run61-patrol-p2/probes/probe_run61_accept.py::test_p2b_click_invite_gives_up_after_one_stale_retry
+FAILED docs/acceptance/blackbox-acceptance/2026-12-20-run61-patrol-p2/probes/probe_run61_accept.py::test_p2b_collapse_without_panel_button_logs_debug_not_warning
+FAILED docs/acceptance/blackbox-acceptance/2026-12-20-run61-patrol-p2/probes/probe_run61_accept.py::test_p2c_send_message_retries_input_box_entry_after_closing_chat_window
+FAILED docs/acceptance/blackbox-acceptance/2026-12-20-run61-patrol-p2/probes/probe_run61_accept.py::test_p2c_send_message_warns_after_one_retry_still_fails
+FAILED docs/acceptance/blackbox-acceptance/2026-12-20-run61-patrol-p2/probes/probe_run61_accept.py::test_p2d_switch_to_app_retries_once_after_reinit_and_succeeds
+FAILED docs/acceptance/blackbox-acceptance/2026-12-20-run61-patrol-p2/probes/probe_run61_accept.py::test_p2e_query_music_falls_back_to_search_box_when_search_entry_missing
+FAILED docs/acceptance/blackbox-acceptance/2026-12-20-run61-patrol-p2/probes/probe_run61_accept.py::test_p2e_query_music_warns_when_both_search_entry_attempts_fail
+FAILED docs/acceptance/blackbox-acceptance/2026-12-20-run61-patrol-p2/probes/probe_run61_accept.py::test_p2f_scan_missed_history_requests_normalized_anchor_and_keeps_ledger
+12 failed, 7 passed in 0.25s
+BASE_RC=1

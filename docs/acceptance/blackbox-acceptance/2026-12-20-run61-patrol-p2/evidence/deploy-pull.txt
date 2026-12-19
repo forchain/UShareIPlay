@@ -1,0 +1,112 @@
+=== PULL TS ===
+REMOTE 2026-12-20 01:39:45 CST
+=== BEFORE ===
+db32b83be6a81a5de092be3a47e3089aaafda693
+db32b83b fix(runtime): 修复 run60 巡检两项 P2 缺陷（非就绪房间自愈、/admin 资料卡重试） (#600)
+=== FETCH/PULL ===
+From https://github.com/forchain/UShareIPlay
+   db32b83b..a9b5efe6  main       -> origin/main
+ * [new tag]           v0.351.2   -> v0.351.2
+From https://github.com/forchain/UShareIPlay
+ * branch              main       -> FETCH_HEAD
+Updating db32b83b..a9b5efe6
+Fast-forward
+ .../acceptance-contract.md                         |  85 +++
+ .../evidence/baseline-external-probe.txt           |  21 +
+ .../evidence/cleanup-check.txt                     |  33 +
+ .../evidence/deploy-pull.txt                       |  40 ++
+ .../evidence/deploy-stop.txt                       |  12 +
+ .../evidence/issue-check.txt                       |  19 +
+ .../evidence/merge-result.txt                      |  27 +
+ .../evidence/post-deploy-command-check.txt         |  62 ++
+ .../evidence/post-deploy-probe1.txt                |  17 +
+ .../evidence/post-deploy-probe2.txt                |  18 +
+ .../evidence/post-deploy-snap1.txt                 |  70 +++
+ .../evidence/post-deploy-snap2.txt                 |  70 +++
+ .../evidence/post-deploy-snap3.txt                 |  70 +++
+ .../evidence/post-deploy-snap4.txt                 |  70 +++
+ .../2026-12-19-run60-patrol-p2/evidence/pr-ci.txt  |   4 +
+ .../evidence/pre-deploy-snap.txt                   | 126 ++++
+ .../evidence/precondition-local-check.txt          |  27 +
+ .../evidence/probe-baseline-negative-control.txt   | 162 +++++
+ .../evidence/probe-candidate.txt                   |   3 +
+ .../evidence/pytest-full-candidate.txt             |  49 ++
+ .../evidence/pytest-targeted-candidate.txt         |   5 +
+ .../2026-12-19-run60-patrol-p2/evidence/ruff.txt   |  42 ++
+ .../evidence/worker-list.txt                       |   8 +
+ .../2026-12-19-run60-patrol-p2/execution-report.md | 150 +++++
+ .../precondition-report.md                         |  27 +
+ .../probes/probe_run60_accept.py                   | 460 ++++++++++++++
+ .../testing-checklist.md                           |  50 ++
+ docs/patrol/run60-cleanup-report.md                | 100 +++
+ docs/patrol/run60-deploy-report.md                 | 130 ++++
+ docs/patrol/run60-health-report.md                 | 319 ++++++++++
+ docs/patrol/run60-patrol-report.md                 | 695 +++++++++++++++++++++
+ docs/patrol/run61-fix-report.md                    | 196 ++++++
+ .../adapters/inbound/runtime/message_manager.py    |  13 +-
+ .../outbound/appium/qq_music/qq_music_handler.py   |  12 +-
+ .../outbound/appium/soul/seat_invite_driver.py     |  21 +-
+ .../outbound/appium/soul/seat_panel_driver.py      |   6 +-
+ .../adapters/outbound/appium/soul/soul_handler.py  |   9 +-
+ .../adapters/outbound/appium/ui/gesture_handler.py |  35 +-
+ .../adapters/outbound/appium/ui/key_actions.py     |   9 +-
+ tests/test_backfill_gift_receive_dedup.py          |   2 +
+ tests/test_chat_backfill_dedup.py                  |  23 +-
+ tests/test_driver_decorator_runtime_context.py     |  34 +
+ tests/test_gesture_handler.py                      |  81 +++
+ tests/test_qq_music_playlist_info.py               |  42 ++
+ tests/test_seat_invite_driver.py                   |  55 ++
+ tests/test_seat_management_interface.py            |   1 +
+ tests/test_soul_handler_chat_window.py             |  30 +-
+ tests/test_ui_component_boundaries.py              |   1 +
+ 48 files changed, 3518 insertions(+), 23 deletions(-)
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/acceptance-contract.md
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/evidence/baseline-external-probe.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/evidence/cleanup-check.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/evidence/deploy-pull.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/evidence/deploy-stop.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/evidence/issue-check.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/evidence/merge-result.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/evidence/post-deploy-command-check.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/evidence/post-deploy-probe1.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/evidence/post-deploy-probe2.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/evidence/post-deploy-snap1.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/evidence/post-deploy-snap2.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/evidence/post-deploy-snap3.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/evidence/post-deploy-snap4.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/evidence/pr-ci.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/evidence/pre-deploy-snap.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/evidence/precondition-local-check.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/evidence/probe-baseline-negative-control.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/evidence/probe-candidate.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/evidence/pytest-full-candidate.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/evidence/pytest-targeted-candidate.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/evidence/ruff.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/evidence/worker-list.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/execution-report.md
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/precondition-report.md
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/probes/probe_run60_accept.py
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run60-patrol-p2/testing-checklist.md
+ create mode 100644 docs/patrol/run60-cleanup-report.md
+ create mode 100644 docs/patrol/run60-deploy-report.md
+ create mode 100644 docs/patrol/run60-health-report.md
+ create mode 100644 docs/patrol/run60-patrol-report.md
+ create mode 100644 docs/patrol/run61-fix-report.md
+PULL_RC=0
+=== AFTER ===
+a9b5efe6235427bf5a0b5c8e73af45f511f3b70d
+main
+a9b5efe6 fix(runtime): 修复 run61 巡检六项 P2 缺陷（暂停/swipe 降级、邀请 stale 重试、输入框入口重试、resume 重连重试、QQ 音乐搜索入口回退、补漏锚点归一） (#601)
+ M appium.sh
+?? 200
+?? 260
+?? 300
+=== APPIUM PRE ===
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+HTTP_CODE=200
+=== ADB ===
+List of devices attached
+emulator-5554          device product:lineage_waydroid_x86_64 model:WayDroid_x86_64_Device device:waydroid_x86_64 transport_id:1
+goldens-galaxy-note9.tail70818.ts.net:5555 device product:crownltexx model:SM_N960F device:crownlte transport_id:35
+
+PULL_DONE

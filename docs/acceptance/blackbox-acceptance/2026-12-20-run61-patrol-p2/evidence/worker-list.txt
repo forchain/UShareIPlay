@@ -1,0 +1,4 @@
+=== worker-list (filtered run61) ===
+ctx_2c641c273b41	task_17ff0ebddfcf	state=ready	liveness=live	terminalState=active	terminal=term_068555c1-41f7-4a3c-a213-ebfc0a03da71	workspace=e47d7c81-5581-4b33-b723-e3b8c02fba8f::/Volumes/Data/github.com/forchain/UShareIPlay
+ctx_b4e7038383ba	task_ef31a7df571b	state=succeeded	liveness=unverifiable	terminalState=retained	terminal=term_d95a8a86-5eaf-49e8-9eac-431dac8bd323	workspace=e47d7c81-5581-4b33-b723-e3b8c02fba8f::/Volumes/Data/orca/workspaces/UShareIPlay/run61-fix
+ctx_6777583c8963	task_5c3e75504292	state=succeeded	liveness=exited	terminalState=released	terminal=term_5b67b788-5d65-40a4-aa13-abff3db81e70	workspace=e47d7c81-5581-4b33-b723-e3b8c02fba8f::/Volumes/Data/github.com/forchain/UShareIPlay

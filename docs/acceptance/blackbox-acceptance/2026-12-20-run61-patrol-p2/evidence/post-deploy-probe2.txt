@@ -1,0 +1,48 @@
+=== PROBE TS ===
+REMOTE 2026-12-20 01:44:36 CST
+=== DIR ===
+artifacts/20261220-014056-7a6c10db/
+events_total= 238
+state.snapshot=76
+state.ready=76
+automation.post_party_create.signal=76
+driver.reinit.start=0
+driver.reinit.ok=0
+driver.reinit.error=0
+recovery.reinitialized=0
+recovery.failed=0
+recovery.retry_failed=0
+recovery.retry=0
+recovery.no_retry=0
+driver.request_timeout=0
+command.received=1
+command.dispatch=1
+command.result=1
+command.retry=0
+queue.enqueue=0
+queue.drain.start=1
+queue.drain.end=1
+snapshots= 76 anchors= {('message_content', 'input_box_entry'): 76}
+ready_first= 2026-12-20T01:42:06+08:00 ready_last= 2026-12-20T01:44:35+08:00 max_ready_gap_s= 20.0 gaps_gt_90= 0
+cmd: 2026-12-20T01:42:25+08:00 command.result {"prefix": "seat", "success": false, "deferred": false, "error": "User Macaron has no empty adjacent seat", "response": "Failed to apply for seat, because User Macaron has no empty adjacent seat", "response_len": 73, "silent": true}
+=== MAIN LOG COUNTS (new build) ===
+TOTAL=134 W=0 E=0 TB=0 STOPPED=0 PAUSED=0
+Error performing swipe=0 Swipe_action_rejected=0
+invite_E=0 cannot_find_input_box_entry=0 cannot_find_after_retry=0 Failed_to_switch_to_Soul=0
+Search_entry_not_found=0 Opened_QQ_search_via_box=0 sweep_max_swipes=0 anchor_missing_keep_ledger=0
+missing_message_content_anchor=0 Recovered_Soul_ready_page=0 pause_abort_scroll=0 toggle_collapse_not_found=0 card_retry=0 driver_reinitialized=0
+-rw-rw-r-- 1 tony tony   333 Dec 20 01:41 chat.log
+-rw-rw-r-- 1 tony tony 11728 Dec 20 01:43 UShareIPlay.log
+11728 2026-12-20 01:43:47.602515269 +0800
+=== LAST 10 MAIN LOG LINES ===
+12-20 01:42:24 [I]accompany_user:1713 - Found user 'Macaron' at desk 4, left side
+12-20 01:42:24 [I]collapse:372 - Collapsed seat panel
+12-20 01:42:25 [I]_log_seating_layout:26 - [FocusSeatObservation] 专注麦位状态变更 (触发源: seat命令执行, 专注人数: 5):
+  第一排: [1号: 空闲] [2号: 星靥★]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: 空闲] [6号: 空闲]  |  [7号: Macaron] [8号: 群主(Joyer)]
+  第三排: [9号: 管理(Outlier)] [10号: 管理(𝐎𝐫𝐞𝐨.！🍪)]  |  [11号: 空闲] [12号: 空闲]
+12-20 01:42:25 [D]acquire:101 - [ui_lock] released: command:seat
+12-20 01:42:25 [I]send_screen_message:63 - Silent command suppressed screen message: Failed to apply for seat, because User Macaron has no empty adjacent seat
+12-20 01:42:25 [I]execute_command_messages:439 - 1/1 commands processed
+12-20 01:43:47 [I]send_playing_message:123 - Hidden "The Missing Pawn - Hoogway • Lofi Girl x Chess.com - Chill beats to play chess to 2023-11-30"
+=== PROBE DONE ===

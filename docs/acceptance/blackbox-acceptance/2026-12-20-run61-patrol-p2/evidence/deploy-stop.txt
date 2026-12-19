@@ -1,0 +1,12 @@
+=== STOP TS ===
+REMOTE 2026-12-20 01:40:28 CST
+TARGET_PIDS=3562736 3562764 3562768
+SIGTERM 3562736 sent
+SIGTERM 3562764 sent
+SIGTERM 3562768 sent
+REMAINING=[]
+=== SHAREPLAY PROCS NOW ===
+=== APPIUM POST ===
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+HTTP_CODE=200
+STOP_DONE

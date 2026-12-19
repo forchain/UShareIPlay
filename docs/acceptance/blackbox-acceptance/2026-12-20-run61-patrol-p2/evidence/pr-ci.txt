@@ -1,0 +1,4 @@
+$ gh pr checks 601
+Test	pass	5m56s	https://github.com/forchain/UShareIPlay/actions/runs/50516108228/job/155870837826	
+$ gh pr view 601 --json ...
+{"baseRefName":"main","headRefName":"fix/run61-patrol-p2","headRefOid":"da369510339f35d8905d1a076e226b95b90b817e","mergeStateStatus":"CLEAN","mergeable":"MERGEABLE","number":601,"state":"OPEN","title":"fix(runtime): 修复 run61 巡检六项 P2 缺陷（暂停/swipe 降级、邀请 stale 重试、输入框入口重试、resume 重连重试、QQ 音乐搜索入口回退、补漏锚点归一）","url":"https://github.com/forchain/UShareIPlay/pull/601"}

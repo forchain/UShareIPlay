@@ -1,0 +1,106 @@
+=== TS ===
+REMOTE 2026-12-20 01:41:51 CST
+=== HEAD ===
+a9b5efe6235427bf5a0b5c8e73af45f511f3b70d
+main
+a9b5efe6 fix(runtime): 修复 run61 巡检六项 P2 缺陷（暂停/swipe 降级、邀请 stale 重试、输入框入口重试、resume 重连重试、QQ 音乐搜索入口回退、补漏锚点归一） (#601)
+ M appium.sh
+?? 200
+?? 260
+?? 300
+=== PROCESSES ===
+2880692 Thu Dec 17 22:08:50 2026 /bin/bash ./appium.sh
+2880695 Thu Dec 17 22:08:50 2026 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+3610524 Sun Dec 20 01:40:54 2026 bash ./run.sh
+3610552 Sun Dec 20 01:40:55 2026 uv run ushareiplay
+3610555 Sun Dec 20 01:40:55 2026 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+3610798 Sun Dec 20 01:41:51 2026 grep -E [a]ppium\.sh|[n]ode .*appium|bash \./run\.sh|uv run ushareiplay|[.]venv/bin/ushareiplay
+=== APPIUM STATUS ===
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+HTTP_CODE=200
+=== ADB DEVICES ===
+List of devices attached
+emulator-5554          device product:lineage_waydroid_x86_64 model:WayDroid_x86_64_Device device:waydroid_x86_64 transport_id:1
+goldens-galaxy-note9.tail70818.ts.net:5555 device product:crownltexx model:SM_N960F device:crownlte transport_id:35
+
+=== LOG FILES (recent) ===
+total 386224
+-rw-rw-r-- 1 tony tony      333 2026-12-20 01:41 chat.log
+-rw-rw-r-- 1 tony tony     8121 2026-12-20 01:41 UShareIPlay.log
+-rw-rw-r-- 1 tony tony    29412 2026-12-20 01:39 chat_2026-12-20_01-39-47.log
+-rw-rw-r-- 1 tony tony   223752 2026-12-20 01:39 UShareIPlay_2026-12-20_01-39-00.log
+-rw-rw-r-- 1 tony tony    35144 2026-12-19 22:12 chat_2026-12-19_22-12-36.log
+-rw-rw-r-- 1 tony tony   279125 2026-12-19 22:12 UShareIPlay_2026-12-19_22-12-29.log
+-rw-rw-r-- 1 tony tony   280409 2026-12-19 15:47 UShareIPlay_2026-12-19_15-47-29.log
+-rw-rw-r-- 1 tony tony    30743 2026-12-19 15:47 chat_2026-12-19_15-47-09.log
+-rw-rw-r-- 1 tony tony   360567 2026-12-19 06:05 UShareIPlay_2026-12-19_06-05-46.log
+-rw-rw-r-- 1 tony tony    57407 2026-12-19 04:57 chat_2026-12-19_04-57-56.log
+-rw-rw-r-- 1 tony tony    39055 2026-12-18 16:14 chat_2026-12-18_16-14-13.log
+-rw-rw-r-- 1 tony tony   393443 2026-12-18 16:13 UShareIPlay_2026-12-18_16-13-16.log
+-rw-rw-r-- 1 tony tony    47774 2026-12-18 00:04 UShareIPlay_2026-12-18_00-04-46.log
+=== ROOM STATE ===
+{"expected_party_id": null}
+27 2026-12-19 10:16:09.123139980 +0800
+71a68c27510a17cc72d88e68a56d6c24453d57c8eb99e9d8c18c70fa65212fc5  /home/tony/github.com/forchain/UShareIPlay/data/room_state.json
+=== CONFIG LOCAL ===
+3:  #default_party_id: "FM18633292"
+4:  #party_restart_minutes: 600
+6:  default_party_id: "FM15321640"
+7:  party_restart_minutes: 60
+=== MAIN LOG WC ===
+ 104 8121 UShareIPlay.log
+8121 2026-12-20 01:41:51.651665277 +0800
+=== CHAT LOG WC ===
+  4 333 chat.log
+333 2026-12-20 01:41:51.929185182 +0800
+=== COUNTS (main log, whole file) ===
+TOTAL=98 W=0 E=0 C=0 D=15 I=83 TB=0 STOPPED=0 PAUSED=0
+=== STARTUP MARKERS ===
+1:12-20 01:41:07 [D]__init__:24 - AppHandler logger 设置完成: SoulHandler
+5:12-20 01:41:07 [D]__init__:24 - AppHandler logger 设置完成: QQMusicHandler
+65:12-20 01:41:07 [I]_load_timers:203 - Loaded 33 timers from database
+66:12-20 01:41:07 [I]start:78 - Loaded 33 timers on startup
+67:12-20 01:41:07 [I]start:83 - Timer manager started
+73:12-20 01:41:07 [I]room_id:134 - Room ID updated: None -> FM15321640
+74:12-20 01:41:07 [I]verify_current_room:1110 - Room verified at startup: FM15321640
+=== P2 SIGNATURE COUNTS (main log) ===
+Error performing swipe=0
+Swipe action rejected=0
+invite_E=0
+cannot_find_input_box_entry=0
+cannot_find_after_retry=0
+Failed_to_switch_to_Soul=0
+Search_entry_not_found=0
+Opened_QQ_search_via_box=0
+sweep_max_swipes=0
+anchor_missing_keep_ledger=0
+missing_message_content_anchor=0
+Recovered_Soul_ready_page=0
+pause_abort_scroll=0
+toggle_collapse_not_found=0
+card_retry=0
+driver_reinitialized=0
+=== MAIN LOG TAIL ===
+12-20 01:41:33 [I]inspect_occupant:384 - Inspecting occupant on seat 7 (left side)
+12-20 01:41:35 [D]press_back:75 - Pressed back button
+12-20 01:41:36 [I]scroll_to_row:501 - Scrolled seat panel to row 3 for desk 5
+12-20 01:41:45 [I]inspect_occupant:384 - Inspecting occupant on seat 9 (left side)
+12-20 01:41:47 [D]press_back:75 - Pressed back button
+12-20 01:41:47 [I]inspect_occupant:384 - Inspecting occupant on seat 10 (right side)
+12-20 01:41:49 [D]press_back:75 - Pressed back button
+12-20 01:41:50 [I]scroll_to_row:501 - Scrolled seat panel to row 1 for desk 1
+12-20 01:41:50 [I]expand_rescan_and_collapse:761 - [FocusSeatObservation] 专注麦位状态变更 (触发源: 专注人数背离展开重扫, 专注人数: 5):
+  第一排: [1号: 空闲] [2号: 星靥★]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: 空闲] [6号: 空闲]  |  [7号: Macaron] [8号: 群主(Joyer)]
+  第三排: [9号: 管理(Outlier)] [10号: 管理(𝐎𝐫𝐞𝐨.！🍪)]  |  [11号: 空闲] [12号: 空闲]
+12-20 01:41:50 [I]_log_info:338 - 专注人数联动命令触发 (ctx={'before': 5, 'after': 5}), 为 Macaron, Joyer, Outlier, 𝐎𝐫𝐞𝐨.！🍪 入队 1 条命令
+12-20 01:41:51 [I]collapse:372 - Collapsed seat panel
+12-20 01:41:51 [D]acquire:101 - [ui_lock] released: seat_expansion
+=== EVENTS ===
+DIR=artifacts/20261220-014056-7a6c10db/
+reinit.start=0 reinit.ok=0 reinit.error=0 recovery.reinitialized=0 recovery.failed=0 recovery.retry_failed=0 request_timeout=0 state.ready=0 command.result=0
+-- events last ts --
+last_ts= 2026-12-20T01:41:04+08:00 event= driver.init.ok
+-- status.json --
+
+=== SNAP DONE ===

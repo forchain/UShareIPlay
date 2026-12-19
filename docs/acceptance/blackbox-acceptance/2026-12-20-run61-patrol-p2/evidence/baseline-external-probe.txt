@@ -1,0 +1,50 @@
+=== TS ===
+REMOTE 2026-12-20 01:36:02 CST
+=== CURRENT BUILD (#600) SIGNATURES: UShareIPlay.log ===
+Error performing swipe=1
+Swipe action rejected by driver=0
+座位失败=13
+invite_user_to_seat=15
+cannot find input box entry=1
+cannot find input box entry after one retry=0
+Failed to switch to Soul app=1
+Search entry not found=0
+Opened QQ Music search page via search box=0
+达到最大滑动次数=5
+补漏锚点未找到=0
+missing message_content anchor=0
+Recovered Soul ready page=0
+运行时已暂停，中止扫描=0
+未找到座位面板按钮=6
+重新定位并重试一次=0
+Driver reinitialized=3
+Failed to find greet button=3
+pressed back to exit unknown page=4
+Application stopped=0
+Traceback=1
+=== LAST 15 E/W LINES (current build) ===
+1183:12-19 23:25:03 [W]wait_for_element_clickable:114 - Clickable element input_box_entry:cn.soulapp.android:id/tvChat not found within 10 seconds
+1184:12-19 23:25:03 [E]send_message:157 - cannot find input box entry, might be in loading
+1188:12-19 23:25:05 [W]handle:84 - Failed to find greet button
+2057:12-20 00:13:57 [W]_handle_occupied_seat:1288 - No occupant for seat 9
+2069:12-20 00:14:06 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 1.5 seconds
+2122:12-20 00:15:08 [W]_handle_occupied_seat:1288 - No occupant for seat 9
+2125:12-20 00:15:10 [W]handle:84 - Failed to find greet button
+2375:12-20 00:55:12 [E]invite_user_to_seat:1492 - 邀请 星靥★ 入座 3 号座位失败: HTTPConnectionPool(host='192.168.8.103', port=4723): Read timed out. (read timeout=90.0)
+2377:12-20 00:58:12 [W]_toggle:295 - 未找到座位面板按钮，无法切到 '收起' 状态
+2379:12-20 01:01:12 [W]_toggle:295 - 未找到座位面板按钮，无法切到 '收起' 状态
+2385:12-20 01:05:42 [W]_toggle:295 - 未找到座位面板按钮，无法切到 '收起' 状态
+2390:12-20 01:08:01 [W]sweep:526 - scroll_container_until_element: 达到最大滑动次数，未找到目标元素:message_content
+2456:12-20 01:08:38 [W]_read_first_track:1257 - 读取歌单第一行失败: Message: androidx.test.uiautomator.StaleObjectException; For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#stale-element-reference-exception
+2570:12-20 01:18:23 [W]_classify:555 - Update title too frequently, hide edit title dialog
+2576:12-20 01:18:24 [W]_flush_row:904 - Failed to update title: Update failed - still in cooldown period. Will retry in 10 minute(s).
+=== ROTATED #599 LOG (21:00 P2-E baseline) ===
+UShareIPlay_2026-12-19_22-12-29.log:
+  Search entry not found=2
+  Failed to query music in playlist=2
+  Playback failed: mode=playlist, query=粤语经典=2
+  Element search_entry=2
+  Element search_entry:com.tencent.qqmusic:id/sub_edit_text not found=2
+  command.result.*playlist.*success.:false=0
+  Notice set successfully=0
+=== END ===

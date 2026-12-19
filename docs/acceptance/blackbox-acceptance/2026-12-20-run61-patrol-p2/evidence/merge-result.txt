@@ -1,0 +1,23 @@
+$ gh auth status (active check)
+  ✓ Logged in to github.com account forchain (/Users/tonyoutlier/.config/gh/hosts.yml)
+  - Active account: true
+  ✓ Logged in to github.com account OutlierChainer (keyring)
+  - Active account: false
+$ gh pr merge 601 --squash --delete-branch
+MERGE_RC=0
+$ gh pr view 601 --json ...
+{"baseRefName":"main","headRefName":"fix/run61-patrol-p2","mergeCommit":{"oid":"a9b5efe6235427bf5a0b5c8e73af45f511f3b70d"},"mergedAt":"2026-12-19T17:38:39Z","number":601,"state":"MERGED","url":"https://github.com/forchain/UShareIPlay/pull/601"}
+$ git fetch origin --prune
+From https://github.com/forchain/UShareIPlay
+ - [deleted]         (none)     -> origin/fix/run61-patrol-p2
+   fd7a0b5..a9b5efe  main       -> origin/main
+$ git log --oneline origin/main -3
+a9b5efe fix(runtime): 修复 run61 巡检六项 P2 缺陷（暂停/swipe 降级、邀请 stale 重试、输入框入口重试、resume 重连重试、QQ 音乐搜索入口回退、补漏锚点归一） (#601)
+fd7a0b5 docs: 归档 run60 巡检报告
+db32b83 fix(runtime): 修复 run60 巡检两项 P2 缺陷（非就绪房间自愈、/admin 资料卡重试） (#600)
+$ git rev-list --count fd7a0b5..origin/main
+1
+$ git diff --stat da36951 origin/main
+TREE_DIFF_RC=0
+$ git ls-remote origin refs/heads/fix/run61-patrol-p2 | wc -l
+       0

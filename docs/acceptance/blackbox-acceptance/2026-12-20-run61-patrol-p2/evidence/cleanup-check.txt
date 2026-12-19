@@ -1,0 +1,28 @@
+=== cleanup check TS ===
+2026-12-20 01:48:28 CST
+=== git worktree list ===
+/Volumes/Data/github.com/forchain/UShareIPlay a9b5efe [main]
+=== branches run61 ===
+=== branch list main ===
+* main                                        a9b5efe [origin/main] fix(runtime): 修复 run61 巡检六项 P2 缺陷（暂停/swipe 降级、邀请 stale 重试、输入框入口重试、resume 重连重试、QQ 音乐搜索入口回退、补漏锚点归一） (#601)
+=== fix report sha256 ===
+ed7de407289c5e2b5722ccf8aeda41a446599ee2e2fbb1f05459d25203298f0f  docs/patrol/run61-fix-report.md
+=== worktree dir ===
+ls: /Volumes/Data/orca/workspaces/UShareIPlay/run61-fix: No such file or directory
+=== worker-stop patrol ===
+{"ok":true,"result":{"dispatchId":"ctx_6777583c8963","state":"succeeded","alreadySettled":true,"processAction":"none","mutation":{"requestId":"b4786e2d-67d1-4a8f-a5f4-8ccee968d49a","replayed":false}}}
+=== worker-stop fix ===
+{"ok":true,"result":{"dispatchId":"ctx_b4e7038383ba","state":"succeeded","alreadySettled":true,"processAction":"none","mutation":{"requestId":"68fd9098-eeeb-4ed4-a76e-d088284d8b2a","replayed":false}}}
+=== issue recheck ===
+$ gh issue list --state open
+[]
+$ gh issue list --assignee forchain --label ready-for-agent
+[]
+=== remote leftovers (from post-deploy-snap3) ===
+=== ROOM STATE ===
+{"expected_party_id": null}
+27 2026-12-19 10:16:09.123139980 +0800
+71a68c27510a17cc72d88e68a56d6c24453d57c8eb99e9d8c18c70fa65212fc5  /home/tony/github.com/forchain/UShareIPlay/data/room_state.json
+=== CONFIG LOCAL ===
+=== origin/main ===
+a9b5efe fix(runtime): 修复 run61 巡检六项 P2 缺陷（暂停/swipe 降级、邀请 stale 重试、输入框入口重试、resume 重连重试、QQ 音乐搜索入口回退、补漏锚点归一） (#601)
