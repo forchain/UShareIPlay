@@ -34,7 +34,7 @@ class SoulHandler(AppHandler):
             return False
 
     def ensure_chat_window_closed(
-        self, timeout: float = 1.0, max_back_attempts: int = 2, input_element=None
+        self, timeout: float = 1.0, max_back_attempts: int = 2
     ) -> bool:
         """确保聊天输入窗口已被关闭，恢复至房间主界面。
 
@@ -43,20 +43,16 @@ class SoulHandler(AppHandler):
         2. 动态等待输入框消失（wait_for_element_disappear）；
         3. 若仍未消失，以 press_back() 作为保底兜底（最多尝试 max_back_attempts 次，分别针对软键盘与输入弹窗）；
         4. 确认输入框彻底不可见后返回 True。
-        """
-        if input_element is not None:
-            try:
-                if not input_element.is_displayed():
-                    return True
-            except Exception:
-                input_element = None
 
-        if input_element is None and not self.is_chat_window_open():
+        每次都以实时查询判定窗口是否打开（不信任发送前的旧 WebElement：
+        发送后它可能已失效，误判为关闭会把聊天窗留在屏上）。
+        """
+        if not self.is_chat_window_open():
             return True
 
         self.logger.info("Chat window is open, attempting to close it")
 
-        target_box = input_element or self.element_finder.try_find_element('input_box', log=False)
+        target_box = self.element_finder.try_find_element('input_box', log=False)
         if target_box:
             try:
                 self.gesture_handler.click_element_at(
@@ -212,7 +208,7 @@ class SoulHandler(AppHandler):
                     self.logger.error(
                         f"Failed to enter message into input box after {max_input_attempts} attempts. Closing input window immediately."
                     )
-                    self.ensure_chat_window_closed(input_element=input_box)
+                    self.ensure_chat_window_closed()
                     return {
                         'error': 'Failed to input message into input box',
                     }
@@ -228,7 +224,7 @@ class SoulHandler(AppHandler):
                 send_button.click()
                 # self.logger.info("Clicked send button")
         finally:
-            self.ensure_chat_window_closed(input_element=input_box)
+            self.ensure_chat_window_closed()
 
     def grab_mic_and_confirm(self):
         """Wait for the grab mic button and confirm the action"""
