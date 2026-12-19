@@ -1,0 +1,136 @@
+=== TS ===
+2026-12-20 05:47:33 CST
+=== GIT ===
+a9b5efe6235427bf5a0b5c8e73af45f511f3b70d
+main
+a9b5efe6 fix(runtime): 修复 run61 巡检六项 P2 缺陷（暂停/swipe 降级、邀请 stale 重试、输入框入口重试、resume 重连重试、QQ 音乐搜索入口回退、补漏锚点归一） (#601)
+v0.351.2
+a9b5efe6235427bf5a0b5c8e73af45f511f3b70d
+ M appium.sh
+?? 200
+?? 260
+?? 300
+/home/tony/github.com/forchain/UShareIPlay  a9b5efe6 [main]
+=== PROCESSES ===
+ 331827 Thu Dec 10 16:20:34 2026 io.appium.settings
+2880692 Thu Dec 17 22:08:50 2026 /bin/bash ./appium.sh
+2880695 Thu Dec 17 22:08:50 2026 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+3610524 Sun Dec 20 01:40:54 2026 bash ./run.sh
+3610552 Sun Dec 20 01:40:55 2026 uv run ushareiplay
+3610555 Sun Dec 20 01:40:55 2026 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+3610611 Sun Dec 20 01:40:59 2026 /home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell am instrument -w -e disableAnalytics true io.appium.uiautomator2.server.test/androidx.test.runner.AndroidJUnitRunner
+=== APPIUM ===
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+HTTP_CODE=200
+=== ADB ===
+List of devices attached
+emulator-5554          device product:lineage_waydroid_x86_64 model:WayDroid_x86_64_Device device:waydroid_x86_64 transport_id:1
+goldens-galaxy-note9.tail70818.ts.net:5555 device product:crownltexx model:SM_N960F device:crownlte transport_id:35
+
+=== MAINLOG ===
+  930 83783 ../logs/UShareIPlay.log
+2026-12-20 05:46:03.145162365 +0800
+=== MAINLOG COUNTS ===
+W=0 E=0 D=322 I=540 C=11
+=== MARKERS ===
+Application_stopped=0
+logger_init=2
+Traceback=0
+Timer_started=1
+Timer_stopped=0
+paused_true=0
+=== UILOCK ===
+acquired=38
+released=38
+=== WE_LINES ===
+NONE
+=== TIMERS ===
+151:12-20 02:00:01 [I]_timer_loop:126 - Triggering timer keyword_2 at 2026-12-20 02:00:01.762821
+308:12-20 03:00:00 [I]_timer_loop:126 - Triggering timer keyword_3 at 2026-12-20 03:00:00.618272
+525:12-20 04:00:01 [I]_timer_loop:126 - Triggering timer keyword_4 at 2026-12-20 04:00:01.686083
+706:12-20 05:00:00 [I]_timer_loop:126 - Triggering timer keyword_5 at 2026-12-20 05:00:00.661272
+=== CHATLOG ===
+  180 14155 ../logs/chat.log
+2026-12-20 05:27:47.992733782 +0800
+=== ARTIFACTS ===
+total 5760
+drwxrwxr-x 2 tony tony 4096 Dec 20 05:47 20261220-014056-7a6c10db
+drwxrwxr-x 2 tony tony 4096 Dec 20 01:40 20261219-221321-d292ee55
+drwxrwxr-x 2 tony tony 4096 Dec 19 22:13 20261219-154935-4c5b8ea5
+drwxrwxr-x 2 tony tony 4096 Dec 19 15:49 20261219-060627-94198657
+LATEST=artifacts/20261220-014056-7a6c10db
+total 5184
+-rw-rw-r-- 1 tony tony 5297407 Dec 20 05:47 events.jsonl
+-rw-rw-r-- 1 tony tony     489 Dec 20 05:47 status.json
+=== STATUS ===
+{
+  "foreground_app": "Soul",
+  "soul_ui_state": "InChatReady",
+  "qqmusic_ui_state": "Unknown",
+  "anchors": [
+    "message_content",
+    "input_box_entry"
+  ],
+  "pipeline": {
+    "ui_lock": "unlocked",
+    "queue_size": 0
+  },
+  "business": {
+    "party_id_current": "FM15321640",
+    "party_id_target": "FM15321640",
+    "timers_running": true,
+    "playback_info_summary": null
+  },
+  "schema_version": 1,
+  "run_id": "20261220-014056-7a6c10db",
+  "ts": "2026-12-20T05:47:32+08:00"
+}
+=== EVENT STATS ===
+total_events 23825
+levels {'INFO': 23825}
+first_ts 2026-12-20T01:40:56+08:00 last_ts 2026-12-20T05:47:32+08:00
+state.ready 7919 last_ts 2026-12-20T05:47:32+08:00
+state.snapshot 7920 last_ts 2026-12-20T05:47:32+08:00
+command.received 8 last_ts 2026-12-20T05:00:03+08:00
+command.dispatch 8 last_ts 2026-12-20T05:00:03+08:00
+command.result 8 last_ts 2026-12-20T05:00:40+08:00
+command.retry 0 last_ts -
+driver.reinit.start 0 last_ts -
+driver.reinit.ok 0 last_ts -
+driver.reinit.error 0 last_ts -
+driver.request_timeout 0 last_ts -
+recovery.reinitialized 0 last_ts -
+recovery.failed 0 last_ts -
+recovery.retry 0 last_ts -
+recovery.no_retry 0 last_ts -
+recovery.retry_failed 0 last_ts -
+message.dispatch.screen 8 last_ts 2026-12-20T05:01:59+08:00
+message.dispatch.suppressed 16 last_ts 2026-12-20T05:00:40+08:00
+queue.enqueue 0 last_ts -
+queue.drain.start 8 last_ts 2026-12-20T05:00:03+08:00
+queue.drain.end 8 last_ts 2026-12-20T05:00:40+08:00
+automation.post_party_create.fired 0 last_ts -
+app.start 1 last_ts 2026-12-20T01:40:56+08:00
+driver.init.start 1 last_ts 2026-12-20T01:40:56+08:00
+driver.init.ok 1 last_ts 2026-12-20T01:41:04+08:00
+command_result_ok 7 command_result_fail 1
+state_snapshot_total 7920 both_anchors 7919 missing_message_content 1
+ready_last 2026-12-20T05:47:32+08:00
+=== ROOMSTATE ===
+27 2026-12-19 10:16:09.123139980 +0800
+71a68c27510a17cc72d88e68a56d6c24453d57c8eb99e9d8c18c70fa65212fc5  data/room_state.json
+{"expected_party_id": null}
+=== TAIL ===
+12-20 05:29:43 [C]update_online_users:234 - User left: 🌬️
+12-20 05:29:43 [I]update_online_users:245 - Updated online users list: 4 users
+12-20 05:29:43 [I]update_online_users:246 - Online users: Joyer, Macaron, Outlier, 𝐎𝐫𝐞𝐨.！🍪
+12-20 05:29:43 [D]acquire:101 - [ui_lock] released: event:refresh_online_users
+12-20 05:29:43 [I]user_count:114 - User count updated: 5 -> 4
+12-20 05:29:43 [I]_log_info:338 - All avatars offline for '🌬️' → triggering user_leave as canonical '🌬️'
+12-20 05:29:45 [I]send_playing_message:123 - Hidden "青山散步 - 邓丽欣 • Coloring Stephy 2005-08-05"
+12-20 05:32:38 [I]send_playing_message:123 - Hidden "Memories - Marika Takeuchi • Rain Stories 2014-11-11"
+12-20 05:35:25 [I]send_playing_message:123 - Hidden "My Hope Is You - Omar Akram • Echoes of Love 2012-06-05"
+12-20 05:38:47 [I]send_playing_message:123 - Hidden "陽菜と、走る帆高 - RADWIMPS (ラッドウィンプス) • 天気の子 (天气之子 电影原声带) 2019-07-19"
+12-20 05:41:03 [I]send_playing_message:123 - Hidden "Slow - Ann Hampton Callaway • Slow 2005-06-20"
+12-20 05:46:03 [I]send_playing_message:123 - Hidden "Hey Look At The Sun - Sitti • Cafe Bossa 2007-01-16"
+=== END ===
