@@ -1,0 +1,24 @@
+=== MERGE ===
+gh account: github.com   ✓ Logged in to github.com account forchain (/Users/tonyoutlier/.config/gh/hosts.yml) 
+command: gh pr merge 599 --squash --delete-branch
+MERGE_EXIT=0
+
+=== gh pr view 599 ===
+{"headRefName":"fix/run59-patrol-p2","mergeCommit":{"oid":"bddcb926a15d65c4f91f8a49c2805273e134d94a"},"mergedAt":"2026-12-19T07:47:47Z","number":599,"state":"MERGED","url":"https://github.com/forchain/UShareIPlay/pull/599"}
+=== refs ===
+origin/main = bddcb926a15d65c4f91f8a49c2805273e134d94a
+local main = bddcb926a15d65c4f91f8a49c2805273e134d94a
+pre-merge origin/main = e2cd57bc24b06c6c28e81b546acf10c4154129ed
+commits e2cd57b..origin/main = 1
+diff ebe2378 vs origin/main lines = 0
+origin branch fix/run59-patrol-p2 refs = 0
+=== tag / release ===
+ae65ed55858e66f232d2a2805189d70ff71f6ee3	refs/tags/v0.348.1
+52e2f00f154c25c1f41e8eb6b9196290e27c913a	refs/tags/v0.348.1^{}
+4b2f85303200f455f0a6377352a092e511e02d5a	refs/tags/v0.349.2
+bddcb926a15d65c4f91f8a49c2805273e134d94a	refs/tags/v0.349.2^{}
+v0.349.2 - fix(runtime): 修复 run59 巡检三项 P2 缺陷（礼物重排回声、点击 stale、聊天窗收尾）	Latest	v0.349.2	2026-12-19T07:48:07Z
+v0.348.1 - fix(appium): 驱动读请求有界超时并为 driver.reinit 补充上下文与退避		v0.348.1	2026-12-18T22:05:16Z
+v0.347.3 - fix(ui): 修复 run54 巡检发现的 3 项命令失败缺陷		v0.347.3	2026-12-18T08:14:33Z
+=== workflow ===
+{"conclusion":"success","createdAt":"2026-12-19T07:47:50Z","displayTitle":"fix(runtime): 修复 run59 巡检三项 P2 缺陷（礼物重排回声、点击 stale、聊天窗收尾）","status":"completed","updatedAt":"2026-12-19T07:48:11Z"}

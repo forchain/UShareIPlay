@@ -1,0 +1,6 @@
+=== issues open ===
+gh issue list --repo forchain/UShareIPlay --state open --limit 50 --json number,title,labels,assignees
+[]
+=== issues ready-for-agent ===
+gh issue list --repo forchain/UShareIPlay --assignee forchain --state open --label ready-for-agent --json number,title
+[]

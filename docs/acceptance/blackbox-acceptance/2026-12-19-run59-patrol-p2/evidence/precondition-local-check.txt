@@ -1,0 +1,19 @@
+=== gh auth ===
+github.com
+  ✓ Logged in to github.com account forchain (/Users/tonyoutlier/.config/gh/hosts.yml)
+  - Active account: true
+  - Git operations protocol: https
+  - Token: gho_************************************
+  - Token scopes: 'gist', 'read:org', 'repo', 'workflow'
+
+  ✓ Logged in to github.com account OutlierChainer (keyring)
+=== PR 599 ===
+{"baseRefName":"main","headRefName":"fix/run59-patrol-p2","headRefOid":"ebe237889d17145d977ebcab71c854b5647fa219","mergeStateStatus":"UNSTABLE","number":599,"state":"OPEN","title":"fix(runtime): 修复 run59 巡检三项 P2 缺陷（礼物重排回声、点击 stale、聊天窗收尾）","url":"https://github.com/forchain/UShareIPlay/pull/599"}
+=== checks ===
+Test	pending	0	https://github.com/forchain/UShareIPlay/actions/runs/50460761258/job/155699568276	
+=== issues open ===
+=== issues ready-for-agent ===
+=== run59 fix report sha256 ===
+7b4dc358db2eeea2a3f0bda3814fef9805b656f451e75f83ab22699d56de6e03  /Volumes/Data/orca/workspaces/UShareIPlay/run59-fix/docs/patrol/run59-fix-report.md
+=== remote head ===
+e2cd57bc24b06c6c28e81b546acf10c4154129ed	refs/heads/main

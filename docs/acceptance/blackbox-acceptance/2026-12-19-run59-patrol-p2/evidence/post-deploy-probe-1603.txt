@@ -1,0 +1,64 @@
+=== TS ===
+REMOTE 2026-12-19 16:03:25 CST
+=== TIMER TRIGGER LINES (last 30) ===
+65:12-19 15:49:46 [I]_load_timers:203 - Loaded 33 timers from database
+66:12-19 15:49:46 [I]start:78 - Loaded 33 timers on startup
+139:12-19 16:00:02 [I]_timer_loop:126 - Triggering timer radio_16 at 2026-12-19 16:00:02.031450
+=== SEND / CLOSE CHAT WINDOW LINES (last 60) ===
+117:12-19 15:50:51 [I]send_screen_message:63 - Silent command suppressed screen message: [15:50:51] seat ... @不约儿童~𝓨o🐏🐏
+134:12-19 15:51:08 [I]send_screen_message:63 - Silent command suppressed screen message: Failed to apply for seat, because User Macaron has no empty adjacent seat
+143:12-19 16:00:03 [I]send_screen_message:63 - Silent command suppressed screen message: [16:00:03] radio ... @Timer
+163:12-19 16:00:24 [I]send_screen_message:63 - Silent command suppressed screen message: How Does It Feel? - Orianthi
+180:12-19 16:00:35 [I]send_message:199 - Entered message (attempt 1): Updating topic to 猜你喜欢
+182:12-19 16:00:38 [I]dispatch_intake:389 - Own message skipped, not dispatched: souler[Joyer]说：Updating topic to 猜你喜欢
+203:12-19 16:01:45 [I]send_message:199 - Entered message (attempt 1): 标题已更新为: 猜你喜欢-沉浸刷歌
+205:12-19 16:01:47 [I]dispatch_intake:389 - Own message skipped, not dispatched: souler[Joyer]说：标题已更新为: 猜你喜欢-沉浸刷歌
+=== W/E/TB LINES (whole new log) ===
+=== MAIN LOG TAIL 40 ===
+12-19 16:00:28 [D]wait_for_element_clickable:111 - Found clickable element: room_topic
+12-19 16:00:28 [D]click_element_at:145 - Clicked element at position (360, 411)
+12-19 16:00:29 [D]wait_for_element_clickable:111 - Found clickable element: edit_topic_bg_entry
+12-19 16:00:30 [D]wait_for_element_clickable:111 - Found clickable element: edit_topic_input
+12-19 16:00:30 [D]wait_for_element_clickable:111 - Found clickable element: edit_topic_confirm
+12-19 16:00:32 [I]_topic_after_success:187 - Topic updated successfully to: 猜你喜欢
+12-19 16:00:32 [I]_flush_row:899 - Topic updated successfully to: 猜你喜欢
+12-19 16:00:33 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+12-19 16:00:35 [D]wait_for_element_clickable:111 - Found clickable element: input_box
+12-19 16:00:35 [I]send_message:199 - Entered message (attempt 1): Updating topic to 猜你喜欢
+12-19 16:00:35 [D]wait_for_element_clickable:111 - Found clickable element: button_send
+12-19 16:00:38 [I]dispatch_intake:389 - Own message skipped, not dispatched: souler[Joyer]说：Updating topic to 猜你喜欢
+12-19 16:01:36 [D]wait_for_element_clickable:111 - Found clickable element: chat_room_title
+12-19 16:01:36 [D]click_element_at:145 - Clicked element at position (179, 82)
+12-19 16:01:38 [D]check_and_correct_room_type:1983 - Inspected in-room party type: ''
+12-19 16:01:38 [D]check_and_correct_room_type:1987 - Party type already target/different (''), no switch needed
+12-19 16:01:38 [I]_detect_notice_reset:1672 - Current room notice: hello, thank you, are you ok?
+12-19 16:01:38 [D]wait_for_element_clickable:111 - Found clickable element: title_edit_entry
+12-19 16:01:38 [D]click_element_at:145 - Clicked element at position (396, 466)
+12-19 16:01:38 [I]edit_row:390 - Updating room title: 听歌｜猜你喜欢-沉浸刷歌
+12-19 16:01:39 [D]wait_for_element_clickable:111 - Found clickable element: title_edit_input
+12-19 16:01:40 [D]wait_for_element_clickable:111 - Found clickable element: title_edit_confirm
+12-19 16:01:41 [I]_title_after_success:216 - Updated current title to: 猜你喜欢-沉浸刷歌
+12-19 16:01:41 [D]wait_for_element:59 - Found  element: room_name_in_dialog
+12-19 16:01:42 [I]ensure_closed:757 - Room info window is open, attempting to close via close_drawer UI action
+12-19 16:01:42 [D]wait_for_element_clickable:111 - Found clickable element: room_info_close
+12-19 16:01:42 [D]wait_for_element_disappear:142 - Element room_info_close disappeared dynamically
+12-19 16:01:42 [I]ensure_closed:759 - Successfully closed room info window via close_drawer
+12-19 16:01:42 [I]clear_pending_ui_update:1450 - Cleared pending theme UI update flag
+12-19 16:01:42 [I]update:63 - 标题更新成功: 猜你喜欢-沉浸刷歌
+12-19 16:01:43 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+12-19 16:01:44 [D]wait_for_element_clickable:111 - Found clickable element: input_box
+12-19 16:01:45 [I]send_message:199 - Entered message (attempt 1): 标题已更新为: 猜你喜欢-沉浸刷歌
+12-19 16:01:45 [D]wait_for_element_clickable:111 - Found clickable element: button_send
+12-19 16:01:47 [I]dispatch_intake:389 - Own message skipped, not dispatched: souler[Joyer]说：标题已更新为: 猜你喜欢-沉浸刷歌
+12-19 16:02:45 [I]_is_old_song:365 - Skipping old song (1999-05-31 < 2000-01-01): One Year Ago Lene Marlin Playing My Game
+12-19 16:02:45 [I]skip_song:207 - Attempting to skip current song
+12-19 16:02:46 [I]skip_song:213 - Skipped One Year Ago by Lene Marlin
+12-19 16:02:46 [I]handle_song_quality_check:414 - Skipped low quality song: One Year Ago
+12-19 16:02:49 [I]send_playing_message:123 - Hidden "Loneliness - Birdy • Loneliness 2021-02-12"
+=== EVENTS ANALYSIS (artifacts/20261219-154935-4c5b8ea5/) ===
+counts: {'driver.reinit.start': 0, 'driver.reinit.ok': 0, 'driver.reinit.error': 0, 'recovery.reinitialized': 0, 'recovery.failed': 0, 'recovery.retry_failed': 0, 'driver.request_timeout': 0, 'st
+ate.ready': 395, 'state.snapshot': 395, 'command.result': 2, 'command.received': 2, 'command.dispatch': 2}
+state.ready first/last: 2026-12-19T15:50:50+08:00 2026-12-19T16:03:25+08:00
+ready gaps>30s: 1 [(35.0, '2026-12-19T16:00:01+08:00', '2026-12-19T16:00:36+08:00')]
+snapshots missing message_content: 0 [] []
+=== PROBE DONE ===

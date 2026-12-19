@@ -1,0 +1,33 @@
+=== before ===
+/Volumes/Data/github.com/forchain/UShareIPlay bddcb92 [main]
+* main                                        bddcb92 [origin/main] fix(runtime): 修复 run59 巡检三项 P2 缺陷（礼物重排回声、点击 stale、聊天窗收尾） (#599)
+  run59-fix                                   e2cd57b docs: 归档 run58 巡检报告
+=== sha check ===
+7b4dc358db2eeea2a3f0bda3814fef9805b656f451e75f83ab22699d56de6e03  docs/patrol/run59-fix-report.md
+=== remove worktree ===
+fatal: '/Volumes/Data/orca/workspaces/UShareIPlay/run59-fix' is not a working tree
+WT_RC=128
+ls: /Volumes/Data/orca/workspaces/UShareIPlay/run59-fix: No such file or directory
+=== delete branches ===
+error: branch 'fix/run59-patrol-p2' not found
+Deleted branch run59-fix (was e2cd57b).
+=== after ===
+/Volumes/Data/github.com/forchain/UShareIPlay bddcb92 [main]
+* main                                        bddcb92 [origin/main] fix(runtime): 修复 run59 巡检三项 P2 缺陷（礼物重排回声、点击 stale、聊天窗收尾） (#599)
+
+=== worker-stop ctx_22e13c2881bf ===
+{"ok":true,"result":{"dispatchId":"ctx_22e13c2881bf","state":"succeeded","alreadySettled":true,"processAction":"none","mutation":{"requestId":"6a7ad418-de5a-4c2f-b0fa-7e51e9823c03","replayed":false}}}
+
+=== worker-list (filtered) ===
+ctx_7e3554327e2c task_200d4fe14b54 state=ready liveness=live terminalState=active terminal=term_cd3a2dd6-cc6b-4205-919d-672590a2ca4d outcome=in_progress
+ctx_22e13c2881bf task_80cfb9d9f5bf state=succeeded liveness=unverifiable terminalState=retained terminal=term_4bf64e07-e139-4605-9af0-e7b357d85f99 outcome=None
+ctx_31a0a6007ed2 task_88b665b6fbab state=succeeded liveness=exited terminalState=released terminal=term_f1f7809d-aaf8-4418-9799-88144f6d0c7c outcome=None
+=== fix terminal in orca terminal list ===
+NOT_FOUND
+=== git worktree list ===
+/Volumes/Data/github.com/forchain/UShareIPlay bddcb92 [main]
+=== git branch -vv (run59 grep) ===
+* main                                        bddcb92 [origin/main] fix(runtime): 修复 run59 巡检三项 P2 缺陷（礼物重排回声、点击 stale、聊天窗收尾） (#599)
+=== issue recheck ===
+[]
+[]

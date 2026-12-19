@@ -1,0 +1,62 @@
+=== TS ===
+REMOTE 2026-12-19 16:00:56 CST
+=== TIMER TRIGGER LINES (last 30) ===
+65:12-19 15:49:46 [I]_load_timers:203 - Loaded 33 timers from database
+66:12-19 15:49:46 [I]start:78 - Loaded 33 timers on startup
+139:12-19 16:00:02 [I]_timer_loop:126 - Triggering timer radio_16 at 2026-12-19 16:00:02.031450
+=== SEND / CLOSE CHAT WINDOW LINES (last 60) ===
+117:12-19 15:50:51 [I]send_screen_message:63 - Silent command suppressed screen message: [15:50:51] seat ... @不约儿童~𝓨o🐏🐏
+134:12-19 15:51:08 [I]send_screen_message:63 - Silent command suppressed screen message: Failed to apply for seat, because User Macaron has no empty adjacent seat
+143:12-19 16:00:03 [I]send_screen_message:63 - Silent command suppressed screen message: [16:00:03] radio ... @Timer
+163:12-19 16:00:24 [I]send_screen_message:63 - Silent command suppressed screen message: How Does It Feel? - Orianthi
+180:12-19 16:00:35 [I]send_message:199 - Entered message (attempt 1): Updating topic to 猜你喜欢
+182:12-19 16:00:38 [I]dispatch_intake:389 - Own message skipped, not dispatched: souler[Joyer]说：Updating topic to 猜你喜欢
+=== W/E/TB LINES (whole new log) ===
+=== MAIN LOG TAIL 40 ===
+12-19 16:00:03 [I]send_screen_message:63 - Silent command suppressed screen message: [16:00:03] radio ... @Timer
+12-19 16:00:03 [D]acquire:95 - [ui_lock] acquired: command:radio
+12-19 16:00:04 [D]press_back:70 - Pressed back button
+12-19 16:00:08 [I]navigate_to_home:257 - Back to home page
+12-19 16:00:09 [D]wait_for_element_clickable:111 - Found clickable element: guess_title
+12-19 16:00:09 [D]wait_for_element:59 - Found  element: guess_topic
+12-19 16:00:09 [I]_guess_radio_trigger:804 - 已进入猜你喜欢电台: 猜你喜欢-沉浸刷歌
+12-19 16:00:13 [D]wait_for_element:59 - Found  element: playlist_item_container
+12-19 16:00:13 [I]note_play_mode:47 - play_mode_key updated: unknown -> list (reason=playlist_ui_self_heal)
+12-19 16:00:21 [I]get_playlist_info:596 - Scrolled playlist from y=1406 to y=770
+12-19 16:00:21 [I]get_playlist_info:620 - Found 6 songs in playlist
+12-19 16:00:21 [D]press_back:70 - Pressed back button
+12-19 16:00:24 [I]navigate_to_home:257 - Back to home page
+12-19 16:00:24 [I]player_name:71 - Player name set to: Timer
+12-19 16:00:24 [I]current_playlist_name:80 - Playlist name set to: 猜你喜欢-沉浸刷歌
+12-19 16:00:24 [I]set_title:1346 - Title 猜你喜欢-沉浸刷歌 queued by system, will be updated soon
+12-19 16:00:24 [I]set_topic:979 - Switched to Soul app
+12-19 16:00:24 [I]set_topic:986 - Topic 猜你喜欢 queued by system, will be updated soon
+12-19 16:00:24 [I]execute:386 - Playback started: mode=radio, song=猜你喜欢, requester=Timer
+12-19 16:00:24 [D]acquire:101 - [ui_lock] released: command:radio
+12-19 16:00:24 [I]send_screen_message:63 - Silent command suppressed screen message: How Does It Feel? - Orianthi
+Die On This Hill - SIENNA SPIRO
+I Wish - Matt Palmer
+I GUESS THEY CALL IT FALLIN' - VIP
+你好就够 - Nancy Kwai/Jeffrey 魏浚笙
+One Year Ago - Lene Marlin @Timer
+12-19 16:00:24 [I]execute_command_messages:439 - 1/1 commands processed
+12-19 16:00:26 [I]_flush_row:881 - Attempting to update topic to 猜你喜欢
+12-19 16:00:28 [D]wait_for_element_clickable:111 - Found clickable element: room_topic
+12-19 16:00:28 [D]click_element_at:145 - Clicked element at position (360, 411)
+12-19 16:00:29 [D]wait_for_element_clickable:111 - Found clickable element: edit_topic_bg_entry
+12-19 16:00:30 [D]wait_for_element_clickable:111 - Found clickable element: edit_topic_input
+12-19 16:00:30 [D]wait_for_element_clickable:111 - Found clickable element: edit_topic_confirm
+12-19 16:00:32 [I]_topic_after_success:187 - Topic updated successfully to: 猜你喜欢
+12-19 16:00:32 [I]_flush_row:899 - Topic updated successfully to: 猜你喜欢
+12-19 16:00:33 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+12-19 16:00:35 [D]wait_for_element_clickable:111 - Found clickable element: input_box
+12-19 16:00:35 [I]send_message:199 - Entered message (attempt 1): Updating topic to 猜你喜欢
+12-19 16:00:35 [D]wait_for_element_clickable:111 - Found clickable element: button_send
+12-19 16:00:38 [I]dispatch_intake:389 - Own message skipped, not dispatched: souler[Joyer]说：Updating topic to 猜你喜欢
+=== EVENTS ANALYSIS (artifacts/20261219-154935-4c5b8ea5/) ===
+counts: {'driver.reinit.start': 0, 'driver.reinit.ok': 0, 'driver.reinit.error': 0, 'recovery.reinitialized': 0, 'recovery.failed': 0, 'recovery.retry_failed': 0, 'driver.request_timeout': 0, 'st
+ate.ready': 324, 'state.snapshot': 324, 'command.result': 2, 'command.received': 2, 'command.dispatch': 2}
+state.ready first/last: 2026-12-19T15:50:50+08:00 2026-12-19T16:00:56+08:00
+ready gaps>30s: 1 [(35.0, '2026-12-19T16:00:01+08:00', '2026-12-19T16:00:36+08:00')]
+snapshots missing message_content: 0 [] []
+=== PROBE DONE ===

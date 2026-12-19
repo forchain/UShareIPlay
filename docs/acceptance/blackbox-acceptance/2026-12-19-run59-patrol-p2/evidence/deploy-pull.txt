@@ -1,0 +1,128 @@
+=== TS ===
+REMOTE 2026-12-19 15:48:52 CST
+=== BEFORE ===
+52e2f00f154c25c1f41e8eb6b9196290e27c913a
+52e2f00f fix(appium): 驱动读请求有界超时并为 driver.reinit 补充上下文与退避 (#598)
+=== PULL ===
+From https://github.com/forchain/UShareIPlay
+   52e2f00f..bddcb926  main       -> origin/main
+ * [new tag]           v0.349.2   -> v0.349.2
+From https://github.com/forchain/UShareIPlay
+ * branch              main       -> FETCH_HEAD
+Updating 52e2f00f..bddcb926
+Fast-forward
+ .../acceptance-contract.md                         |  74 +++
+ .../evidence/cleanup-check.txt                     |   7 +
+ .../evidence/connection-binding.txt                |  10 +
+ .../evidence/deploy-pull.txt                       | 115 +++++
+ .../evidence/deploy-stop.txt                       |   9 +
+ .../evidence/issue-check.txt                       |   4 +
+ .../evidence/merge-result.txt                      |  24 +
+ .../evidence/post-deploy-snap1.txt                 |  84 ++++
+ .../evidence/post-deploy-snap2.txt                 | 115 +++++
+ .../evidence/pr-ci.txt                             |  17 +
+ .../evidence/pre-deploy-events-analysis.txt        |  69 +++
+ .../evidence/pre-deploy-snap.txt                   | 199 ++++++++
+ .../evidence/probe-baseline-negative-control.txt   | 188 +++++++
+ .../evidence/probe-candidate.txt                   |   3 +
+ .../evidence/pytest-full-candidate.txt             |  49 ++
+ .../evidence/pytest-targeted-candidate.txt         |   2 +
+ .../evidence/ruff.txt                              |  14 +
+ .../execution-report.md                            | 206 ++++++++
+ .../precondition-report.md                         |  38 ++
+ .../probes/probe_run57_accept.py                   | 306 ++++++++++++
+ .../testing-checklist.md                           |  52 ++
+ .../2026-12-19-run58-smoke/acceptance-contract.md  |  75 +++
+ .../evidence/local-main-check.txt                  |  35 ++
+ .../evidence/probe1-script.sh                      |  44 ++
+ .../evidence/probe1-w-e-and-events-102433.txt      | 204 ++++++++
+ .../evidence/probe2-script.sh                      |  15 +
+ .../probe2-w-e-full-and-end-recreate-102508.txt    | 283 +++++++++++
+ .../probe3-post-recreate-context-102547.txt        |  91 ++++
+ .../evidence/probe3-script.sh                      |  13 +
+ .../evidence/remote-snap1-102405.txt               | 151 ++++++
+ .../evidence/remote-snap2-102656.txt               | 152 ++++++
+ .../evidence/snapshot-script.sh                    |  72 +++
+ .../evidence/worker-list.txt                       |   5 +
+ .../2026-12-19-run58-smoke/execution-report.md     | 176 +++++++
+ .../2026-12-19-run58-smoke/precondition-report.md  |  37 ++
+ .../2026-12-19-run58-smoke/testing-checklist.md    |  46 ++
+ docs/patrol/run57-cleanup-report.md                | 102 ++++
+ docs/patrol/run57-deploy-report.md                 | 235 +++++++++
+ docs/patrol/run57-fix-report.md                    | 130 +++++
+ docs/patrol/run57-health-report.md                 | 538 +++++++++++++++++++++
+ docs/patrol/run57-patrol-report.md                 | 535 ++++++++++++++++++++
+ docs/patrol/run58-cleanup-report.md                |  99 ++++
+ docs/patrol/run58-deploy-report.md                 | 117 +++++
+ docs/patrol/run58-health-report.md                 | 413 ++++++++++++++++
+ docs/patrol/run58-patrol-report.md                 | 475 ++++++++++++++++++
+ docs/patrol/run59-fix-report.md                    | 140 ++++++
+ .../adapters/inbound/runtime/message_manager.py    |  31 ++
+ .../adapters/outbound/appium/soul/soul_handler.py  |  20 +-
+ .../adapters/outbound/appium/ui/gesture_handler.py |   8 +
+ tests/test_chat_reobservation_dedup.py             |  86 ++++
+ tests/test_gesture_handler.py                      |  33 +-
+ tests/test_soul_handler_chat_window.py             |  30 +-
+ 52 files changed, 5961 insertions(+), 15 deletions(-)
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/acceptance-contract.md
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/evidence/cleanup-check.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/evidence/connection-binding.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/evidence/deploy-pull.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/evidence/deploy-stop.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/evidence/issue-check.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/evidence/merge-result.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/evidence/post-deploy-snap1.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/evidence/post-deploy-snap2.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/evidence/pr-ci.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/evidence/pre-deploy-events-analysis.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/evidence/pre-deploy-snap.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/evidence/probe-baseline-negative-control.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/evidence/probe-candidate.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/evidence/pytest-full-candidate.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/evidence/pytest-targeted-candidate.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/evidence/ruff.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/execution-report.md
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/precondition-report.md
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/probes/probe_run57_accept.py
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run57-driver-read-timeout/testing-checklist.md
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run58-smoke/acceptance-contract.md
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run58-smoke/evidence/local-main-check.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run58-smoke/evidence/probe1-script.sh
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run58-smoke/evidence/probe1-w-e-and-events-102433.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run58-smoke/evidence/probe2-script.sh
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run58-smoke/evidence/probe2-w-e-full-and-end-recreate-102508.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run58-smoke/evidence/probe3-post-recreate-context-102547.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run58-smoke/evidence/probe3-script.sh
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run58-smoke/evidence/remote-snap1-102405.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run58-smoke/evidence/remote-snap2-102656.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run58-smoke/evidence/snapshot-script.sh
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run58-smoke/evidence/worker-list.txt
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run58-smoke/execution-report.md
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run58-smoke/precondition-report.md
+ create mode 100644 docs/acceptance/blackbox-acceptance/2026-12-19-run58-smoke/testing-checklist.md
+ create mode 100644 docs/patrol/run57-cleanup-report.md
+ create mode 100644 docs/patrol/run57-deploy-report.md
+ create mode 100644 docs/patrol/run57-fix-report.md
+ create mode 100644 docs/patrol/run57-health-report.md
+ create mode 100644 docs/patrol/run57-patrol-report.md
+ create mode 100644 docs/patrol/run58-cleanup-report.md
+ create mode 100644 docs/patrol/run58-deploy-report.md
+ create mode 100644 docs/patrol/run58-health-report.md
+ create mode 100644 docs/patrol/run58-patrol-report.md
+ create mode 100644 docs/patrol/run59-fix-report.md
+PULL_RC=0
+=== AFTER ===
+bddcb926a15d65c4f91f8a49c2805273e134d94a
+bddcb926 fix(runtime): 修复 run59 巡检三项 P2 缺陷（礼物重排回声、点击 stale、聊天窗收尾） (#599)
+ M appium.sh
+?? 200
+?? 260
+?? 300
+=== APPIUM ===
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+HTTP_CODE=200
+=== PROCESSES ===
+3334672 Sat Dec 19 06:06:23 2026 bash ./run.sh
+3334700 Sat Dec 19 06:06:24 2026 uv run ushareiplay
+3334703 Sat Dec 19 06:06:24 2026 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+=== PULL DONE ===

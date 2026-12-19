@@ -1,0 +1,107 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.3, pytest-9.0.2, pluggy-1.6.0 -- /Volumes/Data/github.com/forchain/UShareIPlay/.venv/bin/python
+rootdir: /Volumes/Data/github.com/forchain/UShareIPlay
+configfile: pyproject.toml
+plugins: anyio-4.12.1, asyncio-1.3.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 9 items
+
+docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/probes/probe_run59_accept.py::test_p21_reorder_echo_suppressed_after_backfill_bottom_scroll FAILED [ 11%]
+docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/probes/probe_run59_accept.py::test_p21_same_batch_identical_gifts_both_dispatched PASSED [ 22%]
+docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/probes/probe_run59_accept.py::test_p21_same_text_gift_outside_reorder_window_dispatched_again PASSED [ 33%]
+docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/probes/probe_run59_accept.py::test_p22_stale_element_returns_false_without_error[size] FAILED [ 44%]
+docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/probes/probe_run59_accept.py::test_p22_stale_element_returns_false_without_error[location] FAILED [ 55%]
+docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/probes/probe_run59_accept.py::test_p22_unexpected_error_still_logs_error PASSED [ 66%]
+docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/probes/probe_run59_accept.py::test_p22_successful_click_returns_true PASSED [ 77%]
+docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/probes/probe_run59_accept.py::test_p23_send_message_closes_chat_window_when_held_input_box_hidden FAILED [ 88%]
+docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/probes/probe_run59_accept.py::test_p23_send_message_closes_normally PASSED [100%]
+
+=================================== FAILURES ===================================
+________ test_p21_reorder_echo_suppressed_after_backfill_bottom_scroll _________
+
+    def test_p21_reorder_echo_suppressed_after_backfill_bottom_scroll():
+        """实时派发 → 补漏回底重排 → 实时重读同一条礼物行：只处理一次、感谢一次。"""
+        manager, _handler, queue, chat_logger = _make_manager()
+    
+        manager.observe(["anchor"])
+        _run(manager.dispatch_intake([GIFT_LINE], room_owner="Joyer"))
+        _run(manager.process_missed_messages(anchor="anchor"))
+    
+        delta = manager.observe(["anchor", GIFT_LINE])
+        assert delta.new_lines == (GIFT_LINE,)
+        _run(manager.dispatch_intake(delta.new_lines, room_owner="Joyer"))
+    
+>       assert _gift_count(chat_logger) == 1
+E       assert 2 == 1
+E        +  where 2 = _gift_count(<probe_run59_accept._ChatLogger object at 0x10737b770>)
+
+docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/probes/probe_run59_accept.py:107: AssertionError
+___________ test_p22_stale_element_returns_false_without_error[size] ___________
+
+stale_attr = 'size'
+
+    @pytest.mark.parametrize("stale_attr", ["size", "location"])
+    def test_p22_stale_element_returns_false_without_error(stale_attr):
+        handler, logger = _make_gesture_handler()
+        element = _StaleElement()
+        element.stale_attr = stale_attr
+    
+        assert handler.click_element_at(element) is False
+>       assert logger.errors == []
+E       assert ['Error click...xception\n\n'] == []
+E         
+E         Left contains one more item: 'Error clicking element: Traceback (most recent call last):\n  File "/Volumes/Data/github.com/forchain/UShareIPlay/src...e visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#stale-element-reference-exception\n\n'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'Error clicking element: Traceback (most recent call last):\n'...
+E         
+E         ...Full output truncated (16 lines hidden), use '-vv' to show
+
+docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/probes/probe_run59_accept.py:195: AssertionError
+_________ test_p22_stale_element_returns_false_without_error[location] _________
+
+stale_attr = 'location'
+
+    @pytest.mark.parametrize("stale_attr", ["size", "location"])
+    def test_p22_stale_element_returns_false_without_error(stale_attr):
+        handler, logger = _make_gesture_handler()
+        element = _StaleElement()
+        element.stale_attr = stale_attr
+    
+        assert handler.click_element_at(element) is False
+>       assert logger.errors == []
+E       assert ['Error click...xception\n\n'] == []
+E         
+E         Left contains one more item: 'Error clicking element: Traceback (most recent call last):\n  File "/Volumes/Data/github.com/forchain/UShareIPlay/src...e visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#stale-element-reference-exception\n\n'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'Error clicking element: Traceback (most recent call last):\n'...
+E         
+E         ...Full output truncated (16 lines hidden), use '-vv' to show
+
+docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/probes/probe_run59_accept.py:195: AssertionError
+_____ test_p23_send_message_closes_chat_window_when_held_input_box_hidden ______
+
+    def test_p23_send_message_closes_chat_window_when_held_input_box_hidden():
+        """发送后旧 input_box 已隐藏但聊天窗仍开着：收尾必须实时查询并关闭聊天窗。"""
+        events = []
+        handler, finder = _make_soul_handler(events, stale_held=True)
+    
+        handler.send_message("hello")
+    
+>       assert handler.is_chat_window_open() is False
+E       assert True is False
+E        +  where True = is_chat_window_open()
+E        +    where is_chat_window_open = <ushareiplay.adapters.outbound.appium.soul.soul_handler.SoulHandler object at 0x1074c16a0>.is_chat_window_open
+
+docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/probes/probe_run59_accept.py:324: AssertionError
+=========================== short test summary info ============================
+FAILED docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/probes/probe_run59_accept.py::test_p21_reorder_echo_suppressed_after_backfill_bottom_scroll
+FAILED docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/probes/probe_run59_accept.py::test_p22_stale_element_returns_false_without_error[size]
+FAILED docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/probes/probe_run59_accept.py::test_p22_stale_element_returns_false_without_error[location]
+FAILED docs/acceptance/blackbox-acceptance/2026-12-19-run59-patrol-p2/probes/probe_run59_accept.py::test_p23_send_message_closes_chat_window_when_held_input_box_hidden
+========================= 4 failed, 5 passed in 0.08s ==========================

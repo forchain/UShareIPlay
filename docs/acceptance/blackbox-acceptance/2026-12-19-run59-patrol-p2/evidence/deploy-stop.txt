@@ -1,0 +1,17 @@
+=== TS ===
+REMOTE 2026-12-19 15:49:18 CST
+=== OLD SHAREPLAY ===
+3334672 Sat Dec 19 06:06:23 2026 bash ./run.sh
+3334700 Sat Dec 19 06:06:24 2026 uv run ushareiplay
+3334703 Sat Dec 19 06:06:24 2026 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+KILL_PIDS=3334672
+3334700
+3334703
+=== REMAINING AFTER SIGTERM ===
+REMAINING=[]
+=== APPIUM STILL UP ===
+2880692 Thu Dec 17 22:08:50 2026 /bin/bash ./appium.sh
+2880695 Thu Dec 17 22:08:50 2026 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+HTTP_CODE=200
+=== STOP DONE ===

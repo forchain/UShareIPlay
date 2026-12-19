@@ -1,0 +1,16 @@
+=== pre-merge tags ===
+38a22d7a7979d21d9351b60887fb558ee4b1041d	refs/tags/v0.346.2^{}
+f26549659b4a2af7b9bf37fe8b8f4fbe9431f470	refs/tags/v0.347.3
+cd8113a50a2386f1becca41fcb23d5139da567da	refs/tags/v0.347.3^{}
+ae65ed55858e66f232d2a2805189d70ff71f6ee3	refs/tags/v0.348.1
+52e2f00f154c25c1f41e8eb6b9196290e27c913a	refs/tags/v0.348.1^{}
+=== pre-merge releases ===
+v0.348.1 - fix(appium): 驱动读请求有界超时并为 driver.reinit 补充上下文与退避	Latest	v0.348.1	2026-12-18T22:05:16Z
+v0.347.3 - fix(ui): 修复 run54 巡检发现的 3 项命令失败缺陷		v0.347.3	2026-12-18T08:14:33Z
+v0.346.2 - feat(ui): 自动接受上座与上麦邀请弹窗		v0.346.2	2026-12-17T16:33:49Z
+=== local main ===
+e2cd57bc24b06c6c28e81b546acf10c4154129ed
+e2cd57bc24b06c6c28e81b546acf10c4154129ed
+=== worktrees ===
+/Volumes/Data/github.com/forchain/UShareIPlay       e2cd57b [main]
+/Volumes/Data/orca/workspaces/UShareIPlay/run59-fix ebe2378 [fix/run59-patrol-p2]

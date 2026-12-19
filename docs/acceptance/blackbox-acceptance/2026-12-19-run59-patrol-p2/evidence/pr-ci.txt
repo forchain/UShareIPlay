@@ -1,0 +1,6 @@
+=== gh pr checks 599 ===
+Test	pass	5m37s	https://github.com/forchain/UShareIPlay/actions/runs/50460761258/job/155699568276	
+=== gh pr view 599 ===
+{"baseRefName":"main","headRefName":"fix/run59-patrol-p2","headRefOid":"ebe237889d17145d977ebcab71c854b5647fa219","mergeStateStatus":"CLEAN","mergeable":"MERGEABLE","number":599,"state":"OPEN","url":"https://github.com/forchain/UShareIPlay/pull/599"}
+=== run 50460761258 ===
+{"conclusion":"success","displayTitle":"fix(runtime): 修复 run59 巡检三项 P2 缺陷（礼物重排回声、点击 stale、聊天窗收尾）","status":"completed","url":"https://github.com/forchain/UShareIPlay/actions/runs/50460761258"}

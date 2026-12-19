@@ -1,0 +1,139 @@
+=== TS ===
+REMOTE 2026-12-19 15:52:31 CST
+=== HEAD ===
+bddcb926a15d65c4f91f8a49c2805273e134d94a
+main
+bddcb926 fix(runtime): 修复 run59 巡检三项 P2 缺陷（礼物重排回声、点击 stale、聊天窗收尾） (#599)
+=== GIT STATUS ===
+ M appium.sh
+?? 200
+?? 260
+?? 300
+=== PROCESSES ===
+2880692 Thu Dec 17 22:08:50 2026 /bin/bash ./appium.sh
+2880695 Thu Dec 17 22:08:50 2026 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+3480724 Sat Dec 19 15:49:33 2026 bash ./run.sh
+3480750 Sat Dec 19 15:49:33 2026 uv run ushareiplay
+3480753 Sat Dec 19 15:49:33 2026 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+3481571 Sat Dec 19 15:52:30 2026 grep -E [a]ppium\.sh|[n]ode .*appium|bash \./run\.sh|uv run ushareiplay|[.]venv/bin/ushareiplay
+=== APPIUM STATUS ===
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+HTTP_CODE=200
+=== ADB DEVICES ===
+List of devices attached
+emulator-5554          device product:lineage_waydroid_x86_64 model:WayDroid_x86_64_Device device:waydroid_x86_64 transport_id:1
+goldens-galaxy-note9.tail70818.ts.net:5555 device product:crownltexx model:SM_N960F device:crownlte transport_id:35
+
+=== LOG FILES (recent) ===
+total 385664
+-rw-rw-r-- 1 tony tony      543 2026-12-19 15:51 chat.log
+-rw-rw-r-- 1 tony tony    11036 2026-12-19 15:51 UShareIPlay.log
+-rw-rw-r-- 1 tony tony   280409 2026-12-19 15:47 UShareIPlay_2026-12-19_15-47-29.log
+-rw-rw-r-- 1 tony tony    30743 2026-12-19 15:47 chat_2026-12-19_15-47-09.log
+-rw-rw-r-- 1 tony tony   360567 2026-12-19 06:05 UShareIPlay_2026-12-19_06-05-46.log
+-rw-rw-r-- 1 tony tony    57407 2026-12-19 04:57 chat_2026-12-19_04-57-56.log
+-rw-rw-r-- 1 tony tony    39055 2026-12-18 16:14 chat_2026-12-18_16-14-13.log
+-rw-rw-r-- 1 tony tony   393443 2026-12-18 16:13 UShareIPlay_2026-12-18_16-13-16.log
+-rw-rw-r-- 1 tony tony    47774 2026-12-18 00:04 UShareIPlay_2026-12-18_00-04-46.log
+-rw-rw-r-- 1 tony tony      640 2026-12-18 00:04 chat_2026-12-18_00-04-33.log
+-rw-rw-r-- 1 tony tony   119588 2026-12-17 23:23 UShareIPlay_2026-12-17_23-23-30.log
+-rw-rw-r-- 1 tony tony     7402 2026-12-17 23:23 chat_2026-12-17_23-23-01.log
+-rw-rw-r-- 1 tony tony   458911 2026-12-17 22:00 UShareIPlay_2026-12-17_22-00-08.log
+-rw-rw-r-- 1 tony tony    36331 2026-12-17 21:45 chat_2026-12-17_21-45-12.log
+-rw-rw-r-- 1 tony tony   151756 2026-12-17 05:48 UShareIPlay_2026-12-17_05-48-58.log
+-rw-rw-r-- 1 tony tony     5620 2026-12-17 05:02 chat_2026-12-17_05-02-01.log
+-rw-rw-r-- 1 tony tony   126268 2026-12-17 00:51 chat_2026-12-17_00-51-35.log
+-rw-rw-r-- 1 tony tony   905015 2026-12-17 00:49 UShareIPlay_2026-12-17_00-49-58.log
+-rw-rw-r-- 1 tony tony   508495 2026-12-15 23:50 UShareIPlay_2026-12-15_23-50-25.log
+-rw-rw-r-- 1 tony tony    49317 2026-12-15 23:50 chat_2026-12-15_23-50-14.log
+-rw-rw-r-- 1 tony tony    50867 2026-12-15 06:02 UShareIPlay_2026-12-15_06-02-04.log
+-rw-rw-r-- 1 tony tony     2349 2026-12-15 06:01 chat_2026-12-15_06-01-15.log
+-rw-rw-r-- 1 tony tony   220480 2026-12-15 03:56 UShareIPlay_2026-12-15_03-56-39.log
+-rw-rw-r-- 1 tony tony    17957 2026-12-15 03:43 chat_2026-12-15_03-43-42.log
+=== ROOM STATE ===
+{"expected_party_id": null}
+27 2026-12-19 10:16:09.123139980 +0800
+71a68c27510a17cc72d88e68a56d6c24453d57c8eb99e9d8c18c70fa65212fc5  /home/tony/github.com/forchain/UShareIPlay/data/room_state.json
+=== CONFIG LOCAL ===
+3:  #default_party_id: "FM18633292"
+4:  #party_restart_minutes: 600
+6:  default_party_id: "FM15321640"
+7:  party_restart_minutes: 60
+=== MAIN LOG WC ===
+  136 11036 UShareIPlay.log
+11036 2026-12-19 15:51:12.397501615 +0800
+=== CHAT LOG WC ===
+  7 543 chat.log
+543 2026-12-19 15:51:46.451616384 +0800
+=== COUNTS (main log, whole file) ===
+TOTAL=130 W=0 E=0 C=0 D=27 I=103 TB=0 STOPPED=0 PAUSED=0
+=== STARTUP MARKERS ===
+1:12-19 15:49:46 [D]__init__:24 - AppHandler logger 设置完成: SoulHandler
+5:12-19 15:49:46 [D]__init__:24 - AppHandler logger 设置完成: QQMusicHandler
+65:12-19 15:49:46 [I]_load_timers:203 - Loaded 33 timers from database
+66:12-19 15:49:46 [I]start:78 - Loaded 33 timers on startup
+67:12-19 15:49:46 [I]start:83 - Timer manager started
+73:12-19 15:49:47 [I]room_id:134 - Room ID updated: None -> FM15321640
+74:12-19 15:49:47 [I]verify_current_room:1107 - Room verified at startup: FM15321640
+=== MAIN LOG TAIL ===
+12-19 15:50:51 [I]send_screen_message:63 - Silent command suppressed screen message: [15:50:51] seat ... @不约儿童~𝓨o🐏🐏
+12-19 15:50:51 [D]acquire:95 - [ui_lock] acquired: command:seat
+12-19 15:50:51 [I]execute:62 - 多个分身同时在线 ['Macaron', '𝐎𝐫𝐞𝐨.！🍪']，按稳定顺序使用 Macaron 作为可见昵称
+12-19 15:50:52 [I]expand:355 - Expanded seat panel
+12-19 15:51:03 [I]scroll_to_row:499 - Scrolled seat panel to row 1 for desk 1
+12-19 15:51:05 [I]accompany_user:1702 - Checked right seat at desk 3 to check user
+12-19 15:51:05 [D]press_back:70 - Pressed back button
+12-19 15:51:05 [I]accompany_user:1713 - Found user '蛋蛋' at desk 3, right side
+12-19 15:51:07 [I]accompany_user:1702 - Checked left seat at desk 4 to check user
+12-19 15:51:07 [D]press_back:70 - Pressed back button
+12-19 15:51:07 [I]accompany_user:1713 - Found user 'Macaron' at desk 4, left side
+12-19 15:51:08 [I]collapse:370 - Collapsed seat panel
+12-19 15:51:08 [I]_log_seating_layout:26 - [FocusSeatObservation] 专注麦位状态变更 (触发源: seat命令执行, 专注人数: 5):
+  第一排: [1号: 空闲] [2号: 空闲]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: 空闲] [6号: 蛋蛋]  |  [7号: Macaron] [8号: 群主(Joyer)]
+  第三排: [9号: 空闲] [10号: 管理(𝐎𝐫𝐞𝐨.！🍪)]  |  [11号: Tate] [12号: 空闲]
+12-19 15:51:08 [D]acquire:101 - [ui_lock] released: command:seat
+12-19 15:51:08 [I]send_screen_message:63 - Silent command suppressed screen message: Failed to apply for seat, because User Macaron has no empty adjacent seat
+12-19 15:51:08 [I]execute_command_messages:439 - 1/1 commands processed
+12-19 15:51:12 [I]send_playing_message:123 - Hidden "I Wish - Matt Palmer • I Wish EP 2009-11-04"
+=== EVENTS ===
+DIR=artifacts/20261219-154935-4c5b8ea5/
+total 116
+drwxrwxr-x    2 tony tony  4096 Dec 19 15:52 .
+drwxrwxr-x 1440 tony tony 69632 Dec 19 15:49 ..
+-rw-rw-r--    1 tony tony 36093 Dec 19 15:52 events.jsonl
+-rw-rw-r--    1 tony tony   489 Dec 19 15:52 status.json
+-- events tail --
+{"schema_version": 1, "ts": "2026-12-19T15:52:31+08:00", "level": "INFO", "event": "state.snapshot", "run_id": "20261219-154935-4c5b8ea5", "ctx": {"foreground_app": "Soul", "anchors": ["message_c
+ontent", "input_box_entry"]}}
+{"schema_version": 1, "ts": "2026-12-19T15:52:31+08:00", "level": "INFO", "event": "state.ready", "run_id": "20261219-154935-4c5b8ea5", "ctx": {"name": "CommandReady", "anchors": ["message_conten
+t", "input_box_entry"], "foreground_app": "Soul"}}
+{"schema_version": 1, "ts": "2026-12-19T15:52:31+08:00", "level": "INFO", "event": "automation.post_party_create.signal", "run_id": "20261219-154935-4c5b8ea5", "ctx": {"signal": "command_ready"}}
+-- events reinit/recovery/timeout counts --
+reinit.start=0 reinit.ok=0 reinit.error=0 recovery.reinitialized=0 recovery.failed=0 recovery.retry_failed=0 request_timeout=0 state.ready=51 command.result=1
+-- status.json --
+-rw-rw-r-- 1 tony tony 489 Dec 19 15:52 artifacts/20261219-154935-4c5b8ea5//status.json
+{
+  "foreground_app": "Soul",
+  "soul_ui_state": "InChatReady",
+  "qqmusic_ui_state": "Unknown",
+  "anchors": [
+    "message_content",
+    "input_box_entry"
+  ],
+  "pipeline": {
+    "ui_lock": "unlocked",
+    "queue_size": 0
+  },
+  "business": {
+    "party_id_current": "FM15321640",
+    "party_id_target": "FM15321640",
+    "timers_running": true,
+    "playback_info_summary": null
+  },
+  "schema_version": 1,
+  "run_id": "20261219-154935-4c5b8ea5",
+  "ts": "2026-12-19T15:52:31+08:00"
+}
+
+=== SNAP DONE ===

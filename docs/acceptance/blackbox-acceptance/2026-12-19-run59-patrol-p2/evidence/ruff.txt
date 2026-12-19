@@ -1,0 +1,198 @@
+== candidate ==
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/soul/soul_handler.py:157:31
+    |
+155 |         input_box_entry = self.element_finder.wait_for_element_clickable('input_box_entry')
+156 |         if not input_box_entry:
+157 |             self.logger.error(f'cannot find input box entry, might be in loading')
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+158 |             return {'error': 'cannot find input box entry, might be in loading'}
+159 |         go_back = self.element_finder.try_find_element('go_back_1', log=False)
+    |
+help: Remove extraneous `f` prefix
+    |
+156 |         if not input_box_entry:
+    -             self.logger.error(f'cannot find input box entry, might be in loading')
+157 +             self.logger.error('cannot find input box entry, might be in loading')
+158 |             return {'error': 'cannot find input box entry, might be in loading'}
+    |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/soul/soul_handler.py:170:31
+    |
+168 |         input_box = self.element_finder.wait_for_element_clickable('input_box')
+169 |         if not input_box:
+170 |             self.logger.error(f'cannot find input box, might be in chat screen')
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+171 |             self.ensure_chat_window_closed()
+172 |             return {
+    |
+help: Remove extraneous `f` prefix
+    |
+169 |         if not input_box:
+    -             self.logger.error(f'cannot find input box, might be in chat screen')
+170 +             self.logger.error('cannot find input box, might be in chat screen')
+171 |             self.ensure_chat_window_closed()
+    |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/soul/soul_handler.py:219:39
+    |
+217 |                 send_button = self.element_finder.wait_for_element_clickable('button_send', timeout=3)
+218 |                 if not send_button:
+219 |                     self.logger.error(f'cannot find send button')
+    |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+220 |                     return {
+221 |                         'error': 'Failed to find send button',
+    |
+help: Remove extraneous `f` prefix
+    |
+218 |                 if not send_button:
+    -                     self.logger.error(f'cannot find send button')
+219 +                     self.logger.error('cannot find send button')
+220 |                     return {
+    |
+
+F401 [*] `unittest.mock.MagicMock` imported but unused
+ --> tests/test_soul_handler_chat_window.py:4:27
+  |
+3 | from types import SimpleNamespace
+4 | from unittest.mock import MagicMock
+  |                           ^^^^^^^^^
+5 |
+6 | import pytest
+  |
+help: Remove unused import: `unittest.mock.MagicMock`
+  |
+3 | from types import SimpleNamespace
+  - from unittest.mock import MagicMock
+4 |
+  |
+
+F401 [*] `pytest` imported but unused
+ --> tests/test_soul_handler_chat_window.py:6:8
+  |
+4 | from unittest.mock import MagicMock
+5 |
+6 | import pytest
+  |        ^^^^^^
+7 |
+8 | from ushareiplay.adapters.outbound.appium.soul.soul_handler import SoulHandler
+  |
+help: Remove unused import: `pytest`
+  |
+5 |
+  - import pytest
+6 |
+  |
+
+Found 5 errors.
+[*] 5 fixable with `--fix`.
+CAND_RC=1
+== baseline ==
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/soul/soul_handler.py:161:31
+    |
+159 |         input_box_entry = self.element_finder.wait_for_element_clickable('input_box_entry')
+160 |         if not input_box_entry:
+161 |             self.logger.error(f'cannot find input box entry, might be in loading')
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+162 |             return {'error': 'cannot find input box entry, might be in loading'}
+163 |         go_back = self.element_finder.try_find_element('go_back_1', log=False)
+    |
+help: Remove extraneous `f` prefix
+    |
+160 |         if not input_box_entry:
+    -             self.logger.error(f'cannot find input box entry, might be in loading')
+161 +             self.logger.error('cannot find input box entry, might be in loading')
+162 |             return {'error': 'cannot find input box entry, might be in loading'}
+    |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/soul/soul_handler.py:174:31
+    |
+172 |         input_box = self.element_finder.wait_for_element_clickable('input_box')
+173 |         if not input_box:
+174 |             self.logger.error(f'cannot find input box, might be in chat screen')
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+175 |             self.ensure_chat_window_closed()
+176 |             return {
+    |
+help: Remove extraneous `f` prefix
+    |
+173 |         if not input_box:
+    -             self.logger.error(f'cannot find input box, might be in chat screen')
+174 +             self.logger.error('cannot find input box, might be in chat screen')
+175 |             self.ensure_chat_window_closed()
+    |
+
+F541 [*] f-string without any placeholders
+   --> src/ushareiplay/adapters/outbound/appium/soul/soul_handler.py:223:39
+    |
+221 |                 send_button = self.element_finder.wait_for_element_clickable('button_send', timeout=3)
+222 |                 if not send_button:
+223 |                     self.logger.error(f'cannot find send button')
+    |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+224 |                     return {
+225 |                         'error': 'Failed to find send button',
+    |
+help: Remove extraneous `f` prefix
+    |
+222 |                 if not send_button:
+    -                     self.logger.error(f'cannot find send button')
+223 +                     self.logger.error('cannot find send button')
+224 |                     return {
+    |
+
+F401 [*] `pytest` imported but unused
+ --> tests/test_gesture_handler.py:4:8
+  |
+2 | from unittest.mock import MagicMock
+3 |
+4 | import pytest
+  |        ^^^^^^
+5 | from selenium.common.exceptions import InvalidElementStateException
+  |
+help: Remove unused import: `pytest`
+  |
+3 |
+  - import pytest
+4 | from selenium.common.exceptions import InvalidElementStateException
+  |
+
+F401 [*] `unittest.mock.MagicMock` imported but unused
+ --> tests/test_soul_handler_chat_window.py:4:27
+  |
+3 | from types import SimpleNamespace
+4 | from unittest.mock import MagicMock
+  |                           ^^^^^^^^^
+5 |
+6 | import pytest
+  |
+help: Remove unused import: `unittest.mock.MagicMock`
+  |
+3 | from types import SimpleNamespace
+  - from unittest.mock import MagicMock
+4 |
+  |
+
+F401 [*] `pytest` imported but unused
+ --> tests/test_soul_handler_chat_window.py:6:8
+  |
+4 | from unittest.mock import MagicMock
+5 |
+6 | import pytest
+  |        ^^^^^^
+7 |
+8 | from ushareiplay.adapters.outbound.appium.soul.soul_handler import SoulHandler
+  |
+help: Remove unused import: `pytest`
+  |
+5 |
+  - import pytest
+6 |
+  |
+
+Found 6 errors.
+[*] 6 fixable with `--fix`.
+BASE_RC=1
