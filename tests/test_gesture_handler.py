@@ -2,7 +2,10 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
-from selenium.common.exceptions import InvalidElementStateException
+from selenium.common.exceptions import (
+    InvalidElementStateException,
+    StaleElementReferenceException,
+)
 
 from ushareiplay.adapters.outbound.appium.ui.gesture_handler import GestureHandler
 from ushareiplay.modules.shared.config import ConfigSectionView
@@ -80,6 +83,34 @@ def test_clamp_click_coords_without_window_size_uses_legacy_floor():
     handler = _make_handler(driver)
 
     assert handler._clamp_click_coords(120, -20) == (120, 60)
+
+
+@pytest.mark.parametrize("stale_attr", ["size", "location"])
+def test_click_element_at_stale_element_returns_false_without_error_traceback(
+    stale_attr,
+):
+    driver = MagicMock()
+    driver.get_window_size.return_value = {"width": 1080, "height": 2400}
+
+    class _StaleElement:
+        size = {"width": 200, "height": 80}
+        location = {"x": 100, "y": 200}
+
+        def _stale(self):
+            raise StaleElementReferenceException(
+                "The element does not exist in DOM anymore"
+            )
+
+        def __getattribute__(self, name):
+            if name == stale_attr:
+                return self._stale()
+            return object.__getattribute__(self, name)
+
+    handler = _make_handler(driver)
+
+    assert handler.click_element_at(_StaleElement()) is False
+    handler.owner.logger.error.assert_not_called()
+    handler.owner.logger.warning.assert_called_once()
 
 
 class FakeLogger:

@@ -71,6 +71,11 @@ class MessageManager:
     #: 一次」，过期后允许重新派发，限制文本键误杀的窗口。
     BACKFILL_LEDGER_TTL_SECONDS = 600.0
 
+    #: 补漏回底（`send_message("")`）后窗口重排的短窗口（秒）。这段时间内实时
+    #: observe 重读到的同键礼物行是重排回声，不再派发；窗口外的同文本礼物仍是
+    #: 用户又送了一件，照常处理。
+    REORDER_ECHO_TTL_SECONDS = 10.0
+
     def __init__(
         self,
         handler=None,
@@ -109,6 +114,10 @@ class MessageManager:
         # 的实时 observe 里再次出现（补漏不更新实时窗口），实时据此跳过这次回声。
         # 实时自己派发的行不挡实时重发 —— 用户把同一句话再说一遍仍然照常派发。
         self._backfilled: OrderedDict[str, tuple[float, bool]] = OrderedDict()
+        # 最近一次补漏 `send_message("")` 回底的时刻（monotonic）。回底会重排聊天
+        # 窗口，实时 observe 随即可能重读到已派发过的礼物行（与补漏路径不同，
+        # 实时路径此前不挡实时来源的礼物行）。只在这个短窗口内按账本跳过。
+        self._last_backfill_bottom_scroll_at: float | None = None
 
     def configure_keywords(self, keyword_use_cases) -> None:
         """组合根注入关键字用例；未注入时 @ 群主链路不派发。"""
@@ -358,6 +367,9 @@ class MessageManager:
             # 发言，实时这里认账本跳过，避免 chat.log 与 "Own message skipped" 重复。
             if not from_backfill and self._is_own_or_system_echo(content, result, is_own):
                 continue
+            # 补漏回底重排后实时又读到已派发的礼物行：同一物理行，跳过重派发。
+            if not from_backfill and self._is_reorder_gift_echo(content, result):
+                continue
             # 补漏的对称回声检查：快照已取、派发未到时实时路径可能先派发了同一行
             # （#583）；同批重复的系统公告也只落一次。检查与 `_record_dispatched`
             # 之间没有 await，竞态窗口因此闭合。
@@ -555,6 +567,24 @@ class MessageManager:
             return True
         return self._is_unwrapped_system_line(content, result)
 
+    def _is_reorder_gift_echo(self, content: str, result) -> bool:
+        """补漏回底后实时重读到的同键礼物行：同一物理行，跳过重派发。
+
+        回底窗口内已派发过的礼物行可能是窗口重排带回的旧行，也可能是用户真的
+        又送了一件同款礼物 —— 文本无法区分物理行。只挡补漏回底短窗口内、且
+        账本记录早于这次回底的礼物行；同批两条同文本礼物、窗口外的跨批礼物
+        仍逐条派发。
+        """
+        if result.kind != ChatIntakeKind.GIFT_RECEIVE:
+            return False
+        bottom_scroll_at = self._last_backfill_bottom_scroll_at
+        if bottom_scroll_at is None:
+            return False
+        if time.monotonic() - bottom_scroll_at > self.REORDER_ECHO_TTL_SECONDS:
+            return False
+        entry = self._backfilled.get(strip_quoted_segment(content))
+        return bool(entry and entry[0] <= bottom_scroll_at)
+
     def _prune_backfilled(self, now: float) -> None:
         """按 TTL 与容量淘汰最旧的账本项（插入顺序即时间顺序）。"""
         while self._backfilled:
@@ -623,6 +653,7 @@ class MessageManager:
         # send empty message to scroll to bottom instantly (always, even if
         # the anchor was not found — otherwise the view stays on old messages)
         self.handler.send_message("")
+        self._last_backfill_bottom_scroll_at = time.monotonic()
 
         if not key:
             # 锚点不见了：补漏的连续性断了（最典型的是重进房间）。账本必须清空，

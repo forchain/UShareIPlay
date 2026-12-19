@@ -59,7 +59,14 @@ class _FakeElement:
 
 
 class _FakeElementFinder:
-    def __init__(self, events, chat_open=False, disappear_on_click=True, disappear_on_back=True):
+    def __init__(
+        self,
+        events,
+        chat_open=False,
+        disappear_on_click=True,
+        disappear_on_back=True,
+        stale_held_input_box=False,
+    ):
         self.events = events
         self.chat_open = chat_open
         self.disappear_on_click = disappear_on_click
@@ -70,6 +77,11 @@ class _FakeElementFinder:
 
         self._input_box_entry = _FakeElement(events, "input_box_entry")
         self._input_box = _FakeElement(events, "input_box")
+        self._held_input_box = (
+            _FakeElement(events, "input_box", displayed=False)
+            if stale_held_input_box
+            else None
+        )
         self._button_send = _FakeElement(events, "button_send")
         self.missing_send_button = False
 
@@ -93,7 +105,7 @@ class _FakeElementFinder:
             return self._input_box_entry
         if key == "input_box":
             self.chat_open = True
-            return self._input_box
+            return self._held_input_box or self._input_box
         if key == "button_send":
             if self.missing_send_button:
                 return None
@@ -233,6 +245,20 @@ def test_send_message_closes_pre_existing_open_chat_window():
     result = handler.send_message("clean slate")
     assert result is None or not (isinstance(result, dict) and "error" in result)
     assert handler.is_chat_window_open() is False
+
+
+def test_send_message_closes_chat_window_when_held_input_box_is_stale():
+    """发送后旧 WebElement 已隐藏/失效，但聊天窗还开着：收尾必须按实时查询关闭。"""
+    events = []
+    handler, finder = _make_handler(
+        events, chat_open=False, stale_held_input_box=True
+    )
+
+    result = handler.send_message("hello")
+
+    assert result is None or not (isinstance(result, dict) and "error" in result)
+    assert handler.is_chat_window_open() is False
+    assert any("click_element_at:input_box" in ev for ev in events)
 
 
 def test_send_message_retries_when_input_fails_then_succeeds():

@@ -5,6 +5,7 @@ import traceback
 from typing import Optional, Tuple
 
 from lxml import etree
+from selenium.common.exceptions import StaleElementReferenceException
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.actions import interaction
 from selenium.webdriver.common.actions.action_builder import ActionBuilder
@@ -144,6 +145,13 @@ class GestureHandler:
             self.logger.debug(f"Clicked element at position ({click_x}, {click_y})")
             return True
 
+        except StaleElementReferenceException:
+            # 元素在读取位置前失效（如网页容器正在收掉）：调用方按 False 重试，
+            # 不算异常，也不应记录 ERROR+Traceback。
+            self.logger.warning(
+                "Element went stale before click; skip this click attempt"
+            )
+            return False
         except Exception:
             self.logger.error(f"Error clicking element: {traceback.format_exc()}")
             return False
