@@ -21,6 +21,7 @@ def test_observability_writes_events_and_status(tmp_path: Path, monkeypatch):
     obs = Observability(run_id="test-run")
     obs.emit("app.start", ctx={"component": "test"})
     status_path = obs.write_status({"foreground_app": "Soul", "anchors": ["message_content"]})
+    obs.flush()
 
     events_path = obs.paths().events_jsonl
     assert events_path.exists()

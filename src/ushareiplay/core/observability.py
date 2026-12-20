@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
+import queue
+import threading
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -28,6 +31,9 @@ def new_run_id() -> str:
 class Observability:
     run_id: str
     artifacts_root_rel: str = "artifacts"
+    _lines: queue.Queue = field(default_factory=queue.Queue, init=False, repr=False, compare=False)
+    _writer_lock: threading.Lock = field(default_factory=threading.Lock, init=False, repr=False, compare=False)
+    _writer: Optional[threading.Thread] = field(default=None, init=False, repr=False, compare=False)
 
     def paths(self):
         return artifacts_paths(self.run_id, root_rel=self.artifacts_root_rel)
@@ -51,10 +57,43 @@ class Observability:
         if trace_id:
             payload["trace_id"] = trace_id
 
+        line = json.dumps(payload, ensure_ascii=False) + "\n"
+        self._ensure_writer()
+        self._lines.put(line)
+
+    def flush(self) -> None:
+        if self._writer is not None:
+            self._lines.join()
+
+    def _ensure_writer(self) -> None:
+        if self._writer is not None:
+            return
+        with self._writer_lock:
+            if self._writer is not None:
+                return
+            writer = threading.Thread(
+                target=self._write_loop,
+                name=f"observability-writer-{self.run_id}",
+                daemon=True,
+            )
+            self._writer = writer
+            writer.start()
+
+    def _write_loop(self) -> None:
+        while True:
+            line = self._lines.get()
+            try:
+                self._append_line(line)
+            except Exception:
+                logging.getLogger(__name__).exception("Failed to write observability event")
+            finally:
+                self._lines.task_done()
+
+    def _append_line(self, line: str) -> None:
         p = self.paths().events_jsonl
         p.parent.mkdir(parents=True, exist_ok=True)
         with p.open("a", encoding="utf-8") as f:
-            f.write(json.dumps(payload, ensure_ascii=False) + "\n")
+            f.write(line)
 
     def write_status(self, status: Dict[str, Any]) -> Path:
         p = self.paths().status_json

@@ -15,7 +15,6 @@ from typing import Optional
 
 from appium import webdriver
 from appium.options.common import AppiumOptions
-from appium.webdriver.appium_connection import AppiumConnection
 from selenium.common import StaleElementReferenceException, WebDriverException
 from urllib3.util import Timeout as Urllib3Timeout
 
@@ -39,6 +38,7 @@ from ushareiplay.adapters.inbound.runtime.user_memory_chat_log import (
     UserMemoryChatLogRecorder,
 )
 from ushareiplay.adapters.inbound.ui_events.event_manager import EventManager
+from ushareiplay.adapters.outbound.appium.bounded_connection import BoundedAppiumConnection
 from ushareiplay.adapters.outbound.appium.driver_lifecycle import DriverLifecycle
 from ushareiplay.adapters.outbound.appium.qq_music import (
     QQMusicHandler,
@@ -182,10 +182,11 @@ def _apply_http_timeout(driver, timeout_seconds: float) -> None:
     the existing single recovery retry.
     """
     executor = driver.command_executor
-    driver.command_executor = AppiumConnection(
+    driver.command_executor = BoundedAppiumConnection(
         executor._url,
         keep_alive=executor.keep_alive,
         init_args_for_pool_manager=_bounded_http_pool_args(timeout_seconds),
+        request_timeout=timeout_seconds,
     )
 
 
@@ -477,10 +478,11 @@ class AppContainer:
 
         http_timeout = float(appium.value("http_timeout", APPIUM_HTTP_TIMEOUT_SECONDS))
         server_url = f"http://{final_host}:{final_port}"
-        command_executor = AppiumConnection(
+        command_executor = BoundedAppiumConnection(
             server_url,
             keep_alive=True,
             init_args_for_pool_manager=_bounded_http_pool_args(http_timeout),
+            request_timeout=http_timeout,
         )
         try:
             driver = webdriver.Remote(command_executor=command_executor, options=options)
@@ -907,3 +909,5 @@ class AppContainer:
             except Exception:
                 pass
             self._network_bridge = None
+
+        self.obs.flush()
