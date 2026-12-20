@@ -1,0 +1,35 @@
+# run63 differential scan 2026-12-20 11:31:20 CST
+
+## candidate binding
+origin/main              = efc015edb30ed1558d83c7f0de88c22829909e8c
+origin/fix/run63-patrol-recovery = baa778388929f1a4e77162190ccd3bdb78d577c4
+PR head (gh)             = baa778388929f1a4e77162190ccd3bdb78d577c4
+
+## diff --stat
+ docs/patrol/run63-fix-report.md                    | 203 +++++++++++++++
+ .../adapters/outbound/appium/driver_decorator.py   |   6 +-
+ .../adapters/outbound/appium/driver_lifecycle.py   |  30 ++-
+ .../adapters/outbound/system/network_bridge.py     |  28 +++
+ src/ushareiplay/bootstrap/container.py             |  33 ++-
+ src/ushareiplay/modules/playback/broadcaster.py    |  11 +
+ tests/state/test_playback_broadcaster.py           |  59 +++++
+ tests/test_app_controller_bridge_reuse.py          |  70 +++++-
+ tests/test_driver_decorator_runtime_context.py     | 272 ++++++++++++++++++++-
+ tests/test_driver_lifecycle.py                     |  43 ++++
+ tests/test_network_bridge.py                       |  18 ++
+ tests/test_timer_pause.py                          |  61 +++++
+ 12 files changed, 810 insertions(+), 24 deletions(-)
+
+## diff --check
+(clean)
+
+## changed src files
+src/ushareiplay/adapters/outbound/appium/driver_decorator.py
+src/ushareiplay/adapters/outbound/appium/driver_lifecycle.py
+src/ushareiplay/adapters/outbound/system/network_bridge.py
+src/ushareiplay/bootstrap/container.py
+src/ushareiplay/modules/playback/broadcaster.py
+
+## config/scripts changed (expect empty)
+
+## log-silence scan delegated to diff-log-silence.txt

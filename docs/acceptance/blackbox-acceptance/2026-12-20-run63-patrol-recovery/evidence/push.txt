@@ -1,0 +1,15 @@
+# push evidence
+# push 2026-12-20 11:38:09 CST
+local HEAD=98ddeca75580f42f609a6d1fff70368a30ee1f64
+parent=baa778388929f1a4e77162190ccd3bdb78d577c4
+remote branch=baa778388929f1a4e77162190ccd3bdb78d577c4
+## dry-run
+To https://github.com/forchain/UShareIPlay
+   baa7783..98ddeca  HEAD -> fix/run63-patrol-recovery
+
+## real push 2026-12-20 11:38:14 CST
+To https://github.com/forchain/UShareIPlay
+   baa7783..98ddeca  HEAD -> fix/run63-patrol-recovery
+EXIT=0
+## remote after
+98ddeca75580f42f609a6d1fff70368a30ee1f64

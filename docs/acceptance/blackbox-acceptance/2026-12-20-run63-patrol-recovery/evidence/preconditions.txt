@@ -1,0 +1,40 @@
+# preconditions 2026-12-20 11:36:03 CST
+PWD=/Volumes/Data/orca/workspaces/UShareIPlay/run63-accept
+local HEAD=efc015edb30ed1558d83c7f0de88c22829909e8c branch=run63-accept
+origin/main=efc015edb30ed1558d83c7f0de88c22829909e8c
+origin/fix/run63-patrol-recovery=baa778388929f1a4e77162190ccd3bdb78d577c4
+merge-base(main,pr)=efc015edb30ed1558d83c7f0de88c22829909e8c
+old worktree HEAD=efc015edb30ed1558d83c7f0de88c22829909e8c
+cand worktree HEAD=baa778388929f1a4e77162190ccd3bdb78d577c4
+
+/Volumes/Data/github.com/forchain/UShareIPlay          efc015e [main]
+/private/tmp/run63-cand                                baa7783 (detached HEAD)
+/private/tmp/run63-old                                 efc015e (detached HEAD)
+/Volumes/Data/orca/workspaces/UShareIPlay/run63-accept efc015e [run63-accept]
+/Volumes/Data/orca/workspaces/UShareIPlay/run63-fix    baa7783 [fix/run63-patrol-recovery]
+
+## venv
+Python 3.13.3
+pytest 9.0.2
+
+## deps
+appium n/a
+selenium 4.15.2
+urllib3 2.0.7
+
+## gh
+github.com
+  ✓ Logged in to github.com account OutlierChainer (keyring)
+  - Active account: true
+  - Git operations protocol: https
+  - Token: gho_************************************
+  - Token scopes: 'gist', 'read:org', 'repo', 'workflow'
+
+  ✓ Logged in to github.com account forchain (keyring)
+  - Active account: false
+  - Git operations protocol: https
+  - Token: gho_************************************
+  - Token scopes: 'gist', 'read:org', 'repo', 'workflow'
+
+## PR head match
+head=baa778388929f1a4e77162190ccd3bdb78d577c4 base=efc015edb30ed1558d83c7f0de88c22829909e8c state=OPEN mergeable=MERGEABLE mergeState=CLEAN

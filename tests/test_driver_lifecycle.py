@@ -1,5 +1,7 @@
 """Interface tests for the Appium driver lifecycle seam."""
 
+import threading
+import time
 from types import SimpleNamespace
 
 from ushareiplay.adapters.outbound.appium.driver_lifecycle import DriverLifecycle
@@ -224,3 +226,44 @@ def test_repeated_reinitialize_in_window_backs_off_and_warns():
     starts = [kwargs for event, kwargs in events if event == "driver.reinit.start"]
     assert [kwargs["level"] for kwargs in starts] == ["INFO", "WARNING", "INFO"]
     assert [kwargs["ctx"]["attempt_index"] for kwargs in starts] == [1, 2, 1]
+
+
+def test_reinitialize_bounds_a_hanging_old_driver_quit():
+    """已失效 driver 的 quit() 不得把 reinit 拖满一个 HTTP 超时。"""
+    release = threading.Event()
+    events = []
+
+    class _HangingDriver:
+        def __init__(self):
+            self.quit_calls = 0
+
+        def quit(self):
+            self.quit_calls += 1
+            release.wait(10.0)
+
+    class _Obs:
+        def emit(self, event, **kwargs):
+            events.append((event, kwargs))
+
+    old = _HangingDriver()
+    new = _RecordingDriver("new")
+    lifecycle = DriverLifecycle(
+        factory=lambda: new,
+        obs=_Obs(),
+        sleep=lambda _s: None,
+        quit_timeout=0.05,
+    )
+    lifecycle._driver = old
+
+    started = time.perf_counter()
+    ok = lifecycle.reinitialize(
+        trigger_method="get_page_source", op="read", blocked_seconds=90.0
+    )
+    elapsed = time.perf_counter() - started
+    release.set()
+
+    assert ok is True
+    assert old.quit_calls == 1
+    assert lifecycle.driver is new
+    assert elapsed < 0.5
+    assert [event for event, _ in events if event == "driver.reinit.ok"] == ["driver.reinit.ok"]

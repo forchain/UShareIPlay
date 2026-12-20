@@ -56,6 +56,65 @@ def test_update_playback_info_cache_falls_back_on_error(broadcaster):
     assert cache["song"] == "Unknown"
 
 
+class _RecordingLogger:
+    def __init__(self):
+        self.infos = []
+        self.warnings = []
+        self.errors = []
+
+    def info(self, message):
+        self.infos.append(message)
+
+    def warning(self, message):
+        self.warnings.append(message)
+
+    def error(self, message):
+        self.errors.append(message)
+
+
+def test_update_playback_info_cache_handles_none_without_traceback(broadcaster):
+    logger = _RecordingLogger()
+    broadcaster._logger = logger
+    broadcaster._music_manager.get_playback_info.return_value = None
+
+    broadcaster.update_playback_info_cache()
+
+    cache = broadcaster.get_playback_info_cache()
+    assert cache == {
+        "error": "Failed to get playback info",
+        "song": "Unknown",
+        "singer": "Unknown",
+        "album": "Unknown",
+        "state": None,
+    }
+    assert logger.errors == []
+    assert logger.warnings == []
+
+
+def test_send_playing_message_reports_none_info_once_with_clear_message(broadcaster):
+    logger = _RecordingLogger()
+    broadcaster._logger = logger
+    broadcaster._music_manager.get_playback_info.return_value = {
+        "song": "SongA",
+        "singer": "SingerA",
+        "album": "AlbumA",
+        "state": "Playing",
+    }
+    broadcaster.update_playback_info_cache()
+    broadcaster.update()
+
+    broadcaster._music_manager.get_playback_info.return_value = None
+    broadcaster.update_playback_info_cache()
+    broadcaster.update()
+    broadcaster.update()
+
+    assert logger.errors == []
+    assert logger.warnings == [
+        "Failed to get song info: Failed to get playback info"
+    ]
+    assert "NoneType" not in logger.warnings[0]
+
+
 def test_send_playing_message_respects_broadcast_toggle(broadcaster):
     info = {"song": "SongA", "singer": "SingerA", "album": "AlbumA"}
     broadcaster._playback_info_cache = info

@@ -1,0 +1,6 @@
+# import/compile self-check 2026-12-20 11:34:59 CST
+imports ok
+quit_timeout_default 5.0
+has_bounded_helper True
+compileall:
+compileall ok

@@ -1,4 +1,5 @@
 import asyncio
+import time
 from datetime import datetime, timedelta
 
 import pytest
@@ -205,6 +206,66 @@ async def test_timer_manager_restart_still_fires_expired_one_shot():
     ]
     assert use_cases.get_timer("alarm") is None
     assert await repository.get_by_key("alarm") is None
+
+
+class _GatedClock(FakeClock):
+    """首次 sleep 阻塞（模拟事件循环被长驱动调用堵住），放行后让出事件循环。"""
+
+    def __init__(self, current):
+        super().__init__(current)
+        self.blocked = asyncio.Event()
+        self.released = asyncio.Event()
+
+    async def sleep(self, seconds):
+        if not self.released.is_set():
+            self.blocked.set()
+            await self.released.wait()
+            return
+        await asyncio.sleep(0)
+
+
+@pytest.mark.asyncio
+async def test_overdue_timer_fires_immediately_after_event_loop_unblocks():
+    """W3: 循环被长驱动调用阻塞跨过整点后，逾期 Timer 在恢复的下一拍立即补触发。"""
+    clock = _GatedClock(NOW - timedelta(seconds=1))  # 11:59:59
+    repository = InMemoryTimerRepository()
+    queue = MessageQueue()
+    use_cases = TimerUseCases(
+        repository=repository,
+        clock=clock,
+        sink=QueueTimerMessageSink(queue),
+        logger=_DummyLogger(),
+    )
+
+    await use_cases.create_timer(
+        key="keyword_12",
+        message="/keyword run 专注",
+        target_time="12:00",
+        repeat=True,
+    )
+    await use_cases.start()
+    try:
+        await clock.blocked.wait()
+        clock.advance(6 * 60)  # 12:05:59：跨过整点 12:00
+        released_at = time.monotonic()
+        clock.released.set()
+        while queue.get_queue_size() < 1:
+            assert time.monotonic() - released_at < 1.0
+            await asyncio.sleep(0)
+        for _ in range(20):
+            await asyncio.sleep(0)
+        messages = await queue.get_all_messages()
+    finally:
+        await use_cases.stop()
+
+    assert time.monotonic() - released_at < 1.0
+    assert len(messages) == 1
+    info = next(iter(messages.values()))
+    assert info.content == "/keyword run 专注"
+    assert info.nickname == "Timer"
+    assert info.sleep_exempt is True
+    assert use_cases.get_timer("keyword_12").next_trigger > clock.now()
+    assert (await repository.get_by_key("keyword_12")).next_trigger > clock.now()
 
 
 @pytest.mark.asyncio

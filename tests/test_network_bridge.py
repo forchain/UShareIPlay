@@ -112,6 +112,24 @@ def test_diagnose_connection_error_contains_guidance():
         assert "run.sh" in msg
 
 
+def test_diagnose_connection_error_server_side_w3c_error_is_device_diagnosis():
+    """Appium 已响应但会话创建失败（设备 adbExec 超时）不得报成连不上 Appium。"""
+    from selenium.common.exceptions import SessionNotCreatedException
+
+    err = SessionNotCreatedException(
+        "Message: A new session could not be created. Original error: Error getting device platform version. "
+        "Original error: adb shell getprop ro.build.version.release timed out after 60000ms"
+    )
+
+    msg = diagnose_connection_error("192.168.8.103", 4723, err)
+
+    assert "无法连接到 Appium 服务器" not in msg
+    assert "请确认 Appium 服务是否已在目标地址" not in msg
+    assert "192.168.8.103:4723" in msg
+    assert "设备/ADB" in msg
+    assert "getprop" in msg
+
+
 def test_local_network_bridge_loopback_forwarding():
     # 模拟真实远程目标（本地起一个 echo server 代表 appium）
     target_server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)

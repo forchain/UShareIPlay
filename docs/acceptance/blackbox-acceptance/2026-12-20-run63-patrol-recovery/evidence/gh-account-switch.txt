@@ -1,0 +1,13 @@
+# gh account switch 2026-12-20 11:37:51 CST
+remote origin: https://github.com/forchain/UShareIPlay
+before:
+  ✓ Logged in to github.com account OutlierChainer (keyring)
+  - Active account: true
+  ✓ Logged in to github.com account forchain (keyring)
+  - Active account: false
+✓ Switched active account for github.com to forchain
+after:
+  ✓ Logged in to github.com account forchain (/Users/tonyoutlier/.config/gh/hosts.yml)
+  - Active account: true
+  ✓ Logged in to github.com account OutlierChainer (keyring)
+  - Active account: false

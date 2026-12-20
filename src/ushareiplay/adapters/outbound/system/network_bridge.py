@@ -51,10 +51,38 @@ def check_socket_connectivity(host: str, port: int, timeout: float = 2.0) -> Tup
             pass
 
 
+def _is_webdriver_server_error(exc: Exception) -> bool:
+    """Appium/W3C server-side error: the server responded with an error payload.
+
+    Selenium raises WebDriverException subclasses (e.g. SessionNotCreatedException)
+    for error responses such as a device adbExec timeout during session creation;
+    those carry ``msg``/``stacktrace`` attributes. TCP/HTTP connection failures are
+    socket/urllib3 errors and never carry them. sys/system adapters must not import
+    selenium (architecture boundary), so classify by the W3C error shape.
+    """
+    return hasattr(exc, "msg") and hasattr(exc, "stacktrace")
+
+
 def diagnose_connection_error(host: str, port: int, exc: Exception) -> str:
     """Generate detailed and actionable diagnosis for connection failures."""
     is_mac = platform.system() == "Darwin"
     is_mac_local_net = is_macos_local_network_error(exc)
+
+    if _is_webdriver_server_error(exc):
+        lines = [
+            f"[Appium 会话诊断] Appium 服务器已响应 (http://{host}:{port})，但会话创建/命令失败: {exc}",
+            "",
+            "【原因排查】",
+            "Appium 服务本身可达（HTTP 层正常），失败发生在设备/ADB 链路或会话初始化阶段：",
+            "1. 设备/ADB 命令超时（例如 adb shell getprop 超过 adbExecTimeout）或设备离线；",
+            "2. UiAutomator2 服务未就绪 / 会话被占用。",
+            "",
+            "【排查建议】",
+            "1. 在终端执行: adb devices，并用 adb -s <device> shell getprop ro.build.version.release 确认设备链路；",
+            "2. 检查设备网络（Tailscale/局域网）与 Appium 的 adbExecTimeout 配置；",
+            "3. Appium 服务已在运行，无需重启服务或修改监听地址。",
+        ]
+        return "\n".join(lines)
 
     lines = [
         f"[网络连接诊断] 无法连接到 Appium 服务器 (http://{host}:{port}): {exc}",
