@@ -1,4 +1,6 @@
+import json
 import threading
+import time
 from time import perf_counter
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -11,6 +13,7 @@ from ushareiplay.adapters.inbound.runtime.runtime_services import StatusReporter
 from ushareiplay.adapters.outbound.appium.driver_decorator import with_driver_recovery
 from ushareiplay.adapters.outbound.appium.driver_lifecycle import DriverLifecycle
 from ushareiplay.adapters.outbound.appium.ui.key_actions import KeyActions
+from ushareiplay.core.observability import Observability
 from ushareiplay.core.runtime_context import DriverRecoveryContext
 from ushareiplay.core.ui_session_lease import UISessionLease
 from ushareiplay.modules.shared.config import ConfigView
@@ -472,3 +475,67 @@ async def test_state_ready_gap_stays_bounded_after_long_driver_timeout(monkeypat
     gap = obs.ready_times[1] - obs.ready_times[0]
     assert gap <= 300.0
     assert gap <= 92.0
+
+
+def test_slow_observability_write_does_not_block_recovery_dispatch(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "config.yaml").write_text("logging:\n  directory: logs\n", encoding="utf-8")
+    (tmp_path / "src").mkdir()
+    obs = Observability(run_id="slow-recovery-emit")
+    release = threading.Event()
+    lines = []
+
+    def blocking_append(line):
+        release.wait(5.0)
+        lines.append(line)
+
+    monkeypatch.setattr(obs, "_append_line", blocking_append)
+
+    lifecycle = DriverLifecycle(
+        factory=lambda: _WorkingDriver(),
+        obs=obs,
+        sleep=lambda _s: None,
+        recovery_delay=0,
+    )
+    lifecycle._driver = _WorkingDriver()
+    reinit_times = []
+
+    def reinit(**kwargs):
+        reinit_times.append(time.monotonic())
+        return lifecycle.reinitialize(**kwargs)
+
+    context = DriverRecoveryContext(reinitialize_driver=reinit, obs=obs)
+
+    class _Worker(_run63_owner(context)):
+        def __init__(self):
+            self.calls = 0
+
+        @with_driver_recovery(op="read")
+        def fetch(self):
+            self.calls += 1
+            if self.calls == 1:
+                raise ReadTimeoutError(None, "/session/x/source", "Read timed out.")
+            return "ok"
+
+    worker = _Worker()
+    started = time.monotonic()
+    result = worker.fetch()
+    elapsed = time.monotonic() - started
+    dispatch_s = reinit_times[0] - started
+    release.set()
+    obs.flush()
+
+    assert result == "ok"
+    assert dispatch_s < 0.2
+    assert elapsed < 0.2
+
+    written = [json.loads(line) for line in lines]
+    assert [entry["event"] for entry in written] == [
+        "driver.request_timeout",
+        "driver.reinit.start",
+        "driver.reinit.ok",
+        "recovery.reinitialized",
+        "recovery.retry",
+    ]
+    reinitialized = [e for e in written if e["event"] == "recovery.reinitialized"][0]
+    assert reinitialized["ctx"]["dispatch_s"] < 0.2
