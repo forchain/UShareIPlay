@@ -1,0 +1,7 @@
+=== checked at 2026-12-20 21:46:44 CST ===
+--- open issues ---
+[]
+--- ready-for-agent ---
+[]
+--- open prs ---
+[{"headRefName":"fix/run65-recovery-dispatch-and-timeout-bound","number":606,"title":"fix(runtime): run65 修复驱动恢复链派发与请求超时上界"}]

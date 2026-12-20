@@ -1,0 +1,6 @@
+PROBE_PYTHON=/Volumes/Data/github.com/forchain/UShareIPlay/.venv/bin/python
+RESULT|AC-FIX-1|PRE-FIX|result=ok|calls=2|dispatch_s=0.6239|ctx_dispatch_s=0.313|call_elapsed_s=1.5456|slow_writes_done_before_flush=5|events=['driver.request_timeout', 'driver.reinit.start', 'driver.reinit.ok', 'recovery.reinitialized', 'recovery.retry']
+RESULT|AC-EVENT-CONTRACT|PASS|order_ok=True|timeout_level=WARNING|timeout_ctx={"method": "fetch", "op": "read", "elapsed_s": 0.0}|reinit_ctx={"method": "fetch", "op": "read", "retry": true, "blocked_s": 0.0, "dispatch_s": 0.313, "elapsed_s": 0.931}
+RESULT|AC-FIX-2|PRE-FIX|executor=AppiumConnection|budget_s=0.4|elapsed_s=1.8726|timeout_exc=ReadTimeoutError|is_timeout=True
+RESULT|AC-REGRESS-CONN|PASS|executor=AppiumConnection|result={'value': '<hierarchy/>'}|exc=None|elapsed_s=0.0015
+RESULT|AC-REGRESS-RECOVERY|PASS|result=ok|calls=2|events=['driver.request_timeout', 'recovery.reinitialized', 'recovery.retry']

@@ -1,0 +1,24 @@
+=== git rev-parse ===
+67b1b4c8f9657567dd00980d1f4080a150322fa4
+1a61c637b809f5a750c4fe7f26bf590560d77836
+=== diff --stat origin/main...HEAD ===
+ docs/patrol/run65-fix-report.md                    | 167 +++++++++++++++++++
+ .../adapters/outbound/appium/bounded_connection.py | 178 +++++++++++++++++++++
+ src/ushareiplay/bootstrap/container.py             |  10 +-
+ src/ushareiplay/core/observability.py              |  43 ++++-
+ tests/test_agent_observability_smoke.py            |   1 +
+ tests/test_bounded_appium_connection.py            | 113 +++++++++++++
+ tests/test_driver_decorator_runtime_context.py     |  67 ++++++++
+ 7 files changed, 574 insertions(+), 5 deletions(-)
+=== diff --name-status ===
+A	docs/patrol/run65-fix-report.md
+A	src/ushareiplay/adapters/outbound/appium/bounded_connection.py
+M	src/ushareiplay/bootstrap/container.py
+M	src/ushareiplay/core/observability.py
+M	tests/test_agent_observability_smoke.py
+A	tests/test_bounded_appium_connection.py
+M	tests/test_driver_decorator_runtime_context.py
+=== config/scripts changed? ===
+(empty above = untouched)
+=== diff --check ===
+diff-check-clean

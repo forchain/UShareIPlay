@@ -1,0 +1,22 @@
+=== local preconditions 2026-12-20 21:46:38 CST ===
+cwd=/Volumes/Data/orca/workspaces/UShareIPlay/run65-fix
+67b1b4c8f9657567dd00980d1f4080a150322fa4
+1a61c637b809f5a750c4fe7f26bf590560d77836
+fix/run65-recovery-dispatch-and-timeout-bound
+?? .commandcode/
+?? docs/acceptance/blackbox-acceptance/2026-12-20-run65-recovery-dispatch-timeout/
+?? docs/patrol/run65-fix-briefing.md
+?? docs/patrol/run65-handoff.md
+?? docs/patrol/run65-health-report.md
+?? docs/patrol/run65-patrol-report.md
+/Volumes/Data/github.com/forchain/UShareIPlay       1a61c63 [main]
+/private/tmp/run65-acc-old                          1a61c63 (detached HEAD)
+/Volumes/Data/orca/workspaces/UShareIPlay/run65-fix 67b1b4c [fix/run65-recovery-dispatch-and-timeout-bound]
+--- python ---
+Python 3.13.3
+pytest 9.0.2
+--- herdr ---
+/Volumes/Data/.local/bin/herdr
+herdr 0.9.5
+--- config http_timeout (candidate) ---
+config.yaml:719:  http_timeout: 90

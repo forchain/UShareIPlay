@@ -1,0 +1,23 @@
+=== added src lines scan ===
+added_lines_total=     226
+-- logger/emit/print/sleep/poll hits --
+67:+        while True:
+216:+        while True:
+-- getattr hits --
+(none)
+-- import lines --
+1:+from __future__ import annotations
+3:+import socket
+4:+import threading
+5:+import time
+7:+from appium.webdriver.appium_connection import AppiumConnection
+8:+from urllib3.connection import HTTPConnection, HTTPSConnection
+9:+from urllib3.connectionpool import HTTPConnectionPool, HTTPSConnectionPool
+10:+from urllib3.exceptions import ReadTimeoutError
+179:+from ushareiplay.adapters.outbound.appium.bounded_connection import BoundedAppiumConnection
+186:+import logging
+187:+import queue
+188:+import threading
+189:+from dataclasses import dataclass, field
+=== py_compile ===
+py_compile_ok

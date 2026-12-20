@@ -1,0 +1,18 @@
+=== checked at 2026-12-20 21:46:38 CST ===
+--- gh pr checks 606 ---
+Test	pass	5m20s	https://github.com/forchain/UShareIPlay/actions/runs/50632201555/job/156233324854	
+--- gh pr view 606 ---
+{"baseRefName":"main","baseRefOid":"1a61c637b809f5a750c4fe7f26bf590560d77836","headRefName":"fix/run65-recovery-dispatch-and-timeout-bound","headRefOid":"67b1b4c8f9657567dd00980d1f4080a150322fa4","mergeStateStatus":"CLEAN","mergeable":"MERGEABLE","number":606,"state":"OPEN","title":"fix(runtime): run65 修复驱动恢复链派发与请求超时上界","url":"https://github.com/forchain/UShareIPlay/pull/606"}
+--- gh auth status ---
+github.com
+  ✓ Logged in to github.com account OutlierChainer (keyring)
+  - Active account: true
+  - Git operations protocol: https
+  - Token: gho_************************************
+  - Token scopes: 'gist', 'read:org', 'repo', 'workflow'
+
+  ✓ Logged in to github.com account forchain (keyring)
+  - Active account: false
+  - Git operations protocol: https
+  - Token: gho_************************************
+  - Token scopes: 'gist', 'read:org', 'repo', 'workflow'
