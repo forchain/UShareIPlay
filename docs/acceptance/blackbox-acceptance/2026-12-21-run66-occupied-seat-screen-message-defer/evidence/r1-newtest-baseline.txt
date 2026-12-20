@@ -1,0 +1,57 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_occupied_seat_screen_message_waits_for_avatar_card_to_close _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10c194180>
+
+    @pytest.mark.asyncio
+    async def test_occupied_seat_screen_message_waits_for_avatar_card_to_close(monkeypatch):
+        """run66 P2-C：命中 higher-or-equal 分支时，``Cannot seat ...`` 必须在资料卡关闭后发送。
+    
+        资料卡打开期间同步调用 ``send_screen_message`` 会被卡片遮挡输入框，
+        造成 2×10s 等待、``sent:false`` 和约 45s 的事件循环空窗。
+        """
+        dom = _SeatCardDom()
+        handler = _ScreenSendCardHandler([_desk() for _ in range(6)], dom)
+    
+        controller = AppContainer.__new__(AppContainer)
+        controller.ui_lock = asyncio.Lock()
+        controller.logger = None
+        handler.controller = controller
+    
+        async def get_by_username(username):
+            # Chainer L5 与占座者 Bob L5 同级，命中 user.level <= souler.level 分支。
+            return _user(5)
+    
+        monkeypatch.setattr(seat_check_module.asyncio, "sleep", AsyncMock())
+    
+        manager = _manager(handler, RecordingSeatUI(handler))
+        manager._users = SimpleNamespace(get_by_username=get_by_username)
+    
+        events = []
+    
+        class _Runtime:
+            def emit(self, event, ctx=None):
+                events.append((event, ctx))
+    
+        dispatch = MessageDispatch(handler=handler)
+        dispatch._runtime = _Runtime()
+        manager._messenger = dispatch
+    
+        await manager.check_user_specific_seat("Chainer", 1)
+    
+        expected_messages = [
+            "Welcome Chainer!",
+            "Cannot seat Chainer: Seat 1 occupied by higher level user",
+        ]
+        assert dom.seat_off_clicked is False
+        assert dom.card_attached is False
+>       assert handler.blocked_send_attempts == 0, "资料卡打开期间不应尝试发送公屏消息"
+E       AssertionError: 资料卡打开期间不应尝试发送公屏消息
+E       assert 1 == 0
+E        +  where 1 = <tests.test_seat_check._ScreenSendCardHandler object at 0x10cb196a0>.blocked_send_attempts
+
+tests/test_seat_check.py:472: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_seat_check.py::test_occupied_seat_screen_message_waits_for_avatar_card_to_close
+1 failed in 0.17s

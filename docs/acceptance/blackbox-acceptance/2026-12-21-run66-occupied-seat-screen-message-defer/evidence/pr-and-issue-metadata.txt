@@ -1,0 +1,10 @@
+=== gh pr view 607 ===
+{"baseRefOid":"ef088d2f97b4de35a97b09fbd59fad4705671ac1","closingIssuesReferences":[],"commits":[{"authoredDate":"2026-12-20T16:52:00Z","authors":[{"email":"outliertony@gmail.com","id":"MDQ6VXNlcjIyODMzMTY2","login":"forchain","name":"Tony Outlier"},{"email":"noreply@commandcode.ai","id":"U_kgDOD82G2g","login":"CommandCodeBot","name":"CommandCodeBot"}],"committedDate":"2026-12-20T16:52:00Z","messageBody":"Co-authored-by: CommandCodeBot <noreply@commandcode.ai>","messageHeadline":"fix(seat): 座位检查公屏消息延后到资料卡关闭后发送（run66 P2-C）","oid":"b592034b229bc97fa4209473a8f7e1d414982da3"},{"authoredDate":"2026-12-20T16:57:06Z","authors":[{"email":"outliertony@gmail.com","id":"MDQ6VXNlcjIyODMzMTY2","login":"forchain","name":"Tony Outlier"},{"email":"noreply@commandcode.ai","id":"U_kgDOD82G2g","login":"CommandCodeBot","name":"CommandCodeBot"}],"committedDate":"2026-12-20T16:57:06Z","messageBody":"Co-authored-by: CommandCodeBot <noreply@commandcode.ai>","messageHeadline":"docs: run66 修复报告","oid":"93ddf9baa5e59c85127cde895599bd87b9d01ae7"}],"headRefName":"fix/occupied-seat-screen-message-defer","headRefOid":"93ddf9baa5e59c85127cde895599bd87b9d01ae7","isDraft":false,"mergeStateStatus":"CLEAN","mergeable":"MERGEABLE","number":607,"state":"OPEN","title":"fix(seat): 延后座位检查公屏消息到资料卡关闭后发送（run66 P2-C）","url":"https://github.com/forchain/UShareIPlay/pull/607"}
+=== gh pr checks 607 ===
+Test	pass	5m50s	https://github.com/forchain/UShareIPlay/actions/runs/50653687087/job/156300742230	
+=== open issues ===
+[]
+=== ready-for-agent ===
+[]
+=== open PRs ===
+[{"headRefName":"fix/occupied-seat-screen-message-defer","headRefOid":"93ddf9baa5e59c85127cde895599bd87b9d01ae7","number":607,"title":"fix(seat): 延后座位检查公屏消息到资料卡关闭后发送（run66 P2-C）"}]

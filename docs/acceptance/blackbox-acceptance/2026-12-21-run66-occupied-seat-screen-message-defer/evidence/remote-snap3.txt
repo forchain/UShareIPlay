@@ -1,0 +1,160 @@
+=== TS ===
+2026-12-21 01:17:18 CST
+=== HEAD ===
+894e6185d788f8c0967fbf1bd41abfb31e9ff707
+main
+894e6185 fix(runtime): run65 巡检必修项修复（恢复事件异步入队 + WebDriver 请求总预算 watchdog）
+v0.353.2
+-- origin/main ref --
+894e6185d788f8c0967fbf1bd41abfb31e9ff707
+=== GIT STATUS ===
+ M appium.sh
+?? 200
+?? 260
+?? 300
+=== WORKTREE ===
+/home/tony/github.com/forchain/UShareIPlay  894e6185 [main]
+=== PROCESSES ===
+2880692 Thu Dec 17 22:08:50 2026 /bin/bash ./appium.sh
+2880695 Thu Dec 17 22:08:50 2026 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+3905043 Sun Dec 20 22:04:24 2026 bash ./run.sh
+3905078 Sun Dec 20 22:04:26 2026 uv run ushareiplay
+3905081 Sun Dec 20 22:04:26 2026 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+3950433 Mon Dec 21 01:14:18 2026 /home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell am instrument -w -e disableAnalytics true io.appium.uiautomator2.server.test/androidx.test.runner.AndroidJUnitRunner
+=== APPIUM STATUS ===
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+HTTP_CODE=200
+=== ADB DEVICES ===
+List of devices attached
+emulator-5554          device product:lineage_waydroid_x86_64 model:WayDroid_x86_64_Device device:waydroid_x86_64 transport_id:1
+goldens-galaxy-note9.tail70818.ts.net:5555 device product:crownltexx model:SM_N960F device:crownlte transport_id:35
+
+=== MAIN LOG STAT ===
+1389 /home/tony/github.com/forchain/logs/UShareIPlay.log
+130412 2026-12-21 01:17:09.602642134 +0800
+=== CHAT LOG STAT ===
+160 /home/tony/github.com/forchain/logs/chat.log
+12544 2026-12-21 01:14:55.023716986 +0800
+=== MAIN LOG ANALYSIS ===
+n 1389 levels {'D': 540, 'I': 704, 'NONE': 97, 'C': 30, 'W': 14, 'E': 4} Traceback 0
+markers {'Application stopped': 0, 'logger 设置完成': 2, 'toggle_paused': 2, 'paused by !stop': 0, 'Timer manager started': 1, 'Timer manager stopped': 0, '_on_driver_reinit': 2, '初始化 Appium Remote Driver 失败': 4, 'Failed to write observability event': 0, 'wall-clock budget': 0, 'bounded_connection': 0, 'observability-writer': 0}
+signatures {'driver.request_timeout': 0, 'driver.reinit': 0, 'recovery.reinitialized': 0, 'recovery.failed': 0, 'recovery.retry_failed': 0, 'recovery.no_retry': 0, 'cannot find input box entry after one retry, message not sent': 2, 'cannot find input box entry, might be in loading/chat screen': 0, 'input_box_entry:cn.soulapp.android:id/tvChat not found': 4, 'avatar_card': 0, 'Playback started': 2, 'Playback failed': 0, 'Playback rejected': 2, 'send_playing_message': 74, 'Online users count mismatch': 4, 'room_name_in_dialog': 3, 'try_click_element': 0, 'click_element_at': 29, 'Failed to find greet button': 2, 'No occupant for seat': 1, 'close_profile_card': 1, '_toggle': 2, 'Entered message': 10, 'Own message skipped': 9}
+WE_LINES 18
+   12-20 22:48:43 [W]handle:84 - Failed to find greet button
+   12-20 22:51:53 [W]_handle_occupied_seat:1288 - No occupant for seat 9
+   12-20 22:52:02 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 1.5 seconds
+   12-20 22:53:30 [W]wait_for_element_clickable:114 - Clickable element input_box_entry:cn.soulapp.android:id/tvChat not found within 10 seconds
+   12-20 22:53:41 [W]wait_for_element_clickable:114 - Clickable element input_box_entry:cn.soulapp.android:id/tvChat not found within 10 seconds
+   12-20 22:53:41 [W]send_message:164 - cannot find input box entry after one retry, message not sent
+   12-20 22:54:13 [W]wait_for_element_clickable:114 - Clickable element input_box_entry:cn.soulapp.android:id/tvChat not found within 10 seconds
+   12-20 22:54:24 [W]wait_for_element_clickable:114 - Clickable element input_box_entry:cn.soulapp.android:id/tvChat not found within 10 seconds
+   12-20 22:54:24 [W]send_message:164 - cannot find input box entry after one retry, message not sent
+   12-20 22:54:26 [W]handle:84 - Failed to find greet button
+   12-20 23:21:03 [W]react_to_page:658 - No events triggered, pressed back to exit unknown page
+   12-20 23:21:08 [W]react_to_page:658 - No events triggered, pressed back to exit unknown page
+   12-21 00:00:21 [W]click_element_at:151 - Element went stale before click; skip this click attempt
+   12-21 01:10:12 [E]_init_driver:492 - 初始化 Appium Remote Driver 失败:
+   12-21 01:11:15 [E]_init_driver:492 - 初始化 Appium Remote Driver 失败:
+   12-21 01:12:18 [E]_init_driver:492 - 初始化 Appium Remote Driver 失败:
+   12-21 01:13:24 [E]_init_driver:492 - 初始化 Appium Remote Driver 失败:
+   12-21 01:14:25 [W]send_playing_message:145 - Failed to get song info: Failed to get playback info
+TRIGGERING_TIMER 7
+   12-20 23:00:11 [I]_timer_loop:126 - Triggering timer keyword_23_1 at 2026-12-20 23:00:11.006739
+   12-20 23:00:11 [I]_timer_loop:126 - Triggering timer theme_sleep at 2026-12-20 23:00:11.006739
+   12-20 23:00:11 [I]_timer_loop:126 - Triggering timer timer_23 at 2026-12-20 23:00:11.006739
+   12-21 00:00:02 [I]_timer_loop:126 - Triggering timer notice_0 at 2026-12-21 00:00:02.006447
+   12-21 00:00:02 [I]_timer_loop:126 - Triggering timer keyword_0 at 2026-12-21 00:00:02.006447
+   12-21 01:00:03 [I]_timer_loop:126 - Triggering timer theme_1 at 2026-12-21 01:00:03.254962
+   12-21 01:00:03 [I]_timer_loop:126 - Triggering timer keyword_1 at 2026-12-21 01:00:03.254962
+=== LOCKS ===
+ui_lock_acq=74 ui_lock_rel=74 end_held=0 over=0 under=0 chat_backfill_acq=16 chat_backfill_rel=16 LOCK_WE=8 LOCK_C=22 TB_IN_LOCK=0
+=== LATEST ARTIFACTS ===
+LATEST=artifacts/20261220-220429-da1c68d2
+=== STATUS JSON ===
+{"anchors": ["message_content", "input_box_entry"], "business": {"party_id_current": "FM15321640", "party_id_target": "FM15321640", "playback_info_summary": null, "timers_running": true}, "foreground_app": "Soul", "pipeline": {"queue_size": 0, "ui_lock": "unlocked"}, "qqmusic_ui_state": "Unknown", "run_id": "20261220-220429-da1c68d2", "schema_version": 1, "soul_ui_state": "InChatReady", "ts": "2026-12-21T01:17:18+08:00"}
+=== ROOM STATE ===
+27 2026-12-20 10:23:36.705490377 +0800
+71a68c27510a17cc72d88e68a56d6c24453d57c8eb99e9d8c18c70fa65212fc5  data/room_state.json
+{"expected_party_id": null}
+=== CONFIG ===
+2258 2026-12-15 23:52:03.680372868 +0800
+config.yaml:719:  http_timeout: 90
+=== EVENTS ANALYSIS ===
+total 16684 levels {'INFO': 16672, 'ERROR': 8, 'WARNING': 4}
+ev app.start = 1
+ev driver.init.start = 1
+ev driver.init.ok = 1
+ev driver.request_timeout = 0
+ev driver.reinit.start = 6
+ev driver.reinit.ok = 2
+ev driver.reinit.error = 4
+ev recovery.reinitialized = 2
+ev recovery.failed = 4
+ev recovery.retry = 2
+ev recovery.retry_failed = 0
+ev recovery.no_retry = 0
+ev state.ready = 5513
+ev state.snapshot = 5526
+ev command.received = 15
+ev command.dispatch = 15
+ev command.result = 15
+ev command.retry = 0
+ev queue.enqueue = 0
+ev queue.drain.start = 11
+ev queue.drain.end = 11
+ev message.dispatch.screen = 12
+ev message.dispatch.suppressed = 30
+ev automation.post_party_create.signal = 5513
+ev automation.post_party_create.fired = 0
+nonINFO_events 12
+   ('2026-12-21T01:10:12+08:00', 'ERROR', 'driver.reinit.error', '{"trigger_method": "get_current_song_info", "op": "read", "blocked_seconds": 20.191, "attempt_index": 1, "duration_ms": 66158, "error": "Message: An unknown server-side error occurred while processing')
+   ('2026-12-21T01:10:12+08:00', 'ERROR', 'recovery.failed', '{"method": "get_current_song_info", "op": "read", "error": "Message: An unknown server-side error occurred while processing the command. Original error: Cannot execute the \'dumpsys media_session\' shel')
+   ('2026-12-21T01:10:13+08:00', 'WARNING', 'driver.reinit.start', '{"trigger_method": "get_page_source", "op": "read", "blocked_seconds": 0.006, "attempt_index": 2}')
+   ('2026-12-21T01:11:15+08:00', 'ERROR', 'driver.reinit.error', '{"trigger_method": "get_page_source", "op": "read", "blocked_seconds": 0.006, "attempt_index": 2, "duration_ms": 62146, "error": "Message: An unknown server-side error occurred while processing the co')
+   ('2026-12-21T01:11:15+08:00', 'ERROR', 'recovery.failed', '{"method": "get_page_source", "op": "read", "error": "Message: A session is either terminated or not started\\nStacktrace:\\nNoSuchDriverError: A session is either terminated or not started\\n    at asyn')
+   ('2026-12-21T01:11:15+08:00', 'WARNING', 'driver.reinit.start', '{"trigger_method": "get_page_source", "op": "read", "blocked_seconds": 0.006, "attempt_index": 3}')
+   ('2026-12-21T01:12:18+08:00', 'ERROR', 'driver.reinit.error', '{"trigger_method": "get_page_source", "op": "read", "blocked_seconds": 0.006, "attempt_index": 3, "duration_ms": 63165, "error": "Message: An unknown server-side error occurred while processing the co')
+   ('2026-12-21T01:12:18+08:00', 'ERROR', 'recovery.failed', '{"method": "get_page_source", "op": "read", "error": "Message: A session is either terminated or not started\\nStacktrace:\\nNoSuchDriverError: A session is either terminated or not started\\n    at asyn')
+   ('2026-12-21T01:12:19+08:00', 'WARNING', 'driver.reinit.start', '{"trigger_method": "get_page_source", "op": "read", "blocked_seconds": 0.012, "attempt_index": 4}')
+   ('2026-12-21T01:13:24+08:00', 'ERROR', 'driver.reinit.error', '{"trigger_method": "get_page_source", "op": "read", "blocked_seconds": 0.012, "attempt_index": 4, "duration_ms": 64138, "error": "Message: An unknown server-side error occurred while processing the co')
+   ('2026-12-21T01:13:24+08:00', 'ERROR', 'recovery.failed', '{"method": "get_page_source", "op": "read", "error": "Message: A session is either terminated or not started\\nStacktrace:\\nNoSuchDriverError: A session is either terminated or not started\\n    at asyn')
+   ('2026-12-21T01:13:24+08:00', 'WARNING', 'driver.reinit.start', '{"trigger_method": "get_page_source", "op": "read", "blocked_seconds": 0.006, "attempt_index": 5}')
+state.ready n 5513 first 2026-12-20T22:07:11+08:00 last 2026-12-21T01:17:18+08:00
+ready gap max 253.0 >30 20 >90 1 >300 0
+  BIGGAP 2026-12-21T01:10:12+08:00 2026-12-21T01:14:25+08:00 253.0
+snapshot anchors {('input_box_entry', 'message_content'): 5513, ('input_box_entry',): 5, (): 8}
+cmd_results 15
+cmd_result ok 12 fail 3
+  cmdres 2026-12-20T22:53:44+08:00 prefix=recommend success=True response=派对推荐已设置为: 关闭 @Chainer error=None
+  cmdres 2026-12-20T22:54:27+08:00 prefix=recommend success=True response=派对推荐已设置为: 关闭 @Chainer error=None
+  cmdres 2026-12-20T23:00:12+08:00 prefix=keyword success=True response=已执行关键字 "助眠" @Timer error=None
+  cmdres 2026-12-20T23:00:20+08:00 prefix=theme success=True response=主题已更新为: 助眠 @Timer error=None
+  cmdres 2026-12-20T23:00:21+08:00 prefix=timer success=True response=功能已经在运行中 @Timer error=None
+  cmdres 2026-12-20T23:01:00+08:00 prefix=playlist success=True response=自然白噪音书店陪伴轻音乐 - VIP
+朦胧（阿尔法脑波音乐） - 高效睡眠AYC
+森林树叶声白噪音 - 音眠治愈所
+海夜 error=None
+  cmdres 2026-12-20T23:04:51+08:00 prefix=playlist success=True response=Dream Sweet - Chillhop
+Old Memory - Bruno Wen-li
+Brighter Da error=None
+  cmdres 2026-12-21T00:00:03+08:00 prefix=notice success=True response=Change notice to sorry, hello, excuse me @Timer error=None
+  cmdres 2026-12-21T00:00:03+08:00 prefix=playlist success=False response=Failed to play playlist, because 𝐎𝐫𝐞𝐨.！🍪 正在播放歌单，请等待 error=𝐎𝐫𝐞𝐨.！🍪 正在播放歌单，请等待
+  cmdres 2026-12-21T01:00:05+08:00 prefix=theme success=True response=主题已更新为: 助眠 @Timer error=None
+  cmdres 2026-12-21T01:00:05+08:00 prefix=keyword success=True response=已执行关键字 "Lofi" @Timer error=None
+  cmdres 2026-12-21T01:00:08+08:00 prefix=singer success=False response=Failed to play singer, because 𝐎𝐫𝐞𝐨.！🍪 正在播放歌单，请等待 error=𝐎𝐫𝐞𝐨.！🍪 正在播放歌单，请等待
+timer_command_events 25
+  TIMEREV ('2026-12-21T00:00:03+08:00', 'command.received', '{"prefix": "playlist", "raw": "/playlist 官方 纯音乐", "nickname": "Timer"}')
+  TIMEREV ('2026-12-21T00:00:03+08:00', 'command.dispatch', '{"prefix": "playlist", "parameters": ["官方", "纯音乐"], "nickname": "Timer", "silent": true}')
+  TIMEREV ('2026-12-21T01:00:04+08:00', 'command.received', '{"prefix": "theme", "raw": "/theme 助眠", "nickname": "Timer"}')
+  TIMEREV ('2026-12-21T01:00:04+08:00', 'command.dispatch', '{"prefix": "theme", "parameters": ["助眠"], "nickname": "Timer", "silent": true}')
+  TIMEREV ('2026-12-21T01:00:05+08:00', 'command.result', '{"prefix": "theme", "success": true, "deferred": false, "error": null, "response": "主题已更新为: 助眠 @Timer", "response_len": 17, "silent": true}')
+  TIMEREV ('2026-12-21T01:00:05+08:00', 'command.received', '{"prefix": "keyword", "raw": "/keyword run Lofi", "nickname": "Timer"}')
+  TIMEREV ('2026-12-21T01:00:05+08:00', 'command.dispatch', '{"prefix": "keyword", "parameters": ["run", "Lofi"], "nickname": "Timer", "silent": true}')
+  TIMEREV ('2026-12-21T01:00:05+08:00', 'command.result', '{"prefix": "keyword", "success": true, "deferred": false, "error": null, "response": "已执行关键字 \\"Lofi\\" @Timer", "response_len": 20, "silent": true}')
+  TIMEREV ('2026-12-21T01:00:08+08:00', 'command.received', '{"prefix": "singer", "raw": ":singer Lofi Girl", "nickname": "Timer"}')
+  TIMEREV ('2026-12-21T01:00:08+08:00', 'command.dispatch', '{"prefix": "singer", "parameters": ["Lofi", "Girl"], "nickname": "Timer", "silent": true}')
+screen total 12 sent_true 10 sent_false 2
+  SCREEN_FALSE 2026-12-20T22:53:41+08:00 {"message_len": 57, "sent": false}
+  SCREEN_FALSE 2026-12-20T22:54:24+08:00 {"message_len": 57, "sent": false}
+=== SNAP_END ===
+2026-12-21 01:17:19 CST

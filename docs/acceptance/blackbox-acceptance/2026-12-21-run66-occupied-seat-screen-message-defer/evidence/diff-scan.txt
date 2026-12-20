@@ -1,0 +1,19 @@
+=== DIFF STAT ef088d2..HEAD ===
+ docs/patrol/run66-fix-report.md           | 143 ++++++++++++++++++++++++++++++
+ src/ushareiplay/modules/seat/use_cases.py |  48 +++++-----
+ tests/test_seat_check.py                  | 128 ++++++++++++++++++++++++++
+ 3 files changed, 295 insertions(+), 24 deletions(-)
+=== NAME STATUS ===
+A	docs/patrol/run66-fix-report.md
+M	src/ushareiplay/modules/seat/use_cases.py
+M	tests/test_seat_check.py
+=== DIFF CHECK ===
+diff-check-clean
+=== COMMITS ===
+93ddf9b docs: run66 修复报告
+b592034 fix(seat): 座位检查公屏消息延后到资料卡关闭后发送（run66 P2-C）
+=== SRC ADDED LINES SCAN (polling log / getattr) ===
+8:+                    self.logger.info(
+19:+                        self.logger.info(
+=== FILES IN DIFF OUTSIDE EXPECTED ===
+none

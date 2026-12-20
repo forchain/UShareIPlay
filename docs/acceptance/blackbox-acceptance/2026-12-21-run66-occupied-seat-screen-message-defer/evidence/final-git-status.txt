@@ -1,0 +1,45 @@
+=== TS ===
+2026-12-21 01:20:37 CST
+=== HEAD ===
+93ddf9baa5e59c85127cde895599bd87b9d01ae7
+=== BRANCH ===
+fix/occupied-seat-screen-message-defer
+=== GIT STATUS --short ===
+?? .commandcode/
+?? docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/
+?? docs/patrol/run66-accept-report.md
+?? docs/patrol/run66-health-report.md
+?? docs/patrol/run66-patrol-report.md
+=== UNCOMMITTED DIFF STAT (product code must be empty) ===
+=== COMMITTED DIFF ef088d2..HEAD ===
+ docs/patrol/run66-fix-report.md           | 143 ++++++++++++++++++++++++++++++
+ src/ushareiplay/modules/seat/use_cases.py |  48 +++++-----
+ tests/test_seat_check.py                  | 128 ++++++++++++++++++++++++++
+ 3 files changed, 295 insertions(+), 24 deletions(-)
+=== ACCEPTANCE FILES ===
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/acceptance-contract.md
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/binding.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/diff-scan.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/final-git-status.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/pr-and-issue-metadata.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/probe-baseline.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/probe-candidate.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/pytest-architecture.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/pytest-full-candidate.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/pytest-seat-check.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/pytest-seat-targeted.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/r1-newtest-baseline.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/r1-newtest-candidate.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/r1-r2-static-evidence.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/r2-soul-handler-retry.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/remote-postsnapshot-incident.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/remote-snap1.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/remote-snap2.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/remote-snap3.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/snapshot-script.sh
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/execution-report.md
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/precondition-report.md
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/probes/run66_probe.py
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/testing-checklist.md
+=== ACCEPT REPORT ===
+-rw-r--r--@ 1 tonyoutlier  staff  32719 Dec 21 01:20 docs/patrol/run66-accept-report.md

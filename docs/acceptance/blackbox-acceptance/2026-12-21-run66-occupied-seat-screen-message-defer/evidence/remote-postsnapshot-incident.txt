@@ -1,0 +1,94 @@
+=== 巡检/验收只读观察：快照 2 之后远端出现 ADB 设备链路超时（旧构建 894e6185）===
+采集时间：2026-12-21 01:10:10 / 01:10:48 / 01:11:12 / 01:11:30 CST（只读 grep/tail/status/adb devices）
+
+--- recheck 01:10:10 ---
+419:{"schema_version": 1, "ts": "2026-12-20T22:14:08+08:00", "level": "INFO", "event": "driver.reinit.start", "run_id": "20261220-220429-da1c68d2", "ctx": {"trigger_method": "get_page_source", "op": "read", "blocked_seconds": 58.001, "attempt_index": 1}}
+420:{"schema_version": 1, "ts": "2026-12-20T22:14:34+08:00", "level": "INFO", "event": "driver.reinit.ok", "run_id": "20261220-220429-da1c68d2", "ctx": {"trigger_method": "get_page_source", "op": "read", "blocked_seconds": 58.001, "attempt_index": 1, "duration_ms": 25940}}
+421:{"schema_version": 1, "ts": "2026-12-20T22:14:34+08:00", "level": "INFO", "event": "recovery.reinitialized", "run_id": "20261220-220429-da1c68d2", "ctx": {"method": "get_page_source", "op": "read", "retry": true, "blocked_s": 58.001, "dispatch_s": 0.0, "elapsed_s": 83.941}}
+422:{"schema_version": 1, "ts": "2026-12-20T22:14:34+08:00", "level": "INFO", "event": "recovery.retry", "run_id": "20261220-220429-da1c68d2", "ctx": {"method": "get_page_source", "op": "read"}}
+16378:{"schema_version": 1, "ts": "2026-12-21T01:09:06+08:00", "level": "INFO", "event": "driver.reinit.start", "run_id": "20261220-220429-da1c68d2", "ctx": {"trigger_method": "get_current_song_info", "op": "read", "blocked_seconds": 20.191, "attempt_index": 1}}
+--- MAIN TAIL ---
+12-21 01:00:05 [I]do_process:38 - Keyword command received: original_content=/keyword run Lofi, parameters=['run', 'Lofi']
+12-21 01:00:05 [I]execute_keyword:818 - Keyword 'Lofi' executed by Timer
+12-21 01:00:05 [D]acquire:101 - [ui_lock] released: command:keyword
+12-21 01:00:05 [I]send_screen_message:63 - Silent command suppressed screen message: 已执行关键字 "Lofi" @Timer
+12-21 01:00:05 [I]execute_command_messages:439 - 1/1 commands processed
+12-21 01:00:08 [I]send_screen_message:63 - Silent command suppressed screen message: [01:00:08] singer ... @Timer
+12-21 01:00:08 [D]acquire:95 - [ui_lock] acquired: command:singer
+12-21 01:00:08 [I]execute:344 - Playback rejected by song protection: mode=singer, requester=Timer, reason=𝐎𝐫𝐞𝐨.！🍪 正在播放歌单，请等待
+12-21 01:00:08 [D]acquire:101 - [ui_lock] released: command:singer
+12-21 01:00:08 [I]send_screen_message:63 - Silent command suppressed screen message: Failed to play singer, because 𝐎𝐫𝐞𝐨.！🍪 正在播放歌单，请等待
+12-21 01:00:08 [I]execute_command_messages:439 - 1/1 commands processed
+12-21 01:00:17 [I]send_playing_message:134 - Hidden "Moods - Op. 73 - Folketone / Volkston / Folk Melody. Andante pastorale  = 48 (A♭ major) (情景音乐，作品73 - 情景音乐，作品73 - 民间旋律) • Einar Steen-Nøkleberg, GRIEG: Piano Sonata, Op. 7 / Stimmungen / 4 Piano Pieces, Op. 1 2007-09-01"
+12-21 01:02:54 [I]send_playing_message:134 - Hidden "alone, - again • elijah who, alone,, again 2017-08-01"
+12-21 01:04:56 [I]send_playing_message:134 - Hidden "桜・咲くころ - 押尾光太郎 (押尾コータロー) • Ｂｅ ＨＡＰＰＹ 2004-06-23"
+12-21 01:08:31 [I]send_playing_message:134 - Hidden "Lush - G Mills • Tranquility 2020-06-03"
+--- STATUS ---
+{
+  "foreground_app": "Soul",
+  "soul_ui_state": "InChatReady",
+  "qqmusic_ui_state": "Unknown",
+  "anchors": [
+    "message_content",
+    "input_box_entry"
+  ],
+  "pipeline": {
+    "ui_lock": "unlocked",
+    "queue_size": 0
+  },
+  "business": {
+    "party_id_current": "FM15321640",
+    "party_id_target": "FM15321640",
+    "timers_running": true,
+    "playback_info_summary": null
+  },
+  "schema_version": 1,
+  "run_id": "20261220-220429-da1c68d2",
+  "ts": "2026-12-21T01:08:44+08:00"
+}
+
+--- DATE ---
+2026-12-21 01:10:10 CST
+
+--- recheck 01:11:30 ---
+422:{"schema_version": 1, "ts": "2026-12-20T22:14:34+08:00", "level": "INFO", "event": "recovery.retry", "run_id": "20261220-220429-da1c68d2", "ctx": {"method": "get_page_source", "op": "read"}}
+16378:{"schema_version": 1, "ts": "2026-12-21T01:09:06+08:00", "level": "INFO", "event": "driver.reinit.start", "run_id": "20261220-220429-da1c68d2", "ctx": {"trigger_method": "get_current_song_info", "op": "read", "blocked_seconds": 20.191, "attempt_index": 1}}
+16379:{"schema_version": 1, "ts": "2026-12-21T01:10:12+08:00", "level": "ERROR", "event": "driver.reinit.error", "run_id": "20261220-220429-da1c68d2", "ctx": {"trigger_method": "get_current_song_info", "op": "read", "blocked_seconds": 20.191, "attempt_index": 1, "duration_ms": 66158, "error": "Message: An unknown server-side error occurred while processing the command. Original error: Error getting device platform version. Original error: Error executing adbExec. Original error: 'Command '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net\\:5555 shell getprop ro.build.version.release' timed out after 60000ms'. Try to increase the 60000ms adb execution timeout represented by 'adbExecTimeout' capability\nStacktrace:\nUnknownError: An unknown server-side error occurred while processing the command. Original error: Error getting device platform version. Original error: Error executing adbExec. Original error: 'Command '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net\\:5555 shell getprop ro.build.version.release' timed out after 60000ms'. Try to increase the 60000ms adb execution timeout represented by 'adbExecTimeout' capability\n    at getResponseForW3CError (/usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/errors.js:1145:9)\n    at asyncHandler (/usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:485:57)"}}
+16380:{"schema_version": 1, "ts": "2026-12-21T01:10:12+08:00", "level": "ERROR", "event": "recovery.failed", "run_id": "20261220-220429-da1c68d2", "ctx": {"method": "get_current_song_info", "op": "read", "error": "Message: An unknown server-side error occurred while processing the command. Original error: Cannot execute the 'dumpsys media_session' shell command. Original error: Command '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net\\:5555 shell 'dumpsys media_session'' timed out after 20000ms. StdOut: . StdErr: \nStacktrace:\nUnknownError: An unknown server-side error occurred while processing the command. Original error: Cannot execute the 'dumpsys media_session' shell command. Original error: Command '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net\\:5555 shell 'dumpsys media_session'' timed out after 20000ms. StdOut: . StdErr: \n    at getResponseForW3CError (/usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/errors.js:1145:9)\n    at asyncHandler (/usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:485:57)", "blocked_s": 20.191, "dispatch_s": 0.0, "elapsed_s": 86.349}}
+16384:{"schema_version": 1, "ts": "2026-12-21T01:10:13+08:00", "level": "WARNING", "event": "driver.reinit.start", "run_id": "20261220-220429-da1c68d2", "ctx": {"trigger_method": "get_page_source", "op": "read", "blocked_seconds": 0.006, "attempt_index": 2}}
+16385:{"schema_version": 1, "ts": "2026-12-21T01:11:15+08:00", "level": "ERROR", "event": "driver.reinit.error", "run_id": "20261220-220429-da1c68d2", "ctx": {"trigger_method": "get_page_source", "op": "read", "blocked_seconds": 0.006, "attempt_index": 2, "duration_ms": 62146, "error": "Message: An unknown server-side error occurred while processing the command. Original error: Error getting device platform version. Original error: Error executing adbExec. Original error: 'Command '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net\\:5555 shell getprop ro.build.version.release' timed out after 60000ms'. Try to increase the 60000ms adb execution timeout represented by 'adbExecTimeout' capability\nStacktrace:\nUnknownError: An unknown server-side error occurred while processing the command. Original error: Error getting device platform version. Original error: Error executing adbExec. Original error: 'Command '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net\\:5555 shell getprop ro.build.version.release' timed out after 60000ms'. Try to increase the 60000ms adb execution timeout represented by 'adbExecTimeout' capability\n    at getResponseForW3CError (/usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/errors.js:1145:9)\n    at asyncHandler (/usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:485:57)"}}
+16386:{"schema_version": 1, "ts": "2026-12-21T01:11:15+08:00", "level": "ERROR", "event": "recovery.failed", "run_id": "20261220-220429-da1c68d2", "ctx": {"method": "get_page_source", "op": "read", "error": "Message: A session is either terminated or not started\nStacktrace:\nNoSuchDriverError: A session is either terminated or not started\n    at asyncHandler (/usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:309:15)\n    at /usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:512:15\n    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)\n    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/route.js:149:13)\n    at Route.dispatch (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/route.js:119:3)\n    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)\n    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:284:15\n    at param (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:365:14)\n    at param (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:376:14)\n    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:421:3)\n    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:280:10)\n    at logger (/usr/local/lib/node_modules/appium/node_modules/morgan/index.js:144:5)\n    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)\n    at trim_prefix (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:328:13)\n    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:286:9\n    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:346:12)\n    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:280:10)\n    at jsonParser (/usr/local/lib/node_modules/appium/node_modules/body-parser/lib/types/json.js:113:7)\n    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)\n    at trim_prefix (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:328:13)\n    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:286:9\n    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:346:12)", "blocked_s": 0.006, "dispatch_s": 0.0, "elapsed_s": 62.152}}
+16387:{"schema_version": 1, "ts": "2026-12-21T01:11:15+08:00", "level": "WARNING", "event": "driver.reinit.start", "run_id": "20261220-220429-da1c68d2", "ctx": {"trigger_method": "get_page_source", "op": "read", "blocked_seconds": 0.006, "attempt_index": 3}}
+Appium 服务本身可达（HTTP 层正常），失败发生在设备/ADB 链路或会话初始化阶段：
+1. 设备/ADB 命令超时（例如 adb shell getprop 超过 adbExecTimeout）或设备离线；
+2. UiAutomator2 服务未就绪 / 会话被占用。
+
+【排查建议】
+1. 在终端执行: adb devices，并用 adb -s <device> shell getprop ro.build.version.release 确认设备链路；
+2. 检查设备网络（Tailscale/局域网）与 Appium 的 adbExecTimeout 配置；
+3. Appium 服务已在运行，无需重启服务或修改监听地址。
+--- STATUS ---
+{
+  "foreground_app": "Soul",
+  "soul_ui_state": "InChatReady",
+  "qqmusic_ui_state": "Unknown",
+  "anchors": [
+    "message_content",
+    "input_box_entry"
+  ],
+  "pipeline": {
+    "ui_lock": "unlocked",
+    "queue_size": 0
+  },
+  "business": {
+    "party_id_current": "FM15321640",
+    "party_id_target": "FM15321640",
+    "timers_running": true,
+    "playback_info_summary": null
+  },
+  "schema_version": 1,
+  "run_id": "20261220-220429-da1c68d2",
+  "ts": "2026-12-21T01:10:12+08:00"
+}
+
+2026-12-21 01:11:30 CST
