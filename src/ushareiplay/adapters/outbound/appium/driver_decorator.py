@@ -52,7 +52,8 @@ def with_driver_recovery(func=None, *, retry: bool = True, op: str = "read"):
                 context = _get_driver_recovery_context(self)
                 if context is None:
                     return None
-                blocked_s = round(time.monotonic() - call_started_at, 3)
+                detected_at = time.monotonic()
+                blocked_s = round(detected_at - call_started_at, 3)
                 if isinstance(e, Urllib3TimeoutError):
                     try:
                         context.emit(
@@ -63,6 +64,7 @@ def with_driver_recovery(func=None, *, retry: bool = True, op: str = "read"):
                     except Exception:
                         pass
 
+                dispatch_s = round(time.monotonic() - detected_at, 3)
                 ok = False
                 try:
                     ok = bool(context.reinitialize_driver(
@@ -82,6 +84,7 @@ def with_driver_recovery(func=None, *, retry: bool = True, op: str = "read"):
                                 "op": op,
                                 "retry": retry,
                                 "blocked_s": blocked_s,
+                                "dispatch_s": dispatch_s,
                                 "elapsed_s": round(time.monotonic() - call_started_at, 3),
                             },
                         )
@@ -98,6 +101,7 @@ def with_driver_recovery(func=None, *, retry: bool = True, op: str = "read"):
                                 "op": op,
                                 "error": str(e),
                                 "blocked_s": blocked_s,
+                                "dispatch_s": dispatch_s,
                                 "elapsed_s": round(time.monotonic() - call_started_at, 3),
                             },
                         )

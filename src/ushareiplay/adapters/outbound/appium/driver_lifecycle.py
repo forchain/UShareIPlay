@@ -21,11 +21,16 @@ composition root so production wiring stays in one place.
 
 from __future__ import annotations
 
+import threading
 import time
 from typing import Any, Callable, Iterable
 
 # 同一运行窗口内重复触发 reinit 的判定窗口（秒）。
 REINIT_REPEAT_WINDOW_SECONDS = 600.0
+
+# 失效 driver 的 quit() 上限（秒）：旧会话已读超时后，再等满一个
+# http_timeout 只会把恢复链拖长；超出上限后本地放弃，交给 Appium 回收。
+REINIT_QUIT_TIMEOUT_SECONDS = 5.0
 
 
 class DriverLifecycle:
@@ -41,6 +46,7 @@ class DriverLifecycle:
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
         recovery_delay: float = 1.0,
+        quit_timeout: float = REINIT_QUIT_TIMEOUT_SECONDS,
     ):
         self._factory = factory
         self._settings = settings or {}
@@ -49,6 +55,7 @@ class DriverLifecycle:
         self._sleep = sleep
         self._clock = clock
         self._recovery_delay = recovery_delay
+        self._quit_timeout = quit_timeout
         self._driver = None
         self._subscribers: list[Any] = []
         self._reentry = False
@@ -132,11 +139,7 @@ class DriverLifecycle:
                     level="WARNING" if attempt_index >= 2 else "INFO",
                     ctx=dict(ctx),
                 )
-            if self._driver is not None:
-                try:
-                    self._driver.quit()
-                except Exception:
-                    pass
+            self._quit_bounded(self._driver)
             self._sleep(self._recovery_delay * attempt_index)
             self._driver = self._factory()
             if self._settings and self._driver is not None:
@@ -170,6 +173,23 @@ class DriverLifecycle:
             return False
         finally:
             self._reentry = False
+
+    def _quit_bounded(self, driver: Any) -> None:
+        """Best-effort quit that never waits longer than ``quit_timeout``."""
+        if driver is None:
+            return
+        done = threading.Event()
+
+        def _quit() -> None:
+            try:
+                driver.quit()
+            except Exception:
+                pass
+            finally:
+                done.set()
+
+        threading.Thread(target=_quit, daemon=True, name="driver-quit").start()
+        done.wait(self._quit_timeout)
 
     def _propagate(self, driver: Any) -> None:
         """Assign ``driver`` to every subscriber that follows this lifecycle."""

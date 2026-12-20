@@ -58,7 +58,12 @@ def _patch_driver_remote(monkeypatch):
     captured = {}
 
     def fake_remote(command_executor, options=None):
-        captured["url"] = command_executor
+        captured["url"] = (
+            command_executor._url
+            if isinstance(command_executor, AppiumConnection)
+            else command_executor
+        )
+        captured["executor"] = command_executor
         return FakeDriver()
 
     monkeypatch.setattr(
@@ -67,6 +72,16 @@ def _patch_driver_remote(monkeypatch):
     monkeypatch.delenv("APPIUM_HOST", raising=False)
     monkeypatch.delenv("APPIUM_PORT", raising=False)
     return captured
+
+
+def _assert_bounded_http_timeout(executor, expected_seconds):
+    assert isinstance(executor, AppiumConnection)
+    args = executor._init_args_for_pool_manager
+    assert args["retries"] is False
+    timeout = args["timeout"]
+    assert timeout.total == expected_seconds
+    assert timeout.connect_timeout == expected_seconds
+    assert timeout.read_timeout == expected_seconds
 
 
 def test_init_driver_reuses_bridge_when_target_matches(monkeypatch):
@@ -178,10 +193,7 @@ def test_init_driver_bounds_http_requests_by_default(monkeypatch):
     assert isinstance(executor, AppiumConnection)
     assert executor._url == "http://127.0.0.1:4723"
     assert executor.keep_alive is True
-    assert executor._init_args_for_pool_manager == {
-        "timeout": 90.0,
-        "retries": False,
-    }
+    _assert_bounded_http_timeout(executor, 90.0)
 
 
 def test_init_driver_honours_configured_http_timeout(monkeypatch):
@@ -189,7 +201,47 @@ def test_init_driver_honours_configured_http_timeout(monkeypatch):
 
     driver = _init_driver_with_fake_remote(monkeypatch, controller)
 
-    assert driver.command_executor._init_args_for_pool_manager == {
-        "timeout": 45.0,
-        "retries": False,
-    }
+    _assert_bounded_http_timeout(driver.command_executor, 45.0)
+
+
+def test_init_driver_bounds_session_creation_request(monkeypatch):
+    """webdriver.Remote 的会话创建也是一次 WebDriver 读请求，须受 http_timeout 约束。"""
+    controller = _controller("192.168.8.103", 4723)
+    captured = _patch_driver_remote(monkeypatch)
+
+    with patch(
+        "ushareiplay.bootstrap.container.ensure_appium_endpoint",
+        return_value=("127.0.0.1", 4723, None),
+    ):
+        controller._init_driver()
+
+    executor = captured["executor"]
+    assert isinstance(executor, AppiumConnection)
+    assert executor._url == "http://127.0.0.1:4723"
+    assert executor.keep_alive is True
+    _assert_bounded_http_timeout(executor, 90.0)
+
+
+def test_reinitialize_applies_bounded_http_timeout_to_rebuilt_driver(monkeypatch):
+    """reinit 通过同一 _init_driver 工厂重建 driver，新 driver 仍须有界。"""
+    from ushareiplay.adapters.outbound.appium.driver_lifecycle import DriverLifecycle
+
+    controller = _controller("192.168.8.103", 4723)
+    captured = _patch_driver_remote(monkeypatch)
+    controller.driver_lifecycle = DriverLifecycle(
+        factory=lambda: controller._init_driver(),
+        obs=None,
+        sleep=lambda _s: None,
+    )
+    with patch(
+        "ushareiplay.bootstrap.container.ensure_appium_endpoint",
+        return_value=("127.0.0.1", 4723, None),
+    ):
+        initial = controller._init_driver()
+        controller.driver_lifecycle._driver = initial
+        assert controller.reinitialize_driver() is True
+
+    rebuilt = controller.driver
+    assert rebuilt is not initial
+    assert captured["executor"]._url == "http://127.0.0.1:4723"
+    _assert_bounded_http_timeout(rebuilt.command_executor, 90.0)

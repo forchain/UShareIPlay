@@ -56,6 +56,17 @@ class PlaybackBroadcaster:
         try:
             # 获取播放信息
             info = self.music_manager.get_playback_info()
+            if not isinstance(info, dict):
+                # driver 恢复失败时 get_current_song_info() 由装饰器返回 None；
+                # 写已知错误缓存，避免对 None 赋值的 TypeError/Traceback。
+                self._playback_info_cache = {
+                    'error': 'Failed to get playback info',
+                    'song': 'Unknown',
+                    'singer': 'Unknown',
+                    'album': 'Unknown',
+                    'state': None
+                }
+                return
             # ignore state
             info['state'] = None
             self._playback_info_cache = info

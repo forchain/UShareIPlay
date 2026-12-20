@@ -1,11 +1,19 @@
+import threading
+from time import perf_counter
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
+import pytest
 from selenium.common.exceptions import WebDriverException
 from urllib3.exceptions import ReadTimeoutError
 
+from ushareiplay.adapters.inbound.runtime.runtime_services import StatusReporter
 from ushareiplay.adapters.outbound.appium.driver_decorator import with_driver_recovery
+from ushareiplay.adapters.outbound.appium.driver_lifecycle import DriverLifecycle
 from ushareiplay.adapters.outbound.appium.ui.key_actions import KeyActions
+from ushareiplay.core.runtime_context import DriverRecoveryContext
+from ushareiplay.core.ui_session_lease import UISessionLease
+from ushareiplay.modules.shared.config import ConfigView
 
 
 class FakeObserver:
@@ -95,7 +103,7 @@ def test_recovery_passes_trigger_context_and_reports_blocked_and_elapsed(monkeyp
     context = FakeRecoveryContext()
     worker = DecoratedWorker(owner=NestedOwner(context=context), fail_once=True)
 
-    ticks = iter([100.0, 112.5, 113.0])
+    ticks = iter([100.0, 112.5, 112.6, 113.0])
     monkeypatch.setattr(
         "ushareiplay.adapters.outbound.appium.driver_decorator.time.monotonic",
         lambda: next(ticks),
@@ -111,6 +119,7 @@ def test_recovery_passes_trigger_context_and_reports_blocked_and_elapsed(monkeyp
         "op": "read",
         "retry": True,
         "blocked_s": 12.5,
+        "dispatch_s": 0.1,
         "elapsed_s": 13.0,
     }
 
@@ -119,7 +128,7 @@ def test_failed_recovery_reports_blocked_and_elapsed(monkeypatch):
     context = FakeRecoveryContext(result=False)
     worker = DecoratedWorker(owner=NestedOwner(context=context), fail_once=True)
 
-    ticks = iter([200.0, 205.25, 206.5])
+    ticks = iter([200.0, 205.25, 205.5, 206.5])
     monkeypatch.setattr(
         "ushareiplay.adapters.outbound.appium.driver_decorator.time.monotonic",
         lambda: next(ticks),
@@ -130,6 +139,7 @@ def test_failed_recovery_reports_blocked_and_elapsed(monkeypatch):
     failed = events["recovery.failed"]
     assert failed["level"] == "ERROR"
     assert failed["ctx"]["blocked_s"] == 5.25
+    assert failed["ctx"]["dispatch_s"] == 0.25
     assert failed["ctx"]["elapsed_s"] == 6.5
 
 
@@ -182,7 +192,7 @@ def test_read_timeout_emits_event_and_enters_existing_single_retry(monkeypatch):
             return "ok"
 
     worker = TimeoutWorker()
-    ticks = iter([300.0, 330.0, 331.5])
+    ticks = iter([300.0, 330.0, 330.25, 331.5])
     monkeypatch.setattr(
         "ushareiplay.adapters.outbound.appium.driver_decorator.time.monotonic",
         lambda: next(ticks),
@@ -206,3 +216,259 @@ def test_read_timeout_emits_event_and_enters_existing_single_retry(monkeypatch):
         "op": "read",
         "elapsed_s": 30.0,
     }
+
+
+class _FakeObs:
+    def __init__(self):
+        self.events = []
+
+    def emit(self, event, **kwargs):
+        self.events.append((event, kwargs))
+
+    def write_status(self, _status):
+        pass
+
+
+class _HangingQuitDriver:
+    def __init__(self):
+        self.quit_calls = 0
+        self._release = threading.Event()
+
+    def quit(self):
+        self.quit_calls += 1
+        self._release.wait(10.0)
+
+    def release(self):
+        self._release.set()
+
+
+class _WorkingDriver:
+    def __init__(self):
+        self.settings = None
+
+    def update_settings(self, settings):
+        self.settings = settings
+
+    def quit(self):
+        pass
+
+
+def _run63_owner(context):
+    class _Owner:
+        driver_recovery_context = context
+
+    return _Owner
+
+
+@pytest.mark.asyncio
+async def test_read_timeout_with_hanging_quit_is_bounded_and_releases_ui_lock(monkeypatch):
+    """W1/W2: 90s 读超时后的 cleanup 有界退出，不额外等满 quit，锁必须释放。"""
+    fake_now = [0.0]
+    monkeypatch.setattr(
+        "ushareiplay.adapters.outbound.appium.driver_decorator.time.monotonic",
+        lambda: fake_now[0],
+    )
+    obs = _FakeObs()
+    old = _HangingQuitDriver()
+    rebuilt = _WorkingDriver()
+    factory_calls = []
+
+    def factory():
+        factory_calls.append(1)
+        fake_now[0] += 0.1
+        return rebuilt
+
+    lifecycle = DriverLifecycle(
+        factory=factory,
+        obs=obs,
+        sleep=lambda _s: None,
+        clock=lambda: fake_now[0],
+        quit_timeout=0.05,
+        recovery_delay=0,
+    )
+    lifecycle._driver = old
+    context = DriverRecoveryContext(reinitialize_driver=lifecycle.reinitialize, obs=obs)
+
+    class _Worker(_run63_owner(context)):
+        def __init__(self):
+            self.calls = 0
+
+        @with_driver_recovery(op="read")
+        def fetch(self):
+            self.calls += 1
+            if self.calls == 1:
+                fake_now[0] += 90.0
+                raise ReadTimeoutError(None, "/session/x/source", "Read timed out.")
+            return "ok"
+
+    worker = _Worker()
+    lease = UISessionLease()
+
+    started = perf_counter()
+    async with lease.acquire("run63_timeout"):
+        result = worker.fetch()
+    wall_s = perf_counter() - started
+    old.release()
+
+    assert result == "ok"
+    assert lease.lock.locked() is False
+    assert worker.calls == 2
+    assert factory_calls == [1]
+    assert old.quit_calls == 1
+    assert lifecycle.driver is rebuilt
+    assert wall_s < 0.5
+
+    events = dict(obs.events)
+    assert events["driver.request_timeout"]["ctx"] == {
+        "method": "fetch",
+        "op": "read",
+        "elapsed_s": 90.0,
+    }
+    reinitialized = events["recovery.reinitialized"]["ctx"]
+    assert reinitialized["blocked_s"] == 90.0
+    assert reinitialized["retry"] is True
+    assert reinitialized["elapsed_s"] <= 92.0
+
+
+@pytest.mark.asyncio
+async def test_failed_recovery_makes_single_bounded_attempt_and_releases_ui_lock(monkeypatch):
+    """90s 超时 + recovery 失败：单次有界 attempt，无无限重试，锁释放。"""
+    fake_now = [0.0]
+    monkeypatch.setattr(
+        "ushareiplay.adapters.outbound.appium.driver_decorator.time.monotonic",
+        lambda: fake_now[0],
+    )
+    obs = _FakeObs()
+    old = _HangingQuitDriver()
+    factory_calls = []
+
+    def failing_factory():
+        factory_calls.append(1)
+        fake_now[0] += 0.1
+        raise RuntimeError("adb still down")
+
+    lifecycle = DriverLifecycle(
+        factory=failing_factory,
+        obs=obs,
+        sleep=lambda _s: None,
+        clock=lambda: fake_now[0],
+        quit_timeout=0.05,
+        recovery_delay=0,
+    )
+    lifecycle._driver = old
+    context = DriverRecoveryContext(reinitialize_driver=lifecycle.reinitialize, obs=obs)
+
+    class _Worker(_run63_owner(context)):
+        def __init__(self):
+            self.calls = 0
+
+        @with_driver_recovery(op="read")
+        def fetch(self):
+            self.calls += 1
+            fake_now[0] += 90.0
+            raise ReadTimeoutError(None, "/session/x/source", "Read timed out.")
+
+    worker = _Worker()
+    lease = UISessionLease()
+
+    started = perf_counter()
+    async with lease.acquire("run63_timeout"):
+        result = worker.fetch()
+    wall_s = perf_counter() - started
+    old.release()
+
+    assert result is None
+    assert worker.calls == 1
+    assert factory_calls == [1]
+    assert lease.lock.locked() is False
+    assert wall_s < 0.5
+
+    events = dict(obs.events)
+    assert "driver.reinit.error" in events
+    failed = events["recovery.failed"]
+    assert failed["level"] == "ERROR"
+    assert failed["ctx"]["blocked_s"] == 90.0
+    assert failed["ctx"]["elapsed_s"] <= 92.0
+
+
+@pytest.mark.asyncio
+async def test_state_ready_gap_stays_bounded_after_long_driver_timeout(monkeypatch):
+    """W4: 90s 超时 + 有界恢复后，state.ready 间隔保持有界（< 300s），不拖成空洞。"""
+    fake_now = [0.0]
+    monkeypatch.setattr(
+        "ushareiplay.adapters.outbound.appium.driver_decorator.time.monotonic",
+        lambda: fake_now[0],
+    )
+
+    class _TimedObs:
+        def __init__(self):
+            self.ready_times = []
+
+        def emit(self, event, **kwargs):
+            if event == "state.ready":
+                self.ready_times.append(fake_now[0])
+
+        def write_status(self, _status):
+            pass
+
+    obs = _TimedObs()
+    lease = UISessionLease()
+    reporter = StatusReporter(
+        config=ConfigView({"soul": {"default_party_id": "FM15321640"}}),
+        lease=lease,
+        obs=obs,
+        soul_handler=SimpleNamespace(party_id="FM15321640"),
+        timer_manager=SimpleNamespace(is_running=lambda: True),
+        message_queue=SimpleNamespace(get_queue_size=lambda: 0),
+    )
+    screen = {
+        "foreground_app": "Soul",
+        "soul_ui_state": "InChatReady",
+        "qqmusic_ui_state": "Unknown",
+        "anchors": ["message_content", "input_box_entry"],
+    }
+    await reporter.update(screen=screen)
+    assert obs.ready_times == [0.0]
+
+    old = _HangingQuitDriver()
+    rebuilt = _WorkingDriver()
+
+    def factory():
+        fake_now[0] += 0.1
+        return rebuilt
+
+    lifecycle = DriverLifecycle(
+        factory=factory,
+        obs=_FakeObs(),
+        sleep=lambda _s: None,
+        clock=lambda: fake_now[0],
+        quit_timeout=0.05,
+        recovery_delay=0,
+    )
+    lifecycle._driver = old
+    context = DriverRecoveryContext(reinitialize_driver=lifecycle.reinitialize, obs=_FakeObs())
+
+    class _Worker(_run63_owner(context)):
+        def __init__(self):
+            self.calls = 0
+
+        @with_driver_recovery(op="read")
+        def fetch(self):
+            self.calls += 1
+            if self.calls == 1:
+                fake_now[0] += 90.0
+                raise ReadTimeoutError(None, "/session/x/source", "Read timed out.")
+            return "ok"
+
+    worker = _Worker()
+    async with lease.acquire("run63_long_ui"):
+        assert worker.fetch() == "ok"
+    old.release()
+    assert lease.lock.locked() is False
+
+    await reporter.update(screen=screen)
+
+    assert len(obs.ready_times) == 2
+    gap = obs.ready_times[1] - obs.ready_times[0]
+    assert gap <= 300.0
+    assert gap <= 92.0

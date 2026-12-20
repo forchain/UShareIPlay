@@ -17,6 +17,7 @@ from appium import webdriver
 from appium.options.common import AppiumOptions
 from appium.webdriver.appium_connection import AppiumConnection
 from selenium.common import StaleElementReferenceException, WebDriverException
+from urllib3.util import Timeout as Urllib3Timeout
 
 from ushareiplay.adapters.inbound.runtime.command_manager import CommandManager
 from ushareiplay.adapters.inbound.runtime.config_reload_manager import ConfigReloadManager
@@ -156,6 +157,22 @@ APPIUM_ADB_EXEC_TIMEOUT_MS = 60_000
 APPIUM_HTTP_TIMEOUT_SECONDS = 90.0
 
 
+def _bounded_http_pool_args(timeout_seconds: float) -> dict:
+    """Per-request wall-clock budget shared by connect + read; no retries.
+
+    A bare float gives connect and read separate full budgets, so a slow
+    connect can push one WebDriver request past ``http_timeout``.
+    """
+    return {
+        "timeout": Urllib3Timeout(
+            total=timeout_seconds,
+            connect=timeout_seconds,
+            read=timeout_seconds,
+        ),
+        "retries": False,
+    }
+
+
 def _apply_http_timeout(driver, timeout_seconds: float) -> None:
     """Bound every WebDriver HTTP call on this driver.
 
@@ -168,7 +185,7 @@ def _apply_http_timeout(driver, timeout_seconds: float) -> None:
     driver.command_executor = AppiumConnection(
         executor._url,
         keep_alive=executor.keep_alive,
-        init_args_for_pool_manager={"timeout": timeout_seconds, "retries": False},
+        init_args_for_pool_manager=_bounded_http_pool_args(timeout_seconds),
     )
 
 
@@ -458,9 +475,15 @@ class AppContainer:
                 print(f"Appium 连接检测失败:\n{str(e)}")
             raise
 
+        http_timeout = float(appium.value("http_timeout", APPIUM_HTTP_TIMEOUT_SECONDS))
         server_url = f"http://{final_host}:{final_port}"
+        command_executor = AppiumConnection(
+            server_url,
+            keep_alive=True,
+            init_args_for_pool_manager=_bounded_http_pool_args(http_timeout),
+        )
         try:
-            driver = webdriver.Remote(command_executor=server_url, options=options)
+            driver = webdriver.Remote(command_executor=command_executor, options=options)
         except Exception as e:
             diag = diagnose_connection_error(final_host, final_port, e)
             if self.logger:
@@ -468,10 +491,8 @@ class AppContainer:
             else:
                 print(f"初始化 Appium Remote Driver 失败:\n{diag}")
             raise
-        _apply_http_timeout(
-            driver,
-            float(appium.value("http_timeout", APPIUM_HTTP_TIMEOUT_SECONDS)),
-        )
+        # directConnect 可能把执行器换回无超时的 RemoteConnection，这里重新套上界
+        _apply_http_timeout(driver, http_timeout)
         driver.update_settings({
             "waitForIdleTimeout": 0,
             "waitForSelectorTimeout": 2000,
