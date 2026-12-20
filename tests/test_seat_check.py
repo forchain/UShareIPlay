@@ -6,6 +6,7 @@ import pytest
 from selenium.common.exceptions import StaleElementReferenceException
 
 from tests.seat_fixtures import LIVE_DESK_ORIGIN, MOCK_DESK_HEIGHT, MOCK_DESK_WIDTH, MOCK_DESK_X
+from ushareiplay.adapters.outbound.appium.soul.message_dispatch import MessageDispatch
 from ushareiplay.bootstrap.container import AppContainer
 from ushareiplay.core.runtime_context import EventRuntimeContext
 # 实现已并入 SeatSubsystem（票 #400）：打桩点跟着代码走，落在子系统模块上。
@@ -347,3 +348,130 @@ async def test_seat_check_flow_does_not_deadlock_inside_a_held_command_session(m
     assert controller.ui_lock.locked() is False
     assert dom.seat_off_clicked is True
     assert handler.errors == []
+
+
+# ---------------------------------------------------------------------------
+# P2-C: 资料卡打开期间不得同步发送公屏消息（run66 22:53:41 / 22:54:24）
+# ---------------------------------------------------------------------------
+
+
+class _SeatCardDom:
+    """资料卡开合状态：点头像才打开，press_back 才关闭。"""
+
+    def __init__(self):
+        self.card_attached = False
+        self.seat_off_clicked = False
+        self.back_sources = []
+
+
+class _SeatCardElement:
+    def __init__(self, dom, kind, text=None):
+        self.dom = dom
+        self.kind = kind
+        self._text = text
+
+    @property
+    def text(self):
+        return self._text
+
+    def click(self):
+        if self.kind == "seat_avatar":
+            self.dom.card_attached = True
+        elif self.kind == "seat_off":
+            self.dom.seat_off_clicked = True
+
+
+class _ScreenSendCardHandler(DummyHandler):
+    OCCUPANT = "Bob"
+
+    def __init__(self, desks, dom):
+        super().__init__(desks)
+        self.dom = dom
+        self.controller = None
+        self.key_actions = self
+        self.screen_sends = []
+        self.blocked_send_attempts = 0
+
+    def press_back(self, source="seat_flow"):
+        self.dom.back_sources.append(source)
+        self.dom.card_attached = False
+
+    def find_child_element(self, parent, key, log_failure=True):
+        if key == "left_seat":
+            return _SeatCardElement(self.dom, "seat_avatar")
+        if key == "left_label":
+            return _SeatCardElement(self.dom, "label", text=self.OCCUPANT)
+        return None
+
+    def try_find_element(self, element_key, log=False, clickable=False):
+        if self.dom.card_attached and element_key in ("souler_name", "user_name"):
+            return _SeatCardElement(self.dom, element_key, text=self.OCCUPANT)
+        return None
+
+    def wait_for_element_clickable(self, key, timeout=10):
+        assert key == "seat_off"
+        return _SeatCardElement(self.dom, "seat_off")
+
+    def wait_for_any_element(self, keys, timeout=10, quiet=False):
+        if not self.dom.card_attached:
+            return None, None
+        return "souler_name", _SeatCardElement(self.dom, "souler_name", text=self.OCCUPANT)
+
+    def send_message(self, message):
+        card_attached = self.dom.card_attached
+        self.screen_sends.append((message, card_attached))
+        if card_attached:
+            # 真机上资料卡挡住 input_box_entry，send_message 会等两次各 10s 后放弃。
+            self.blocked_send_attempts += 1
+            return {"error": "cannot find input box entry, might be in loading"}
+        return {"success": "sent"}
+
+
+@pytest.mark.asyncio
+async def test_occupied_seat_screen_message_waits_for_avatar_card_to_close(monkeypatch):
+    """run66 P2-C：命中 higher-or-equal 分支时，``Cannot seat ...`` 必须在资料卡关闭后发送。
+
+    资料卡打开期间同步调用 ``send_screen_message`` 会被卡片遮挡输入框，
+    造成 2×10s 等待、``sent:false`` 和约 45s 的事件循环空窗。
+    """
+    dom = _SeatCardDom()
+    handler = _ScreenSendCardHandler([_desk() for _ in range(6)], dom)
+
+    controller = AppContainer.__new__(AppContainer)
+    controller.ui_lock = asyncio.Lock()
+    controller.logger = None
+    handler.controller = controller
+
+    async def get_by_username(username):
+        # Chainer L5 与占座者 Bob L5 同级，命中 user.level <= souler.level 分支。
+        return _user(5)
+
+    monkeypatch.setattr(seat_check_module.asyncio, "sleep", AsyncMock())
+
+    manager = _manager(handler, RecordingSeatUI(handler))
+    manager._users = SimpleNamespace(get_by_username=get_by_username)
+
+    events = []
+
+    class _Runtime:
+        def emit(self, event, ctx=None):
+            events.append((event, ctx))
+
+    dispatch = MessageDispatch(handler=handler)
+    dispatch._runtime = _Runtime()
+    manager._messenger = dispatch
+
+    await manager.check_user_specific_seat("Chainer", 1)
+
+    expected_messages = [
+        "Welcome Chainer!",
+        "Cannot seat Chainer: Seat 1 occupied by higher level user",
+    ]
+    assert dom.seat_off_clicked is False
+    assert dom.card_attached is False
+    assert handler.blocked_send_attempts == 0, "资料卡打开期间不应尝试发送公屏消息"
+    assert handler.screen_sends == [(message, False) for message in expected_messages]
+    screen_events = [ctx for event, ctx in events if event == "message.dispatch.screen"]
+    assert screen_events == [
+        {"message_len": len(message), "sent": True} for message in expected_messages
+    ]

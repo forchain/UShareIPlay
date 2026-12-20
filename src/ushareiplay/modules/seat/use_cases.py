@@ -1292,6 +1292,7 @@ class SeatService:
         self._send_screen_message(f"Welcome {username}!")
         await asyncio.sleep(1)
 
+        screen_message: Optional[str] = None
         async with self._panel.avatar_card(
             desk.desk_id, side, seat_number, tap_target=AvatarTapPolicy.SEAT_NODE
         ) as card:
@@ -1300,32 +1301,31 @@ class SeatService:
             souler_name_text = card.name if card.opened else None
             if not souler_name_text:
                 self.logger.error(f"No souler name found for seat {seat_number}")
-                self._send_screen_message(f"Failed to verify occupant on seat {seat_number}")
-                return
-
-            if souler_name_text == username:
+                screen_message = f"Failed to verify occupant on seat {seat_number}"
+            elif souler_name_text == username:
                 self.logger.error(f"Souler {username} is already in seat {seat_number}")
-                return
+            else:
+                user = await self._users.get_by_username(username)
+                souler = await self._users.get_by_username(souler_name_text)
+                if user and souler and user.level <= souler.level:
+                    self.logger.info(
+                        f"Souler {souler_name_text} has higher or equal level ({souler.level}) than {username} ({user.level}), skipping"
+                    )
+                    screen_message = (
+                        f"Cannot seat {username}: Seat {seat_number} occupied by higher level user"
+                    )
+                else:
+                    err = self._panel.click_seat_off_button(seat_number)
+                    if err:
+                        screen_message = f"Unable to manage seat {seat_number} for {username}"
+                    else:
+                        self.logger.info(
+                            f"Successfully removed occupant {souler_name_text} from seat {seat_number} by {username}"
+                        )
 
-            user = await self._users.get_by_username(username)
-            souler = await self._users.get_by_username(souler_name_text)
-            if user and souler and user.level <= souler.level:
-                self.logger.info(
-                    f"Souler {souler_name_text} has higher or equal level ({souler.level}) than {username} ({user.level}), skipping"
-                )
-                self._send_screen_message(
-                    f"Cannot seat {username}: Seat {seat_number} occupied by higher level user"
-                )
-                return
-
-            err = self._panel.click_seat_off_button(seat_number)
-            if err:
-                self._send_screen_message(f"Unable to manage seat {seat_number} for {username}")
-                return
-
-            self.logger.info(
-                f"Successfully removed occupant {souler_name_text} from seat {seat_number} by {username}"
-            )
+        # 资料卡打开时输入框被遮挡，公屏消息必须等卡片关闭后再发（run66 P2-C）。
+        if screen_message:
+            self._send_screen_message(screen_message)
 
     # ------------------------------------------------------------------
     # 占座、下麦、邀请、找搭子、独立空桌
