@@ -1,0 +1,6 @@
+# PR #605 metadata 2026-12-20 11:31:56 CST
+{"baseRefOid":"efc015edb30ed1558d83c7f0de88c22829909e8c","headRefOid":"baa778388929f1a4e77162190ccd3bdb78d577c4","mergeStateStatus":"CLEAN","mergeable":"MERGEABLE","number":605,"state":"OPEN","title":"fix(runtime): run63 巡检必修项修复（驱动恢复链有界化、播放信息 None 保护、Appium 诊断分支）","url":"https://github.com/forchain/UShareIPlay/pull/605"}
+{"baseRefOid":"efc015edb30ed1558d83c7f0de88c22829909e8c","headRefOid":"baa778388929f1a4e77162190ccd3bdb78d577c4","mergeStateStatus":"CLEAN","mergeable":"MERGEABLE","number":605,"state":"OPEN","title":"fix(runtime): run63 巡检必修项修复（驱动恢复链有界化、播放信息 None 保护、Appium 诊断分支）","url":"https://github.com/forchain/UShareIPlay/pull/605"}
+
+## checks
+Test	pass	5m29s	https://github.com/forchain/UShareIPlay/actions/runs/50575135079/job/156055701165	

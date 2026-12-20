@@ -1,0 +1,38 @@
+RESULT|AC-M1-1|PRE-FIX|quit_timeout_supported=False reinit_ok=True quit_calls=1 elapsed_s=5.010
+        expected: baseline: no quit_timeout, reinitialize blocks for the full hanging quit()
+RESULT|AC-W4-1|PRE-FIX|modeled_state_ready_gap_s=95.01 (blocked=90.0 + recovery_cleanup=5.010); quit_timeout_supported=False
+        expected: candidate: cleanup adds <= quit_timeout (default 5s), not a full 90s request; gap stays <<300s
+RESULT|AC-M1-2|PRE-FIX|timeout_is_float=90.0 urllib3_from_float(total=None,connect=90.0,read=90.0) retries=False
+        expected: baseline: float timeout -> urllib3 total=None (connect+read can exceed http_timeout)
+RESULT|AC-M1-3|PRE-FIX|session_command_executor_type=str value='http://127.0.0.1:4723'
+        expected: baseline: session creation passes a bare URL string (no client timeout)
+RESULT|AC-M1-3b|PRE-FIX|reinit_ok=True rebuilt_new_object=True rebuilt_executor=AppiumConnection total=None
+        expected: candidate: reinit-rebuilt driver keeps bounded total; baseline: float timeout -> total=None
+RESULT|AC-M1-4|PRE-FIX|retry_returned='ok' reinitialized_ctx_has_dispatch_s=False failed_ctx_has_dispatch_s=False
+        expected: candidate: both recovery.reinitialized and recovery.failed carry dispatch_s; baseline: absent
+RESULT|AC-M2-1|PRE-FIX|cache_error="'NoneType' object does not support item assignment" errors=1 traceback=True warnings=["Failed to get song info: 'NoneType' object does not support item assignment"]
+        expected: baseline: TypeError Traceback + NoneType text in cache/warning
+RESULT|AC-M2-2|PASS|cache_state=None sent=['S2 - A2 • B2'] errors=[]
+        expected: both builds: normal dict path still clears state and broadcasts one change
+RESULT|AC-M3-1|PRE-FIX|server_first='[网络连接诊断] 无法连接到 Appium 服务器 (http://192.168.8.103:4723): Message: Message: A new session could not be created. Original error: Error getting device platform version. Original error: adb shell getprop ro.build.version.release timed out after 60000ms'
+        expected: candidate: server-side W3C error -> [Appium 会话诊断]; baseline: misleading connection failure
+RESULT|AC-M3-2|PASS|connection_first='[网络连接诊断] 无法连接到 Appium 服务器 (http://192.168.8.103:4723): Connection refused' oserror_first='[网络连接诊断] 无法连接到 Appium 服务器 (http://192.168.8.103:4723): [Errno 65] No route to host'
+        expected: both builds: genuine connection-level errors keep the connection diagnosis
+RESULT|AC-REG-DRV|PASS|returned='ok' events=[]
+        expected: both builds: normal read path returns without any recovery event
+RESULT|AC-LOCK-1|PASS|lock_locked_after=False holds_session_after=False
+        expected: both builds: ui_lock released after an exception inside the session
+
+SUMMARY
+AC-M1-1	PRE-FIX
+AC-W4-1	PRE-FIX
+AC-M1-2	PRE-FIX
+AC-M1-3	PRE-FIX
+AC-M1-3b	PRE-FIX
+AC-M1-4	PRE-FIX
+AC-M2-1	PRE-FIX
+AC-M2-2	PASS
+AC-M3-1	PRE-FIX
+AC-M3-2	PASS
+AC-REG-DRV	PASS
+AC-LOCK-1	PASS

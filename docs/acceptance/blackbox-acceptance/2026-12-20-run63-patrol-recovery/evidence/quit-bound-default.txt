@@ -1,0 +1,2 @@
+REINIT_QUIT_TIMEOUT_SECONDS=5.0
+reinit_ok=True elapsed_s=5.011 bounded_by_default_5s=True
