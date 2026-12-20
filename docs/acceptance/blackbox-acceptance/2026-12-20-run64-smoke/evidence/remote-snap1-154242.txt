@@ -1,0 +1,136 @@
+=== TS ===
+2026-12-20 15:42:42 CST
+=== HEAD ===
+c0b9bfb62f5b3f4c2ca7e035b51e5704d7719bba
+main
+c0b9bfb6 fix(runtime): run63 巡检必修项修复（驱动恢复链有界化、播放信息 None 保护、Appium 诊断分支） (#605)
+v0.352.4
+-- origin/main ref --
+c0b9bfb62f5b3f4c2ca7e035b51e5704d7719bba
+=== GIT STATUS ===
+ M appium.sh
+?? 200
+?? 260
+?? 300
+=== WORKTREE ===
+/home/tony/github.com/forchain/UShareIPlay  c0b9bfb6 [main]
+=== PROCESSES ===
+2880692 Thu Dec 17 22:08:50 2026 /bin/bash ./appium.sh
+2880695 Thu Dec 17 22:08:50 2026 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+3752640 Sun Dec 20 11:47:05 2026 bash ./run.sh
+3752661 Sun Dec 20 11:47:06 2026 uv run ushareiplay
+3752664 Sun Dec 20 11:47:06 2026 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+3752720 Sun Dec 20 11:47:12 2026 /home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell am instrument -w -e disableAnalytics true io.appium.uiautomator2.server.test/androidx.test.runner.AndroidJUnitRunner
+=== APPIUM STATUS ===
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+HTTP_CODE=200
+=== ADB DEVICES ===
+List of devices attached
+emulator-5554          device product:lineage_waydroid_x86_64 model:WayDroid_x86_64_Device device:waydroid_x86_64 transport_id:1
+goldens-galaxy-note9.tail70818.ts.net:5555 device product:crownltexx model:SM_N960F device:crownlte transport_id:35
+
+=== MAIN LOG STAT ===
+1643 /home/tony/github.com/forchain/logs/UShareIPlay.log
+146382 2026-12-20 15:40:14.064771913 +0800
+=== CHAT LOG STAT ===
+216 /home/tony/github.com/forchain/logs/chat.log
+16894 2026-12-20 15:41:10.529553497 +0800
+=== MAIN LOG ANALYSIS ===
+n 1643 levels {'D': 704, 'I': 837, 'NONE': 73, 'W': 9, 'C': 19, 'E': 1} Traceback 0
+markers {'Application stopped': 0, 'logger 设置完成': 2, 'toggle_paused': 0, 'paused by !stop': 0, 'Timer manager started': 1, 'Timer manager stopped': 1, '_on_driver_reinit': 0, '初始化 Appium Remote Driver 失败': 0}
+signatures {'driver.request_timeout': 0, 'NoneType': 0, 'does not support item assignment': 0, 'Error updating playback info cache': 0, 'Failed to get song info': 0, 'Failed to get playback info': 0, '无法连接到 Appium 服务器': 0, 'Appium 会话诊断': 0, '设备/ADB 链路': 0, 'avatar_card:670': 1, 'avatar_card': 1, 'cannot find input box entry after one retry, message not sent': 1, 'cannot find input box entry, might be in loading/chat screen': 0, 'input_box_entry:cn.soulapp.android:id/tvChat not found': 2, 'attempt 1': 24, '_perform_swipe': 0, 'Error performing swipe': 0}
+WE_LINES 10
+   12-20 11:50:17 [W]send_message:151 - Chat window was already open at start of send_message, closing it first
+   12-20 12:30:01 [E]avatar_card:670 - Seat 6: tapping the avatar did not open a seat card within 4.0s
+   12-20 12:30:07 [W]react_to_page:658 - No events triggered, pressed back to exit unknown page
+   12-20 13:13:52 [W]_handle_occupied_seat:1288 - No occupant for seat 9
+   12-20 13:14:00 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 1.5 seconds
+   12-20 13:15:18 [W]wait_for_element_clickable:114 - Clickable element input_box_entry:cn.soulapp.android:id/tvChat not found within 10 seconds
+   12-20 13:15:28 [W]wait_for_element_clickable:114 - Clickable element input_box_entry:cn.soulapp.android:id/tvChat not found within 10 seconds
+   12-20 13:15:28 [W]send_message:164 - cannot find input box entry after one retry, message not sent
+   12-20 14:41:35 [W]_handle_occupied_seat:1288 - No occupant for seat 10
+   12-20 14:41:52 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 1.5 seconds
+TRIGGERING_TIMER 5
+   12-20 12:00:01 [I]_timer_loop:126 - Triggering timer keyword_12 at 2026-12-20 12:00:01.401390
+   12-20 12:00:01 [I]_timer_loop:126 - Triggering timer theme_noon at 2026-12-20 12:00:01.401390
+   12-20 12:00:01 [I]_timer_loop:126 - Triggering timer notice_12 at 2026-12-20 12:00:01.401390
+   12-20 13:00:02 [I]_timer_loop:126 - Triggering timer keyword_13 at 2026-12-20 13:00:02.137895
+   12-20 13:00:02 [I]_timer_loop:126 - Triggering timer theme_afternoon at 2026-12-20 13:00:02.137895
+ATTEMPT1_LINES 24
+   12-20 11:48:48 [I]send_message:206 - Entered message (attempt 1): [11:48:47] play ... @Macaron
+   12-20 11:49:12 [I]send_message:206 - Entered message (attempt 1): 说谎者 - MC 张天赋 • 说谎者 • 2025-01-01 @Macaron
+   12-20 11:50:19 [I]send_message:206 - Entered message (attempt 1): [11:50:17] next ... @晓风叙雨
+   12-20 11:50:21 [I]send_message:206 - Entered message (attempt 1): 正在添加 于梓贝-加州梦游 到待播列表 @晓风叙雨
+   12-20 11:50:40 [I]send_message:206 - Entered message (attempt 1): Added 加州梦游 by 闫泽欢/于梓贝 in 加州梦游 •  to playlist @晓风叙雨
+   12-20 11:55:09 [I]send_message:206 - Entered message (attempt 1): 已邀请 又一年 入座 5 号座位
+   12-20 12:01:47 [I]send_message:206 - Entered message (attempt 1): Updating topic to 一呼一吸间安定
+   12-20 12:03:17 [I]send_message:206 - Entered message (attempt 1): Notice updated to: hello, thank you, are you ok?
+   12-20 12:05:26 [I]send_message:206 - Entered message (attempt 1): [人工] 宝宝 好听不
+   12-20 12:06:55 [I]send_message:206 - Entered message (attempt 1): Updating topic to 平淡生活的小确幸
+   12-20 12:07:18 [I]send_message:206 - Entered message (attempt 1): [智能] 这声“宝贝猪”我收下了，糖糖同学。好听就好，这首《不爱之恩》正适合配着好心情慢慢听，小可爱陪你。
+   12-20 12:10:35 [I]send_message:206 - Entered message (attempt 1): 标题已更新为: 温柔旋律
+   12-20 13:14:29 [I]send_message:206 - Entered message (attempt 1): [13:14:27] skip ... @Chainer
+   12-20 13:14:34 [I]send_message:206 - Entered message (attempt 1): Skipped 多得他 by 郑秀文 @Chainer
+   12-20 13:15:03 [I]send_message:206 - Entered message (attempt 1): Welcome Chainer!
+   12-20 13:17:10 [I]send_message:206 - Entered message (attempt 1): [13:17:08] pack ... @Chainer
+   12-20 13:17:17 [I]send_message:206 - Entered message (attempt 1): 成功兑换 1 个福袋，剩余热力值: 0 @Chainer
+   12-20 13:17:31 [I]send_message:206 - Entered message (attempt 1): [13:17:30] pack ... @Chainer
+   12-20 13:17:42 [I]send_message:206 - Entered message (attempt 1): 已开启1级福袋 @Chainer
+   12-20 13:32:16 [I]send_message:206 - Entered message (attempt 1): @𝐎𝐫𝐞𝐨.！🍪 谢谢
+   12-20 13:42:02 [I]send_message:206 - Entered message (attempt 1): Updating topic to 乖宝的私藏歌单
+   12-20 13:43:10 [I]send_message:206 - Entered message (attempt 1): 标题已更新为: 专注陪伴
+   12-20 13:44:25 [I]send_message:206 - Entered message (attempt 1): [智能] 不客气，听得开心就好。路上注意安全，下次再聊。
+   12-20 14:41:24 [I]send_message:206 - Entered message (attempt 1): 糖糖，欢迎回家
+=== LOCKS ===
+ui_lock_acq=91 ui_lock_rel=91 end_held=0 over=0 under=0 chat_backfill_acq=24 chat_backfill_rel=24 LOCK_WE=24 TB_IN_LOCK=0
+=== LATEST ARTIFACTS ===
+LATEST=artifacts/20261220-114709-6ce7c764
+=== STATUS JSON ===
+{"anchors": ["message_content", "input_box_entry"], "business": {"party_id_current": "FM15321640", "party_id_target": "FM15321640", "playback_info_summary": null, "timers_running": false}, "foreground_app": "Soul", "pipeline": {"queue_size": 0, "ui_lock": "unlocked"}, "qqmusic_ui_state": "Unknown", "run_id": "20261220-114709-6ce7c764", "schema_version": 1, "soul_ui_state": "InChatReady", "ts": "2026-12-20T15:42:42+08:00"}
+=== ROOM STATE ===
+27 2026-12-20 10:23:36.705490377 +0800
+71a68c27510a17cc72d88e68a56d6c24453d57c8eb99e9d8c18c70fa65212fc5  data/room_state.json
+{"expected_party_id": null}
+=== CONFIG ===
+config.yaml:719:  http_timeout: 90
+=== EVENTS ANALYSIS ===
+total 23070 levels {'INFO': 23070}
+ev app.start = 1
+ev driver.init.start = 1
+ev driver.init.ok = 1
+ev driver.request_timeout = 0
+ev driver.reinit.start = 0
+ev driver.reinit.ok = 0
+ev driver.reinit.error = 0
+ev recovery.reinitialized = 0
+ev recovery.failed = 0
+ev recovery.retry = 0
+ev recovery.retry_failed = 0
+ev recovery.no_retry = 0
+ev state.ready = 7620
+ev state.snapshot = 7629
+ev command.received = 29
+ev command.dispatch = 29
+ev command.result = 29
+ev command.retry = 0
+ev queue.enqueue = 0
+ev queue.drain.start = 19
+ev queue.drain.end = 19
+ev message.dispatch.screen = 25
+ev message.dispatch.suppressed = 48
+ev automation.post_party_create.signal = 7620
+ev automation.post_party_create.fired = 0
+nonINFO_events 0
+state.ready n 7620 first 2026-12-20T11:48:30+08:00 last 2026-12-20T15:42:42+08:00
+ready gap max 103.0 >30 17 >90 1 >300 0
+snapshot anchors {('input_box_entry',): 1, ('input_box_entry', 'message_content'): 7620, (): 7, ('input_box',): 1}
+cmd_results 29
+cmd_result ok 24 fail 5
+  cmdres 2026-12-20T14:41:37+08:00 {"prefix": "recommend", "success": true, "deferred": false, "error": null, "response": "派对推荐已设置为: 关闭 @𝐎𝐫𝐞𝐨.！🍪", "response_len": 21, "silent": true}
+  cmdres 2026-12-20T14:41:46+08:00 {"prefix": "gift", "success": true, "deferred": false, "error": null, "response": "AWSL 送你啦 @𝐎𝐫𝐞𝐨.！🍪", "response_len": 17, "silent": true}
+  cmdres 2026-12-20T14:41:54+08:00 {"prefix": "admin", "success": true, "deferred": false, "error": null, "response": "Invited 𝐎𝐫𝐞𝐨.！🍪 as administrator @𝐎𝐫𝐞𝐨.！🍪", "response_len": 41, "silent": true}
+  cmdres 2026-12-20T14:42:07+08:00 {"prefix": "seat", "success": false, "deferred": false, "error": "User 𝐎𝐫𝐞𝐨.！🍪 has no empty adjacent seat", "response": "Failed to apply for seat, because User 𝐎𝐫𝐞𝐨.！🍪 has no empty adjacent seat", "response_len": 73, "si
+  cmdres 2026-12-20T14:42:59+08:00 {"prefix": "seat", "success": false, "deferred": false, "error": "User Macaron has no empty adjacent seat", "response": "Failed to apply for seat, because User Macaron has no empty adjacent seat", "response_len": 73, "si
+screen total 25 sent_true 24 sent_false 1
+  SCREEN_FALSE 2026-12-20T13:15:28+08:00 {"message_len": 57, "sent": false}
+sample_keys {"state.snapshot": {"keys": ["ctx", "event", "level", "run_id", "schema_version", "ts"], "ctx": {"foreground_app": "Soul", "anchors": ["input_box_entry"]}}, "state.ready": {"keys": ["ctx", "event", "level", "run_id", "schema_version", "ts"], "ctx": {"name": "CommandReady", "anchors": ["message_content", "input_box_entry"], "foreground_app": "Soul"}}, "command.result": {"keys": ["ctx", "event", "level", "run_id", "schema_version", "ts"], "ctx": {"prefix": "seat", "success": false, "deferred": false, "error": "User Macaron has no empty adjacent seat", "response": "Failed to apply for seat, because User Macaron has no empty adjacent seat", "response_len": 73, "silent": true}}, "message.dispatch.screen": {"keys": ["ctx", "event", "level", "run_id", "schema_version", "ts"], "ctx": {"message_len": 28, "sent": true}}}

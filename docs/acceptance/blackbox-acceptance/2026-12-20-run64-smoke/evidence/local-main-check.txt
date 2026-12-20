@@ -1,0 +1,69 @@
+=== LOCAL TS ===
+2026-12-20 15:42:38 CST
+=== git rev-parse HEAD origin/main c0b9bfb ===
+40a6a687ac5c15f0658805407955fe26086d4b25
+40a6a687ac5c15f0658805407955fe26086d4b25
+c0b9bfb62f5b3f4c2ca7e035b51e5704d7719bba
+=== git log --oneline c0b9bfb..origin/main ===
+40a6a68 docs: 归档 run63 巡检的健康、复核与部署报告
+=== git log --oneline -3 ===
+40a6a68 docs: 归档 run63 巡检的健康、复核与部署报告
+c0b9bfb fix(runtime): run63 巡检必修项修复（驱动恢复链有界化、播放信息 None 保护、Appium 诊断分支） (#605)
+efc015e docs: 归档 run62 巡检报告
+=== git status --short ===
+?? .commandcode/
+?? docs/acceptance/blackbox-acceptance/2026-12-20-run64-smoke/
+?? docs/patrol/run64-health-report.md
+?? docs/patrol/run64-patrol-report.md
+=== git worktree list ===
+/Volumes/Data/github.com/forchain/UShareIPlay 40a6a68 [main]
+=== git ls-remote origin refs/heads/main ===
+40a6a687ac5c15f0658805407955fe26086d4b25	refs/heads/main
+=== git tag --points-at c0b9bfb ===
+v0.352.4
+=== gh auth status ===
+github.com
+  ✓ Logged in to github.com account OutlierChainer (keyring)
+  - Active account: true
+  - Git operations protocol: https
+  - Token: gho_************************************
+  - Token scopes: 'gist', 'read:org', 'repo', 'workflow'
+
+  ✓ Logged in to github.com account forchain (keyring)
+  - Active account: false
+  - Git operations protocol: https
+  - Token: gho_************************************
+  - Token scopes: 'gist', 'read:org', 'repo', 'workflow'
+=== gh api user ===
+OutlierChainer
+=== gh issue list open ===
+[]
+=== gh issue list ready-for-agent forchain ===
+=== gh issue list ready-for-agent any ===
+[]
+=== gh pr list open ===
+[]
+
+=== POST-ARCHIVE CHECK (2026-12-20 15:52:37 CST) ===
+HEAD=40a6a687ac5c15f0658805407955fe26086d4b25 origin/main=40a6a687ac5c15f0658805407955fe26086d4b25
+--- git status --short ---
+?? .commandcode/
+?? docs/acceptance/blackbox-acceptance/2026-12-20-run64-smoke/
+?? docs/patrol/run64-deploy-report.md
+?? docs/patrol/run64-health-report.md
+?? docs/patrol/run64-patrol-report.md
+--- git diff --stat (tracked) ---
+--- git diff --cached --stat ---
+--- acceptance files ---
+docs/acceptance/blackbox-acceptance/2026-12-20-run64-smoke/acceptance-contract.md
+docs/acceptance/blackbox-acceptance/2026-12-20-run64-smoke/evidence/context-probe-154423.txt
+docs/acceptance/blackbox-acceptance/2026-12-20-run64-smoke/evidence/context-probe-script.sh
+docs/acceptance/blackbox-acceptance/2026-12-20-run64-smoke/evidence/local-main-check.txt
+docs/acceptance/blackbox-acceptance/2026-12-20-run64-smoke/evidence/remote-snap1-154242.txt
+docs/acceptance/blackbox-acceptance/2026-12-20-run64-smoke/evidence/remote-snap2-154757.txt
+docs/acceptance/blackbox-acceptance/2026-12-20-run64-smoke/evidence/snapshot-script.sh
+docs/acceptance/blackbox-acceptance/2026-12-20-run64-smoke/execution-report.md
+docs/acceptance/blackbox-acceptance/2026-12-20-run64-smoke/precondition-report.md
+docs/acceptance/blackbox-acceptance/2026-12-20-run64-smoke/testing-checklist.md
+--- report ---
+-rw-r--r--@ 1 tonyoutlier  staff  24433 Dec 20 15:52 docs/patrol/run64-deploy-report.md

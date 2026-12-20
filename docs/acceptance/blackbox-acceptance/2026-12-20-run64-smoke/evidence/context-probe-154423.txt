@@ -1,0 +1,28 @@
+=== TS ===
+2026-12-20 15:44:23 CST
+=== AVATAR_CARD CONTEXT (main log) ===
+766:12-20 12:30:01 [E]avatar_card:670 - Seat 6: tapping the avatar did not open a seat card within 4.0s
+767:12-20 12:30:02 [I]scroll_to_row:501 - Scrolled seat panel to row 3 for desk 5
+768:12-20 12:30:04 [I]scroll_to_row:501 - Scrolled seat panel to row 1 for desk 1
+769:12-20 12:30:04 [I]expand_rescan_and_collapse:761 - [FocusSeatObservation] 专注麦位状态变更 (触发源: 专注人数背离展开重扫, 专注人数: 5):
+773:12-20 12:30:04 [D]is_expanded:270 - 座位面板按钮不在页面上，沿用缓存状态
+774:12-20 12:30:04 [D]_toggle:295 - 未找到座位面板按钮，无法切到 '收起' 状态
+775:12-20 12:30:04 [D]acquire:101 - [ui_lock] released: seat_expansion
+776:12-20 12:30:04 [I]focus_count:124 - Focus count updated: 5 -> 6
+777:12-20 12:30:07 [D]press_back:75 - Pressed back button
+778:12-20 12:30:07 [W]react_to_page:658 - No events triggered, pressed back to exit unknown page
+779:12-20 12:30:09 [D]wait_for_element_clickable:111 - Found clickable element: collapse_seats
+780:12-20 12:30:09 [I]handle:82 - Processed risk element: collapse_seats
+781:12-20 12:30:09 [D]_process_events_once:754 - Event collapse_seats returned True, stopping event processing
+=== TIMER STOP CONTEXT (main log lines with timer) ===
+15:12-20 11:47:21 [I]load_all_commands:205 - Found command files: ['play', 'fav', 'skip', 'next', 'pause', 'vol', 'acc', 'lyrics', 'help', 'room', 'admin', 'alias', 'level', 'info', 'singer', 'playlist', 'radio', 'mode', 'topic', 'notice',
+45:12-20 11:47:21 [I]load_all_commands:212 - Loaded command module: timer
+67:12-20 11:47:21 [I]start:83 - Timer manager started
+1330:12-20 13:41:54 [I]send_screen_message:63 - Silent command suppressed screen message: [13:41:54] timer ... @𝐎𝐫𝐞𝐨.！🍪
+1331:12-20 13:41:54 [D]acquire:95 - [ui_lock] acquired: command:timer
+1332:12-20 13:41:54 [I]stop:95 - Timer manager stopped
+1333:12-20 13:41:54 [D]acquire:101 - [ui_lock] released: command:timer
+=== RECENT MAIN LOG TAIL ===
+12-20 15:26:28 [I]send_playing_message:134 - Hidden "求救的勇气 - 陈蕾 • 求救的勇气 2025-05-27"
+12-20 15:31:06 [I]send_playing_message:134 - Hidden "Scripted Reality - LOVA • Scripted Reality 2018-08-24"
+12-20 15:33:52 [I]send_playing_message:134 - Hidden "我该放手 - JC 陈咏桐 • 我该放手 2020-05-07"
