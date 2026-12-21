@@ -42,6 +42,7 @@ def _make_sandbox(tmp_path: Path, fake_adb: str = "", fake_appium: str = "") -> 
 
     env = dict(os.environ)
     env["PATH"] = f"{bin_dir}:{env.get('PATH', '')}"
+    env["PYTHON_BIN"] = sys.executable
     env["CALL_LOG"] = str(log_file)
     return {"root": tmp_path, "env": env, "log": log_file}
 
@@ -149,6 +150,40 @@ def test_read_device_config_fails_fast(tmp_path: Path, bad_base: str):
     assert proc.returncode != 0
     assert proc.stderr.strip() != ""
     assert "192.168.8.151:5555" not in proc.stdout
+
+
+@pytest.mark.parametrize(
+    ("key", "bad_value"),
+    [
+        ("interval_seconds", "0"),
+        ("interval_seconds", '"abc"'),
+        ("probe_timeout_seconds", "-1"),
+        ("connect_timeout_seconds", "0"),
+        ("verify_timeout_seconds", "1.5"),
+        ("failure_threshold", "0"),
+        ("failure_threshold", "true"),
+    ],
+    ids=[
+        "interval_zero",
+        "interval_non_numeric",
+        "probe_negative",
+        "connect_zero",
+        "verify_float",
+        "threshold_zero",
+        "threshold_bool",
+    ],
+)
+def test_read_device_config_rejects_invalid_reconnect_numbers(tmp_path: Path, key: str, bad_value: str):
+    sb = _make_sandbox(tmp_path)
+    (tmp_path / "config.yaml").write_text(
+        f'device:\n  name: "192.168.8.151:5555"\n  reconnect:\n    {key}: {bad_value}\n',
+        encoding="utf-8",
+    )
+
+    proc, _ = _read_effective_device(tmp_path, sb["env"])
+
+    assert proc.returncode != 0
+    assert f"invalid device.reconnect.{key}" in proc.stderr
 
 
 # -- T3: repair sequence ------------------------------------------------------

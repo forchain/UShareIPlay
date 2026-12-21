@@ -10,9 +10,18 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 read_device_config() {
     local base_cfg="${1:-${ROOT_DIR}/config.yaml}"
     local local_cfg="${2:-${ROOT_DIR}/config.local.yaml}"
+    local python_bin="${PYTHON_BIN:-}"
     local py_out
 
-    py_out="$(python3 - "$base_cfg" "$local_cfg" <<'PY'
+    if [[ -z "$python_bin" ]]; then
+        if [[ -x "${ROOT_DIR}/.venv/bin/python3" ]]; then
+            python_bin="${ROOT_DIR}/.venv/bin/python3"
+        else
+            python_bin="python3"
+        fi
+    fi
+
+    py_out="$("$python_bin" - "$base_cfg" "$local_cfg" <<'PY'
 import shlex
 import sys
 from pathlib import Path
@@ -78,12 +87,22 @@ if not isinstance(reconnect, dict):
     sys.stderr.write("[appium.sh] 'device.reconnect' must be a mapping\n")
     sys.exit(2)
 
+def require_positive_int(mapping, key, default):
+    val = mapping.get(key, default)
+    if isinstance(val, bool) or not isinstance(val, int) or val < 1:
+        sys.stderr.write(
+            f"[appium.sh] invalid device.reconnect.{key}: {val!r} (expected a positive integer)\n"
+        )
+        sys.exit(2)
+    return val
+
+
 enabled = bool(reconnect.get("enabled", True))
-interval = reconnect.get("interval_seconds", 30)
-probe_timeout = reconnect.get("probe_timeout_seconds", 15)
-connect_timeout = reconnect.get("connect_timeout_seconds", 15)
-verify_timeout = reconnect.get("verify_timeout_seconds", 30)
-failure_threshold = reconnect.get("failure_threshold", 2)
+interval = require_positive_int(reconnect, "interval_seconds", 30)
+probe_timeout = require_positive_int(reconnect, "probe_timeout_seconds", 15)
+connect_timeout = require_positive_int(reconnect, "connect_timeout_seconds", 15)
+verify_timeout = require_positive_int(reconnect, "verify_timeout_seconds", 30)
+failure_threshold = require_positive_int(reconnect, "failure_threshold", 2)
 
 values = {
     "DEVICE_ENDPOINT": name.strip(),
