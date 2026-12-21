@@ -13,7 +13,7 @@ Appium 时序无关。
 
 import pytest
 
-from ushareiplay.modules.room.domain import RoomAdmins
+from ushareiplay.modules.room.domain import AlreadyRoomAdmin, RoomAdmins
 from ushareiplay.modules.room.use_cases import ManageAdmin, OnlineDrawer
 from tests.fakes.in_memory_online_drawer_driver import InMemoryOnlineDrawerDriver
 
@@ -158,6 +158,25 @@ async def test_a_confirm_box_that_will_not_close_is_logged_and_left_alone(caplog
 # ---------------------------------------------------------------------------
 # 盲按返回的禁令（spec #426 问题陈述 #1）
 # ---------------------------------------------------------------------------
+
+
+async def test_already_admin_profile_page_leaves_no_card_or_drawer_open():
+    """已是房管：整页资料页退出后，后面仍开着的抽屉也必须用 ivClose 关掉再放手。
+
+    2026-12-21 真机：`/admin` 点开在线用户行后是整页资料页，页内没有 ivClose，
+    返回退资料页后抽屉还在；若这里不收抽屉，同批 `/seat` 会踩在抽屉上失败。
+    """
+    journal = []
+    manager, driver = _wire(members=["小明"], admin_invite_label="解除管理", journal=journal)
+
+    with pytest.raises(AlreadyRoomAdmin):
+        await manager.manage_admin(enable=True, target_nickname="小明")
+
+    assert driver.card_open is False
+    assert driver.drawer_open is False
+    assert "card:dismiss" in journal
+    assert journal.index("card:dismiss") < journal.index("drawer:close")
+    assert not any("back" in event for event in journal), journal
 
 
 async def test_no_admin_path_ever_emits_a_back_press():

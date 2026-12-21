@@ -615,20 +615,36 @@ class _StubGesture:
 class _ExplodingKeyActions:
     """一旦被按返回就当场失败。
 
-    旧实现在关不掉抽屉时会走 `press_back`，而盲按返回会误退出派对房间
-    （spec #426 问题陈述 #1）。这里让它没有机会「顺手兜底」。
+    盲按返回会误退出派对房间（spec #426 问题陈述 #1）。没有确证资料页在屏的路径
+    不该碰返回键，这里让它没有机会「顺手兜底」。
     """
 
     def press_back(self):
         raise AssertionError("盲按返回会误退出派对房间，不得出现在抽屉收尾路径上")
 
 
-def _make_soul_adapter(finder, gesture=None):
+class _RecordingKeyActions:
+    """记录按过的返回键；用于确证「只有资料页在屏才按返回」的路径。"""
+
+    def __init__(self):
+        self.press_backs = 0
+
+    def press_back(self):
+        self.press_backs += 1
+        return True
+
+
+_DEFAULT_KEY_ACTIONS = object()
+
+
+def _make_soul_adapter(finder, gesture=None, key_actions=_DEFAULT_KEY_ACTIONS):
     handler = SimpleNamespace(
         logger=None,
         element_finder=finder,
         gesture_handler=gesture or _StubGesture(),
-        key_actions=_ExplodingKeyActions(),
+        key_actions=(
+            _ExplodingKeyActions() if key_actions is _DEFAULT_KEY_ACTIONS else key_actions
+        ),
     )
     return SoulOnlineDrawerDriver(handler)
 
@@ -883,7 +899,11 @@ async def test_in_memory_is_at_end_follows_the_end_of_the_list():
 
 
 def _screen_with_card(card_present=True):
-    """一张已经打开的资料卡：抽屉行、卡片昵称、卡片头像与 ivClose 都在屏上。"""
+    """已经点开在线用户行：整页资料页盖在后面仍开着的抽屉上。
+
+    2026-12-21 真机 page_source：资料页有 `tv_name`（`sender_nickname`）与底栏操作栏
+    （`profile_page_actions`），但整个层级里没有任何 `ivClose` / `iv_close`。
+    """
     container = _StubElement()
     row = _StubElement()
     screen = {"online_users": container, "online_users_close": _StubElement()}
@@ -894,6 +914,7 @@ def _screen_with_card(card_present=True):
     if card_present:
         screen["sender_nickname"] = _StubElement(text="链子")
         screen["sender_avatar"] = _StubElement()
+        screen["profile_page_actions"] = _StubElement()
     finder = _StubFinder(screen=screen, children=children)
     return finder, row, container
 
@@ -1046,75 +1067,64 @@ async def test_production_profile_card_presence_is_judged_by_its_own_nickname():
     assert await _make_soul_adapter(_StubFinder(screen={})).is_profile_card_open() is False
 
 
-async def test_production_dismiss_profile_card_clicks_iv_close_and_never_presses_back():
-    """收起卡片 = 点它与抽屉共用的 ivClose；`key_actions` 就在旁边也不会被碰。"""
+async def test_production_dismiss_profile_card_presses_back_to_leave_the_profile_page():
+    """资料页层级里没有任何页内关闭键（真机 page_source 证实），只能按返回退出。
+
+    底栏判据在屏才按返回：一下返回只退资料页回到仍开着的抽屉，不会退出派对房间。
+    """
     finder, _row, _container = _screen_with_card()
-    close_btn = finder.screen["online_users_close"]
     gesture = _StubGesture()
-    driver = _make_soul_adapter(finder, gesture)
+    keys = _RecordingKeyActions()
+    driver = _make_soul_adapter(finder, gesture, keys)
 
     assert await driver.dismiss_profile_card() is True
-    assert gesture.clicks == [(close_btn, 0.5)], "点的是 ivClose，不是别的东西"
-    assert "sender_nickname" not in finder.screen, "卡片要真的不在了才算收好"
+    assert keys.press_backs == 1, "确证资料页在屏才按一次返回"
+    assert gesture.clicks == [], "资料页没有可点的页内关闭键"
+    assert "sender_nickname" not in finder.screen, "资料页要真的不在了才算收好"
 
 
 async def test_production_dismiss_profile_card_is_idempotent_when_no_card_is_out():
-    """卡片本来就没开着就是幂等的：「已经在房间里」和「收好了」是同一件事。"""
+    """资料页本来就没开着就是幂等的：「已经不在资料页上」和「收好了」是同一件事。"""
     finder, _row, _container = _screen_with_card(card_present=False)
     gesture = _StubGesture()
-    driver = _make_soul_adapter(finder, gesture)
+    keys = _RecordingKeyActions()
+    driver = _make_soul_adapter(finder, gesture, keys)
 
     assert await driver.dismiss_profile_card() is True
-    assert gesture.clicks == [], "没有卡片就不该有任何点击"
+    assert gesture.clicks == [], "没有资料页就不该有任何点击"
+    assert keys.press_backs == 0, "没有资料页就绝不能按返回"
 
 
 async def test_production_dismiss_profile_card_reports_false_when_the_card_will_not_go():
-    """关闭按钮点得到、点了卡片还在：返回 False，让调用方记警告。
-
-    这里同样没有第二条兜底手势 —— 绝不拿派对房间去赌一次 press_back。
-    """
+    """按了返回资料页还在：如实 False，让调用方记警告并重试，绝不再补一下盲按返回。"""
     finder, _row, _container = _screen_with_card()
-    finder.screen.pop("online_users_close")
-    finder.screen["close_button"] = _StubElement()  # 点得到，但卡片赖着不走
     finder.elements_stay = True
-    driver = _make_soul_adapter(finder)
+    keys = _RecordingKeyActions()
+    driver = _make_soul_adapter(finder, key_actions=keys)
 
     assert await driver.dismiss_profile_card() is False
+    assert keys.press_backs == 1
 
 
-async def test_production_dismiss_profile_card_reports_false_when_no_close_button_exists():
-    """三个页内关闭键都没渲染出来：如实 False，绝不换成盲按返回。"""
+async def test_production_dismiss_profile_card_refuses_back_without_the_profile_page_marker():
+    """只有昵称、没有底栏操作栏判据：拒绝按返回，绝不拿派对房间去赌一次盲按返回。"""
     finder, _row, _container = _screen_with_card()
-    finder.screen.pop("online_users_close")
-    driver = _make_soul_adapter(finder)
+    finder.screen.pop("profile_page_actions")
+    keys = _RecordingKeyActions()
+    driver = _make_soul_adapter(finder, key_actions=keys)
 
     assert await driver.dismiss_profile_card() is False
+    assert keys.press_backs == 0
 
 
-async def test_production_dismiss_profile_card_falls_back_to_close_button_1():
-    """共用 ivClose 两个 key 都等不到时补试 close_button_1（12-18 12:18/12:58 真机）。
-
-    卡片还悬着就返回 False 会让同批下一条命令踩在被盖住的座位面板上；补试房管确认框
-    那组页内 X 后卡片确实不在了才返回 True，仍然绝不盲按返回。
-    """
+async def test_production_dismiss_profile_card_reports_false_without_key_actions():
+    """缺少按键处理器：如实 False，不抛异常也不改走页内点击。"""
     finder, _row, _container = _screen_with_card()
-    finder.screen.pop("online_users_close")
-    fallback_btn = _StubElement()
-    finder.screen["close_button_1"] = fallback_btn
     gesture = _StubGesture()
-    driver = _make_soul_adapter(finder, gesture)
+    driver = _make_soul_adapter(finder, gesture, key_actions=None)
 
-    assert await driver.dismiss_profile_card() is True
-    assert [element for element, _ratio in gesture.clicks] == [fallback_btn]
-    assert "sender_nickname" not in finder.screen, "卡片要真的不在了才算收好"
-    unique_lookups = list(
-        dict.fromkeys(k for k in finder.looked_up if k != "sender_nickname")
-    )
-    assert unique_lookups == [
-        "online_users_close",
-        "close_button",
-        "close_button_1",
-    ], "先试共用 ivClose，再补试 close_button_1"
+    assert await driver.dismiss_profile_card() is False
+    assert gesture.clicks == []
 
 
 class _FlakyCardDismissDriver:
@@ -1136,6 +1146,9 @@ class _FlakyCardDismissDriver:
     async def is_profile_card_open(self):
         return self.card_open
 
+    async def is_open(self):
+        return False
+
 
 async def test_close_profile_card_retries_under_the_ui_lock_until_the_card_is_gone():
     """收尾重试全程持有 UI 锁，资料卡确实收起后才释放锁返回 True。"""
@@ -1153,7 +1166,7 @@ async def test_close_profile_card_retries_under_the_ui_lock_until_the_card_is_go
 
 
 class _FallbackOnlyDismissDriver(InMemoryOnlineDrawerDriver):
-    """资料卡共用 ivClose 收不掉、只有备选页内 X 才收得掉（模拟 12-18 已管理员路径）。"""
+    """第一次退资料页没生效、重试一次才退掉（模拟返回键偶发未生效）。"""
 
     def __init__(self, **kwargs):
         kwargs.setdefault("members", ["小明"])
@@ -1164,17 +1177,17 @@ class _FallbackOnlyDismissDriver(InMemoryOnlineDrawerDriver):
     async def dismiss_profile_card(self) -> bool:
         self.dismiss_attempts += 1
         if self.dismiss_attempts == 1:
-            self._record("card:dismiss:shared-keys-missing")
+            self._record("card:dismiss:not-yet")
             return False
         return await super().dismiss_profile_card()
 
 
 async def test_manage_admin_already_admin_closes_the_card_via_fallback_before_batch_continues():
-    """已是房管者抛 AlreadyRoomAdmin 后，收尾必须把资料卡/抽屉真正收掉再放手。
+    """已是房管者抛 AlreadyRoomAdmin 后，收尾必须把资料页/抽屉真正收掉再放手。
 
     12:18/12:58 真机：`close_profile_card` 失败即释放 UI 锁，同批 `/seat` 随即踩在
-    仍悬着的资料卡/抽屉上失败。这里验证收尾在同一锁内重试并经备选页内 X 成功收卡，
-    下一批命令看到的是干净房间。
+    仍悬着的资料页/抽屉上失败。这里验证收尾在同一锁内重试，资料页退出后仍开着的
+    抽屉也由 ivClose 关掉，下一批命令看到的是干净房间。
     """
     from ushareiplay.modules.room.domain import AlreadyRoomAdmin, RoomAdmins
     from ushareiplay.modules.room.use_cases import ManageAdmin
@@ -1192,6 +1205,7 @@ async def test_manage_admin_already_admin_closes_the_card_via_fallback_before_ba
     assert driver.card_open is False
     assert driver.drawer_open is False
     assert driver.admin_confirm_pending is False
+    assert "drawer:close" in journal, "退出资料页后仍开着的抽屉必须被关掉"
     assert not any("back" in event for event in journal), journal
 
 
@@ -1388,6 +1402,28 @@ async def test_close_profile_card_dismisses_the_card_that_is_out():
     assert driver.card_open is False
     assert driver.drawer_open is False
     assert "card:dismiss" in journal
+
+
+async def test_close_profile_card_closes_the_drawer_that_stays_open_after_the_profile_page_exits():
+    """真机 2026-12-21：退出整页资料页后抽屉仍开着，必须用抽屉自己的 ivClose 关掉。
+
+    fake 的 `dismiss_profile_card` 只清资料页（不顺手清抽屉），对应真机「按返回只退
+    资料页回抽屉」；`_ensure_closed()` 要在其后把抽屉收干净，下一批命令才不踩浮层。
+    """
+    journal = []
+    driver = InMemoryOnlineDrawerDriver(members=["小明"], journal=journal)
+    manager = _make_manager(driver)
+    handover = Handover()
+
+    async with manager.drawer_session(reason="user:open_profile", handover=handover) as open_error:
+        assert open_error is None
+        await driver.open_member_profile("小明")
+        handover.release()
+
+    assert await manager.close_profile_card() is True
+    assert driver.card_open is False
+    assert driver.drawer_open is False
+    assert journal.index("card:dismiss") < journal.index("drawer:close")
 
 
 async def test_close_profile_card_does_nothing_when_no_card_is_out():

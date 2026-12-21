@@ -60,6 +60,7 @@ from ushareiplay.modules.room.ports import (
     PROFILE_CARD_OPEN_ATTEMPTS,
     PROFILE_CARD_RETRY_SETTLE_SECONDS,
     PROFILE_CARD_TIMEOUT,
+    PROFILE_PAGE_ACTIONS_KEY,
     ROOM_ENTRY_KEYS,
     ROOM_RETURN_TIMEOUT,
     ROW_CONTAINER_KEY,
@@ -365,41 +366,47 @@ class SoulOnlineDrawerDriver(OnlineDrawerDriverPort):
         if finder is None:
             return False
         if not await self.is_profile_card_open():
-            # 本来就没有卡片悬着：已经在房间里了，这一步是幂等的。
+            # 本来就不在资料页上：已经在抽屉/房间里了，这一步是幂等的。
             return True
 
-        handler = self._handler
-        gesture = getattr(handler, "gesture_handler", None) if handler else None
-        if gesture is None or not hasattr(gesture, "click_element_at"):
-            self._log_warning("缺少手势处理器，无法收起资料卡")
+        # 2026-12-21 真机 page_source：在线用户行点开的是**整页资料页**，层级里没有任何
+        # ivClose/iv_close 关闭键，只能按系统返回退出。按之前先确证底栏操作栏在屏：
+        # 这不是盲按 —— 一下返回只退资料页回到仍开着的抽屉，不会退出派对房间。
+        if not self._profile_page_actions_visible(finder):
+            self._log_warning("资料页在屏但缺少底栏判据，未按返回")
+            return False
+        key_actions = self._key_actions()
+        if key_actions is None:
+            self._log_warning("缺少按键处理器，无法退出资料页")
+            return False
+        try:
+            key_actions.press_back()
+        except Exception as e:
+            self._log_warning(f"按返回退出资料页失败: {e}")
+            return False
+        if hasattr(finder, "wait_for_element_disappear"):
+            finder.wait_for_element_disappear(
+                PROFILE_CARD_NICKNAME_KEY, timeout=PROFILE_CARD_TIMEOUT, poll_frequency=0.1
+            )
+        return not await self.is_profile_card_open()
+
+    def _profile_page_actions_visible(self, finder) -> bool:
+        """资料页底栏在屏即确证当前是整页资料页（房间与抽屉都没有这个容器）。"""
+        try:
+            actions = finder.try_find_element(PROFILE_PAGE_ACTIONS_KEY, log=False)
+            return bool(actions) and bool(actions.is_displayed())
+        except Exception:
             return False
 
-        # 卡片与抽屉共用 ivClose，先试抽屉的关闭键组；真机 12-18 12:18/12:58 已管理员
-        # 路径上两个共用 key 都 1.5s 未找到，再补试房管确认框的页内 X（含 close_button_1）。
-        # 补试组仍是页内关闭键，绝不盲按返回。
-        for key in dict.fromkeys((*CLOSE_KEYS, *ADMIN_CONFIRM_CLOSE_KEYS)):
-            try:
-                close_btn = None
-                if hasattr(finder, "wait_for_element_clickable"):
-                    close_btn = finder.wait_for_element_clickable(key, timeout=1.5)
-                if not close_btn and hasattr(finder, "try_find_element"):
-                    close_btn = finder.try_find_element(key, log=False)
-                if not close_btn:
-                    continue
-                if not gesture.click_element_at(close_btn):
-                    self._log_warning(f"点击资料卡关闭按钮 {key} 失败")
-                    continue
-                # 关掉了不能就算数：必须确认卡片真的走了，否则调用方会把一张悬着的卡片
-                # 当成已经收拾干净。
-                if hasattr(finder, "wait_for_element_disappear"):
-                    finder.wait_for_element_disappear(
-                        PROFILE_CARD_NICKNAME_KEY, timeout=PROFILE_CARD_TIMEOUT, poll_frequency=0.1
-                    )
-                if not await self.is_profile_card_open():
-                    return True
-            except Exception as e:
-                self._log_warning(f"收起资料卡时 {key} 出错: {e}")
-        return False
+    def _key_actions(self):
+        """按键处理器缺席或没有返回键能力就退化成「这一步做不了」。"""
+        handler = self._handler
+        if handler is None:
+            return None
+        key_actions = getattr(handler, "key_actions", None)
+        if key_actions is None or not hasattr(key_actions, "press_back"):
+            return None
+        return key_actions
 
     async def open_member_home(self) -> bool:
         finder = self._finder()
