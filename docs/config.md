@@ -78,7 +78,7 @@ llm:
 | `sleep` | 睡眠守卫：`sleep.enabled`、`sleep.start`、`sleep.end`、`sleep.blocked_commands` |
 | `appium` | Appium server 连接：`appium.host`、`appium.port`、`appium.http_timeout`（客户端 HTTP 超时秒数，默认 90，须大于 adbExecTimeout 60s） |
 | `logging` | 日志目录：`logging.directory` |
-| `device` | 设备：`device.name`（ADB 地址）、`device.platform_name`、`device.platform_version`、`device.automation_name`、`device.no_reset` |
+| `device` | 设备：`device.name`（ADB 端点，唯一事实来源）、`device.platform_name`、`device.platform_version`、`device.automation_name`、`device.no_reset`、`device.reconnect.*`（传输层自动重连策略，见 [ADR-0014](adr/0014-adb-endpoint-ownership-and-transport-recovery.md)） |
 | `llm` | OpenAI 兼容协议的 LLM 配置：`llm.enabled`、`llm.base_url`、`llm.api_key`、`llm.model`、`llm.timeout`、`llm.system_prompt`、`llm.memory.*` |
 
 ### soul（角色与房主配置都在这一段）
@@ -269,7 +269,12 @@ locator.relative_xpath
 # config.local.yaml — only write fields that differ from defaults
 
 device:
-  name: "192.168.8.105:5555"      # ADB address (physical device or VM)
+  name: "192.168.8.105:5555"      # ADB 端点（机器级差异，唯一事实来源；appium.sh 与 AppContainer 共用）
+  # 可按需覆盖传输层自动重连参数（见 docs/adr/0014-adb-endpoint-ownership-and-transport-recovery.md）
+  # reconnect:
+  #   enabled: true
+  #   interval_seconds: 30
+  #   failure_threshold: 2
 
 appium:
   host: "127.0.0.1"
