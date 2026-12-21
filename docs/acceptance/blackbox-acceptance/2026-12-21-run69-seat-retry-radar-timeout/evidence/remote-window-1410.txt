@@ -1,0 +1,75 @@
+1319:12-21 14:10:01 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+1320:12-21 14:10:02 [D]wait_for_element_clickable:111 - Found clickable element: input_box
+1321:12-21 14:10:02 [I]ensure_chat_window_closed:53 - Chat window is open, attempting to close it
+1322:12-21 14:10:03 [D]click_element_at:145 - Clicked element at position (335, 490)
+1323:12-21 14:10:03 [D]wait_for_element_disappear:142 - Element input_box disappeared dynamically
+1324:12-21 14:10:03 [I]ensure_chat_window_closed:66 - Chat window closed successfully via click outside
+1325:12-21 14:10:03 [D]acquire:101 - [ui_lock] released: chat_backfill
+1326:12-21 14:10:03 [I]handle:56 - Creating user record for: 𝐎𝐫𝐞𝐨.！🍪
+1327:12-21 14:10:03 [C]handle:72 - User returned: 𝐎𝐫𝐞𝐨.！🍪
+1328:12-21 14:10:03 [I]_log_info:338 - 返回命令触发 (ctx=无), 为 𝐎𝐫𝐞𝐨.！🍪 入队 1 条命令
+1329:12-21 14:10:03 [D]check_seats_on_entry:1085 - Starting seat check for user 𝐎𝐫𝐞𝐨.！🍪
+1330:12-21 14:10:03 [I]check_seats_on_entry:1094 - Found reservation for user 𝐎𝐫𝐞𝐨.！🍪 on seat 10
+1331:12-21 14:10:03 [I]check_seats_on_entry:1116 - Auto-renewing reservation for user 𝐎𝐫𝐞𝐨.！🍪 (level 22) with duration 22 hours
+1332:12-21 14:10:03 [I]check_seats_on_entry:1120 - Successfully auto-renewed reservation for user 𝐎𝐫𝐞𝐨.！🍪
+1333:12-21 14:10:03 [D]acquire:95 - [ui_lock] acquired: seat_check:10
+1334:12-21 14:10:03 [I]check_user_specific_seat:1245 - expanding seats for check
+1335:12-21 14:10:04 [I]expand:357 - Expanded seat panel
+1336:12-21 14:10:14 [I]check_user_specific_seat:1249 - found 6 seat desks
+1337:12-21 14:10:14 [I]check_user_specific_seat:1250 - checking specific seat 10 for user 𝐎𝐫𝐞𝐨.！🍪
+1338:12-21 14:10:15 [I]scroll_to_row:501 - Scrolled seat panel to row 3 for desk 5
+1339:12-21 14:10:15 [W]_handle_occupied_seat:1288 - No occupant for seat 10
+1340:12-21 14:10:16 [I]collapse:372 - Collapsed seat panel
+1341:12-21 14:10:17 [D]acquire:101 - [ui_lock] released: seat_check:10
+1342:12-21 14:10:17 [W]handle:84 - Failed to find greet button
+1343:12-21 14:10:17 [D]_process_events_once:754 - Event follower_message returned True, stopping event processing
+1344:12-21 14:10:19 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+1345:12-21 14:10:20 [D]wait_for_element_clickable:111 - Found clickable element: input_box
+1346:12-21 14:10:20 [I]send_message:206 - Entered message (attempt 1): 抓住糖糖
+1347:12-21 14:10:20 [D]wait_for_element_clickable:111 - Found clickable element: button_send
+1348:12-21 14:10:21 [I]send_screen_message:63 - Silent command suppressed screen message: [14:10:21] recommend ... @𝐎𝐫𝐞𝐨.！🍪
+1349:12-21 14:10:21 [D]acquire:95 - [ui_lock] acquired: command:recommend
+1350:12-21 14:10:21 [D]set_recommendation:1773 - Recommendation already at False; skipping the settings panel
+1351:12-21 14:10:21 [D]acquire:101 - [ui_lock] released: command:recommend
+1352:12-21 14:10:21 [I]send_screen_message:63 - Silent command suppressed screen message: 派对推荐已设置为: 关闭 @𝐎𝐫𝐞𝐨.！🍪
+1353:12-21 14:10:21 [I]send_screen_message:63 - Silent command suppressed screen message: [14:10:21] admin ... @𝐎𝐫𝐞𝐨.！🍪
+1354:12-21 14:10:21 [D]acquire:95 - [ui_lock] acquired: command:admin
+1355:12-21 14:10:21 [I]drawer_session:645 - [online_drawer] admin:𝐎𝐫𝐞𝐨.！🍪 已打开在线用户抽屉
+1356:12-21 14:10:22 [D]wait_for_element:59 - Found  element: online_users
+1357:12-21 14:10:24 [D]wait_for_element:59 - Found  element: sender_nickname
+1358:12-21 14:10:24 [I]manage_admin:871 - Clicked user element for 𝐎𝐫𝐞𝐨.！🍪
+1359:12-21 14:10:25 [D]wait_for_element_clickable:111 - Found clickable element: manager_invite
+1360:12-21 14:10:25 [I]dismiss_admin_confirm:714 - [online_drawer] 房管确认框已收起
+1361:12-21 14:10:26 [D]press_back:75 - Pressed back button
+1362:12-21 14:10:26 [D]wait_for_element_disappear:142 - Element sender_nickname disappeared dynamically
+1363:12-21 14:10:27 [D]wait_for_element_clickable:111 - Found clickable element: online_users_close
+1364:12-21 14:10:27 [D]wait_for_element_disappear:142 - Element online_users_close disappeared dynamically
+1365:12-21 14:10:27 [I]_ensure_closed:734 - [online_drawer] 在线用户抽屉已关闭
+1366:12-21 14:10:27 [I]close_profile_card:676 - [online_drawer] 资料卡已收起
+1367:12-21 14:10:27 [D]acquire:101 - [ui_lock] released: command:admin
+1368:12-21 14:10:27 [I]send_screen_message:63 - Silent command suppressed screen message: 你已经是管理员了
+1369:12-21 14:10:27 [I]send_screen_message:63 - Silent command suppressed screen message: [14:10:27] seat ... @𝐎𝐫𝐞𝐨.！🍪
+1370:12-21 14:10:27 [D]acquire:95 - [ui_lock] acquired: command:seat
+1371:12-21 14:10:28 [I]expand:357 - Expanded seat panel
+1372:12-21 14:10:34 [D]snapshot_desks:166 - 座位桌位节点已被界面重绘顶掉，就地重找后重读
+1373:12-21 14:10:34 [E]accompany_user:1749 - Error accompanying user: Traceback (most recent call last):
+1443:12-21 14:10:34 [D]is_expanded:270 - 座位面板按钮不在页面上，沿用缓存状态
+1444:12-21 14:10:34 [D]_toggle:295 - 未找到座位面板按钮，无法切到 '收起' 状态
+1445:12-21 14:10:34 [I]_log_seating_layout:26 - [FocusSeatObservation] 专注麦位状态变更 (触发源: seat命令执行, 专注人数: 5):
+1449:12-21 14:10:34 [D]acquire:101 - [ui_lock] released: command:seat
+1450:12-21 14:10:34 [I]send_screen_message:63 - Silent command suppressed screen message: Failed to apply for seat, because Failed to accompany user 𝐎𝐫𝐞𝐨.！🍪: Message: Cached elements 'By.id: cn.soulapp.android:id/userRoot' do not exist in DOM anymore; For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#stale-element-reference-exception
+1491:12-21 14:10:34 [I]execute_command_messages:439 - 3/3 commands processed
+1492:12-21 14:10:34 [D]acquire:95 - [ui_lock] acquired: seat_invite_accept
+1493:12-21 14:10:34 [D]wait_for_element_clickable:111 - Found clickable element: seat_invite_agree
+1494:12-21 14:10:35 [I]handle:35 - 已接受房主的上座邀请
+1495:12-21 14:10:35 [D]acquire:101 - [ui_lock] released: seat_invite_accept
+1496:12-21 14:10:35 [D]_process_events_once:754 - Event seat_invite_dialog returned True, stopping event processing
+1497:12-21 14:10:37 [D]wait_for_element_clickable:111 - Found clickable element: collapse_seats
+1498:12-21 14:10:37 [I]handle:82 - Processed risk element: collapse_seats
+1499:12-21 14:10:37 [D]_process_events_once:754 - Event collapse_seats returned True, stopping event processing
+1500:12-21 14:10:38 [D]_sync_desks:541 - [seat-obs] 变更去向不明 [(9, 'appear'), (10, 'appear')]
+1501:12-21 14:10:38 [I]_request_full_scan:641 - Seat change with unknown destination [(9, 'appear'), (10, 'appear')]; triggering full rescan.
+1502:12-21 14:10:38 [D]acquire:95 - [ui_lock] acquired: seat_expansion
+1503:12-21 14:10:39 [I]expand:357 - Expanded seat panel
+1504:12-21 14:10:49 [I]scroll_to_row:501 - Scrolled seat panel to row 1 for desk 1
+1505:12-21 14:10:59 [I]scroll_to_row:501 - Scrolled seat panel to row 3 for desk 5

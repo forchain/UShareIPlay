@@ -1,0 +1,8 @@
+240:12-21 11:46:02 [I]close_profile_card:676 - [online_drawer] 资料卡已收起
+783:12-21 12:52:04 [I]close_profile_card:676 - [online_drawer] 资料卡已收起
+1362:12-21 14:10:26 [D]wait_for_element_disappear:142 - Element sender_nickname disappeared dynamically
+1366:12-21 14:10:27 [I]close_profile_card:676 - [online_drawer] 资料卡已收起
+2916:12-21 15:48:39 [I]close_profile_card:676 - [online_drawer] 资料卡已收起
+3193:12-21 15:59:10 [D]wait_for_element_disappear:142 - Element sender_nickname disappeared dynamically
+3197:12-21 15:59:11 [I]close_profile_card:676 - [online_drawer] 资料卡已收起
+(safety-reject marker 资料页在屏但缺少底栏判据 = 0 lines)

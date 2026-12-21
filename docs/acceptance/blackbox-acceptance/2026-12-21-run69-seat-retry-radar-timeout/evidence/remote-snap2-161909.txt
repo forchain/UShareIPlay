@@ -1,0 +1,207 @@
+=== TS ===
+2026-12-21 16:19:09 CST
+=== BUILD ===
+edc4b62c0d9bfc3e0a3ab2158d47f6f4fa67927b
+main
+edc4b62c fix(room): 资料页改用确证返回退出并收尾抽屉（run68 P1）
+v0.355.2
+origin/main_ref=edc4b62c0d9bfc3e0a3ab2158d47f6f4fa67927b
+=== GIT STATUS ===
+ M appium.sh
+?? 200
+?? 260
+?? 300
+=== WORKTREES ===
+/home/tony/github.com/forchain/UShareIPlay  edc4b62c [main]
+=== PROCESSES ===
+2880692 Thu Dec 17 22:08:50 2026 /bin/bash ./appium.sh
+2880695 Thu Dec 17 22:08:50 2026 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+4120848 Mon Dec 21 11:19:13 2026 bash ./run.sh
+4120877 Mon Dec 21 11:19:14 2026 uv run ushareiplay
+4120881 Mon Dec 21 11:19:14 2026 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+4120927 Mon Dec 21 11:19:17 2026 /home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 logcat -v threadtime
+4120951 Mon Dec 21 11:19:20 2026 /home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell am instrument -w -e disableAnalytics true io.appium.uiautomator2.server.test/androidx.test.runner.AndroidJUnitRunner
+=== APPIUM STATUS ===
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+HTTP_CODE=200
+=== ADB DEVICES ===
+List of devices attached
+emulator-5554          device product:lineage_waydroid_x86_64 model:WayDroid_x86_64_Device device:waydroid_x86_64 transport_id:1
+goldens-galaxy-note9.tail70818.ts.net:5555 device product:crownltexx model:SM_N960F device:crownlte transport_id:35
+
+=== ADB PROBES ===
+PROBE emulator-5554 rc=0 ms=115 out=ok
+PROBE goldens-galaxy-note9.tail70818.ts.net:5555 rc=0 ms=85 out=ok
+=== MAIN LOG ===
+3576 /home/tony/github.com/forchain/logs/UShareIPlay.log
+size=318233 mtime=2026-12-21 16:18:22.256987748 +0800
+first: 12-21 11:19:28 [D]__init__:24 - AppHandler logger 设置完成: SoulHandler
+last:  12-21 16:18:22 [I]send_playing_message:134 - Hidden "楼梯等你 - 区子琳 • 楼梯等你 2026-04-30"
+levels {'D': 1704, 'I': 1528, 'NONE': 276, 'C': 35, 'W': 32, 'E': 1} Traceback 1
+markers {'Application stopped': 0, 'logger 设置完成': 2, 'toggle_paused': 0, 'paused by !stop': 0, 'Timer manager started': 1, 'Timer manager stopped': 1, 'Loaded 33 timers': 2, '_on_driver_reinit': 0, '_console_input': 1, '初始化 Appium Remote Driver 失败': 0, 'Failed to write observability event': 0, 'wall-clock budget': 0, 'bounded_connection': 0, 'observability-writer': 0, 'Triggering timer': 7, 'Playback started': 7, 'Playback failed': 2, 'Playback rejected': 0, 'send_playing_message': 86, '未找到座位面板按钮': 1, 'room_name_in_dialog': 7, 'expand_rescan_and_collapse': 23, '_read_first_track': 0, '_handle_occupied_seat': 8, 'No occupant for seat': 8, 'close_button_1': 3, 'Cannot seat': 0, 'cannot find input box entry after one retry, message not sent': 0, 'cannot find input box entry, might be in loading/chat screen': 0, 'input_box_entry:cn.soulapp.android:id/tvChat not found within 10 seconds': 0, 'online_users_close': 60, 'close_profile_card': 5, '_toggle': 7, 'react_to_page': 8, '座位面板展开失败': 0, '你已经是管理员了': 2, 'dismiss_profile_card': 0, 'profile_page_actions': 0, 'bottomOperationContainer': 0, '资料页在屏但缺少底栏判据': 0, '缺少按键处理器，无法退出资料页': 0, '按返回退出资料页失败': 0, '资料卡已收起': 5, '在线用户抽屉已关闭': 30, 'Gift received': 2, 'Enqueued thank-you': 4, 'sender_nickname disappeared dynamically': 2, 'Expanded seat panel': 49, '退避后就地重找再读': 0, '座位桌位节点持续被界面重绘': 0, 'radar_timeout_page_source.xml': 0, 'radio_radar_timeout': 0, 'evidence:': 0, 'Radar page did not become ready': 2, 'snapshot_desks': 5, 'Error accompanying user': 1, '_radio_radar_collect': 2, 'expand_and_find_desk_snapshots': 2, '_record_radar_timeout_evidence': 0, 'Failed to locate radar song or singer elements': 4}
+signatures {'driver.request_timeout': 0, 'NoneType': 0, 'does not support item assignment': 0, 'Error updating playback info cache': 0, 'Failed to get song info': 0, 'Failed to get playback info': 0, '无法连接到 Appium 服务器': 0, 'Appium 会话诊断': 0, '设备/ADB 链路': 0, 'avatar_card': 0, 'cannot find input box entry after one retry, message not sent': 0, 'cannot find input box entry, might be in loading/chat screen': 0, 'input_box_entry:cn.soulapp.android:id/tvChat not found within 10 seconds': 0, 'attempt 1': 50, 'driver.reinit': 0}
+WE_LINES 33
+  WE line=223 12-21 11:45:51 [W]_handle_occupied_seat:1288 - No occupant for seat 9
+  WE line=235 12-21 11:45:59 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 1.5 seconds
+  WE line=475 12-21 12:02:38 [W]wait_for_element_clickable:119 - Stale element reference for soul_webview:cn.soulapp.android:id/webview_soul
+  WE line=766 12-21 12:51:50 [W]_handle_occupied_seat:1288 - No occupant for seat 9
+  WE line=778 12-21 12:52:02 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 1.5 seconds
+  WE line=821 12-21 12:52:49 [W]_handle_occupied_seat:1288 - No occupant for seat 9
+  WE line=824 12-21 12:52:50 [W]handle:84 - Failed to find greet button
+  WE line=1339 12-21 14:10:15 [W]_handle_occupied_seat:1288 - No occupant for seat 10
+  WE line=1342 12-21 14:10:17 [W]handle:84 - Failed to find greet button
+  WE line=1373 12-21 14:10:34 [E]accompany_user:1749 - Error accompanying user: Traceback (most recent call last):
+  WE line=1530 12-21 14:11:23 [W]execute:264 - Command 'skip' failed on first attempt (Tate 正在点歌，请等待), retrying (1/1)...
+  WE line=1737 12-21 14:45:12 [W]_handle_occupied_seat:1288 - No occupant for seat 9
+  WE line=1780 12-21 14:45:59 [W]_handle_occupied_seat:1288 - No occupant for seat 9
+  WE line=1889 12-21 15:00:26 [W]_radio_radar_collect:1110 - Radar page did not become ready within 15s: neither radar_song nor radar_singer appeared
+  WE line=1892 12-21 15:00:29 [W]execute:357 - Playback failed: mode=radio, query=None, error=Failed to locate radar song or singer elements
+  WE line=1893 12-21 15:00:29 [W]execute:264 - Command 'radio' failed on first attempt (Failed to locate radar song or singer elements), retrying (1/1)...
+  WE line=1897 12-21 15:00:47 [W]_radio_radar_collect:1110 - Radar page did not become ready within 15s: neither radar_song nor radar_singer appeared
+  WE line=1900 12-21 15:00:49 [W]execute:357 - Playback failed: mode=radio, query=None, error=Failed to locate radar song or singer elements
+  WE line=1965 12-21 15:06:44 [W]drawer_session:641 - [online_drawer] state:scrape_online_users 打不开在线用户抽屉
+  WE line=2145 12-21 15:12:32 [W]get_playlist_info:590 - play_mode_key drift detected in playlist UI: recorded=random, detected=list
+  WE line=2350 12-21 15:16:43 [W]sweep:553 - scroll_container_until_element: 达到最大滑动次数，未找到目标元素:message_content
+  WE line=2895 12-21 15:48:22 [W]_handle_occupied_seat:1288 - No occupant for seat 9
+  WE line=2911 12-21 15:48:37 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 1.5 seconds
+  WE line=3008 12-21 15:50:37 [W]handle:84 - Failed to find greet button
+  WE line=3093 12-21 15:54:17 [W]react_to_page:584 - Soul room page missing message_content anchor for 20s (anchors=['input_box_entry']); attempting recovery
+  WE line=3095 12-21 15:54:21 [W]react_to_page:652 - Non-ready Soul page still missing message_content after recovery; pressed back to exit unknown page
+  WE line=3102 12-21 15:54:47 [W]react_to_page:584 - Soul room page missing message_content anchor for 20s (anchors=['input_box_entry']); attempting recovery
+  WE line=3104 12-21 15:54:49 [W]react_to_page:652 - Non-ready Soul page still missing message_content after recovery; pressed back to exit unknown page
+  WE line=3124 12-21 15:56:42 [W]sweep:553 - scroll_container_until_element: 达到最大滑动次数，未找到目标元素:message_content
+  WE line=3135 12-21 15:57:09 [W]react_to_page:584 - Soul room page missing message_content anchor for 21s (anchors=['input_box_entry']); attempting recovery
+  WE line=3137 12-21 15:57:11 [W]react_to_page:652 - Non-ready Soul page still missing message_content after recovery; pressed back to exit unknown page
+  WE line=3168 12-21 15:58:57 [W]_handle_occupied_seat:1288 - No occupant for seat 10
+  WE line=3458 12-21 16:08:18 [W]react_to_page:658 - No events triggered, pressed back to exit unknown page
+TRIGGERING_TIMER 7
+  TRIG line=354 12-21 12:00:00 [I]_timer_loop:126 - Triggering timer keyword_12 at 2026-12-21 12:00:00.922693
+  TRIG line=358 12-21 12:00:00 [I]_timer_loop:126 - Triggering timer theme_noon at 2026-12-21 12:00:00.922693
+  TRIG line=362 12-21 12:00:01 [I]_timer_loop:126 - Triggering timer notice_12 at 2026-12-21 12:00:00.922693
+  TRIG line=857 12-21 13:00:00 [I]_timer_loop:126 - Triggering timer keyword_13 at 2026-12-21 13:00:00.495026
+  TRIG line=861 12-21 13:00:00 [I]_timer_loop:126 - Triggering timer theme_afternoon at 2026-12-21 13:00:00.495026
+  TRIG line=1019 12-21 14:00:01 [I]_timer_loop:126 - Triggering timer radio_14 at 2026-12-21 14:00:01.195671
+  TRIG line=1873 12-21 15:00:00 [I]_timer_loop:126 - Triggering timer keyword_15 at 2026-12-21 15:00:00.189217
+=== 14:10 WINDOW (run68 P1 regression evidence) ===
+=== LOCKS ===
+ui_lock_acq=225 ui_lock_rel=225 end_held=0 over=0 under=0 chat_backfill_acq=92 chat_backfill_rel=92 LOCK_WE=22 LOCK_C=28 TB_IN_LOCK=1
+=== CHAT LOG ===
+504 /home/tony/github.com/forchain/logs/chat.log
+size=39104 mtime=2026-12-21 16:18:46.245783940 +0800
+=== ROOM STATE ===
+size=27 mtime=2026-12-21 10:23:52.373927305 +0800
+71a68c27510a17cc72d88e68a56d6c24453d57c8eb99e9d8c18c70fa65212fc5  data/room_state.json
+{"expected_party_id": null}
+=== CONFIG ===
+config.yaml:721:  http_timeout: 90
+config.local.yaml size=2258 mtime=2026-12-15 23:52:03.680372868 +0800
+=== RUN DIR ===
+artifacts/20261221-111917-9aa6eb25
+-rw-rw-r-- 1 tony tony 5846666 Dec 21 16:19 artifacts/20261221-111917-9aa6eb25/events.jsonl
+-rw-rw-r-- 1 tony tony     490 Dec 21 16:19 artifacts/20261221-111917-9aa6eb25/status.json
+=== STATUS JSON ===
+status_json= {"anchors": ["message_content", "input_box_entry"], "business": {"party_id_current": "FM15321640", "party_id_target": "FM15321640", "playback_info_summary": null, "timers_running": false}, "foreground_app": "Soul", "pipeline": {"queue_size": 0, "ui_lock": "unlocked"}, "qqmusic_ui_state": "Unknown", "run_id": "20261221-111917-9aa6eb25", "schema_version": 1, "soul_ui_state": "InChatReady", "ts": "2026-12-21T16:19:10+08:00"}
+ts='2026-12-21T16:19:10+08:00'
+soul_ui_state='InChatReady'
+anchors=['message_content', 'input_box_entry']
+foreground_app='Soul'
+qqmusic_ui_state='Unknown'
+status_keys= ['anchors', 'business', 'foreground_app', 'pipeline', 'qqmusic_ui_state', 'run_id', 'schema_version', 'soul_ui_state', 'ts']
+=== EVENTS ANALYSIS ===
+total 26267 levels {'INFO': 26267}
+ev app.start = 1
+ev driver.init.start = 1
+ev driver.init.ok = 1
+ev driver.request_timeout = 0
+ev driver.reinit.start = 0
+ev driver.reinit.ok = 0
+ev driver.reinit.error = 0
+ev recovery.reinitialized = 0
+ev recovery.failed = 0
+ev recovery.retry = 0
+ev recovery.retry_failed = 0
+ev recovery.no_retry = 0
+ev state.ready = 8614
+ev state.snapshot = 8699
+ev command.received = 46
+ev command.dispatch = 46
+ev command.result = 46
+ev command.retry = 2
+ev queue.enqueue = 1
+ev queue.drain.start = 38
+ev queue.drain.end = 38
+ev message.dispatch.screen = 50
+ev message.dispatch.suppressed = 70
+ev automation.post_party_create.signal = 8614
+ev automation.post_party_create.fired = 0
+ev artifact.page_source = 0
+ev artifact.screenshot = 0
+ev agent.inject.received = 0
+nonINFO= 0
+recovery_events= 0
+request_timeout_events= 0
+artifact_events= 0
+raw_sig_hits= {'NoneType': 0, 'does not support item assignment': 0, 'Error updating playback info cache': 0, 'Failed to get song info': 0, '无法连接到 Appium 服务器': 0, 'Appium 会话诊断': 0, 'Cannot seat': 0, 'cannot find input box entry after one retry': 0}
+state.ready n= 8614 first= 2026-12-21T11:20:28+08:00 last= 2026-12-21T16:19:10+08:00
+ready_gap max= 181.0 >30= 43 >90= 1 >300= 0
+  GAP 181.0s 2026-12-21T15:13:46+08:00->2026-12-21T15:16:47+08:00
+  GAP 81.0s 2026-12-21T15:53:55+08:00->2026-12-21T15:55:16+08:00
+  GAP 74.0s 2026-12-21T15:48:10+08:00->2026-12-21T15:49:24+08:00
+  GAP 71.0s 2026-12-21T12:51:39+08:00->2026-12-21T12:52:50+08:00
+  GAP 69.0s 2026-12-21T15:12:08+08:00->2026-12-21T15:13:17+08:00
+  GAP 62.0s 2026-12-21T15:58:43+08:00->2026-12-21T15:59:45+08:00
+  GAP 62.0s 2026-12-21T12:10:09+08:00->2026-12-21T12:11:11+08:00
+  GAP 62.0s 2026-12-21T11:45:39+08:00->2026-12-21T11:46:41+08:00
+  GAP 59.0s 2026-12-21T15:23:50+08:00->2026-12-21T15:24:49+08:00
+  GAP 52.0s 2026-12-21T15:34:39+08:00->2026-12-21T15:35:31+08:00
+snapshot_anchors= {'input_box_entry+message_content': 8614, 'input_box': 7, 'input_box_entry': 71, 'EMPTY': 7} other= 0
+command_results= 46 ok= 39 fail= 7
+  CMD ('2026-12-21T11:20:48+08:00', 'seat', True, 'Successfully took a seat @不约儿童~𝓨o🐏🐏', 'None')
+  CMD ('2026-12-21T11:46:02+08:00', 'admin', True, 'Invited Outlier as administrator @Outlier', 'None')
+  CMD ('2026-12-21T11:46:02+08:00', 'recommend', True, '派对推荐已设置为: 关闭 @Outlier', 'None')
+  CMD ('2026-12-21T12:00:02+08:00', 'keyword', True, '已执行关键字 "专注" @Timer', 'None')
+  CMD ('2026-12-21T12:00:14+08:00', 'theme', True, '主题已更新为: 午休 @Timer', 'None')
+  CMD ('2026-12-21T12:00:14+08:00', 'notice', True, 'Change notice to hello, thank you, are you ok?. Notice will update in 1 minutes @Timer', 'None')
+  CMD ('2026-12-21T12:00:51+08:00', 'playlist', True, '风中的蒲公英 - Kevin Windy\n冥想 - 尾崎亜美 (おざき あみ)\nAurora - Levantis\nVariations on a Theme of Frank B', 'None')
+  CMD ('2026-12-21T12:10:27+08:00', 'seat', True, 'Successfully took a seat @不约儿童~𝓨o🐏🐏', 'None')
+  CMD ('2026-12-21T12:11:29+08:00', 'seat', True, 'Successfully took a seat @𝐎𝐫𝐞𝐨.！🍪', 'None')
+  CMD ('2026-12-21T12:33:53+08:00', 'seat', False, 'Failed to apply for seat, because User Macaron has no empty adjacent seat', 'User Macaron has no empty adjacent seat')
+  CMD ('2026-12-21T12:52:04+08:00', 'admin', True, 'Invited Chainer as administrator @Chainer', 'None')
+  CMD ('2026-12-21T12:52:04+08:00', 'recommend', True, '派对推荐已设置为: 关闭 @Chainer', 'None')
+  CMD ('2026-12-21T12:52:52+08:00', 'recommend', True, '派对推荐已设置为: 关闭 @Chainer', 'None')
+  CMD ('2026-12-21T13:00:01+08:00', 'keyword', True, '已执行关键字 "旋律" @Timer', 'None')
+  CMD ('2026-12-21T13:00:14+08:00', 'theme', True, '主题已更新为: 听歌 @Timer', 'None')
+  CMD ('2026-12-21T13:00:56+08:00', 'playlist', True, "夏天 - 李玖哲\nIf I Ain't Got You - Alicia Keys\nHall of Fame - The Script/will.i.am\nOnly The You", 'None')
+  CMD ('2026-12-21T14:00:21+08:00', 'radio', True, 'Dancing In The Rain - 冯允谦\nValentine - Kina Grannis\n10,000 Hours - Dan + Shay/Justin Bieber', 'None')
+  CMD ('2026-12-21T14:09:10+08:00', 'next', True, 'Added Be On You by Flo Rida/Ne-Yo in R.O.O.T.S. •  to playlist @Tate', 'None')
+  CMD ('2026-12-21T14:10:21+08:00', 'recommend', True, '派对推荐已设置为: 关闭 @𝐎𝐫𝐞𝐨.！🍪', 'None')
+  CMD ('2026-12-21T14:10:27+08:00', 'admin', False, '你已经是管理员了', '你已经是管理员了')
+  CMD ('2026-12-21T14:10:34+08:00', 'seat', False, 'Failed to apply for seat, because Failed to accompany user 𝐎𝐫𝐞𝐨.！🍪: Message: Cached elemen', "Failed to accompany user 𝐎𝐫𝐞𝐨.！🍪: Message: Cached elements '")
+  CMD ('2026-12-21T14:11:23+08:00', 'skip', False, 'Failed to skip song, because Tate 正在点歌，请等待', 'Tate 正在点歌，请等待')
+  CMD ('2026-12-21T14:15:25+08:00', 'skip', True, 'Skipped Dancing In The Rain by 冯允谦 @Joyer', 'None')
+  CMD ('2026-12-21T14:45:14+08:00', 'recommend', True, '派对推荐已设置为: 关闭 @Outlier', 'None')
+  CMD ('2026-12-21T14:46:04+08:00', 'recommend', True, '派对推荐已设置为: 关闭 @Outlier', 'None')
+  CMD ('2026-12-21T15:00:01+08:00', 'keyword', True, '已执行关键字 "雷达" @Timer', 'None')
+  CMD ('2026-12-21T15:00:49+08:00', 'radio', False, 'Failed to start radio, because Failed to locate radar song or singer elements', 'Failed to locate radar song or singer elements')
+  CMD ('2026-12-21T15:10:57+08:00', 'level', True, '已将用户 🥛痛 的等级设置为 L4 @𝐎𝐫𝐞𝐨.！🍪', 'None')
+  CMD ('2026-12-21T15:11:40+08:00', 'play', True, 'When I Saw You - Mariah Carey • Daydream (30th Anniversary Edition) • 2026-07-17 @𝐎𝐫𝐞𝐨.！🍪', 'None')
+  CMD ('2026-12-21T15:12:48+08:00', 'play', True, 'When I Saw You - Mariah Carey •  •  @𝐎𝐫𝐞𝐨.！🍪', 'None')
+  CMD ('2026-12-21T15:13:21+08:00', 'level', True, '用户 🥚痛 的等级为 L0 @𝐎𝐫𝐞𝐨.！🍪', 'None')
+  CMD ('2026-12-21T15:13:47+08:00', 'title', True, '主题: 听歌\n专注陪伴. Title will update in 1 minutes @𝐎𝐫𝐞𝐨.！🍪', 'None')
+  CMD ('2026-12-21T15:13:55+08:00', 'mode', True, '已经是随机播放模式 @𝐎𝐫𝐞𝐨.！🍪', 'None')
+  CMD ('2026-12-21T15:15:11+08:00', 'playlist', True, 'Stranger to Me - Shirina\n好好照顾自己 - 陈泳伽\nPlanet X - SOOVI\nI Quit Drinking - Kelsea Ballerini/', 'None')
+  CMD ('2026-12-21T15:15:11+08:00', 'title', True, '主题: 听歌\n专注陪伴. Title will update soon @𝐎𝐫𝐞𝐨.！🍪', 'None')
+  CMD ('2026-12-21T15:15:12+08:00', 'topic', True, '乖宝的私藏歌单. Topic will update in 2 minutes @𝐎𝐫𝐞𝐨.！🍪', 'None')
+  CMD ('2026-12-21T15:15:12+08:00', 'timer', True, '功能已停止 @𝐎𝐫𝐞𝐨.！🍪', 'None')
+  CMD ('2026-12-21T15:16:02+08:00', 'play', True, '2004 - 卫兰 • Day & Night • 2005-04-01 @🥛痛', 'None')
+  CMD ('2026-12-21T15:48:39+08:00', 'admin', True, 'Invited Chainer as administrator @Chainer', 'None')
+  CMD ('2026-12-21T15:48:40+08:00', 'recommend', True, '派对推荐已设置为: 关闭 @Chainer', 'None')
+  CMD ('2026-12-21T15:59:04+08:00', 'recommend', True, '派对推荐已设置为: 关闭 @𝐎𝐫𝐞𝐨.！🍪', 'None')
+  CMD ('2026-12-21T15:59:11+08:00', 'admin', False, '你已经是管理员了', '你已经是管理员了')
+  CMD ('2026-12-21T15:59:36+08:00', 'seat', False, 'Failed to apply for seat, because User 𝐎𝐫𝐞𝐨.！🍪 has no empty adjacent seat', 'User 𝐎𝐫𝐞𝐨.！🍪 has no empty adjacent seat')
+  CMD ('2026-12-21T16:05:24+08:00', 'next', True, 'Added Falling Slowly by Glen Hansard/Marketa Irglova in Once (Music from the Motion Pictur', 'None')
+  CMD ('2026-12-21T16:05:52+08:00', 'pack', True, '成功兑换 2 个福袋，剩余热力值: 0 @𝐎𝐫𝐞𝐨.！🍪', 'None')
+  CMD ('2026-12-21T16:07:53+08:00', 'pack', True, '已开启2级福袋 @𝐎𝐫𝐞𝐨.！🍪', 'None')
+screen total= 50 sent_true= 50 sent_false= 0
+screen_msg_len_dist= {27: 1, 48: 2, 12: 3, 28: 7, 33: 2, 26: 2, 25: 4, 20: 2, 17: 1, 80: 1, 41: 1, 68: 1, 4: 2, 42: 1, 15: 3, 40: 2, 29: 2, 89: 1, 44: 1, 22: 1, 23: 1, 21: 1, 18: 1, 11: 3, 60: 1, 113: 1, 16: 1, 8: 1}
+=== SNAP2_END ===

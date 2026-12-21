@@ -1,0 +1,170 @@
+12-21 15:48:10 [D]wait_for_element_clickable:111 - Found clickable element: button_send
+12-21 15:48:10 [I]handle:100 - Sent greeting message
+12-21 15:48:10 [D]_process_events_once:754 - Event follower_message returned True, stopping event processing
+12-21 15:48:10 [I]_log_info:338 - 进入命令触发 (ctx=无), 为 Chainer 入队 1 条命令
+12-21 15:48:10 [D]check_seats_on_entry:1085 - Starting seat check for user Chainer
+12-21 15:48:10 [I]check_seats_on_entry:1094 - Found reservation for user Chainer on seat 9
+12-21 15:48:10 [I]check_seats_on_entry:1116 - Auto-renewing reservation for user Chainer (level 9) with duration 9 hours
+12-21 15:48:10 [I]check_seats_on_entry:1120 - Successfully auto-renewed reservation for user Chainer
+12-21 15:48:10 [D]acquire:95 - [ui_lock] acquired: seat_check:9
+12-21 15:48:10 [I]check_user_specific_seat:1245 - expanding seats for check
+12-21 15:48:11 [I]expand:357 - Expanded seat panel
+12-21 15:48:11 [I]send_screen_message:63 - Silent command suppressed screen message: [15:48:11] admin ... @Chainer
+12-21 15:48:20 [I]check_user_specific_seat:1249 - found 6 seat desks
+12-21 15:48:20 [I]check_user_specific_seat:1250 - checking specific seat 9 for user Chainer
+12-21 15:48:21 [I]scroll_to_row:501 - Scrolled seat panel to row 3 for desk 5
+12-21 15:48:22 [W]_handle_occupied_seat:1288 - No occupant for seat 9
+12-21 15:48:22 [I]collapse:372 - Collapsed seat panel
+12-21 15:48:23 [D]acquire:101 - [ui_lock] released: seat_check:9
+12-21 15:48:23 [D]acquire:95 - [ui_lock] acquired: command:admin
+12-21 15:48:23 [I]drawer_session:645 - [online_drawer] admin:Chainer 已打开在线用户抽屉
+12-21 15:48:23 [D]wait_for_element:59 - Found  element: online_users
+12-21 15:48:25 [D]find_child_element:342 - Failed to find child element online_user
+12-21 15:48:27 [D]find_child_element:342 - Failed to find child element online_user
+12-21 15:48:31 [D]find_child_element:342 - Failed to find child element online_user
+12-21 15:48:32 [D]find_child_element:342 - Failed to find child element online_user
+12-21 15:48:34 [D]wait_for_element:59 - Found  element: sender_nickname
+12-21 15:48:34 [I]manage_admin:871 - Clicked user element for Chainer
+12-21 15:48:35 [D]wait_for_element_clickable:111 - Found clickable element: manager_invite
+12-21 15:48:35 [I]_toggle_on_card:910 - Clicked manager invite button
+12-21 15:48:35 [D]wait_for_element_clickable:111 - Found clickable element: confirm_invite
+12-21 15:48:35 [I]_toggle_on_card:918 - Clicked Invited confirmation button
+12-21 15:48:37 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 1.5 seconds
+12-21 15:48:38 [D]wait_for_element_clickable:111 - Found clickable element: close_button
+12-21 15:48:38 [D]click_element_at:145 - Clicked element at position (57, 319)
+12-21 15:48:38 [D]wait_for_element_disappear:142 - Element confirm_invite disappeared dynamically
+12-21 15:48:39 [I]dismiss_admin_confirm:714 - [online_drawer] 房管确认框已收起
+12-21 15:48:39 [I]close_profile_card:676 - [online_drawer] 资料卡已收起
+12-21 15:48:39 [D]acquire:101 - [ui_lock] released: command:admin
+12-21 15:48:39 [I]send_screen_message:63 - Silent command suppressed screen message: Invited Chainer as administrator @Chainer
+12-21 15:48:39 [I]send_screen_message:63 - Silent command suppressed screen message: [15:48:39] recommend ... @Chainer
+12-21 15:48:39 [D]acquire:95 - [ui_lock] acquired: command:recommend
+12-21 15:50:37 [D]click_element_at:145 - Clicked element at position (335, 490)
+12-21 15:50:37 [D]wait_for_element_disappear:142 - Element input_box disappeared dynamically
+12-21 15:50:37 [I]ensure_chat_window_closed:66 - Chat window closed successfully via click outside
+12-21 15:50:37 [D]acquire:101 - [ui_lock] released: chat_backfill
+12-21 15:50:37 [I]handle:56 - Creating user record for: Souffle
+12-21 15:50:37 [C]handle:72 - User returned: Souffle
+12-21 15:50:37 [D]check_seats_on_entry:1085 - Starting seat check for user Souffle
+12-21 15:50:37 [D]check_seats_on_entry:1090 - No reservation found for user Souffle
+12-21 15:50:37 [W]handle:84 - Failed to find greet button
+12-21 15:50:37 [D]_process_events_once:754 - Event follower_message returned True, stopping event processing
+12-21 15:50:39 [I]send_playing_message:134 - Hidden "摩羯摩羯 - 叶梓晴/菜圆圆 • 摩羯摩羯 2026-01-02"
+12-21 15:50:39 [D]acquire:95 - [ui_lock] acquired: chat_backfill
+12-21 15:50:40 [D]_scan_missed_history:640 - last_chat=souler[Souffle]说：嘻嘻，天气冷，喜欢扎堆取暖
+12-21 15:50:40 [D]wait_for_element_clickable:111 - Found clickable element: message_list
+12-21 15:50:43 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+12-21 15:50:43 [D]wait_for_element_clickable:111 - Found clickable element: input_box
+12-21 15:50:44 [I]ensure_chat_window_closed:53 - Chat window is open, attempting to close it
+12-21 15:50:44 [D]click_element_at:145 - Clicked element at position (335, 490)
+12-21 15:50:44 [D]wait_for_element_disappear:142 - Element input_box disappeared dynamically
+12-21 15:50:44 [I]ensure_chat_window_closed:66 - Chat window closed successfully via click outside
+12-21 15:50:44 [D]acquire:101 - [ui_lock] released: chat_backfill
+12-21 15:52:51 [I]ensure_chat_window_closed:66 - Chat window closed successfully via click outside
+12-21 15:52:51 [D]acquire:101 - [ui_lock] released: chat_backfill
+12-21 15:53:22 [I]send_playing_message:134 - Hidden "独行侠侣 - 苏永康/谢安琪 • 寰亚时代（华星） 2013-07-01"
+12-21 15:53:23 [D]acquire:95 - [ui_lock] acquired: chat_backfill
+12-21 15:53:23 [D]_scan_missed_history:640 - last_chat=souler[Tate]说：「𝐎𝐫𝐞𝐨.！🍪：@蛋蛋 @Tate 你两个是铁粉[呲牙笑][呲牙笑][呲牙笑]」 @𝐎𝐫𝐞𝐨.！🍪 嘿嘿 这个房好呀 舒适之
+12-21 15:53:23 [D]wait_for_element_clickable:111 - Found clickable element: message_list
+12-21 15:53:25 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+12-21 15:53:26 [D]wait_for_element_clickable:111 - Found clickable element: input_box
+12-21 15:53:27 [I]ensure_chat_window_closed:53 - Chat window is open, attempting to close it
+12-21 15:53:27 [D]click_element_at:145 - Clicked element at position (335, 490)
+12-21 15:53:28 [D]wait_for_element_disappear:142 - Element input_box disappeared dynamically
+12-21 15:53:28 [I]ensure_chat_window_closed:66 - Chat window closed successfully via click outside
+12-21 15:53:28 [D]acquire:101 - [ui_lock] released: chat_backfill
+12-21 15:54:17 [W]react_to_page:584 - Soul room page missing message_content anchor for 20s (anchors=['input_box_entry']); attempting recovery
+12-21 15:54:21 [D]press_back:75 - Pressed back button
+12-21 15:54:21 [W]react_to_page:652 - Non-ready Soul page still missing message_content after recovery; pressed back to exit unknown page
+12-21 15:54:22 [D]wait_for_element_clickable:111 - Found clickable element: floating_entry
+12-21 15:54:23 [I]handle:82 - Processed risk element: floating_entry
+12-21 15:54:23 [D]_process_events_once:754 - Event floating_entry returned True, stopping event processing
+12-21 15:54:26 [D]wait_for_element_clickable:111 - Found clickable element: collapse_seats
+12-21 15:54:27 [I]handle:82 - Processed risk element: collapse_seats
+12-21 15:54:27 [D]_process_events_once:754 - Event collapse_seats returned True, stopping event processing
+12-21 15:54:47 [W]react_to_page:584 - Soul room page missing message_content anchor for 20s (anchors=['input_box_entry']); attempting recovery
+12-21 15:54:49 [D]press_back:75 - Pressed back button
+12-21 15:54:49 [W]react_to_page:652 - Non-ready Soul page still missing message_content after recovery; pressed back to exit unknown page
+12-21 15:54:51 [D]wait_for_element_clickable:111 - Found clickable element: floating_entry
+12-21 15:54:51 [I]handle:82 - Processed risk element: floating_entry
+12-21 15:54:51 [D]_process_events_once:754 - Event floating_entry returned True, stopping event processing
+12-21 15:54:55 [D]wait_for_element_clickable:111 - Found clickable element: collapse_seats
+12-21 15:54:55 [I]handle:82 - Processed risk element: collapse_seats
+12-21 15:54:55 [D]_process_events_once:754 - Event collapse_seats returned True, stopping event processing
+12-21 15:55:10 [D]acquire:95 - [ui_lock] acquired: chat_backfill
+12-21 15:55:10 [D]_scan_missed_history:640 - last_chat=souler[Tate]说：@𝐎𝐫𝐞𝐨.！🍪 嘿嘿 这个房好呀 舒适之
+12-21 15:55:10 [D]wait_for_element_clickable:111 - Found clickable element: message_list
+12-21 15:55:14 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+12-21 15:55:15 [D]wait_for_element_clickable:111 - Found clickable element: input_box
+12-21 15:55:15 [I]ensure_chat_window_closed:53 - Chat window is open, attempting to close it
+12-21 15:55:16 [D]click_element_at:145 - Clicked element at position (335, 490)
+12-21 15:55:16 [D]wait_for_element_disappear:142 - Element input_box disappeared dynamically
+12-21 15:55:16 [I]ensure_chat_window_closed:66 - Chat window closed successfully via click outside
+12-21 15:55:16 [D]acquire:101 - [ui_lock] released: chat_backfill
+12-21 15:56:27 [D]acquire:95 - [ui_lock] acquired: chat_backfill
+12-21 15:56:27 [D]_scan_missed_history:640 - last_chat=souler[𝐎𝐫𝐞𝐨.！🍪]说：我也忙的，但是不去忙
+12-21 15:56:28 [D]wait_for_element_clickable:111 - Found clickable element: message_list
+12-21 15:56:42 [W]sweep:553 - scroll_container_until_element: 达到最大滑动次数，未找到目标元素:message_content
+12-21 15:56:42 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+12-21 15:56:43 [D]wait_for_element_clickable:111 - Found clickable element: input_box
+12-21 15:56:43 [I]_scan_missed_history:666 - 补漏锚点未找到，保留已派发账本并等待下一轮重建锚点: souler[𝐎𝐫𝐞𝐨.！🍪]说：我也忙的，但是不去忙
+12-21 15:56:43 [D]acquire:101 - [ui_lock] released: chat_backfill
+12-21 15:56:45 [D]wait_for_element_clickable:111 - Found clickable element: input_drawer
+12-21 15:56:45 [D]click_element_at:145 - Clicked element at position (194, 467)
+12-21 15:56:46 [D]wait_for_element_disappear:142 - Element input_drawer disappeared dynamically
+12-21 15:56:46 [D]wait_for_element:59 - Found  element: room_id
+12-21 15:56:46 [I]_confirm_drawer_closed:91 - Closed drawer: input_drawer, room_id confirmed
+12-21 15:56:46 [D]_process_events_once:754 - Event input_drawer returned True, stopping event processing
+12-21 15:57:09 [W]react_to_page:584 - Soul room page missing message_content anchor for 21s (anchors=['input_box_entry']); attempting recovery
+12-21 15:57:11 [D]press_back:75 - Pressed back button
+12-21 15:57:11 [W]react_to_page:652 - Non-ready Soul page still missing message_content after recovery; pressed back to exit unknown page
+12-21 15:57:13 [D]wait_for_element_clickable:111 - Found clickable element: floating_entry
+12-21 15:57:13 [I]handle:82 - Processed risk element: floating_entry
+12-21 15:57:13 [D]_process_events_once:754 - Event floating_entry returned True, stopping event processing
+12-21 15:57:16 [D]wait_for_element_clickable:111 - Found clickable element: collapse_seats
+12-21 15:57:17 [I]handle:82 - Processed risk element: collapse_seats
+12-21 15:57:17 [D]_process_events_once:754 - Event collapse_seats returned True, stopping event processing
+12-21 15:57:20 [I]send_playing_message:134 - Hidden "错过你 - 卫兰 • E11 2014-11-28"
+12-21 15:57:31 [D]acquire:95 - [ui_lock] acquired: chat_backfill
+12-21 15:58:45 [I]check_seats_on_entry:1116 - Auto-renewing reservation for user 𝐎𝐫𝐞𝐨.！🍪 (level 22) with duration 22 hours
+12-21 15:58:45 [I]check_seats_on_entry:1120 - Successfully auto-renewed reservation for user 𝐎𝐫𝐞𝐨.！🍪
+12-21 15:58:45 [D]acquire:95 - [ui_lock] acquired: seat_check:10
+12-21 15:58:45 [I]check_user_specific_seat:1245 - expanding seats for check
+12-21 15:58:46 [I]expand:357 - Expanded seat panel
+12-21 15:58:56 [I]check_user_specific_seat:1249 - found 6 seat desks
+12-21 15:58:56 [I]check_user_specific_seat:1250 - checking specific seat 10 for user 𝐎𝐫𝐞𝐨.！🍪
+12-21 15:58:57 [I]scroll_to_row:501 - Scrolled seat panel to row 3 for desk 5
+12-21 15:58:57 [W]_handle_occupied_seat:1288 - No occupant for seat 10
+12-21 15:58:58 [I]collapse:372 - Collapsed seat panel
+12-21 15:58:59 [D]acquire:101 - [ui_lock] released: seat_check:10
+12-21 15:58:59 [I]handle:88 - Clicked greet button
+12-21 15:58:59 [D]wait_for_element_clickable:111 - Found clickable element: button_send
+12-21 15:58:59 [I]handle:100 - Sent greeting message
+12-21 15:59:00 [D]_process_events_once:754 - Event follower_message returned True, stopping event processing
+12-21 15:59:02 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+12-21 16:08:05 [D]wait_for_element_disappear:142 - Element input_box disappeared dynamically
+12-21 16:08:05 [I]ensure_chat_window_closed:66 - Chat window closed successfully via click outside
+12-21 16:08:05 [I]dispatch_intake:389 - Own message skipped, not dispatched: souler[Joyer]说：[16:07:45] pack ... @𝐎𝐫𝐞𝐨.！🍪
+12-21 16:08:05 [D]acquire:101 - [ui_lock] released: chat_backfill
+12-21 16:08:05 [I]handle:86 - 检测到派对福袋，启动 10.0 秒安全防封倒计时...
+12-21 16:08:15 [D]acquire:95 - [ui_lock] acquired: lucky_bag_claim
+12-21 16:08:15 [D]wait_for_element_clickable:111 - Found clickable element: lucky_bag_entry
+12-21 16:08:16 [I]_claim_lucky_bag:138 - 已点击派对福袋入口，等待领取窗口弹出...
+12-21 16:08:16 [I]_claim_lucky_bag:147 - 已成功点击福袋领取按钮，窗口自动关闭
+12-21 16:08:16 [D]acquire:101 - [ui_lock] released: lucky_bag_claim
+12-21 16:08:16 [D]_process_events_once:754 - Event lucky_bag_entry returned True, stopping event processing
+12-21 16:08:17 [I]on_element_absent:124 - 派对福袋已从界面完全消失，重置状态以等待下一次福袋
+12-21 16:08:18 [D]press_back:75 - Pressed back button
+12-21 16:08:18 [W]react_to_page:658 - No events triggered, pressed back to exit unknown page
+12-21 16:08:20 [I]handle:86 - 检测到派对福袋，启动 10.0 秒安全防封倒计时...
+12-21 16:08:20 [D]acquire:95 - [ui_lock] acquired: event:refresh_online_users
+12-21 16:08:21 [I]drawer_session:645 - [online_drawer] state:scrape_online_users 已打开在线用户抽屉
+12-21 16:08:21 [D]wait_for_element:59 - Found  element: online_users
+12-21 16:08:23 [D]find_child_element:342 - Failed to find child element online_user
+12-21 16:08:26 [D]find_child_element:342 - Failed to find child element online_user
+12-21 16:08:30 [D]find_child_element:342 - Failed to find child element online_user
+12-21 16:08:36 [I]_collect_online_user_names:95 - Detected no_more_data, stop scrolling online users.
+12-21 16:08:36 [D]wait_for_element_clickable:111 - Found clickable element: online_users_close
+12-21 16:08:37 [D]wait_for_element_disappear:142 - Element online_users_close disappeared dynamically
+12-21 16:08:37 [I]_ensure_closed:734 - [online_drawer] 在线用户抽屉已关闭
+12-21 16:08:37 [C]update_online_users:240 - User entered: 冇情人做只孤雀

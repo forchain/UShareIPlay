@@ -1,0 +1,2 @@
+d0e6b50b11cb150d3d2093217890682e882ef07ee4b89714e082f5524867b4e1  docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/probes/snapshot-probe.sh
+8205d804df29e409e6769dd328a84b4b1926b8571118ced46dfc1a9bd8442f3f  docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/probes/run69_probe.py

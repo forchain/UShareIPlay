@@ -1,0 +1,55 @@
+=== DIFF STAT ===
+ docs/patrol/run69-fix-report.md                    | 170 +++++++++++++++++++++
+ .../outbound/appium/qq_music/qq_music_ui_driver.py |  59 ++++++-
+ .../outbound/appium/soul/seat_panel_driver.py      |  40 +++--
+ src/ushareiplay/bootstrap/container.py             |   1 +
+ tests/test_radio_seam.py                           |  89 ++++++++++-
+ tests/test_seat_panel_driver.py                    | 134 +++++++++++++++-
+ 6 files changed, 472 insertions(+), 21 deletions(-)
+
+=== DIFF CHECK ===
+CHECK_CLEAN
+
+=== ADDED LINES SCAN (src) ===
+18:+        except Exception as exc:
+32:+            except Exception as exc:
+67:+                    self.logger.debug(DESK_SNAPSHOT_STALE_REASON)
+69:+                self.logger.debug("座位桌位节点已被界面重绘顶掉，退避后就地重找再读")
+70:+                time.sleep(PANEL_SETTLE_SECONDS)
+72:+                    self.logger.debug(DESK_SNAPSHOT_STALE_REASON)
+83:+            self.logger.debug("座位桌位节点持续被界面重绘，重新展开重扫桌位")
+84:+        self.logger.warning(self._last_failure_reason or DESK_SNAPSHOT_STALE_REASON)
+
+=== PY_COMPILE ===
+PY_COMPILE_OK
+
+=== RUFF (changed files) ===
+
+S110 `try`-`except`-`pass` detected, consider logging the exception
+   --> src/ushareiplay/bootstrap/container.py:910:13
+    |
+908 |               try:
+909 |                   self._network_bridge.stop()
+910 | /             except Exception:
+911 | |                 pass
+    | |____________________^
+912 |               self._network_bridge = None
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src/ushareiplay/bootstrap/container.py:910:20
+    |
+908 |             try:
+909 |                 self._network_bridge.stop()
+910 |             except Exception:
+    |                    ^^^^^^^^^
+911 |                 pass
+912 |             self._network_bridge = None
+    |
+
+Found 124 errors.
+[*] 80 fixable with `--fix` (1 unsafe fix available with `--fix --unsafe-fixes`).
+added line ranges: {'src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_ui_driver.py': (79, 1203, 55), 'src/ushareiplay/adapters/outbound/appium/soul/seat_panel_driver.py': (5, 460, 30), 'src/ushareiplay/bootstrap/container.py': (590, 590, 1)}
+NEW_RUFF_FINDINGS_ON_ADDED_LINES= 2
+src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_ui_driver.py:1166:16: BLE001 Do not catch blind exception: `Exception`
+src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_ui_driver.py:1180:20: BLE001 Do not catch blind exception: `Exception`

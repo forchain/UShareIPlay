@@ -1,0 +1,35 @@
+=== FINAL GIT STATUS ===
+2026-12-21 16:27:17 CST
+?? docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/
+?? docs/patrol/run69-accept-report.md
+---
+0faa49df45b6bde71e874b8579e5b62772a1b081
+fix/seat-panel-stale-retry
+--- worktrees ---
+/Volumes/Data/github.com/forchain/UShareIPlay       5333e03 [main]
+/Volumes/Data/orca/workspaces/UShareIPlay/run69-fix 0faa49d [fix/seat-panel-stale-retry]
+--- changed tracked files vs HEAD ---
+--- acceptance artifacts ---
+docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/acceptance-contract.md
+docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/evidence/artifact-sha256.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/evidence/diff-scan.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/evidence/final-git-status.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/evidence/local-main-check.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/evidence/probe-baseline.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/evidence/probe-candidate.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/evidence/pytest-architecture.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/evidence/pytest-full.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/evidence/pytest-related.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/evidence/pytest-targeted.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/evidence/remote-postpatrol-w-context.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/evidence/remote-run68-markers.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/evidence/remote-snap1-161405.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/evidence/remote-snap2-161909.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/evidence/remote-window-1410.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/execution-report.md
+docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/precondition-report.md
+docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/probes/run69_probe.py
+docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/probes/snapshot-probe.sh
+docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/testing-checklist.md
+--- report ---
+-rw-r--r--@ 1 tonyoutlier  staff  35734 Dec 21 16:26 docs/patrol/run69-accept-report.md

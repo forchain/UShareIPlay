@@ -1,0 +1,29 @@
+=== DATE ===
+2026-12-21 16:19:37 CST
+=== LOCAL GIT ===
+0faa49df45b6bde71e874b8579e5b62772a1b081
+fix/seat-panel-stale-retry
+?? docs/acceptance/blackbox-acceptance/2026-12-21-run69-seat-retry-radar-timeout/
+0faa49d docs: 归档 run69 修复报告
+a5936fe fix(seat): 座位桌位重绘退避重试并补齐雷达页超时取证
+5333e03 docs: 归档 run68 巡检收尾报告
+=== BASE ===
+5333e03cff5354619859a0d274a38889c8270d88
+=== PR 609 ===
+{"baseRefOid":"5333e03cff5354619859a0d274a38889c8270d88","commits":["a5936fe9df6d557882085ad063cd373f31b85f30","0faa49df45b6bde71e874b8579e5b62772a1b081"],"headRefName":"fix/seat-panel-stale-retry","headRefOid":"0faa49df45b6bde71e874b8579e5b62772a1b081","isDraft":false,"mergeStateStatus":"CLEAN","mergeable":"MERGEABLE","number":609,"state":"OPEN","title":"fix(seat): 座位桌位重绘退避重试 + 雷达电台超时放宽与现场取证（run69 P1/P2）","url":"https://github.com/forchain/UShareIPlay/pull/609"}
+=== PR CHECKS ===
+Test	pass	5m28s	https://github.com/forchain/UShareIPlay/actions/runs/50757334041/job/156628006677	
+=== ISSUES/PR ===
+open issues:
+[]
+ready-for-agent:
+[]
+open PRs:
+[{"number":609,"title":"fix(seat): 座位桌位重绘退避重试 + 雷达电台超时放宽与现场取证（run69 P1/P2）","url":"https://github.com/forchain/UShareIPlay/pull/609"}]
+=== DIFF FILES ===
+docs/patrol/run69-fix-report.md
+src/ushareiplay/adapters/outbound/appium/qq_music/qq_music_ui_driver.py
+src/ushareiplay/adapters/outbound/appium/soul/seat_panel_driver.py
+src/ushareiplay/bootstrap/container.py
+tests/test_radio_seam.py
+tests/test_seat_panel_driver.py
