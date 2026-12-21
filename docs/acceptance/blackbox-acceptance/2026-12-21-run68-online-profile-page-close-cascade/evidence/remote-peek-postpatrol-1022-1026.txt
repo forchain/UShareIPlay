@@ -1,0 +1,163 @@
+12-21 10:22:33 [I]send_playing_message:134 - Hidden "Do You Go Up - Khai • If You 2015-10-16"
+12-21 10:23:40 [D]wait_for_element_clickable:111 - Found clickable element: close_more_menu
+12-21 10:23:40 [I]handle:82 - Processed risk element: close_more_menu
+12-21 10:23:40 [D]_process_events_once:754 - Event close_more_menu returned True, stopping event processing
+12-21 10:23:44 [I]enter_party_hall_from_home:287 - 发现首页，尝试进入派对
+12-21 10:23:45 [D]wait_for_element_clickable:111 - Found clickable element: party_hall_entry
+12-21 10:23:45 [I]enter_party_hall_from_home:295 - Clicked party hall entry
+12-21 10:23:45 [I]clear:113 - Cleared seat observation snapshot
+12-21 10:23:45 [I]clear:189 - Cleared room state
+12-21 10:23:46 [I]try_enter_existing_party:313 - Clicked search entry
+12-21 10:23:47 [D]wait_for_element:59 - Found  element: search_box
+12-21 10:23:48 [I]try_enter_existing_party:329 - Entered party ID: FM15321640
+12-21 10:23:48 [D]wait_for_element:59 - Found  element: search_button
+12-21 10:23:48 [I]try_enter_existing_party:335 - Clicked search button
+12-21 10:23:48 [I]_switch_to_party_search_tab:194 - Switched search results to 派对 tab
+12-21 10:23:48 [D]wait_for_element:59 - Found  element: room_card
+12-21 10:23:48 [W]try_enter_existing_party:350 - 派对关闭了
+12-21 10:23:48 [D]wait_for_element:59 - Found  element: search_back
+12-21 10:23:48 [I]_go_back_from_search:358 - Clicked search back
+12-21 10:23:49 [I]create_party_flow:389 - Clicked create party entry
+12-21 10:23:50 [I]create_party_flow:407 - Clicked new party entry: new_party_entry
+12-21 10:23:50 [I]create_party_flow:435 - Keep party recommendation enabled as configured (default '所有人')
+12-21 10:23:50 [I]create_party_flow:474 - Skip changing party type during creation (change_party_type=False)
+12-21 10:23:52 [D]wait_for_element_clickable:111 - Found clickable element: create_party_button
+12-21 10:23:52 [I]create_party_flow:487 - Clicked create party button
+12-21 10:23:52 [I]recommendation_enabled:102 - Recommendation status updated: None -> True
+12-21 10:23:52 [I]reset_party_time:999 - Party creation time reset to: 2026-12-21 10:23:52
+12-21 10:23:55 [D]wait_for_element:64 - Element room_name_in_dialog:cn.soulapp.android:id/tv_room_name not found within 2 seconds
+12-21 10:23:55 [I]initialize_from_ui:1519 - Initialized title from UI (no theme): Joyer
+12-21 10:23:55 [I]_after_party_created:1238 - Party recommendation configured during creation: True
+12-21 10:23:55 [I]_after_party_created:1242 - 派对创建成功，准备设置默认notice
+12-21 10:23:55 [I]set_default_notice:1213 - 准备设置默认notice: U Share I Play
+分享音乐 享受快乐
+欢迎@群主点歌
+12-21 10:23:58 [I]set_notice:1105 - Notice U Share I Play
+分享音乐 享受快乐
+欢迎@群主点歌 queued by system, will be updated soon
+12-21 10:23:58 [I]set_default_notice:1220 - 成功设置默认notice: U Share I Play
+分享音乐 享受快乐
+欢迎@群主点歌
+12-21 10:23:58 [I]_after_party_created:1246 - 默认notice设置成功
+12-21 10:23:58 [I]_after_party_created:1250 - Attempting to seat owner after party creation
+12-21 10:24:10 [I]scroll_to_row:501 - Scrolled seat panel to row 1 for desk 1
+12-21 10:24:10 [I]scroll_to_row:501 - Scrolled seat panel to row 1 for desk 2
+12-21 10:24:11 [I]scroll_to_row:501 - Scrolled seat panel to row 3 for desk 5
+12-21 10:24:11 [I]scroll_to_row:501 - Scrolled seat panel to row 3 for desk 6
+12-21 10:24:12 [I]scroll_to_row:501 - Scrolled seat panel to row 1 for desk 1
+12-21 10:24:12 [I]_take_seat:1905 - Taking empty left seat at desk 1
+12-21 10:24:13 [D]wait_for_element_clickable:111 - Found clickable element: confirm_seat
+12-21 10:24:13 [I]confirm_seat:716 - Confirmed seat selection
+12-21 10:24:13 [D]wait_for_element_clickable:111 - Found clickable element: bottom_drawer
+12-21 10:24:13 [D]click_element_at:145 - Clicked element at position (360, 146)
+12-21 10:24:13 [I]confirm_seat:720 - Hide bottom drawer
+12-21 10:24:13 [I]_after_party_created:1259 - Owner successfully seated
+12-21 10:24:13 [I]_log_info:56 - [post_party_create] firing (party_created_new), commands=1, wait_for_ready=True
+12-21 10:24:13 [I]handle:32 - Successfully handled planet_tab event via handle_join_party
+12-21 10:24:13 [D]_process_events_once:754 - Event planet_tab returned True, stopping event processing
+12-21 10:24:15 [I]send_screen_message:63 - Silent command suppressed screen message: [10:24:15] keyword ... @Joyer
+12-21 10:24:15 [D]acquire:95 - [ui_lock] acquired: command:keyword
+12-21 10:24:15 [I]do_process:38 - Keyword command received: original_content=/keyword run 旋律, parameters=['run', '旋律']
+12-21 10:24:15 [I]execute_keyword:818 - Keyword '旋律' executed by Joyer
+12-21 10:24:15 [D]acquire:101 - [ui_lock] released: command:keyword
+12-21 10:24:15 [I]send_screen_message:63 - Silent command suppressed screen message: 已执行关键字 "旋律" @Joyer
+12-21 10:24:15 [I]execute_command_messages:439 - 1/1 commands processed
+12-21 10:24:15 [I]room_id:134 - Room ID updated: None -> FM15321640
+12-21 10:24:15 [I]verify_current_room:1110 - Room verified at room_id_event: FM15321640
+12-21 10:24:15 [D]wait_for_element_clickable:111 - Found clickable element: collapse_seats
+12-21 10:24:15 [I]handle:82 - Processed risk element: collapse_seats
+12-21 10:24:15 [D]_process_events_once:754 - Event collapse_seats returned True, stopping event processing
+12-21 10:24:16 [I]send_screen_message:63 - Silent command suppressed screen message: [10:24:16] playlist ... @Joyer
+12-21 10:24:16 [D]acquire:95 - [ui_lock] acquired: command:playlist
+12-21 10:24:17 [I]query_music:314 - Switched to QQ Music app
+12-21 10:24:17 [I]navigate_to_element:54 - 开始导航到目标元素: search_box
+12-21 10:24:18 [D]press_back:75 - Pressed back button
+12-21 10:24:18 [D]navigate_to_element:58 - 导航尝试 1/10
+12-21 10:24:20 [I]navigate_to_element:105 - 已回到首页: home_nav，无法继续返回
+12-21 10:24:20 [D]wait_for_element:59 - Found  element: search_entry
+12-21 10:24:23 [D]wait_for_element_clickable:111 - Found clickable element: search_box
+12-21 10:24:23 [I]query_music:347 - Clicked search box
+12-21 10:24:23 [D]set_clipboard_text:115 - Copied '不负此刻｜送给正在努力的你' to clipboard
+12-21 10:24:24 [D]paste_text:121 - Pressed paste key
+12-21 10:24:24 [I]select_tab:496 - Tab 'playlist' (playlist_tab) not visible, scrolling container 'music_tabs' (left)
+12-21 10:24:26 [D]wait_for_element_clickable:111 - Found clickable element: music_tabs
+12-21 10:24:27 [I]select_tab:526 - Selected playlist tab (playlist_tab)
+12-21 10:24:27 [I]_playlist_enter:1178 - Selected playlist tab
+12-21 10:24:30 [I]_playlist_enter:1195 - Selected playlist result
+12-21 10:24:32 [I]_click_play_all:483 - 已点击「全部播放」
+12-21 10:24:37 [D]wait_for_element:59 - Found  element: playlist_item_container
+12-21 10:24:41 [I]get_playlist_info:630 - Found 7 songs in playlist
+12-21 10:24:42 [D]press_back:75 - Pressed back button
+12-21 10:24:49 [I]navigate_to_home:257 - Back to home page
+12-21 10:24:49 [I]player_name:71 - Player name set to: Joyer
+12-21 10:24:49 [I]current_playlist_name:80 - Playlist name set to: 不负此刻 | 送给正在努力的你
+12-21 10:24:49 [I]set_title:1346 - Title 不负此刻 queued by system, will be updated soon
+12-21 10:24:50 [I]set_topic:979 - Switched to Soul app
+12-21 10:24:50 [I]set_topic:986 - Topic 送给正在努力的你 queued by system, will be updated soon
+12-21 10:24:50 [I]execute:386 - Playback started: mode=playlist, song=, requester=Joyer
+12-21 10:24:50 [D]acquire:101 - [ui_lock] released: command:playlist
+12-21 10:24:50 [I]send_screen_message:63 - Silent command suppressed screen message: Carry On - 吴雨霏
+姊妹 - 杨千嬅
+如水 - 卫兰
+爱一个上一课 - 容祖儿
+California - Jessie J
+夜空中最亮的星 - 逃跑计划
+黄金时代 - 陈奕迅 @Joyer
+12-21 10:24:50 [I]execute_command_messages:439 - 1/1 commands processed
+12-21 10:24:51 [I]_request_full_scan:641 - Focus divergence detected: focus_count=6, known_seated=0. Triggering active expansion rescan.
+12-21 10:24:51 [D]acquire:95 - [ui_lock] acquired: seat_expansion
+12-21 10:24:52 [I]expand:357 - Expanded seat panel
+12-21 10:25:00 [I]scroll_to_row:501 - Scrolled seat panel to row 1 for desk 1
+12-21 10:25:11 [I]scroll_to_row:501 - Scrolled seat panel to row 3 for desk 5
+12-21 10:25:21 [I]scroll_to_row:501 - Scrolled seat panel to row 1 for desk 1
+12-21 10:25:21 [I]expand_rescan_and_collapse:761 - [FocusSeatObservation] 专注麦位状态变更 (触发源: 专注人数背离展开重扫, 专注人数: 6):
+  第一排: [1号: 群主(Joyer)] [2号: 空闲]  |  [3号: 空闲] [4号: 空闲]
+  第二排: [5号: 空闲] [6号: 空闲]  |  [7号: 空闲] [8号: 空闲]
+  第三排: [9号: 空闲] [10号: 空闲]  |  [11号: 空闲] [12号: 空闲]
+12-21 10:25:22 [I]collapse:372 - Collapsed seat panel
+12-21 10:25:22 [D]acquire:101 - [ui_lock] released: seat_expansion
+12-21 10:25:22 [I]focus_count:124 - Focus count updated: None -> 1
+12-21 10:25:22 [I]_flush_row:881 - Attempting to update topic to 送给正在努力的你
+12-21 10:25:25 [D]wait_for_element_clickable:111 - Found clickable element: room_topic
+12-21 10:25:25 [D]click_element_at:145 - Clicked element at position (360, 411)
+12-21 10:25:26 [D]wait_for_element_clickable:111 - Found clickable element: edit_topic_bg_entry
+12-21 10:25:26 [D]wait_for_element_clickable:111 - Found clickable element: edit_topic_input
+12-21 10:25:27 [D]wait_for_element_clickable:111 - Found clickable element: edit_topic_confirm
+12-21 10:25:28 [W]_classify:555 - Update topic too frequently, hide edit topic dialog
+12-21 10:25:28 [D]wait_for_element_clickable:111 - Found clickable element: edit_topic_close
+12-21 10:25:28 [I]ensure_closed:757 - Room info window is open, attempting to close via close_drawer UI action
+12-21 10:25:31 [W]wait_for_element_clickable:114 - Clickable element room_info_close:cn.soulapp.android:id/iv_close not found within 2 seconds
+12-21 10:25:32 [W]wait_for_element:66 - Element room_info_close:cn.soulapp.android:id/iv_close not found within 1 seconds
+12-21 10:25:34 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 2 seconds
+12-21 10:25:35 [W]wait_for_element:66 - Element close_button_1:cn.soulapp.android:id/iv_close not found within 1 seconds
+12-21 10:25:35 [W]ensure_closed:762 - close_drawer did not close room info window, falling back to press_back
+12-21 10:25:36 [D]press_back:75 - Pressed back button
+12-21 10:25:36 [W]_flush_row:904 - Failed to update topic: update topic too frequently. Will retry in 5 minute(s).
+12-21 10:25:38 [D]wait_for_element:64 - Element room_name_in_dialog:cn.soulapp.android:id/tv_room_name not found within 2 seconds
+12-21 10:25:38 [I]initialize_from_ui:1514 - Initialized room name from UI: theme=听歌, title=R&B
+12-21 10:25:38 [D]acquire:95 - [ui_lock] acquired: chat_backfill
+12-21 10:25:38 [D]_scan_missed_history:640 - last_chat=【soul星铲铲记】恭喜霸 霸🐱刮1张银铲铲卡片铲出价值42865soul币价值奖励，赶紧去试试吧！
+快去看看>>
+12-21 10:25:39 [D]wait_for_element_clickable:111 - Found clickable element: message_list
+12-21 10:25:51 [W]sweep:553 - scroll_container_until_element: 达到最大滑动次数，未找到目标元素:message_content
+12-21 10:25:51 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+12-21 10:25:53 [D]wait_for_element_clickable:111 - Found clickable element: input_box
+12-21 10:25:53 [I]ensure_chat_window_closed:53 - Chat window is open, attempting to close it
+12-21 10:25:53 [D]click_element_at:145 - Clicked element at position (335, 490)
+12-21 10:25:53 [D]wait_for_element_disappear:142 - Element input_box disappeared dynamically
+12-21 10:25:53 [I]ensure_chat_window_closed:66 - Chat window closed successfully via click outside
+12-21 10:25:53 [I]_scan_missed_history:666 - 补漏锚点未找到，保留已派发账本并等待下一轮重建锚点: 【soul星铲铲记】恭喜霸 霸🐱刮1张银铲铲卡片铲出价值42865soul币价值奖励，赶紧去试试吧！
+快去看看>>
+12-21 10:25:53 [D]acquire:101 - [ui_lock] released: chat_backfill
+12-21 10:25:53 [D]acquire:95 - [ui_lock] acquired: event:refresh_online_users
+12-21 10:25:54 [I]drawer_session:645 - [online_drawer] state:scrape_online_users 已打开在线用户抽屉
+12-21 10:25:54 [D]wait_for_element:59 - Found  element: online_users
+12-21 10:25:56 [I]_collect_online_user_names:95 - Detected no_more_data, stop scrolling online users.
+12-21 10:25:56 [D]wait_for_element_clickable:111 - Found clickable element: online_users_close
+12-21 10:25:57 [D]wait_for_element_disappear:142 - Element online_users_close disappeared dynamically
+tony@ubuntu-24 ~/github.com/forchain/UShareIPlay (main*?) $
+
+# --- 10:32:50 gift sample (from remote grep of ../logs/UShareIPlay.log ../logs/chat.log) ---
+../logs/UShareIPlay.log:2740:12-21 10:32:50 [I]dispatch_intake:419 - Gift received from user '亖卐冇卌' (sent to room_owner 'Joyer')
+../logs/UShareIPlay.log:2742:12-21 10:32:50 [I]handle_gift_receive:501 - Enqueued thank-you message '@亖卐冇卌 谢谢' to MessageQueue
+../logs/chat.log:377:12-21 10:33:53 [I] 𝐎𝐫𝐞𝐨.！🍪成为了管理员

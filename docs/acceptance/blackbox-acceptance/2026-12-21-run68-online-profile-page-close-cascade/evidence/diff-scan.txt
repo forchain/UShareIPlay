@@ -1,0 +1,121 @@
+# run68 acceptance diff scan 2026-12-21 11:03:30 CST
+=== range 213c92b..6f44b91 ===
+ config.yaml                                        |   2 +
+ docs/patrol/run68-fix-report.md                    | 185 +++++++++++++++++++++
+ .../outbound/appium/soul/online_drawer_driver.py   |  69 ++++----
+ src/ushareiplay/modules/room/ports.py              |  38 +++--
+ src/ushareiplay/modules/room/use_cases.py          |  24 +--
+ tests/fakes/in_memory_online_drawer_driver.py      |   9 +-
+ tests/test_admin_via_online_drawer.py              |  21 ++-
+ tests/test_online_drawer_manager.py                | 138 +++++++++------
+ 8 files changed, 376 insertions(+), 110 deletions(-)
+=== files ===
+config.yaml
+docs/patrol/run68-fix-report.md
+src/ushareiplay/adapters/outbound/appium/soul/online_drawer_driver.py
+src/ushareiplay/modules/room/ports.py
+src/ushareiplay/modules/room/use_cases.py
+tests/fakes/in_memory_online_drawer_driver.py
+tests/test_admin_via_online_drawer.py
+tests/test_online_drawer_manager.py
+=== diff --check ===
+diff-check clean
+=== added lines in src/ + config.yaml ===
++    # 在线用户行点开的整页资料页底部操作栏：只有确证它在屏，才允许按返回退出资料页
++    profile_page_actions: "cn.soulapp.android:id/bottomOperationContainer"
++    PROFILE_PAGE_ACTIONS_KEY,
++            # 本来就不在资料页上：已经在抽屉/房间里了，这一步是幂等的。
++        # 2026-12-21 真机 page_source：在线用户行点开的是**整页资料页**，层级里没有任何
++        # ivClose/iv_close 关闭键，只能按系统返回退出。按之前先确证底栏操作栏在屏：
++        # 这不是盲按 —— 一下返回只退资料页回到仍开着的抽屉，不会退出派对房间。
++        if not self._profile_page_actions_visible(finder):
++            self._log_warning("资料页在屏但缺少底栏判据，未按返回")
++            return False
++        key_actions = self._key_actions()
++        if key_actions is None:
++            self._log_warning("缺少按键处理器，无法退出资料页")
++            return False
++        try:
++            key_actions.press_back()
++        except Exception as e:
++            self._log_warning(f"按返回退出资料页失败: {e}")
++            return False
++        if hasattr(finder, "wait_for_element_disappear"):
++            finder.wait_for_element_disappear(
++                PROFILE_CARD_NICKNAME_KEY, timeout=PROFILE_CARD_TIMEOUT, poll_frequency=0.1
++            )
++        return not await self.is_profile_card_open()
++    def _profile_page_actions_visible(self, finder) -> bool:
++        """资料页底栏在屏即确证当前是整页资料页（房间与抽屉都没有这个容器）。"""
++        try:
++            actions = finder.try_find_element(PROFILE_PAGE_ACTIONS_KEY, log=False)
++            return bool(actions) and bool(actions.is_displayed())
++        except Exception:
++    def _key_actions(self):
++        """按键处理器缺席或没有返回键能力就退化成「这一步做不了」。"""
++        handler = self._handler
++        if handler is None:
++            return None
++        key_actions = getattr(handler, "key_actions", None)
++        if key_actions is None or not hasattr(key_actions, "press_back"):
++            return None
++        return key_actions
++# 资料页是点开在线用户抽屉里的某一行后切到的**整页**（抽屉仍留在后面）。2026-12-21
++# 真机 page_source 证实它没有 `ivClose` / `iv_close` 任何页内关闭键：只能按系统返回
++# 退出资料页（须先确证资料页在屏，见 `PROFILE_PAGE_ACTIONS_KEY`），再由调用方用
++# `CLOSE_KEYS` 关掉仍开着的抽屉。绝不盲按返回。
++#: 在线用户行点开的**整页资料页**（不是盖在抽屉上的小卡片）：点行后应用切到整页，
++#: 页里 `tv_name` 与房管/送礼/主页等入口一起渲染。2026-12-21 真机 page_source 证实：
++#: 页面层级里没有任何 `ivClose` / `iv_close` 关闭键，唯一出口是系统返回键。
++#:
++#: 底栏操作栏只在这张整页资料页上渲染；它是「确证资料页在屏」的判据 —— 只有判据在屏
++#: 才允许按返回，避免在房间主界面盲按返回退出派对（spec #426 问题陈述 #1）。
++PROFILE_PAGE_ACTIONS_KEY = 'profile_page_actions'
++#: 资料页上的昵称，用作「资料页还在不在」的判据。
++#: 的按钮当标志，会把「资料页已经收好了」误判成「资料页还悬着」。
++        """在线用户资料页此刻是否还在屏幕上。"""
++        """退出在线用户资料页（整页，行里点开后应用切过去的那一页）。
++        资料页层级里没有任何页内关闭键（`ivClose` / `iv_close` 都不存在，2026-12-21
++        真机 page_source 证实），只有系统返回能退出。实现必须先确证资料页确实在屏
++        （昵称 + 底栏操作栏 `PROFILE_PAGE_ACTIONS_KEY`），才允许按一次返回 —— 这不是
++        盲按：一下返回只退资料页回到仍开着的抽屉，不会退出派对房间。抽屉由调用方
++        随后用 `close()` 收起。
++        资料页本来就没开着时直接返回 True（幂等）：「已经不在资料页上」和「收好了」是
++        同一件事，调用方不必先问一遍。
++            资料页确实退出了返回 True；判据不在屏/缺少按键处理器/按完仍在资料页返回
++            False，让**调用方**记警告。
++    会话打开的抽屉默认在退出时收掉。但资料页流程的成功产物恰恰是抽屉之上/之后的
++    整页资料页 —— 此时收尾等于把刚交出去的东西拆掉。
++    正文调用 `release()` 把抽屉连同资料页一起交给调用方，收尾责任随之转移。
++        """把资料页连同抽屉收回房间；收不掉只记警告并保持原状，绝不盲按返回。
++        收尾期间始终持有 UI 锁：首次收不掉时在同一把锁内按落定停顿重试，资料页与抽屉
++        确实都收起了才返回 True。返回 False 说明重试后浮层仍在，下一批命令会踩到它。
++                    if await driver.dismiss_profile_card() and await self._ensure_closed():
++    async def _ensure_closed(self) -> bool:
++        """收尾：只走 `ivClose`，点不到就记警告并保持原状；返回抽屉是否已经关好。"""
++                return True
++                return True
++            return False
++            return False
+=== py_compile ===
+py_compile OK
+=== ruff (changed Python files) ===
+F541 [*] f-string without any placeholders
+   --> tests/test_admin_via_online_drawer.py:240:12
+    |
+239 |     assert result == {"user": "链子", "action": "Invited"}
+240 |     assert f"card:open:链子" in journal, "点开的是分身名那一行，而不是找不到人"
+    |            ^^^^^^^^^^^^^^^^^
+241 |     assert manager.is_room_admin("链子")
+242 |     assert not manager.is_room_admin("forchain")
+    |
+help: Remove extraneous `f` prefix
+    |
+239 |     assert result == {"user": "链子", "action": "Invited"}
+    -     assert f"card:open:链子" in journal, "点开的是分身名那一行，而不是找不到人"
+240 +     assert "card:open:链子" in journal, "点开的是分身名那一行，而不是找不到人"
+241 |     assert manager.is_room_admin("链子")
+    |
+
+Found 1 error.
+[*] 1 fixable with `--fix`.

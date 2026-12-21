@@ -1,0 +1,191 @@
+=== TS ===
+2026-12-21 11:01:29 CST
+=== BUILD ===
+e3f814592f78e2a6c4927d9aa035f3ff929bf200
+main
+e3f81459 fix(seat): 延后座位检查公屏消息到资料卡关闭后发送（run66 P2-C）
+v0.354.2
+origin/main_ref=e3f814592f78e2a6c4927d9aa035f3ff929bf200
+=== GIT STATUS ===
+ M appium.sh
+?? 200
+?? 260
+?? 300
+=== WORKTREES ===
+/home/tony/github.com/forchain/UShareIPlay  e3f81459 [main]
+=== PROCESSES ===
+2880692 Thu Dec 17 22:08:50 2026 /bin/bash ./appium.sh
+2880695 Thu Dec 17 22:08:50 2026 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+3953686 Mon Dec 21 01:25:20 2026 bash ./run.sh
+3953714 Mon Dec 21 01:25:21 2026 uv run ushareiplay
+3953717 Mon Dec 21 01:25:21 2026 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+3954586 Mon Dec 21 01:28:35 2026 /home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 logcat -v threadtime
+3954614 Mon Dec 21 01:28:38 2026 /home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell am instrument -w -e disableAnalytics true io.appium.uiautomator2.server.test/androidx.test.runner.AndroidJUnitRunner
+=== APPIUM STATUS ===
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+HTTP_CODE=200
+=== ADB DEVICES ===
+List of devices attached
+emulator-5554          device product:lineage_waydroid_x86_64 model:WayDroid_x86_64_Device device:waydroid_x86_64 transport_id:1
+goldens-galaxy-note9.tail70818.ts.net:5555 device product:crownltexx model:SM_N960F device:crownlte transport_id:35
+
+=== ADB PROBES ===
+PROBE emulator-5554 rc=0 ms=77 out=ok
+PROBE goldens-galaxy-note9.tail70818.ts.net:5555 rc=0 ms=100 out=ok
+=== MAIN LOG ===
+2982 /home/tony/github.com/forchain/logs/UShareIPlay.log
+size=267126 mtime=2026-12-21 11:01:08.194297174 +0800
+first: 12-21 01:25:32 [D]__init__:24 - AppHandler logger 设置完成: SoulHandler
+last:  12-21 11:01:08 [D]acquire:101 - [ui_lock] released: chat_backfill
+levels {'D': 1183, 'I': 1456, 'C': 44, 'E': 1, 'NONE': 267, 'W': 31} Traceback 1
+markers {'Application stopped': 0, 'logger 设置完成': 2, 'toggle_paused': 6, 'paused by !stop': 4, 'Timer manager started': 1, 'Timer manager stopped': 0, 'Loaded 33 timers': 2, '_on_driver_reinit': 1, '_console_input': 2, '初始化 Appium Remote Driver 失败': 0, 'Failed to write observability event': 0, 'wall-clock budget': 0, 'bounded_connection': 0, 'observability-writer': 0, 'Triggering timer': 11, 'Playback started': 11, 'Playback failed': 0, 'Playback rejected': 0, 'send_playing_message': 164, '未找到座位面板按钮': 2, 'room_name_in_dialog': 14, 'expand_rescan_and_collapse': 12, '_read_first_track': 1, '_handle_occupied_seat': 2, 'No occupant for seat': 2, 'close_button_1': 6, 'Cannot seat': 0, 'cannot find input box entry after one retry, message not sent': 0, 'cannot find input box entry, might be in loading/chat screen': 0, 'input_box_entry:cn.soulapp.android:id/tvChat not found within 10 seconds': 0, 'online_users_close': 74, 'close_profile_card': 3, '_toggle': 6, 'react_to_page': 8, '座位面板展开失败': 1, '你已经是管理员了': 1, 'dismiss_profile_card': 0, 'profile_page_actions': 0, 'bottomOperationContainer': 0, '资料页在屏但缺少底栏判据': 0, '缺少按键处理器，无法退出资料页': 0, '按返回退出资料页失败': 0, '资料卡已收起': 1, '在线用户抽屉已关闭': 36, 'Gift received': 1, 'Enqueued thank-you': 1}
+signatures {'driver.request_timeout': 0, 'NoneType': 0, 'does not support item assignment': 0, 'Error updating playback info cache': 0, 'Failed to get song info': 0, 'Failed to get playback info': 0, '无法连接到 Appium 服务器': 0, 'Appium 会话诊断': 0, '设备/ADB 链路': 0, 'avatar_card': 0, 'cannot find input box entry after one retry, message not sent': 0, 'cannot find input box entry, might be in loading/chat screen': 0, 'input_box_entry:cn.soulapp.android:id/tvChat not found within 10 seconds': 0, 'attempt 1': 30, 'driver.reinit': 0}
+WE_LINES 32
+  WE line=84 12-21 01:25:52 [E]expand_rescan_and_collapse:787 - Error during expand_rescan_and_collapse: Traceback (most recent call last):
+  WE line=914 12-21 04:00:28 [W]_read_first_track:1257 - 读取歌单第一行失败: Message: The element 'By.id: com.tencent.qqmusic:id/item_layout' does not exist in DOM anymore; For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshootin
+  WE line=1725 12-21 08:51:36 [W]_handle_occupied_seat:1288 - No occupant for seat 9
+  WE line=1737 12-21 08:51:44 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 1.5 seconds
+  WE line=2084 12-21 09:56:33 [W]_handle_occupied_seat:1288 - No occupant for seat 10
+  WE line=2108 12-21 09:56:47 [W]wait_for_element_clickable:114 - Clickable element online_users_close:cn.soulapp.android:id/ivClose not found within 1.5 seconds
+  WE line=2109 12-21 09:56:49 [W]wait_for_element_clickable:114 - Clickable element close_button:cn.soulapp.android:id/ivClose not found within 1.5 seconds
+  WE line=2110 12-21 09:56:51 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 1.5 seconds
+  WE line=2112 12-21 09:56:54 [W]wait_for_element_clickable:114 - Clickable element online_users_close:cn.soulapp.android:id/ivClose not found within 1.5 seconds
+  WE line=2113 12-21 09:56:56 [W]wait_for_element_clickable:114 - Clickable element close_button:cn.soulapp.android:id/ivClose not found within 1.5 seconds
+  WE line=2114 12-21 09:56:58 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 1.5 seconds
+  WE line=2115 12-21 09:56:58 [W]close_profile_card:681 - [online_drawer] 未能通过 ivClose 收起资料卡，保持原状等待下一轮恢复
+  WE line=2121 12-21 09:56:59 [W]_toggle:297 - 未找到座位面板按钮，无法切到 '展开' 状态
+  WE line=2131 12-21 09:57:01 [W]react_to_page:658 - No events triggered, pressed back to exit unknown page
+  WE line=2133 12-21 09:57:04 [W]react_to_page:658 - No events triggered, pressed back to exit unknown page
+  WE line=2260 12-21 10:23:48 [W]try_enter_existing_party:350 - 派对关闭了
+  WE line=2369 12-21 10:25:28 [W]_classify:555 - Update topic too frequently, hide edit topic dialog
+  WE line=2372 12-21 10:25:31 [W]wait_for_element_clickable:114 - Clickable element room_info_close:cn.soulapp.android:id/iv_close not found within 2 seconds
+  WE line=2373 12-21 10:25:32 [W]wait_for_element:66 - Element room_info_close:cn.soulapp.android:id/iv_close not found within 1 seconds
+  WE line=2374 12-21 10:25:34 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 2 seconds
+  WE line=2375 12-21 10:25:35 [W]wait_for_element:66 - Element close_button_1:cn.soulapp.android:id/iv_close not found within 1 seconds
+  WE line=2376 12-21 10:25:35 [W]ensure_closed:762 - close_drawer did not close room info window, falling back to press_back
+  WE line=2378 12-21 10:25:36 [W]_flush_row:904 - Failed to update topic: update topic too frequently. Will retry in 5 minute(s).
+  WE line=2385 12-21 10:25:51 [W]sweep:553 - scroll_container_until_element: 达到最大滑动次数，未找到目标元素:message_content
+  WE line=2773 12-21 10:33:47 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 1.5 seconds
+  WE line=2774 12-21 10:33:47 [W]wait_for_element_clickable:102 - UI wait_for_element_clickable skipped for 'close_button': runtime paused by !stop
+  WE line=2775 12-21 10:33:47 [W]dismiss_admin_confirm:710 - [online_drawer] 未能通过页内关闭键收起房管确认框，保持原状等待下一轮恢复
+  WE line=2777 12-21 10:33:47 [W]drain:167 - Command '/admin 1 𝐎𝐫𝐞𝐨.！🍪' cancelled by administrative !stop
+  WE line=2783 12-21 10:33:52 [W]react_to_page:658 - No events triggered, pressed back to exit unknown page
+  WE line=2844 12-21 10:35:44 [W]drain:167 - Command '/admin 1 𝐎𝐫𝐞𝐨.！🍪' cancelled by administrative !stop
+  WE line=2850 12-21 10:35:50 [W]react_to_page:658 - No events triggered, pressed back to exit unknown page
+  WE line=2852 12-21 10:35:52 [W]react_to_page:658 - No events triggered, pressed back to exit unknown page
+TRIGGERING_TIMER 11
+  TRIG line=335 12-21 02:00:00 [I]_timer_loop:126 - Triggering timer keyword_2 at 2026-12-21 02:00:00.907289
+  TRIG line=657 12-21 03:00:01 [I]_timer_loop:126 - Triggering timer keyword_3 at 2026-12-21 03:00:01.793927
+  TRIG line=888 12-21 04:00:02 [I]_timer_loop:126 - Triggering timer keyword_4 at 2026-12-21 04:00:02.040065
+  TRIG line=1087 12-21 05:00:00 [I]_timer_loop:126 - Triggering timer keyword_5 at 2026-12-21 05:00:00.794179
+  TRIG line=1257 12-21 06:00:01 [I]_timer_loop:126 - Triggering timer playlist_6 at 2026-12-21 06:00:01.342737
+  TRIG line=1359 12-21 07:00:01 [I]_timer_loop:126 - Triggering timer playlist_7 at 2026-12-21 07:00:01.427265
+  TRIG line=1439 12-21 08:00:00 [I]_timer_loop:126 - Triggering timer playlist_8 at 2026-12-21 08:00:00.542819
+  TRIG line=1776 12-21 09:00:01 [I]_timer_loop:126 - Triggering timer keyword_9 at 2026-12-21 09:00:01.190923
+  TRIG line=1780 12-21 09:00:01 [I]_timer_loop:126 - Triggering timer theme_morning at 2026-12-21 09:00:01.190923
+  TRIG line=2160 12-21 10:00:02 [I]_timer_loop:126 - Triggering timer playlist_10 at 2026-12-21 10:00:02.043376
+  TRIG line=2910 12-21 11:00:02 [I]_timer_loop:126 - Triggering timer keyword_11 at 2026-12-21 11:00:02.423875
+=== LOCKS ===
+ui_lock_acq=132 ui_lock_rel=132 end_held=0 over=0 under=0 chat_backfill_acq=36 chat_backfill_rel=36 LOCK_WE=17 LOCK_C=36 TB_IN_LOCK=1
+=== CHAT LOG ===
+415 /home/tony/github.com/forchain/logs/chat.log
+size=31642 mtime=2026-12-21 11:01:18.147184930 +0800
+=== ROOM STATE ===
+size=27 mtime=2026-12-21 10:23:52.373927305 +0800
+71a68c27510a17cc72d88e68a56d6c24453d57c8eb99e9d8c18c70fa65212fc5  data/room_state.json
+{"expected_party_id": null}
+=== CONFIG ===
+config.yaml:719:  http_timeout: 90
+config.local.yaml size=2258 mtime=2026-12-15 23:52:03.680372868 +0800
+=== RUN DIR ===
+artifacts/20261221-012522-095e1a05
+-rw-rw-r-- 1 tony tony 12448028 Dec 21 11:01 artifacts/20261221-012522-095e1a05/events.jsonl
+-rw-rw-r-- 1 tony tony      489 Dec 21 11:01 artifacts/20261221-012522-095e1a05/status.json
+=== STATUS JSON ===
+status_json= {"anchors": ["message_content", "input_box_entry"], "business": {"party_id_current": "FM15321640", "party_id_target": "FM15321640", "playback_info_summary": null, "timers_running": true}, "foreground_app": "Soul", "pipeline": {"queue_size": 0, "ui_lock": "unlocked"}, "qqmusic_ui_state": "Unknown", "run_id": "20261221-012522-095e1a05", "schema_version": 1, "soul_ui_state": "InChatReady", "ts": "2026-12-21T11:01:29+08:00"}
+ts='2026-12-21T11:01:29+08:00'
+soul_ui_state='InChatReady'
+anchors=['message_content', 'input_box_entry']
+foreground_app='Soul'
+qqmusic_ui_state='Unknown'
+status_keys= ['anchors', 'business', 'foreground_app', 'pipeline', 'qqmusic_ui_state', 'run_id', 'schema_version', 'soul_ui_state', 'ts']
+=== EVENTS ANALYSIS ===
+total 55984 levels {'INFO': 55984}
+ev app.start = 1
+ev driver.init.start = 1
+ev driver.init.ok = 1
+ev driver.request_timeout = 0
+ev driver.reinit.start = 1
+ev driver.reinit.ok = 1
+ev driver.reinit.error = 0
+ev recovery.reinitialized = 1
+ev recovery.failed = 0
+ev recovery.retry = 1
+ev recovery.retry_failed = 0
+ev recovery.no_retry = 0
+ev state.ready = 18571
+ev state.snapshot = 18595
+ev command.received = 29
+ev command.dispatch = 29
+ev command.result = 27
+ev command.retry = 0
+ev queue.enqueue = 2
+ev queue.drain.start = 27
+ev queue.drain.end = 27
+ev message.dispatch.screen = 30
+ev message.dispatch.suppressed = 52
+ev automation.post_party_create.signal = 18572
+ev automation.post_party_create.fired = 1
+nonINFO= 0
+recovery_events= 4
+  RECOV ('2026-12-21T01:28:34+08:00', 'INFO', 'driver.reinit.start', '{"trigger_method": "get_page_source", "op": "read", "blocked_seconds": 0.009, "attempt_index": 1}')
+  RECOV ('2026-12-21T01:28:44+08:00', 'INFO', 'driver.reinit.ok', '{"trigger_method": "get_page_source", "op": "read", "blocked_seconds": 0.009, "attempt_index": 1, "duration_ms": 9871}')
+  RECOV ('2026-12-21T01:28:44+08:00', 'INFO', 'recovery.reinitialized', '{"method": "get_page_source", "op": "read", "retry": true, "blocked_s": 0.009, "dispatch_s": 0.0, "elapsed_s": 9.881}')
+  RECOV ('2026-12-21T01:28:44+08:00', 'INFO', 'recovery.retry', '{"method": "get_page_source", "op": "read"}')
+request_timeout_events= 0
+raw_sig_hits= {'NoneType': 0, 'does not support item assignment': 0, 'Error updating playback info cache': 0, 'Failed to get song info': 0, '无法连接到 Appium 服务器': 0, 'Appium 会话诊断': 0, 'Cannot seat': 0, 'cannot find input box entry after one retry': 0}
+state.ready n= 18571 first= 2026-12-21T01:25:52+08:00 last= 2026-12-21T11:01:29+08:00
+ready_gap max= 174.0 >30= 36 >90= 4 >300= 0
+  GAP 174.0s 2026-12-21T01:25:52+08:00->2026-12-21T01:28:46+08:00
+  GAP 108.0s 2026-12-21T10:26:00+08:00->2026-12-21T10:27:48+08:00
+  GAP 105.0s 2026-12-21T10:24:15+08:00->2026-12-21T10:26:00+08:00
+  GAP 97.0s 2026-12-21T03:00:01+08:00->2026-12-21T03:01:38+08:00
+  GAP 89.0s 2026-12-21T08:00:00+08:00->2026-12-21T08:01:29+08:00
+  GAP 80.0s 2026-12-21T08:02:56+08:00->2026-12-21T08:04:16+08:00
+  GAP 76.0s 2026-12-21T10:31:34+08:00->2026-12-21T10:32:50+08:00
+  GAP 70.0s 2026-12-21T09:16:10+08:00->2026-12-21T09:17:20+08:00
+  GAP 65.0s 2026-12-21T10:28:22+08:00->2026-12-21T10:29:27+08:00
+  GAP 60.0s 2026-12-21T10:34:05+08:00->2026-12-21T10:35:05+08:00
+snapshot_anchors= {'input_box_entry+message_content': 18571, 'EMPTY': 13, 'input_box': 3, 'input_box_entry': 8} other= 0
+command_results= 27 ok= 24 fail= 3
+  CMD ('2026-12-21T01:30:02+08:00', 'seat', False, 'Failed to apply for seat, because User Macaron has no empty adjacent seat', 'User Macaron has no empty adjacent seat')
+  CMD ('2026-12-21T02:00:02+08:00', 'keyword', True, '已执行关键字 "助眠" @Timer', 'None')
+  CMD ('2026-12-21T02:00:48+08:00', 'playlist', True, 'Young Love - Alexandre Desplat\nChanging Winds (风云变幻) - VIP\nPonce - Intermezzo No. 1 (庞塞 - ', 'None')
+  CMD ('2026-12-21T03:01:08+08:00', 'playlist', True, 'prc - 牛尾憲輔 (agraph)\nBecause of You - Alexandre Desplat/London Symphony Orchestra\nEpilogue ', 'None')
+  CMD ('2026-12-21T04:00:03+08:00', 'keyword', True, '已执行关键字 "Lofi" @Timer', 'None')
+  CMD ('2026-12-21T04:00:49+08:00', 'singer', True, 'faded - inertia.\nSnowy Tree - Nothingtosay/Klemsis\nGentle Snowflakes - Tibeauthetraveler/m', 'None')
+  CMD ('2026-12-21T05:00:01+08:00', 'keyword', True, '已执行关键字 "助眠" @Timer', 'None')
+  CMD ('2026-12-21T05:00:43+08:00', 'playlist', True, 'Melancholy Sunset - VIP\nfractals - inertia.\nhappy place - Nohidea\nGottes Zeit ist die alle', 'None')
+  CMD ('2026-12-21T06:00:41+08:00', 'playlist', True, '满怀希望 - Daniel Ho\nsora - hideyuki hashimoto (橋本 秀幸)\nStay Close To Me - Late June\n東方美人 - 中川砂', 'None')
+  CMD ('2026-12-21T07:00:42+08:00', 'playlist', True, 'I Believe I Can Fly - Marion Meadows\nSMOKE GETS IN YOUR EYES/煙が目にしみる - VIP\nMore (Album Ver', 'None')
+  CMD ('2026-12-21T08:01:15+08:00', 'playlist', True, 'Sweet Georgia Brown - The Beatles/Tony Sheridan/The Beat Brothers\nBaby If You Only Knew (W', 'None')
+  CMD ('2026-12-21T08:51:46+08:00', 'admin', True, 'Invited Chainer as administrator @Chainer', 'None')
+  CMD ('2026-12-21T08:51:47+08:00', 'recommend', True, '派对推荐已设置为: 关闭 @Chainer', 'None')
+  CMD ('2026-12-21T09:00:02+08:00', 'keyword', True, '已执行关键字 "舒缓" @Timer', 'None')
+  CMD ('2026-12-21T09:00:14+08:00', 'theme', True, '主题已更新为: 听歌 @Timer', 'None')
+  CMD ('2026-12-21T09:00:51+08:00', 'playlist', True, '思い出をありがとう (谢谢你的回忆) - VIP\nLonging - Ulli Boegershausen\nWanna Know - Idealism\nSee and Heal ', 'None')
+  CMD ('2026-12-21T09:56:40+08:00', 'recommend', True, '派对推荐已设置为: 关闭 @𝐎𝐫𝐞𝐨.！🍪', 'None')
+  CMD ('2026-12-21T09:56:58+08:00', 'admin', False, '你已经是管理员了', '你已经是管理员了')
+  CMD ('2026-12-21T09:57:00+08:00', 'seat', False, 'Failed to apply for seat, because 座位面板展开失败：面板按钮不可用', '座位面板展开失败：面板按钮不可用')
+  CMD ('2026-12-21T10:00:44+08:00', 'playlist', True, 'Turn Around (Album Version) - VIP\nRendezvous - Craig David\nSomeone Like You - Adele\nCarele', 'None')
+  CMD ('2026-12-21T10:24:15+08:00', 'keyword', True, '已执行关键字 "旋律" @Joyer', 'None')
+  CMD ('2026-12-21T10:24:50+08:00', 'playlist', True, 'Carry On - 吴雨霏\n姊妹 - 杨千嬅\n如水 - 卫兰\n爱一个上一课 - 容祖儿\nCalifornia - Jessie J\n夜空中最亮的星 - 逃跑计划\n黄金时代 - 陈', 'None')
+  CMD ('2026-12-21T10:27:02+08:00', 'seat', True, 'Successfully took a seat @不约儿童~𝓨o🐏🐏', 'None')
+  CMD ('2026-12-21T10:28:40+08:00', 'seat', True, 'Successfully took a seat @𝐎𝐫𝐞𝐨.！🍪', 'None')
+  CMD ('2026-12-21T10:41:25+08:00', 'recommend', True, '派对推荐已设置为: 关闭 @𝐎𝐫𝐞𝐨.！🍪', 'None')
+  CMD ('2026-12-21T11:00:03+08:00', 'keyword', True, '已执行关键字 "欧美" @Timer', 'None')
+  CMD ('2026-12-21T11:00:47+08:00', 'playlist', True, 'Too Sad To Cry (Explicit) - Sasha Alex Sloan\nI Thought We Were Friends - VIP\nLove Is Just ', 'None')
+screen total= 30 sent_true= 30 sent_false= 0
+screen_msg_len_dist= {24: 3, 12: 5, 19: 1, 27: 3, 11: 3, 23: 2, 17: 1, 13: 1, 29: 1, 4: 1, 51: 1, 28: 2, 33: 2, 26: 1, 8: 1, 88: 1, 21: 1}
+=== SNAP1_END ===
+2026-12-21 11:01:30 CST

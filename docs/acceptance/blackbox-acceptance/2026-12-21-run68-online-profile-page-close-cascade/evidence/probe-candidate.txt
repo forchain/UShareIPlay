@@ -1,0 +1,75 @@
+{
+  "module": "ushareiplay.adapters.outbound.appium.soul.online_drawer_driver",
+  "file": "/Volumes/Data/orca/workspaces/UShareIPlay/run68-fix/src/ushareiplay/adapters/outbound/appium/soul/online_drawer_driver.py",
+  "cases": [
+    {
+      "case": "AC-FIX-ALREADY-ADMIN-CLOSE",
+      "result": true,
+      "state": {
+        "card_open": false,
+        "drawer_open": false,
+        "press_backs": 1,
+        "close_key_clicks": [
+          "online_users_close"
+        ],
+        "wait_keys": [
+          "online_users_close"
+        ],
+        "journal": []
+      },
+      "warnings": [],
+      "infos": [
+        "[online_drawer] 在线用户抽屉已关闭",
+        "[online_drawer] 资料卡已收起"
+      ]
+    },
+    {
+      "case": "AC-FIX-NO-MARKER",
+      "result": false,
+      "state": {
+        "card_open": true,
+        "drawer_open": true,
+        "press_backs": 0,
+        "close_key_clicks": [],
+        "wait_keys": [],
+        "journal": []
+      },
+      "warnings": [
+        "[online_drawer] 资料页在屏但缺少底栏判据，未按返回",
+        "[online_drawer] 资料页在屏但缺少底栏判据，未按返回",
+        "[online_drawer] 未能通过 ivClose 收起资料卡，保持原状等待下一轮恢复"
+      ],
+      "infos": []
+    },
+    {
+      "case": "AC-FIX-IDEMPOTENT",
+      "result": true,
+      "state": {
+        "card_open": false,
+        "drawer_open": false,
+        "press_backs": 0,
+        "close_key_clicks": [],
+        "wait_keys": [],
+        "journal": []
+      },
+      "warnings": [],
+      "infos": [
+        "[online_drawer] 资料卡已收起"
+      ]
+    },
+    {
+      "case": "AC-FIX-BACK-STICKS",
+      "result": false,
+      "state": {
+        "card_open": true,
+        "drawer_open": true,
+        "press_backs": 1,
+        "close_key_clicks": [],
+        "wait_keys": [],
+        "journal": []
+      },
+      "warnings": [],
+      "infos": []
+    }
+  ]
+}

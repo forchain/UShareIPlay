@@ -1,0 +1,86 @@
+{
+  "module": "ushareiplay.adapters.outbound.appium.soul.online_drawer_driver",
+  "file": "/tmp/run68-acc-baseline/src/ushareiplay/adapters/outbound/appium/soul/online_drawer_driver.py",
+  "cases": [
+    {
+      "case": "AC-FIX-ALREADY-ADMIN-CLOSE",
+      "result": false,
+      "state": {
+        "card_open": true,
+        "drawer_open": true,
+        "press_backs": 0,
+        "close_key_clicks": [],
+        "wait_keys": [
+          "online_users_close",
+          "close_button",
+          "close_button_1",
+          "online_users_close",
+          "close_button",
+          "close_button_1"
+        ],
+        "journal": []
+      },
+      "warnings": [
+        "[online_drawer] 未能通过 ivClose 收起资料卡，保持原状等待下一轮恢复"
+      ],
+      "infos": []
+    },
+    {
+      "case": "AC-FIX-NO-MARKER",
+      "result": false,
+      "state": {
+        "card_open": true,
+        "drawer_open": true,
+        "press_backs": 0,
+        "close_key_clicks": [],
+        "wait_keys": [
+          "online_users_close",
+          "close_button",
+          "close_button_1",
+          "online_users_close",
+          "close_button",
+          "close_button_1"
+        ],
+        "journal": []
+      },
+      "warnings": [
+        "[online_drawer] 未能通过 ivClose 收起资料卡，保持原状等待下一轮恢复"
+      ],
+      "infos": []
+    },
+    {
+      "case": "AC-FIX-IDEMPOTENT",
+      "result": true,
+      "state": {
+        "card_open": false,
+        "drawer_open": false,
+        "press_backs": 0,
+        "close_key_clicks": [],
+        "wait_keys": [],
+        "journal": []
+      },
+      "warnings": [],
+      "infos": [
+        "[online_drawer] 资料卡已收起"
+      ]
+    },
+    {
+      "case": "AC-FIX-BACK-STICKS",
+      "result": false,
+      "state": {
+        "card_open": true,
+        "drawer_open": true,
+        "press_backs": 0,
+        "close_key_clicks": [],
+        "wait_keys": [
+          "online_users_close",
+          "close_button",
+          "close_button_1"
+        ],
+        "journal": []
+      },
+      "warnings": [],
+      "infos": []
+    }
+  ]
+}

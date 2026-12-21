@@ -1,0 +1,35 @@
+# run68 acceptance local metadata 2026-12-21 11:03:12 CST
+=== git ===
+HEAD=6f44b9191f8fd42db574b49c75215e65a88f5368
+origin/main=213c92ba752dee8ecdc7edb4dd6bd6630eb0f1b1
+branch=fix/online-profile-page-close-cascade
+6f44b91 docs: 归档 run68 巡检修复报告
+a3b6f44 fix(room): 资料页改用确证返回退出并收尾抽屉（run68 P1）
+213c92b docs: 归档 run67 巡检收尾报告
+=== worktree status ===
+?? docs/acceptance/blackbox-acceptance/2026-12-21-run68-online-profile-page-close-cascade/
+=== worktree list ===
+/Volumes/Data/github.com/forchain/UShareIPlay       213c92b [main]
+/Volumes/Data/orca/workspaces/UShareIPlay/run68-fix 6f44b91 [fix/online-profile-page-close-cascade]
+=== gh auth ===
+github.com
+  ✓ Logged in to github.com account OutlierChainer (keyring)
+  - Active account: true
+  - Git operations protocol: https
+  - Token: gho_************************************
+  - Token scopes: 'gist', 'read:org', 'repo', 'workflow'
+=== PR 608 ===
+{"author":{"id":"MDQ6VXNlcjIyODMzMTY2","is_bot":false,"login":"forchain","name":"Outlier"},"baseRefName":"main","headRefName":"fix/online-profile-page-close-cascade","headRefOid":"6f44b9191f8fd42db574b49c75215e65a88f5368","isDraft":false,"mergeStateStatus":"UNSTABLE","mergeable":"MERGEABLE","number":608,"reviewDecision":"","state":"OPEN","statusCheckRollup":[{"__typename":"CheckRun","completedAt":"0001-01-01T00:00:00Z","conclusion":"","detailsUrl":"https://github.com/forchain/UShareIPlay/actions/runs/50717762149/job/156502732896","name":"Test","startedAt":"2026-12-21T02:57:27Z","status":"IN_PROGRESS","workflowName":"CI"}],"title":"fix(room): 资料页改用确证返回退出并收尾抽屉（run68 P1）","url":"https://github.com/forchain/UShareIPlay/pull/608"}
+=== PR checks ===
+Test	pending	0	https://github.com/forchain/UShareIPlay/actions/runs/50717762149/job/156502732896	
+=== issues (open) ===
+[]
+=== issues (ready-for-agent) ===
+[]
+=== PRs open ===
+[{"number":608,"title":"fix(room): 资料页改用确证返回退出并收尾抽屉（run68 P1）","url":"https://github.com/forchain/UShareIPlay/pull/608"}]
+
+=== refreshed 2026-12-21 11:07:29 CST ===
+{"baseRefOid":"213c92ba752dee8ecdc7edb4dd6bd6630eb0f1b1","headRefOid":"6f44b9191f8fd42db574b49c75215e65a88f5368","mergeStateStatus":"CLEAN","mergeable":"MERGEABLE","number":608,"state":"OPEN","statusCheckRollup":[{"__typename":"CheckRun","completedAt":"2026-12-21T03:03:22Z","conclusion":"SUCCESS","detailsUrl":"https://github.com/forchain/UShareIPlay/actions/runs/50717762149/job/156502732896","name":"Test","startedAt":"2026-12-21T02:57:27Z","status":"COMPLETED","workflowName":"CI"}],"title":"fix(room): 资料页改用确证返回退出并收尾抽屉（run68 P1）"}
+Test	pass	5m55s	https://github.com/forchain/UShareIPlay/actions/runs/50717762149/job/156502732896	
+[]
