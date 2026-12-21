@@ -1,0 +1,84 @@
+=== LOCAL CHECK TS ===
+2026-12-21 09:02:48 CST
+=== HEAD & ORIGIN/MAIN ===
+d98a3e3f152f1e920ad37090b7ba05184ce4bb3b
+d98a3e3f152f1e920ad37090b7ba05184ce4bb3b
+=== DIFF e3f8145..origin/main ===
+d98a3e3 docs: 归档 run66 巡检收尾报告
+345f996 docs: 归档 run66 巡检与验收报告
+=== PROD COMMIT ===
+e3f8145 fix(seat): 延后座位检查公屏消息到资料卡关闭后发送（run66 P2-C）
+v0.354.2
+=== LS-REMOTE ===
+d98a3e3f152f1e920ad37090b7ba05184ce4bb3b	refs/heads/main
+=== STATUS ===
+?? .commandcode/
+?? docs/acceptance/blackbox-acceptance/2026-12-21-run67-smoke/
+?? docs/patrol/run67-health-report.md
+?? docs/patrol/run67-patrol-report.md
+=== WORKTREE ===
+/Volumes/Data/github.com/forchain/UShareIPlay d98a3e3 [main]
+=== GH AUTH ===
+github.com
+  ✓ Logged in to github.com account OutlierChainer (keyring)
+  - Active account: true
+  - Git operations protocol: https
+  - Token: gho_************************************
+  - Token scopes: 'gist', 'read:org', 'repo', 'workflow'
+
+  ✓ Logged in to github.com account forchain (keyring)
+  - Active account: false
+  - Git operations protocol: https
+  - Token: gho_************************************
+  - Token scopes: 'gist', 'read:org', 'repo', 'workflow'
+=== ACTIVE ACCOUNT ===
+OutlierChainer
+=== ISSUE OPEN ===
+[]
+RC=0
+=== ISSUE READY FOR AGENT (assignee=forchain) ===
+RC=0
+=== ISSUE READY FOR AGENT (any) ===
+[]
+RC=0
+=== PR OPEN ===
+[]
+RC=0
+=== END ===
+2026-12-21 09:03:00 CST
+=== DIFF NAME-ONLY e3f8145..origin/main (2026-12-21 09:03:15 CST) ===
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/acceptance-contract.md
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/binding.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/diff-scan.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/final-git-status.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/pr-and-issue-metadata.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/probe-baseline.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/probe-candidate.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/pytest-architecture.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/pytest-full-candidate.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/pytest-seat-check.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/pytest-seat-targeted.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/r1-newtest-baseline.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/r1-newtest-candidate.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/r1-r2-static-evidence.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/r2-soul-handler-retry.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/remote-postsnapshot-incident.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/remote-snap1.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/remote-snap2.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/remote-snap3.txt
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/evidence/snapshot-script.sh
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/execution-report.md
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/precondition-report.md
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/probes/run66_probe.py
+docs/acceptance/blackbox-acceptance/2026-12-21-run66-occupied-seat-screen-message-defer/testing-checklist.md
+docs/patrol/run66-accept-report.md
+docs/patrol/run66-cleanup-report.md
+docs/patrol/run66-deploy-report.md
+docs/patrol/run66-health-report.md
+docs/patrol/run66-patrol-report.md
+=== DIFF STAT ===
+ docs/patrol/run66-cleanup-report.md                | 272 +++++++++++++++
+ docs/patrol/run66-deploy-report.md                 | 298 ++++++++++++++++
+ docs/patrol/run66-health-report.md                 | 293 ++++++++++++++++
+ docs/patrol/run66-patrol-report.md                 | 383 +++++++++++++++++++++
+ 29 files changed, 3104 insertions(+)

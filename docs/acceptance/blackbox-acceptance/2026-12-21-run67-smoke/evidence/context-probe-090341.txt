@@ -1,0 +1,77 @@
+=== CONTEXT PROBE TS ===
+2026-12-21 09:03:41 CST
+attempt1_total 16 non_send_message 0
+  ATT 395 12-21 02:00:59 [I]send_message:206 - Entered message (attempt 1): Updating topic to 学习工作必备
+  ATT 420 12-21 02:02:10 [I]send_message:206 - Entered message (attempt 1): 标题已更新为: 深度专注
+  ATT 634 12-21 02:39:37 [I]send_message:206 - Entered message (attempt 1): 已邀请 留予他年说梦 入座 3 号座位
+  ATT 709 12-21 03:01:27 [I]send_message:206 - Entered message (attempt 1): Updating topic to 舒缓治愈心灵的音乐
+  ATT 744 12-21 03:02:36 [I]send_message:206 - Entered message (attempt 1): 标题已更新为: 纯音乐
+  ATT 985 12-21 04:01:01 [I]send_message:206 - Entered message (attempt 1): Updating topic to faded
+  ATT 1009 12-21 04:02:11 [I]send_message:206 - Entered message (attempt 1): 标题已更新为: Lofi Girl
+  ATT 1147 12-21 05:00:55 [I]send_message:206 - Entered message (attempt 1): Updating topic to 旋律帮知识慢慢沉淀
+  ATT 1171 12-21 05:02:06 [I]send_message:206 - Entered message (attempt 1): 标题已更新为: 学习记忆
+  ATT 1309 12-21 06:00:53 [I]send_message:206 - Entered message (attempt 1): Updating topic to 舒缓治愈心灵的音乐
+  ATT 1333 12-21 06:02:04 [I]send_message:206 - Entered message (attempt 1): 标题已更新为: 纯音乐
+  ATT 1412 12-21 07:00:52 [I]send_message:206 - Entered message (attempt 1): Updating topic to 让时光慢下来
+  ATT 1436 12-21 07:02:02 [I]send_message:206 - Entered message (attempt 1): 标题已更新为: 微醺咖啡厅
+  ATT 1490 12-21 08:01:28 [I]send_message:206 - Entered message (attempt 1): Updating topic to 即兴的华彩
+  ATT 1514 12-21 08:02:37 [I]send_message:206 - Entered message (attempt 1): 标题已更新为: Jazz
+  ATT 1864 12-21 09:01:24 [I]send_message:206 - Entered message (attempt 1): Updating topic to 温柔声场短暂休息有质感
+WE_total 4
+  WE 84 12-21 01:25:52 12-21 01:25:52 [E]expand_rescan_and_collapse:787 - Error during expand_rescan_and_collapse: Traceback (most recent call last):
+  WE 914 12-21 04:00:28 12-21 04:00:28 [W]_read_first_track:1257 - 读取歌单第一行失败: Message: The element 'By.id: com.tencent.qqmusic:id/item_layout' does not exist in DOM anymore; For documentation on this error, please visit: https://www.selenium.de
+  WE 1725 12-21 08:51:36 12-21 08:51:36 [W]_handle_occupied_seat:1288 - No occupant for seat 9
+  WE 1737 12-21 08:51:44 12-21 08:51:44 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 1.5 seconds
+--- CONTEXT around line 84 (12-21 01:25:52) ---
+  79 12-21 01:25:35 [I]expand:357 - Expanded seat panel
+  80 12-21 01:25:45 [I]scroll_to_row:501 - Scrolled seat panel to row 1 for desk 1
+  81 12-21 01:25:46 [C]_console_input:173 - !stop
+  82 12-21 01:25:46 [C]toggle_paused:324 - paused: True
+  83 12-21 01:25:52 [D]snapshot_desks:166 - 座位桌位节点已被界面重绘顶掉，就地重找后重读
+  84 12-21 01:25:52 [E]expand_rescan_and_collapse:787 - Error during expand_rescan_and_collapse: Traceback (most recent call last):
+  85   File "/home/tony/github.com/forchain/UShareIPlay/src/ushareiplay/modules/seat/use_cases.py", line 750, in expand_rescan_and_collapse
+  86     observed = await self._scan_all_rows_expanded(seat_desks)
+  87                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  88   File "/home/tony/github.com/forchain/UShareIPlay/src/ushareiplay/modules/seat/use_cases.py", line 664, in _scan_all_rows_expanded
+  89     top_desks = self._panel.find_on_screen_desks() or initial_desks
+  90                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+--- CONTEXT around line 914 (12-21 04:00:28) ---
+  909 12-21 04:00:15 [D]set_clipboard_text:115 - Copied 'Lofi Girl' to clipboard
+  910 12-21 04:00:15 [D]paste_text:121 - Pressed paste key
+  911 12-21 04:00:21 [I]select_tab:526 - Selected singer tab (singer_tab)
+  912 12-21 04:00:23 [I]_singer_from_tab:1410 - 已点开歌手: Lofi Girl
+  913 12-21 04:00:26 [I]_click_play_all:483 - 已点击「全部播放」
+  914 12-21 04:00:28 [W]_read_first_track:1257 - 读取歌单第一行失败: Message: The element 'By.id: com.tencent.qqmusic:id/item_layout' does not exist in DOM anymore; For documentation on this error, please visit: https://www.selenium.de
+  915 Stacktrace:
+  916 io.appium.uiautomator2.common.exceptions.StaleElementReferenceException: The element 'By.id: com.tencent.qqmusic:id/item_layout' does not exist in DOM anymore
+  917   at io.appium.uiautomator2.model.ElementsCache.restore(ElementsCache.java:117)
+  918   at io.appium.uiautomator2.model.ElementsCache.get(ElementsCache.java:153)
+  919   at io.appium.uiautomator2.handler.FindElements.safeHandle(FindElements.java:70)
+  920   at io.appium.uiautomator2.handler.request.SafeRequestHandler.handle(SafeRequestHandler.java:59)
+--- CONTEXT around line 1725 (12-21 08:51:36) ---
+  1720 12-21 08:51:25 [I]expand:357 - Expanded seat panel
+  1721 12-21 08:51:25 [I]send_screen_message:63 - Silent command suppressed screen message: [08:51:25] admin ... @Chainer
+  1722 12-21 08:51:34 [I]check_user_specific_seat:1249 - found 6 seat desks
+  1723 12-21 08:51:34 [I]check_user_specific_seat:1250 - checking specific seat 9 for user Chainer
+  1724 12-21 08:51:35 [I]scroll_to_row:501 - Scrolled seat panel to row 3 for desk 5
+  1725 12-21 08:51:36 [W]_handle_occupied_seat:1288 - No occupant for seat 9
+  1726 12-21 08:51:36 [I]collapse:372 - Collapsed seat panel
+  1727 12-21 08:51:37 [D]acquire:101 - [ui_lock] released: seat_check:9
+  1728 12-21 08:51:37 [D]acquire:95 - [ui_lock] acquired: command:admin
+  1729 12-21 08:51:38 [I]drawer_session:645 - [online_drawer] admin:Chainer 已打开在线用户抽屉
+  1730 12-21 08:51:38 [D]wait_for_element:59 - Found  element: online_users
+  1731 12-21 08:51:41 [D]wait_for_element:59 - Found  element: sender_nickname
+--- CONTEXT around line 1737 (12-21 08:51:44) ---
+  1732 12-21 08:51:41 [I]manage_admin:869 - Clicked user element for Chainer
+  1733 12-21 08:51:42 [D]wait_for_element_clickable:111 - Found clickable element: manager_invite
+  1734 12-21 08:51:42 [I]_toggle_on_card:908 - Clicked manager invite button
+  1735 12-21 08:51:42 [D]wait_for_element_clickable:111 - Found clickable element: confirm_invite
+  1736 12-21 08:51:42 [I]_toggle_on_card:916 - Clicked Invited confirmation button
+  1737 12-21 08:51:44 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 1.5 seconds
+  1738 12-21 08:51:45 [D]wait_for_element_clickable:111 - Found clickable element: close_button
+  1739 12-21 08:51:45 [D]click_element_at:145 - Clicked element at position (57, 319)
+  1740 12-21 08:51:46 [D]wait_for_element_disappear:142 - Element confirm_invite disappeared dynamically
+  1741 12-21 08:51:46 [I]dismiss_admin_confirm:714 - [online_drawer] 房管确认框已收起
+  1742 12-21 08:51:46 [I]close_profile_card:676 - [online_drawer] 资料卡已收起
+  1743 12-21 08:51:46 [D]acquire:101 - [ui_lock] released: command:admin
+=== CTX_END ===
