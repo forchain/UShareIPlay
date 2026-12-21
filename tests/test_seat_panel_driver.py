@@ -8,7 +8,8 @@ controller 用真实的 ui_session 异步上下文管理器，元素 key 取自�
 认弹窗证据节点），不去改共用替身，免得和别的票抢同一个文件。
 """
 
-from unittest.mock import MagicMock
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from selenium.common.exceptions import StaleElementReferenceException
@@ -30,8 +31,11 @@ from tests.seat_fixtures import (
 
 from ushareiplay.adapters.outbound.appium.soul.seat_panel_driver import (
     AvatarTapPolicy,
+    DESK_SNAPSHOT_STALE_REASON,
+    PANEL_SETTLE_SECONDS,
     SeatPanelDriver,
 )
+from ushareiplay.modules.seat.use_cases import SeatService
 
 EXPAND_SEATS_KEY = "expand_seats"
 COLLAPSE_LABEL = "收起"
@@ -439,7 +443,7 @@ class _StaleDesk:
         raise KeyError(value)
 
 
-def test_snapshot_desks_refinds_the_desks_when_a_node_goes_stale():
+def test_snapshot_desks_refinds_the_desks_when_a_node_goes_stale(monkeypatch):
     """桌位节点在读几何时被界面重绘顶掉：要就地重找再读，别让整轮重扫崩掉。
 
     真机 12-11 07:23 与 07:45：座位面板刚展开，桌位节点就被重绘换掉，读几何时
@@ -448,11 +452,16 @@ def test_snapshot_desks_refinds_the_desks_when_a_node_goes_stale():
     handler = make_panel_handler(button_text=EXPAND_LABEL, desks=make_desks())
     stale = _StaleDesk()
     calls = {"n": 0}
+    sleeps = []
 
     def find_elements(element_key):
         calls["n"] += 1
         return make_desks()
 
+    monkeypatch.setattr(
+        "ushareiplay.adapters.outbound.appium.soul.seat_panel_driver.time.sleep",
+        sleeps.append,
+    )
     handler.element_finder.find_elements = find_elements
     driver = SeatPanelDriver(handler)
 
@@ -460,6 +469,127 @@ def test_snapshot_desks_refinds_the_desks_when_a_node_goes_stale():
 
     assert len(snapshots) == 6
     assert calls["n"] == 1  # 就地重找过一次
+    assert sleeps == [PANEL_SETTLE_SECONDS]
+
+
+class _AlwaysStaleDesk:
+    """每次读几何都撞上界面重绘的桌位节点。"""
+
+    def __init__(self):
+        self.size = {"width": MOCK_DESK_WIDTH, "height": MOCK_DESK_HEIGHT}
+
+    @property
+    def location(self):
+        raise StaleElementReferenceException("cached element does not exist in DOM anymore")
+
+
+def test_snapshot_desks_backs_off_and_recovers_when_redraw_hits_twice(monkeypatch):
+    """连续两次重绘顶掉桌位节点：退避后重找，第三次读到正常桌位。"""
+    handler = make_panel_handler(button_text=EXPAND_LABEL, desks=make_desks())
+    rounds = [[_AlwaysStaleDesk()], make_desks()]
+    sleeps = []
+
+    monkeypatch.setattr(
+        "ushareiplay.adapters.outbound.appium.soul.seat_panel_driver.time.sleep",
+        sleeps.append,
+    )
+    handler.element_finder.find_elements = lambda _key: rounds.pop(0)
+    driver = SeatPanelDriver(handler)
+
+    snapshots = driver.snapshot_desks([_AlwaysStaleDesk()])
+
+    assert len(snapshots) == 6
+    assert sleeps == [PANEL_SETTLE_SECONDS, PANEL_SETTLE_SECONDS]
+    assert rounds == []
+
+
+def test_snapshot_desks_gives_up_with_readable_reason_when_redraw_persists(monkeypatch):
+    """持续重绘不再抛 Traceback：返回空列表并记下可读的失败原因。"""
+    handler = make_panel_handler(button_text=EXPAND_LABEL, desks=make_desks())
+    monkeypatch.setattr(
+        "ushareiplay.adapters.outbound.appium.soul.seat_panel_driver.time.sleep",
+        lambda _seconds: None,
+    )
+    handler.element_finder.find_elements = lambda _key: [_AlwaysStaleDesk()]
+    driver = SeatPanelDriver(handler)
+
+    assert driver.snapshot_desks([_AlwaysStaleDesk()]) == []
+    assert driver.last_failure_reason == DESK_SNAPSHOT_STALE_REASON
+
+
+class _SameIdentityUsers:
+    async def is_same_identity(self, first, second):
+        return True
+
+
+def _accompany_service(handler):
+    return SeatService(
+        panel=SeatPanelDriver(handler),
+        invite_driver=SimpleNamespace(),
+        reservations=SimpleNamespace(),
+        users=_SameIdentityUsers(),
+        logger=handler.logger,
+    )
+
+
+async def test_accompany_user_survives_a_panel_redraw_during_the_seat_scan(monkeypatch):
+    """14:10:34 `/seat`：展开后界面重绘顶掉桌位节点，退避重读后陪伴搜索照常完成。"""
+    handler = make_panel_handler(button_text=EXPAND_LABEL, desks=make_desks())
+    rounds = [[_AlwaysStaleDesk() for _ in range(6)], make_desks()]
+    calls = {"n": 0}
+
+    def find_elements(element_key):
+        calls["n"] += 1
+        return rounds.pop(0) if rounds else make_desks()
+
+    monkeypatch.setattr(
+        "ushareiplay.adapters.outbound.appium.soul.seat_panel_driver.time.sleep",
+        lambda _seconds: None,
+    )
+    monkeypatch.setattr(
+        "ushareiplay.adapters.outbound.appium.soul.seat_panel_driver.asyncio.sleep",
+        AsyncMock(),
+    )
+    handler.element_finder.find_elements = find_elements
+    service = _accompany_service(handler)
+
+    result = await service.accompany_user("Bob", sender_username="Bob")
+
+    assert result == {"error": "User Bob not found on any seat"}
+    assert calls["n"] == 2
+    assert not any(
+        "Traceback" in str(call.args[0]) for call in handler.logger.error.call_args_list
+    )
+
+
+async def test_accompany_user_reports_scan_failure_without_traceback_when_redraw_persists(
+    monkeypatch,
+):
+    """持续重绘时 `/seat` 返回可读扫描失败原因，E 级日志里不出现 Traceback。"""
+    handler = make_panel_handler(button_text=EXPAND_LABEL, desks=make_desks())
+    monkeypatch.setattr(
+        "ushareiplay.adapters.outbound.appium.soul.seat_panel_driver.time.sleep",
+        lambda _seconds: None,
+    )
+    monkeypatch.setattr(
+        "ushareiplay.adapters.outbound.appium.soul.seat_panel_driver.asyncio.sleep",
+        AsyncMock(),
+    )
+    handler.element_finder.find_elements = lambda _key: [
+        _AlwaysStaleDesk() for _ in range(6)
+    ]
+    service = _accompany_service(handler)
+
+    result = await service.accompany_user("Bob", sender_username="Bob")
+
+    assert result == {"error": DESK_SNAPSHOT_STALE_REASON}
+    warning_messages = [
+        str(call.args[0]) for call in handler.logger.warning.call_args_list
+    ]
+    assert DESK_SNAPSHOT_STALE_REASON in warning_messages
+    assert not any(
+        "Traceback" in str(call.args[0]) for call in handler.logger.error.call_args_list
+    )
 
 
 # ---------------------------------------------------------------------------

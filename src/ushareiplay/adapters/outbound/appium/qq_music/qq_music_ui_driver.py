@@ -76,9 +76,11 @@ RADIO_STALE_RETRIES = 3
 
 # 雷达页就绪判据：页面先渲染出任一节点即算就绪，再补等另一个节点。
 # 旧实现顺序各等 10s：第一个超时后即便第二个已经出现也仍判失败（12-18 15:00
-# 定时两次尝试各超时 20s）；12-17 成功路径点击导航后约 8~9s 才渲染出来。
+# 定时两次尝试各超时 20s）；12-17/12-19 成功路径点击导航后约 7s / 6s 渲染出来，
+# 历史成功样本最慢约 16s，15s 余量太薄（12-21 15:00 两次尝试各等满 15s 仍失败）；
+# 放宽到 30s 覆盖慢渲染，超时仍记录 page_source 现场以便确证根因。
 RADAR_PAGE_READY_KEYS = ["radar_song", "radar_singer"]
-RADAR_PAGE_READY_TIMEOUT = 15
+RADAR_PAGE_READY_TIMEOUT = 30
 
 # 收藏筛选关键字 → 房间标题。粤语/英语用简称，房间名更短。
 # 标题与 current_playlist_name 同源，因此只在这里映射一次。
@@ -265,11 +267,14 @@ class QQMusicUIDriver(MusicUIDriverPort):
             handler 由 `AppController` 负责构造与注册。
     """
 
-    def __init__(self, handler, media_session=None, quality_checker=None, config=None):
+    def __init__(
+        self, handler, media_session=None, quality_checker=None, config=None, observability=None
+    ):
         self._handler = handler
         self._media_session = media_session
         self._quality_checker = quality_checker
         self._config = config
+        self._obs = observability
         self.logger = getattr(handler, "logger", None) or logging.getLogger(
             "QQMusicUIDriver"
         )
@@ -1107,9 +1112,10 @@ class QQMusicUIDriver(MusicUIDriverPort):
             RADAR_PAGE_READY_KEYS, timeout=RADAR_PAGE_READY_TIMEOUT, quiet=True
         )
         if key not in ("radar_song", "radar_singer") or not element:
+            evidence = self._record_radar_timeout_evidence(session)
             self.logger.warning(
                 f"Radar page did not become ready within {RADAR_PAGE_READY_TIMEOUT}s: "
-                "neither radar_song nor radar_singer appeared"
+                f"neither radar_song nor radar_singer appeared; evidence: {evidence}"
             )
             return PlaybackOutcome.failed(
                 "Failed to locate radar song or singer elements"
@@ -1148,6 +1154,51 @@ class QQMusicUIDriver(MusicUIDriverPort):
             topic=song,
             playlist=RADIO_RADAR_ROOM_NAME,
             extra={"playlist": playlist_text},
+        )
+
+    def _record_radar_timeout_evidence(self, session: _PlaybackSession) -> str:
+        """雷达页超时留现场：日志记 page_source 摘要，完整 XML 落到 run artifacts。"""
+        driver = session.handler.driver
+        if driver is None:
+            return "page_source unavailable (no driver)"
+        try:
+            page_source = driver.page_source or ""
+        except Exception as exc:
+            return f"page_source read failed: {exc}"
+        if not page_source:
+            return "page_source empty"
+        summary = self._radar_page_source_summary(page_source)
+        if self._obs is not None:
+            try:
+                path = self._obs.paths().run_dir / "radar_timeout_page_source.xml"
+                path.write_text(page_source, encoding="utf-8")
+                self._obs.emit(
+                    "artifact.page_source",
+                    ctx={"path": str(path), "reason": "radio_radar_timeout"},
+                )
+                summary = f"{summary}, saved={path}"
+            except Exception as exc:
+                summary = f"{summary}, save failed: {exc}"
+        return summary
+
+    @staticmethod
+    def _radar_page_source_summary(page_source: str) -> str:
+        package_match = re.search(r'package="([^"]+)"', page_source)
+        package = package_match.group(1) if package_match else "unknown"
+        labels = []
+        for match in re.finditer(r'(?:text|content-desc)="([^"]+)"', page_source):
+            label = match.group(1).strip()
+            if label and label not in labels:
+                labels.append(label[:24])
+            if len(labels) >= 8:
+                break
+        markers = ", ".join(
+            f"{name}={name in page_source}"
+            for name in ("bottom_action_btn_comment_btn", "刷歌")
+        )
+        return (
+            f"package={package}, bytes={len(page_source)}, {markers}, "
+            f"labels={labels}"
         )
 
     # 歌单播放（#434）

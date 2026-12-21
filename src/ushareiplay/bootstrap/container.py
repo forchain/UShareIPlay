@@ -587,6 +587,7 @@ class AppContainer:
                 media_session=self.music_manager,
                 quality_checker=self.music_manager,
                 config=self.config,
+                observability=self.obs,
             )
             self.playback_muting = PlaybackMuting(
                 mic=self.mic_control,
