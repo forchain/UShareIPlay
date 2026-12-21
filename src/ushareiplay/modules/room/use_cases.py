@@ -555,9 +555,9 @@ ACTION_DISMISS = 'Dismissed'
 class Handover:
     """一次抽屉会话里的**交接**信号。
 
-    会话打开的抽屉默认在退出时收掉。但资料页流程的成功产物恰恰是抽屉之上的那层
-    资料卡 —— 卡片与抽屉共用同一个 `ivClose`，此时收尾等于把刚交出去的东西拆掉。
-    正文调用 `release()` 把抽屉连同资料卡一起交给调用方，收尾责任随之转移。
+    会话打开的抽屉默认在退出时收掉。但资料页流程的成功产物恰恰是抽屉之上/之后的
+    整页资料页 —— 此时收尾等于把刚交出去的东西拆掉。
+    正文调用 `release()` 把抽屉连同资料页一起交给调用方，收尾责任随之转移。
 
     刻意做成一个显式对象，而不是一个布尔开关：开关只能整段会话生效，于是「没找到人
     就中途 return」这类**失败**路径也会被跳过收尾，把抽屉悬在屏幕上。
@@ -663,16 +663,16 @@ class OnlineDrawer:
                 await self._ensure_closed()
 
     async def close_profile_card(self) -> bool:
-        """把资料卡连同抽屉收回房间；收不掉只记警告并保持原状，绝不盲按返回。
+        """把资料页连同抽屉收回房间；收不掉只记警告并保持原状，绝不盲按返回。
 
-        收尾期间始终持有 UI 锁：首次收不掉时在同一把锁内按落定停顿重试，资料卡确实
-        不在了才返回 True。返回 False 说明重试后卡片仍悬着，下一批命令会踩到浮层。
+        收尾期间始终持有 UI 锁：首次收不掉时在同一把锁内按落定停顿重试，资料页与抽屉
+        确实都收起了才返回 True。返回 False 说明重试后浮层仍在，下一批命令会踩到它。
         """
         try:
             async with self._ui_session("online_drawer:close_profile_card"):
                 driver = self._require_driver()
                 for attempt in range(PROFILE_CARD_CLOSE_ATTEMPTS):
-                    if await driver.dismiss_profile_card():
+                    if await driver.dismiss_profile_card() and await self._ensure_closed():
                         self.logger.info("[online_drawer] 资料卡已收起")
                         return True
                     if attempt + 1 < PROFILE_CARD_CLOSE_ATTEMPTS:
@@ -724,21 +724,23 @@ class OnlineDrawer:
         async with self._ui_session_factory(reason or "online_drawer"):
             yield
 
-    async def _ensure_closed(self) -> None:
-        """收尾：只走 `ivClose`，点不到就记警告并保持原状。"""
+    async def _ensure_closed(self) -> bool:
+        """收尾：只走 `ivClose`，点不到就记警告并保持原状；返回抽屉是否已经关好。"""
         try:
             driver = self._require_driver()
             if not await driver.is_open():
-                return
+                return True
             if await driver.close():
                 self.logger.info("[online_drawer] 在线用户抽屉已关闭")
-                return
+                return True
             self.logger.warning(
                 "[online_drawer] 未能通过 ivClose 关闭在线用户抽屉，保持原状等待下一轮恢复"
             )
+            return False
         except Exception as e:
             # 抽屉还开着是「难看」，抛出去是「任务失败」，后者更糟。
             self.logger.warning(f"[online_drawer] 关闭在线用户抽屉时出错: {e}")
+            return False
 
     @asynccontextmanager
     async def card_session(self, reason: str):

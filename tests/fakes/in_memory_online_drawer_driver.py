@@ -88,7 +88,7 @@ class InMemoryOnlineDrawerDriver(OnlineDrawerDriverPort):
         swipe_fails: 滑动手势失败（既没有位移也没有新内容）。
         end_hint: 列表滑到最后一行之后，「没有更多了」提示是否会显示。
         card_fails: 点开在线用户行之后资料卡弹不出来。
-        dismiss_fails: 资料卡的关闭按钮点不到（`ivClose` 缺位）。
+        dismiss_fails: 资料页退不出去（模拟按返回后资料页仍在）。
         chat_steps_fails: 私聊流程里会失败的步骤，取值见 `CHAT_STEPS`。
         room_entry_key: 回房间时会命中的入口 key，默认 `private_room_entry`。
         room_return_fails: 回房间这一步失败（三个入口都读不到）。
@@ -229,7 +229,7 @@ class InMemoryOnlineDrawerDriver(OnlineDrawerDriverPort):
             return False
         self._record("drawer:close")
         self.drawer_open = False
-        # 卡片是盖在抽屉上的，抽屉关掉卡片自然也不在了 —— 生产端共用同一个 ivClose。
+        # 替身里的简化：抽屉一关，资料页也不再算开着（真机收尾先退资料页再用 ivClose 关抽屉）。
         self.card_open = False
         return True
 
@@ -317,14 +317,15 @@ class InMemoryOnlineDrawerDriver(OnlineDrawerDriverPort):
 
     async def dismiss_profile_card(self) -> bool:
         if not self.card_open:
-            # 幂等：卡片本来就没开着，「已经在房间里」就是收好了。
+            # 幂等：资料页本来就没开着，「已经回到抽屉」就是收好了。
             self._record("card:dismiss:none")
             return True
         if self.dismiss_fails:
             self._record("card:dismiss:fails")
             return False
         self.card_open = False
-        self.drawer_open = False
+        # 真机（2026-12-21）：退出整页资料页后抽屉仍开着，由 close_profile_card 的
+        # `_ensure_closed()` 用自己的 ivClose 再关一次。
         self._record("card:dismiss")
         return True
 

@@ -123,6 +123,8 @@ soul:
     sender_flag: "cn.soulapp.android:id/flagContainerView"
     sender_avatar: "cn.soulapp.android:id/flAvatar"
     sender_nickname: "cn.soulapp.android:id/tv_name"
+    # 在线用户行点开的整页资料页底部操作栏：只有确证它在屏，才允许按返回退出资料页
+    profile_page_actions: "cn.soulapp.android:id/bottomOperationContainer"
     love_close: "cn.soulapp.android:id/iv_love_close"
     private_chat_button: "cn.soulapp.android:id/tv_chat_secret"
     private_message_input: "cn.soulapp.android:id/et_sendmessage"
