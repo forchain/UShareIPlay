@@ -130,6 +130,18 @@ _Avoid_: Setup helper, install script, deploy tool
 The host-level NAT DNAT/FORWARD routing mechanism and lifecycle supervisor that maps incoming host ADB traffic (port 5555) to the internal Virtual Audio Device container across container IP renewals, service restarts, and host reboots.
 _Avoid_: Adb tunnel, port map helper, adb forwarder
 
+**ADB Endpoint**:
+The network address that reaches the Android target over ADB (`host:port`), declared once as `device.name` in the effective configuration and shared by the Appium startup script and the service, so both address the same device by the same string. For a wireless device the endpoint is also the serial under which ADB registers that device; a USB device's serial is a hardware identifier instead, not an endpoint.
+_Avoid_: ADB address, device address, udid, serial number
+
+**Transport Recovery**:
+Restoring the ADB transport between the ADB server and the device — detecting that the link no longer answers, then forcing a fresh handshake by disconnecting the endpoint before connecting it again. It is a link-level concern owned by the Appium startup script, distinct from Session Recovery and from Persistent ADB Port Forward, which routes a host port to a container rather than maintaining a device link.
+_Avoid_: Reconnect, adb recovery, link retry
+
+**Session Recovery**:
+Restoring the automation session after the Appium session is lost — discarding the invalid driver, creating a new session against the same ADB Endpoint, and replaying the interrupted read. It assumes the transport is already healthy, so it cannot succeed on its own while the device is unreachable.
+_Avoid_: Driver reinit, session reinit, recovery retry
+
 **User Memory System**:
 The dual-layer personalized memory architecture comprising per-user `@群主` Chat Logs, Short-Term Memory (unconsolidated messages since the last update cursor), and Long-Term Memory (structured JSON containing Immutable Directives such as user honorifics/hard preferences and an Evolving Profile). It injects relevant memory into Natural Language Command Resolution during active conversations.
 _Avoid_: Chat history cache, user notes, prompt memory
