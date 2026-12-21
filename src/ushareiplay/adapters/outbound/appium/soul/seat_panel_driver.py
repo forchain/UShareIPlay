@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import time
 import traceback
 from contextlib import asynccontextmanager
 from typing import Any, Dict, List, Optional, Tuple
@@ -49,8 +50,11 @@ PANEL_SETTLE_SECONDS = 0.5
 EXPECTED_DESK_COUNT = 6
 # 重扫桌位的尝试次数：4 次 = 1 次展开 + 1 次重新展开 + 2 次渲染跟上的余量。
 DESK_SCAN_MAX_ATTEMPTS = 4
-# 桌位节点在读几何时被界面重绘顶掉的，就地重找后重读的次数。
-DESK_SNAPSHOT_MAX_ATTEMPTS = 2
+# 桌位节点在读几何时被界面重绘顶掉的，退避后重找再读的次数。
+DESK_SNAPSHOT_MAX_ATTEMPTS = 3
+# 整批快照持续被重绘顶掉时，重新展开重扫的轮数（含首次）。
+DESK_SNAPSHOT_SCAN_ATTEMPTS = 2
+DESK_SNAPSHOT_STALE_REASON = "座位桌位节点持续被界面重绘，未能读取桌位"
 # 点头像后等弹窗渲染出来的上限。真机名片有动画/网络延迟，1.5s 常不够（run19
 # 约 60% 的在座身份探测丢掉昵称）；4s 覆盖慢渲染。只有真正失败的探测才等满
 # —— 昵称一渲染出来就返回，因此每次成功探测只多付它的真实渲染时间。
@@ -151,7 +155,8 @@ class SeatPanelDriver(SeatPanelPort):
 
         座位面板的桌位是 RecyclerView 的子节点：界面一重绘（头像换绑、房间刷新），
         刚拿到的节点就没了，读几何时会抛 StaleElementReferenceException。这种时候
-        就地重找一次再读，别让整轮重扫崩掉。
+        退避一瞬就地重找再读；仍被持续重绘顶掉就记下失败原因并返回空列表，
+        让上层按扫描失败处理，别把整个流程崩掉。
         """
         if not raw_desks:
             return []
@@ -161,12 +166,19 @@ class SeatPanelDriver(SeatPanelPort):
             try:
                 return self._snapshot_desks(raw_desks)
             except StaleElementReferenceException:
+                for desk in raw_desks:
+                    self._desk_registry.pop(str(id(desk)), None)
                 if attempt + 1 >= DESK_SNAPSHOT_MAX_ATTEMPTS:
-                    raise
-                self.logger.debug("座位桌位节点已被界面重绘顶掉，就地重找后重读")
+                    self._last_failure_reason = DESK_SNAPSHOT_STALE_REASON
+                    self.logger.debug(DESK_SNAPSHOT_STALE_REASON)
+                    return []
+                self.logger.debug("座位桌位节点已被界面重绘顶掉，退避后就地重找再读")
+                time.sleep(PANEL_SETTLE_SECONDS)
                 raw_desks = self._find_raw_desks()
                 if not raw_desks:
-                    raise
+                    self._last_failure_reason = DESK_SNAPSHOT_STALE_REASON
+                    self.logger.debug(DESK_SNAPSHOT_STALE_REASON)
+                    return []
         return []
 
     def _snapshot_desks(self, raw_desks: list) -> List[DeskSnapshot]:
@@ -434,10 +446,18 @@ class SeatPanelDriver(SeatPanelPort):
         return None
 
     async def expand_and_find_desk_snapshots(self) -> Optional[List[DeskSnapshot]]:
-        desks = await self.expand_and_find_desks()
-        if desks is None:
-            return None
-        return self.snapshot_desks(desks)
+        for attempt in range(DESK_SNAPSHOT_SCAN_ATTEMPTS):
+            desks = await self.expand_and_find_desks()
+            if desks is None:
+                return None
+            snapshots = self.snapshot_desks(desks)
+            if snapshots:
+                return snapshots
+            if attempt + 1 >= DESK_SNAPSHOT_SCAN_ATTEMPTS:
+                break
+            self.logger.debug("座位桌位节点持续被界面重绘，重新展开重扫桌位")
+        self.logger.warning(self._last_failure_reason or DESK_SNAPSHOT_STALE_REASON)
+        return []
 
     # ------------------------------------------------------------------
     # 整排滚动

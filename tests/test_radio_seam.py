@@ -19,7 +19,10 @@ from selenium.common.exceptions import StaleElementReferenceException
 
 from ushareiplay.adapters.inbound.chat.radio import RadioCommand
 from ushareiplay.modules.playback.domain import PlaybackMode, PlaybackRequest
-from ushareiplay.adapters.outbound.appium.qq_music.qq_music_ui_driver import PLAY_ALL_KEYS
+from ushareiplay.adapters.outbound.appium.qq_music.qq_music_ui_driver import (
+    PLAY_ALL_KEYS,
+    RADAR_PAGE_READY_TIMEOUT,
+)
 from ushareiplay.modules.playback.use_cases import primary_topic
 from ushareiplay.modules.shared.message_info import MessageInfo
 from ushareiplay.modules.shared.config import ConfigSectionView, ConfigView
@@ -275,13 +278,16 @@ class _FakeElementFinder:
 class _RadioHandlerFake:
     """QQMusicHandler 替身：只给驱动调用的那几个方法。"""
 
-    def __init__(self, elements, actions, queue="", switch_ok=True, home_ok=True):
+    def __init__(
+        self, elements, actions, queue="", switch_ok=True, home_ok=True, driver=None
+    ):
         self.logger = MagicMock()
         self.elements = elements
         self.queue = queue
         self._actions = actions
         self._switch_ok = switch_ok
         self._home_ok = home_ok
+        self.driver = driver
         self.key_actions = SimpleNamespace(switch_to_app=self._switch)
         self.element_finder = _FakeElementFinder(elements, actions)
         self.gesture_handler = SimpleNamespace(
@@ -341,7 +347,7 @@ def _filter_config(**overrides):
     return {"old_song_filter": config}
 
 
-def _driver(elements, actions, setup=None, **kwargs):
+def _driver(elements, actions, setup=None, observability=None, **kwargs):
     from ushareiplay.adapters.outbound.appium.qq_music.qq_music_ui_driver import QQMusicUIDriver
 
     handler = _RadioHandlerFake(elements, actions, **kwargs)
@@ -352,6 +358,7 @@ def _driver(elements, actions, setup=None, **kwargs):
         handler,
         quality_checker=manager,
         config=manager.config if manager is not None else None,
+        observability=observability,
     ), handler
 
 
@@ -592,7 +599,7 @@ def test_radar_channel_fails_clearly_when_the_page_never_becomes_ready(music_man
 
     assert outcome.ok is False
     assert outcome.error == "Failed to locate radar song or singer elements"
-    assert finder.now == 15.0
+    assert finder.now == float(RADAR_PAGE_READY_TIMEOUT)
     assert "queue" not in actions
     assert actions.count("wait_clickable:radar_song") == 0
     assert actions.count("wait_clickable:radar_singer") == 0
@@ -609,7 +616,7 @@ def test_radar_channel_fails_clearly_when_only_one_element_never_renders(music_m
 
     assert outcome.ok is False
     assert outcome.error == "Failed to locate radar song or singer elements"
-    assert finder.now == 15.0
+    assert finder.now == float(RADAR_PAGE_READY_TIMEOUT)
     assert "queue" not in actions
 
 
@@ -626,6 +633,78 @@ def test_radar_channel_enter_reports_a_missing_radar_nav(music_manager):
     assert outcome.ok is False
     assert outcome.error == "Cannot find radar_nav"
     assert "click:radar_nav" not in actions
+
+
+def test_radar_timeout_records_page_source_summary_and_artifact(music_manager, tmp_path):
+    """雷达页超时：日志留 page_source 摘要，完整 XML 落到 run artifacts 供下次确证根因。"""
+    actions = []
+    page_source = (
+        '<hierarchy><node package="com.tencent.qqmusic" text="刷歌" '
+        'content-desc="刷歌" /></hierarchy>'
+    )
+    events = []
+
+    class _Obs:
+        def paths(self):
+            return SimpleNamespace(run_dir=tmp_path)
+
+        def emit(self, event, **payload):
+            events.append((event, payload))
+
+    driver, handler = _driver(
+        {
+            "radar_nav": _FakeElement("radar_nav", actions=actions),
+            "radar_song": _FakeElement("radar_song", "正在播出", actions),
+            "radar_singer": _FakeElement("radar_singer", "歌手甲", actions),
+        },
+        actions,
+        driver=SimpleNamespace(page_source=page_source),
+        observability=_Obs(),
+    )
+    handler.element_finder = _DelayedRadarFinder(
+        handler.elements, actions, ready_at={"radar_song": 999.0, "radar_singer": 999.0}
+    )
+
+    outcome = driver.start_playback(_radio("radar"))
+
+    assert outcome.ok is False
+    saved = tmp_path / "radar_timeout_page_source.xml"
+    assert saved.read_text(encoding="utf-8") == page_source
+    assert events == [
+        (
+            "artifact.page_source",
+            {"ctx": {"path": str(saved), "reason": "radio_radar_timeout"}},
+        )
+    ]
+    warnings = [str(call.args[0]) for call in handler.logger.warning.call_args_list]
+    evidence = next(line for line in warnings if "evidence:" in line)
+    assert "package=com.tencent.qqmusic" in evidence
+    assert f"bytes={len(page_source)}" in evidence
+    assert "bottom_action_btn_comment_btn=False" in evidence
+    assert "刷歌=True" in evidence
+    assert f"saved={saved}" in evidence
+
+
+def test_radar_timeout_reports_missing_page_source_without_masking_failure(music_manager):
+    """拿不到 page_source 时照常失败并说明取证缺口，不把异常甩出去。"""
+    actions = []
+    driver, handler = _driver(
+        {
+            "radar_nav": _FakeElement("radar_nav", actions=actions),
+            "radar_song": _FakeElement("radar_song", "正在播出", actions),
+            "radar_singer": _FakeElement("radar_singer", "歌手甲", actions),
+        },
+        actions,
+    )
+    handler.element_finder = _DelayedRadarFinder(
+        handler.elements, actions, ready_at={"radar_song": 999.0, "radar_singer": 999.0}
+    )
+
+    outcome = driver.start_playback(_radio("radar"))
+
+    assert outcome.ok is False
+    warnings = [str(call.args[0]) for call in handler.logger.warning.call_args_list]
+    assert any("page_source unavailable" in line for line in warnings)
 
 
 def test_unknown_channel_fails_loudly_without_touching_the_ui(music_manager):
