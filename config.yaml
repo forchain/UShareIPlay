@@ -724,12 +724,25 @@ logging:
   directory: "../logs"
 
 device:
+  # ADB 端点（host:port）。这是端点的唯一事实来源：
+  # appium.sh 用它建立/维护 adb 传输，AppContainer 用它作为 deviceName capability。
+  # 机器级差异放 config.local.yaml（同一份 config.local.yaml 在 worktree 间是链接共享的）。
   #  name: "554b4e4745413498"
   name: "192.168.8.151:5555"
   platform_name: "Android"
   platform_version: "10"
   automation_name: "UiAutomator2"
   no_reset: true
+
+  # 传输层恢复（Transport Recovery）：adb 链路断掉后的自动重连策略。
+  # 详见 docs/adr/0014-adb-endpoint-ownership-and-transport-recovery.md
+  reconnect:
+    enabled: true
+    interval_seconds: 30        # 探测间隔
+    probe_timeout_seconds: 15   # 单次探活（真实设备往返）的上界
+    connect_timeout_seconds: 15 # 单次 adb connect 的上界
+    verify_timeout_seconds: 30  # connect 后等待状态回到 device 的上界
+    failure_threshold: 2        # 连续 N 次探活失败才动手（抑制抖动误伤）
 
 # 大模型自然语言命令解析配置（OpenAI 兼容协议）
 llm:
