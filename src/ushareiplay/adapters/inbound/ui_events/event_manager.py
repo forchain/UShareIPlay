@@ -451,24 +451,51 @@ class EventManager:
         self._consecutive_unknown_pages = 0
         self._back_sent_to_background = False
 
-    def _is_non_ready_room(self, screen: Optional[dict]) -> bool:
+    def _has_message_list(self, page_source: str) -> bool:
+        value = self.config.maybe_element("message_list")
+        if value is None or not page_source:
+            return False
+        try:
+            root = etree.fromstring(page_source.encode("utf-8"))
+        except etree.XMLSyntaxError:
+            return False
+        return self._selector_present(root, page_source, Locator.from_value(value))
+
+    def _is_non_ready_room(self, screen: Optional[dict], page_source: str = "") -> bool:
         """Soul 前台、房间外壳（input_box_entry）在屏但缺 message_content 锚点。
 
         screen 为 None 时（直接调用 react_to_page 的旧路径）不启用该判定。
+        若 message_list 容器仍在屏且 input_box 未打开，说明房间本身正常，
+        只是当前没有 tvContent 文本消息（如安静房间、仅关注提示/进房条幅），
+        不能按未知页面触发 press_back（会最小化房间成悬浮窗并陷入死循环）。
         """
         if screen is None or screen["foreground_app"] != "Soul":
             return False
         anchors = screen["anchors"]
         if "message_content" in anchors or "input_box_entry" not in anchors:
             return False
-        return self.config.maybe_element("message_content") is not None
+        if self.config.maybe_element("message_content") is None:
+            return False
+        if "input_box" not in anchors and self._has_message_list(page_source):
+            return False
+        return True
 
     @staticmethod
     def _is_ready_screen(screen: dict) -> bool:
         return screen["foreground_app"] == "Soul" and "message_content" in screen["anchors"]
 
     def _is_ready_page_source(self, page_source: str) -> bool:
-        return bool(page_source) and self._is_ready_screen(self.describe_screen(page_source))
+        if not page_source:
+            return False
+        screen = self.describe_screen(page_source)
+        if self._is_ready_screen(screen):
+            return True
+        return (
+            screen["foreground_app"] == "Soul"
+            and "input_box_entry" in screen["anchors"]
+            and "input_box" not in screen["anchors"]
+            and self._has_message_list(page_source)
+        )
 
     async def react_to_page(
         self, page_source: str, *, screen: Optional[dict] = None
@@ -499,7 +526,7 @@ class EventManager:
                 },
             }
 
-        non_ready_room = self._is_non_ready_room(screen)
+        non_ready_room = self._is_non_ready_room(screen, page_source)
 
         is_soul_initial = self._is_soul_foreground(page_source)
         # 上一轮自己按的 back 若把 Soul 送回了后台，说明 back 对该页面无效，必须计入失败次数；

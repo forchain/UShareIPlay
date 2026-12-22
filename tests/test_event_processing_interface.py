@@ -684,6 +684,97 @@ def test_non_ready_room_timer_resets_while_ui_busy():
     assert manager._non_ready_since is None
 
 
+def test_quiet_room_with_message_list_does_not_trigger_recovery_or_back():
+    manager = make_event_manager(
+        {
+            "package_name": "cn.soulapp.android",
+            "launcher_packages": [],
+            "elements": {
+                "message_list": "cn.soulapp.android:id/rvMessage",
+                "message_content": '//androidx.recyclerview.widget.RecyclerView[@resource-id="cn.soulapp.android:id/rvMessage"]//android.widget.TextView[@resource-id="cn.soulapp.android:id/tvContent"]',
+                "input_box_entry": "cn.soulapp.android:id/tvChat",
+                "input_box": "cn.soulapp.android:id/etInputView",
+            },
+        }
+    )
+    quiet_room_page = """
+    <hierarchy>
+      <node package="cn.soulapp.android" resource-id="cn.soulapp.android:id/rvMessage" />
+      <node package="cn.soulapp.android" resource-id="cn.soulapp.android:id/tvChat" />
+    </hierarchy>
+    """
+    manager.handler.key_actions.press_back = lambda: (_ for _ in ()).throw(
+        AssertionError("quiet room with message_list must not press back")
+    )
+    manager._runtime = SimpleNamespace(is_ui_busy=lambda: False, is_paused=lambda: False)
+
+    async def fake_process_once(_source):
+        return 1
+
+    manager._process_events_once = fake_process_once
+    manager._non_ready_since = 0.0
+
+    screen = manager.describe_screen(quiet_room_page)
+    outcome = asyncio.run(manager.react_to_page(quiet_room_page, screen=screen))
+
+    assert outcome["recovery"]["attempted"] is False
+    assert outcome["recovery"]["pressed_back"] is False
+    assert manager._non_ready_since is None
+
+
+def test_quiet_room_with_open_input_box_recovers_after_closing_without_back():
+    manager = make_event_manager(
+        {
+            "package_name": "cn.soulapp.android",
+            "launcher_packages": [],
+            "elements": {
+                "message_list": "cn.soulapp.android:id/rvMessage",
+                "message_content": '//androidx.recyclerview.widget.RecyclerView[@resource-id="cn.soulapp.android:id/rvMessage"]//android.widget.TextView[@resource-id="cn.soulapp.android:id/tvContent"]',
+                "input_box_entry": "cn.soulapp.android:id/tvChat",
+                "input_box": "cn.soulapp.android:id/etInputView",
+            },
+        }
+    )
+    quiet_chat_open_page = """
+    <hierarchy>
+      <node package="cn.soulapp.android" resource-id="cn.soulapp.android:id/rvMessage" />
+      <node package="cn.soulapp.android" resource-id="cn.soulapp.android:id/tvChat" />
+      <node package="cn.soulapp.android" resource-id="cn.soulapp.android:id/etInputView" />
+    </hierarchy>
+    """
+    quiet_room_page = """
+    <hierarchy>
+      <node package="cn.soulapp.android" resource-id="cn.soulapp.android:id/rvMessage" />
+      <node package="cn.soulapp.android" resource-id="cn.soulapp.android:id/tvChat" />
+    </hierarchy>
+    """
+    state = {"closed": False}
+    close_calls = []
+    manager.handler.ensure_chat_window_closed = lambda: (
+        close_calls.append(True) or state.__setitem__("closed", True) or True
+    )
+    manager.handler.key_actions.press_back = lambda: (_ for _ in ()).throw(
+        AssertionError("closing input_box restored quiet room; must not press back")
+    )
+    manager._runtime = SimpleNamespace(is_ui_busy=lambda: False, is_paused=lambda: False)
+
+    async def fake_process_once(_source):
+        return 1
+
+    manager._process_events_once = fake_process_once
+    manager.get_page_source = lambda: quiet_room_page if state["closed"] else quiet_chat_open_page
+    manager._non_ready_since = 0.0
+
+    screen = manager.describe_screen(quiet_chat_open_page)
+    outcome = asyncio.run(manager.react_to_page(quiet_chat_open_page, screen=screen))
+
+    assert outcome["recovery"]["attempted"] is True
+    assert outcome["recovery"]["ready_rechecked"] is True
+    assert outcome["recovery"]["pressed_back"] is False
+    assert close_calls == [True]
+    assert manager._non_ready_since is None
+
+
 def test_status_reporter_uses_supplied_screen_description():
     queue = MessageQueue()
     obs = FakeObserver()
