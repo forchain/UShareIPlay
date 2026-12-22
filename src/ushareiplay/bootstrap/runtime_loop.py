@@ -143,6 +143,11 @@ class RuntimeLoop:
 
     def _console_input(self) -> None:
         """Background thread for console input"""
+        try:
+            import readline  # noqa: F401
+        except ImportError:
+            pass
+
         if hasattr(sys.stdin, "reconfigure"):
             try:
                 sys.stdin.reconfigure(errors="replace")
