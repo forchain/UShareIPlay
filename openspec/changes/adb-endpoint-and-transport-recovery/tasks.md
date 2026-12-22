@@ -50,9 +50,9 @@
 
 - [x] 6.1 远端落位：统一 `config.local.yaml` 端点、清理残留旧 transport、重启 `appium.sh`
       面板、确认 `adb devices` 只有一条手机 transport 且等于配置值。
-- [ ] 6.2 真机破坏性验收：`adb disconnect <endpoint>` → 观察 ≤120s 内的看门狗修复 → 服务
+- [x] 6.2 真机破坏性验收：`adb disconnect <endpoint>` → 观察 ≤120s 内的看门狗修复 → 服务
       `driver.reinit.ok` → `state.ready` 恢复；`emulator-5554` 未受影响。
-- [ ] 6.3 验收制品留存 `docs/acceptance/blackbox-acceptance/2026-12-21-adb-endpoint-recovery/`；
+- [x] 6.3 验收制品留存 `docs/acceptance/blackbox-acceptance/2026-12-21-adb-endpoint-recovery/`；
       报告 `docs/patrol/run71-adb-recovery-report.md`。
 - [x] 6.4 squash 合并为**一个**提交 → 远端 herdr 面板部署 → 部署后复核
       （远端 `appium.sh` 脏改动需先处置，否则 `git pull` 会被本地修改挡住）。
