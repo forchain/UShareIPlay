@@ -25,7 +25,7 @@
 
 本提交只将 T6.2、T6.3 勾为 `[x]`；T6.5 在所有收尾子项完成前保持 `[ ]`。
 
-本报告将在第二个 docs 提交中单独提交，提交消息为 `docs: 归档 run71 巡检收尾报告`。
+收尾报告首个单独提交为 `27fe96cf766c2b4090228b073ee7d47f0d02db92`，提交消息为 `docs: 归档 run71 巡检收尾报告`；push 后 `git ls-remote origin refs/heads/main` 返回同一 hash，随后仅补充了事件计数说明。
 
 ## 2. PR 与 issue 关闭证据
 
@@ -77,7 +77,7 @@
 - `adb devices` 与 `adb -s ... get-state` 均显示 `emulator-5554` 和 `goldens-galaxy-note9.tail70818.ts.net:5555` 为 `device`。
 - 主日志 `../logs/UShareIPlay.log`：`2775` 行、`258064` bytes，mtime `10:18:10 CST`；W=`0`、E=`0`、Traceback=`0`、`Application stopped`=`0`、`logger 设置完成`=`2`。
 - 当前 run 目录 `artifacts/20261222-002012-de498bfc/` 存在 `status.json` 和 `events.jsonl`。status 为 `foreground_app=Soul`、`soul_ui_state=InChatReady`、anchors=`[message_content,input_box_entry]`、`ui_lock=unlocked`、`queue_size=0`、`party_id_current=FM15321640`、`party_id_target=FM15321640`、`timers_running=true`。
-- events 文件总计 `59807` 条，其中历史累计 `INFO=59807`、`WARNING=4`、`ERROR=8`；最近 `1200` 条全部为 INFO，末尾事件持续为 `state.snapshot`、`state.ready` 和 `automation.post_party_create.signal`。因此不能把历史文件描述为“全 INFO”，但当前新增尾部无 W/E。
+- events 文件 `wc -l=59807`；按 `level` 字段匹配为 `INFO=59807`、`WARNING=4`、`ERROR=8`（历史文件含 W/E，计数按字段出现次数）；最近 `1200` 条全部为 INFO，末尾事件持续为 `state.snapshot`、`state.ready` 和 `automation.post_party_create.signal`。因此不能把历史文件描述为“全 INFO”，但当前新增尾部无 W/E。
 
 ## 6. 残留与未验证项
 
