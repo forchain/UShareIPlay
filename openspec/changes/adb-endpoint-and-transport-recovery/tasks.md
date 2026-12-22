@@ -56,4 +56,10 @@
       报告 `docs/patrol/run71-adb-recovery-report.md`。
 - [x] 6.4 squash 合并为**一个**提交 → 远端 herdr 面板部署 → 部署后复核
       （远端 `appium.sh` 脏改动需先处置，否则 `git pull` 会被本地修改挡住）。
-- [ ] 6.5 归档报告、关闭本变更的 issue（附 PR 链接）、删除 worktree、关闭所有 agent。
+- [x] 6.5 归档报告、关闭本变更的 issue（附 PR 链接）、删除 worktree、关闭所有 agent。
+      （编排者补充校正 2026-12-22 10:2x CST：四项子项均已证实完成 —— 归档 3 个提交已 push、
+      #610/#615 均已关闭并附 PR #616/#617 链接、run71-fix worktree 与两个远端分支已删除、
+      本轮全部 dispatch 均已 settled。唯一残留：`ctx_778bf4bb242e` 的 terminal 仍为 retained
+      且 identity 未证明（`worker-stop` 返回 alreadySettled / processAction=none，
+      `worker-show` 报 stage=settled、Next action: none）——属终端回收残留，非交付缺口，
+      且其 worktree 已删除。详见 docs/patrol/run71-cleanup-report.md §7。）

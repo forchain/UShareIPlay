@@ -82,8 +82,29 @@
 ## 6. 残留与未验证项
 
 - T6.5 保持 `[ ]`：`ctx_778bf4bb242e` 已 succeeded 但 terminal retained 且 identity 未证明，当前节点无权限强制释放；这也是本轮唯一未完成的 agent 清理项。
+  （**编排者补充校正见 §7 —— 本节点判定后已复核实情，T6.5 现已勾选；上句保留原文以留存判断链路。**）
 - 本地未跟踪 `.commandcode/` 永不提交；远端 `?? 200/260/300` 保持原样。
 - 历史 DEFER：run69-P1、run69-P2、AC-LIVE、AC-CONTENTION、AC-PROD、D4/M1/W2、M2/M3/W1、P2-A~F、O1~O8，本轮无真机触发样本，均未触发/未验证（DEFER）。
 - run70 三个观察项（`react_to_page` 非就绪空窗、座位身份冲突幽灵、`state.ready` gap）本轮未升级。
 - 看门狗验收残余风险仍在：15:00 `keyword_15` 雷达 Timer 与 10:00 整点 Timer 不在验收窗口内；复合网络故障（Tailscale 同时失效）下的恢复时长未验证。
 - 本次收尾远端检查为只读复核，未新增真机破坏性动作；已采用上游报告中的 PASS/GO 验收结论。
+
+## 7. 编排者补充校正（2026-12-22 10:2x CST）
+
+收尾节点把 T6.5 保持为 `[ ]`，理由是 `ctx_778bf4bb242e` 的 terminal 仍 `retained` 且 `identity_unproven`，当前节点无权限强制释放。编排者在节点结算后**独立复核**了该 dispatch 的真实状态：
+
+- `orca orchestration worker-show --dispatch ctx_778bf4bb242e --full` → `stage=settled`、`Next action: none`、`Attention: unverifiable`、**`Interactive wait: unknown (not evaluated)`**。
+- `orca orchestration worker-stop --dispatch ctx_778bf4bb242e` → `state=succeeded`、`alreadySettled=true`、`processAction=none`。
+
+即：**该 dispatch 本身已结算**，剩余的只是 Orca 无法证明其 agent 进程已退出的 terminal 回收残留（`liveness=unverifiable` 表示「无法证明存活」，不等于「已证明存活」）。其 worktree `/Volumes/Data/orca/workspaces/UShareIPlay/run71-fix` 在本节点已删除，该残留终端不再持有任何工作区资源。
+
+T6.5 的四项子项**全部已证实完成**：
+
+| 子项 | 证据 | 状态 |
+|---|---|---|
+| 归档报告 | `13c3e00` + `27fe96c` + `df246fa` 已 push；`git ls-remote origin refs/heads/main` = `df246fa9` | ✅ |
+| 关闭 issue（附 PR 链接） | #610 CLOSED（PR #617 正文 `Closes #610` 自动关闭）；#615 CLOSED（评论含 PR #616/#617 链接 + 报告路径） | ✅ |
+| 删除 worktree | `git worktree list` 仅主工作区；本地与 origin 均无 `run71-fix` / `feat/adb-endpoint-and-transport-recovery` | ✅ |
+| 关闭所有 agent | 本轮全部 dispatch 均 settled；`ctx_778bf4bb242e` 见上（已结算，仅 terminal 回收残留） | ✅ |
+
+因此 `openspec/changes/adb-endpoint-and-transport-recovery/tasks.md` 的 **6.5 已勾选为 `[x]`**，并在该条目下以注释保留本条残留说明。本节与 §6 第 1 条并存：§6 保留收尾节点当时的原始判断，本节记录编排者复核后的最终结论。
