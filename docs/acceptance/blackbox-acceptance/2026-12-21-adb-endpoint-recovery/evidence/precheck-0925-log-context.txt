@@ -1,0 +1,120 @@
+1951:12-22 09:24:00 [I]scroll_to_row:521 - Scrolled seat panel to row 1 for desk 1
+1952:12-22 09:24:00 [I]expand_rescan_and_collapse:761 - [FocusSeatObservation] 专注麦位状态变更 (触发源: 专注人数背离展开重扫, 专注人数: 4):
+1956:12-22 09:24:00 [I]_log_info:338 - 专注人数联动命令触发 (ctx={'before': 4, 'after': 4}), 为 𝐎𝐫𝐞𝐨.！🍪 入队 1 条命令
+1957:12-22 09:24:01 [I]collapse:384 - Collapsed seat panel
+1958:12-22 09:24:01 [D]acquire:101 - [ui_lock] released: seat_expansion
+1959:12-22 09:24:01 [I]focus_count:124 - Focus count updated: 4 -> 5
+1960:12-22 09:24:01 [I]_request_full_scan:641 - Focus divergence detected: focus_count=5, known_seated=6. Triggering active expansion rescan.
+1961:12-22 09:24:01 [D]acquire:95 - [ui_lock] acquired: seat_expansion
+1962:12-22 09:24:02 [I]expand:369 - Expanded seat panel
+1963:12-22 09:24:12 [I]scroll_to_row:521 - Scrolled seat panel to row 1 for desk 1
+1964:12-22 09:24:21 [I]scroll_to_row:521 - Scrolled seat panel to row 3 for desk 5
+1965:12-22 09:24:30 [I]scroll_to_row:521 - Scrolled seat panel to row 1 for desk 1
+1966:12-22 09:24:30 [I]expand_rescan_and_collapse:761 - [FocusSeatObservation] 专注麦位状态变更 (触发源: 专注人数背离展开重扫, 专注人数: 5):
+1970:12-22 09:24:31 [I]collapse:384 - Collapsed seat panel
+1971:12-22 09:24:31 [D]acquire:101 - [ui_lock] released: seat_expansion
+1972:12-22 09:24:33 [I]send_screen_message:63 - Silent command suppressed screen message: [09:24:33] seat ... @不约儿童~𝓨o🐏🐏
+1973:12-22 09:24:33 [D]acquire:95 - [ui_lock] acquired: command:seat
+1974:12-22 09:24:33 [I]expand:369 - Expanded seat panel
+1975:12-22 09:24:43 [I]scroll_to_row:521 - Scrolled seat panel to row 1 for desk 1
+1976:12-22 09:24:44 [I]accompany_user:1702 - Checked left seat at desk 3 to check user
+1977:12-22 09:24:44 [D]press_back:75 - Pressed back button
+1978:12-22 09:24:45 [I]accompany_user:1713 - Found user 'Tate' at desk 3, left side
+1979:12-22 09:24:46 [I]accompany_user:1702 - Checked left seat at desk 4 to check user
+1980:12-22 09:24:47 [D]press_back:75 - Pressed back button
+1981:12-22 09:24:47 [I]accompany_user:1713 - Found user '蛋蛋' at desk 4, left side
+1982:12-22 09:24:47 [I]scroll_to_row:521 - Scrolled seat panel to row 3 for desk 5
+1983:12-22 09:24:49 [I]accompany_user:1702 - Checked left seat at desk 5 to check user
+1984:12-22 09:24:49 [D]press_back:75 - Pressed back button
+1985:12-22 09:24:49 [I]accompany_user:1713 - Found user 'Outlier' at desk 5, left side
+1986:12-22 09:24:51 [I]accompany_user:1702 - Checked right seat at desk 5 to check user
+1987:12-22 09:24:51 [D]press_back:75 - Pressed back button
+1988:12-22 09:24:51 [I]accompany_user:1713 - Found user '𝐎𝐫𝐞𝐨.！🍪' at desk 5, right side
+1989:12-22 09:24:52 [I]collapse:384 - Collapsed seat panel
+1990:12-22 09:24:52 [I]_log_seating_layout:26 - [FocusSeatObservation] 专注麦位状态变更 (触发源: seat命令执行, 专注人数: 5):
+1994:12-22 09:24:52 [D]acquire:101 - [ui_lock] released: command:seat
+1995:12-22 09:24:52 [I]send_screen_message:63 - Silent command suppressed screen message: Failed to apply for seat, because User Macaron has no empty adjacent seat
+1996:12-22 09:24:52 [I]execute_command_messages:439 - 1/1 commands processed
+1997:12-22 09:24:53 [I]focus_count:124 - Focus count updated: 5 -> 6
+1998:12-22 09:24:53 [D]acquire:95 - [ui_lock] acquired: chat_backfill
+1999:12-22 09:24:54 [D]_scan_missed_history:640 - last_chat=souler[Joyer]说：标题已更新为: 摸鱼时间
+2000:12-22 09:24:54 [D]wait_for_element_clickable:111 - Found clickable element: message_list
+2001:12-22 09:25:03 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+2002:12-22 09:25:05 [D]wait_for_element_clickable:111 - Found clickable element: input_box
+2003:12-22 09:25:05 [I]ensure_chat_window_closed:53 - Chat window is open, attempting to close it
+2004:12-22 09:25:05 [D]click_element_at:145 - Clicked element at position (335, 1054)
+2005:12-22 09:25:06 [D]wait_for_element_disappear:142 - Element input_box disappeared dynamically
+2006:12-22 09:25:06 [I]ensure_chat_window_closed:66 - Chat window closed successfully via click outside
+2007:12-22 09:25:06 [D]acquire:101 - [ui_lock] released: chat_backfill
+2008:12-22 09:25:06 [D]acquire:95 - [ui_lock] acquired: event:refresh_online_users
+2009:12-22 09:25:06 [I]drawer_session:645 - [online_drawer] state:scrape_online_users 已打开在线用户抽屉
+2010:12-22 09:25:06 [D]wait_for_element:59 - Found  element: online_users
+2011:12-22 09:25:08 [I]_collect_online_user_names:95 - Detected no_more_data, stop scrolling online users.
+2012:12-22 09:25:09 [D]wait_for_element_clickable:111 - Found clickable element: online_users_close
+2013:12-22 09:25:09 [D]wait_for_element_disappear:142 - Element online_users_close disappeared dynamically
+2014:12-22 09:25:09 [I]_ensure_closed:734 - [online_drawer] 在线用户抽屉已关闭
+2015:12-22 09:25:09 [C]update_online_users:240 - User entered: 𝐎𝐫𝐞𝐨.！🍪
+2016:12-22 09:25:09 [I]update_online_users:245 - Updated online users list: 6 users
+2017:12-22 09:25:09 [I]update_online_users:246 - Online users: Joyer, Macaron, Outlier, Tate, 蛋蛋, 𝐎𝐫𝐞𝐨.！🍪
+2018:12-22 09:25:09 [D]acquire:101 - [ui_lock] released: event:refresh_online_users
+2019:12-22 09:25:09 [I]user_count:114 - User count updated: 5 -> 6
+2020:12-22 09:25:09 [I]_log_info:338 - 进入命令触发 (ctx=无), 为 𝐎𝐫𝐞𝐨.！🍪 入队 1 条命令
+2021:12-22 09:25:09 [D]check_seats_on_entry:1085 - Starting seat check for user 𝐎𝐫𝐞𝐨.！🍪
+2022:12-22 09:25:09 [I]check_seats_on_entry:1094 - Found reservation for user 𝐎𝐫𝐞𝐨.！🍪 on seat 10
+2023:12-22 09:25:09 [I]check_seats_on_entry:1116 - Auto-renewing reservation for user 𝐎𝐫𝐞𝐨.！🍪 (level 22) with duration 22 hours
+2024:12-22 09:25:09 [I]check_seats_on_entry:1120 - Successfully auto-renewed reservation for user 𝐎𝐫𝐞𝐨.！🍪
+2025:12-22 09:25:09 [D]acquire:95 - [ui_lock] acquired: seat_check:10
+2026:12-22 09:25:09 [I]check_user_specific_seat:1245 - expanding seats for check
+2027:12-22 09:25:10 [I]expand:369 - Expanded seat panel
+2028:12-22 09:25:11 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+2029:12-22 09:25:11 [D]wait_for_element_clickable:111 - Found clickable element: input_box
+2030:12-22 09:25:11 [I]send_message:206 - Entered message (attempt 1): 糖糖，欢迎回家
+2031:12-22 09:25:12 [D]wait_for_element_clickable:111 - Found clickable element: button_send
+2032:12-22 09:25:12 [I]send_screen_message:63 - Silent command suppressed screen message: [09:25:12] recommend ... @𝐎𝐫𝐞𝐨.！🍪
+2033:12-22 09:25:20 [I]check_user_specific_seat:1249 - found 6 seat desks
+2034:12-22 09:25:20 [I]check_user_specific_seat:1250 - checking specific seat 10 for user 𝐎𝐫𝐞𝐨.！🍪
+2035:12-22 09:25:22 [I]scroll_to_row:521 - Scrolled seat panel to row 3 for desk 5
+2036:12-22 09:25:22 [I]_handle_occupied_seat:1290 - Found seat 10 with label 10
+2037:12-22 09:25:23 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+2038:12-22 09:25:23 [D]wait_for_element_clickable:111 - Found clickable element: input_box
+2039:12-22 09:25:24 [I]send_message:206 - Entered message (attempt 1): Welcome 𝐎𝐫𝐞𝐨.！🍪!
+2040:12-22 09:25:24 [D]wait_for_element_clickable:111 - Found clickable element: button_send
+2041:12-22 09:25:27 [I]_handle_occupied_seat:1300 - Opened seat 10 card to check the occupant
+2042:12-22 09:25:27 [E]_handle_occupied_seat:1306 - Souler 𝐎𝐫𝐞𝐨.！🍪 is already in seat 10
+2043:12-22 09:25:27 [D]press_back:75 - Pressed back button
+2044:12-22 09:25:28 [I]collapse:384 - Collapsed seat panel
+2045:12-22 09:25:28 [D]acquire:101 - [ui_lock] released: seat_check:10
+2046:12-22 09:25:28 [D]acquire:95 - [ui_lock] acquired: command:recommend
+2047:12-22 09:25:29 [D]set_recommendation:1773 - Recommendation already at False; skipping the settings panel
+2048:12-22 09:25:29 [D]acquire:101 - [ui_lock] released: command:recommend
+2049:12-22 09:25:29 [I]send_screen_message:63 - Silent command suppressed screen message: 派对推荐已设置为: 关闭 @𝐎𝐫𝐞𝐨.！🍪
+2050:12-22 09:25:29 [I]send_screen_message:63 - Silent command suppressed screen message: [09:25:29] gift ... @𝐎𝐫𝐞𝐨.！🍪
+2051:12-22 09:25:29 [D]acquire:95 - [ui_lock] acquired: command:gift
+2052:12-22 09:25:29 [I]drawer_session:645 - [online_drawer] user:open_profile:𝐎𝐫𝐞𝐨.！🍪 已打开在线用户抽屉
+2053:12-22 09:25:29 [D]wait_for_element:59 - Found  element: online_users
+2054:12-22 09:25:32 [D]wait_for_element:59 - Found  element: sender_nickname
+2055:12-22 09:25:32 [I]open_user_profile_from_online_list:1510 - Clicked user element for 𝐎𝐫𝐞𝐨.！🍪
+2056:12-22 09:25:32 [D]wait_for_element_clickable:111 - Found clickable element: send_gift
+2057:12-22 09:25:33 [D]click_element_at:145 - Clicked element at position (351, 1289)
+2058:12-22 09:25:33 [I]_gift_on_card:1533 - 已点击送礼物
+2059:12-22 09:25:37 [D]click_element_at:145 - Clicked element at position (618, 1416)
+2060:12-22 09:25:37 [I]_gift_on_card:1556 - 已点击赠送, gift_name: love U soul_points: +18灵魂力
+2061:12-22 09:25:39 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 1.5 seconds
+2062:12-22 09:25:40 [D]wait_for_element_clickable:111 - Found clickable element: close_button
+2063:12-22 09:25:40 [D]click_element_at:145 - Clicked element at position (57, 319)
+2064:12-22 09:25:41 [D]wait_for_element_disappear:142 - Element give_gift disappeared dynamically
+2065:12-22 09:25:41 [I]dismiss_gift_popup:700 - [online_drawer] 送礼弹窗已收起
+2066:12-22 09:25:42 [I]close_profile_card:676 - [online_drawer] 资料卡已收起
+2067:12-22 09:25:42 [D]acquire:101 - [ui_lock] released: command:gift
+2068:12-22 09:25:42 [I]send_screen_message:63 - Silent command suppressed screen message: love U 送你啦 @𝐎𝐫𝐞𝐨.！🍪
+2069:12-22 09:25:42 [I]send_screen_message:63 - Silent command suppressed screen message: [09:25:42] admin ... @𝐎𝐫𝐞𝐨.！🍪
+2070:12-22 09:25:42 [D]acquire:95 - [ui_lock] acquired: command:admin
+2071:12-22 09:25:43 [I]drawer_session:645 - [online_drawer] admin:𝐎𝐫𝐞𝐨.！🍪 已打开在线用户抽屉
+2072:12-22 09:25:43 [D]wait_for_element:59 - Found  element: online_users
+2073:12-22 09:25:46 [D]wait_for_element:59 - Found  element: sender_nickname
+2074:12-22 09:25:46 [I]manage_admin:871 - Clicked user element for 𝐎𝐫𝐞𝐨.！🍪
+2075:12-22 09:25:46 [D]wait_for_element_clickable:111 - Found clickable element: manager_invite
+2076:12-22 09:25:46 [I]_toggle_on_card:910 - Clicked manager invite button
+2077:12-22 09:25:47 [D]wait_for_element_clickable:111 - Found clickable element: confirm_invite
+2078:12-22 09:25:47 [I]_toggle_on_card:918 - Clicked Invited confirmation button
+2079:12-22 09:25:49 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 1.5 seconds

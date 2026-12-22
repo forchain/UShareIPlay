@@ -1,0 +1,113 @@
+=== RUN71_ACCEPT_DEFER ===
+main_log_lines 2279
+COUNT   0 | avatar_card | last: 
+COUNT   0 | Seat identity conflict | last: 
+COUNT   0 | ghost duplicate | last: 
+COUNT   2 | react_to_page | last: 12-22 06:51:29 [D]react_to_page:578 - No events triggered, but UI is busy (ui_lock locked). Skip auto press_back.
+COUNT   8 | expand_rescan_and_collapse | last: 12-22 09:24:30 [I]expand_rescan_and_collapse:761 - [FocusSeatObservation] 专注麦位状态变更 (触发源: 专注人数背离展开重扫, 专注人数: 5):
+COUNT   0 | AlreadyRoomAdmin | last: 
+COUNT   0 | 补漏锚点未找到 | last: 
+COUNT   0 | Swipe action rejected by driver | last: 
+COUNT   0 | 运行时已暂停，中止扫描 | last: 
+COUNT   0 | 点击邀请按钮失败 | last: 
+COUNT   0 | 重试点击邀请按钮失败 | last: 
+COUNT   0 | cannot find input box entry | last: 
+COUNT   0 | toggle_paused | last: 
+COUNT   0 | TogglePaused | last: 
+COUNT   0 | paused by !stop | last: 
+COUNT   0 | Opened QQ Music search page | last: 
+COUNT   0 | Gift received | last: 
+COUNT   0 | Enqueued thank-you | last: 
+COUNT   4 | [Appium 会话诊断] | last: [Appium 会话诊断] Appium 服务器已响应 (http://192.168.8.103:4723)，但会话创建/命令失败: Message: An unknown server-side error occurred while processing the comm
+COUNT   0 | driver.request_timeout | last: 
+COUNT   0 | bounded_connection | last: 
+COUNT   0 | HTTPConnectionPool | last: 
+COUNT   0 | Read timed out | last: 
+COUNT   0 | Cannot seat | last: 
+COUNT   0 | failed on first attempt | last: 
+COUNT   0 | Error accompanying user | last: 
+COUNT   0 | Failed to accompany user | last: 
+COUNT   0 | 退避后就地重找再读 | last: 
+COUNT   0 | 座位桌位节点持续被界面重绘 | last: 
+COUNT   0 | radar_timeout_page_source.xml | last: 
+COUNT   0 | radio_radar_timeout | last: 
+COUNT   0 | Radar page did not become ready | last: 
+COUNT   9 | Playback started | last: 12-22 09:00:52 [I]execute:386 - Playback started: mode=playlist, song=, requester=Timer
+COUNT   0 | Playback failed | last: 
+COUNT  11 | Triggering timer | last: 12-22 09:00:00 [I]_timer_loop:126 - Triggering timer theme_morning at 2026-12-22 09:00:00.022185
+COUNT   1 | No occupant for seat | last: 12-22 08:29:19 [W]_handle_occupied_seat:1288 - No occupant for seat 10
+COUNT 283 | wait_for_element_clickable | last: 12-22 09:55:43 [D]wait_for_element_clickable:111 - Found clickable element: input_box
+COUNT   1 | is already in seat | last: 12-22 09:25:27 [E]_handle_occupied_seat:1306 - Souler 𝐎𝐫𝐞𝐨.！🍪 is already in seat 10
+COUNT 225 | send_playing_message | last: 12-22 09:53:12 [I]send_playing_message:134 - Hidden "hold on - flor • hold on 2017-01-06"
+COUNT   0 | react_to_page:658 | last: 
+COUNT   0 | react_to_page:652 | last: 
+COUNT   0 | react_to_page:584 | last: 
+--- OUTAGE_MAINLOG_CONTEXT (09:46:30 .. 09:47:05 incl continuations) ---
+12-22 09:46:35 [E]_init_driver:492 - 初始化 Appium Remote Driver 失败:
+[Appium 会话诊断] Appium 服务器已响应 (http://192.168.8.103:4723)，但会话创建/命令失败: Message: An unknown server-side error occurred while processing the command. Original error: Unable to find an active device or emulator with OS 10. The following are available: emulator-5554 (13)
+Stacktrace:
+UnknownError: An unknown server-side error occurred while processing the command. Original error: Unable to find an active device or emulator with OS 10. The following are available: emulator-5554 (13)
+    at getResponseForW3CError (/usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/errors.js:1145:9)
+    at asyncHandler (/usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:485:57)
+
+【原因排查】
+Appium 服务本身可达（HTTP 层正常），失败发生在设备/ADB 链路或会话初始化阶段：
+1. 设备/ADB 命令超时（例如 adb shell getprop 超过 adbExecTimeout）或设备离线；
+2. UiAutomator2 服务未就绪 / 会话被占用。
+
+【排查建议】
+1. 在终端执行: adb devices，并用 adb -s <device> shell getprop ro.build.version.release 确认设备链路；
+2. 检查设备网络（Tailscale/局域网）与 Appium 的 adbExecTimeout 配置；
+3. Appium 服务已在运行，无需重启服务或修改监听地址。
+12-22 09:46:37 [E]_init_driver:492 - 初始化 Appium Remote Driver 失败:
+[Appium 会话诊断] Appium 服务器已响应 (http://192.168.8.103:4723)，但会话创建/命令失败: Message: An unknown server-side error occurred while processing the command. Original error: Unable to find an active device or emulator with OS 10. The following are available: emulator-5554 (13)
+Stacktrace:
+UnknownError: An unknown server-side error occurred while processing the command. Original error: Unable to find an active device or emulator with OS 10. The following are available: emulator-5554 (13)
+    at getResponseForW3CError (/usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/errors.js:1145:9)
+    at asyncHandler (/usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:485:57)
+
+【原因排查】
+Appium 服务本身可达（HTTP 层正常），失败发生在设备/ADB 链路或会话初始化阶段：
+1. 设备/ADB 命令超时（例如 adb shell getprop 超过 adbExecTimeout）或设备离线；
+2. UiAutomator2 服务未就绪 / 会话被占用。
+
+【排查建议】
+1. 在终端执行: adb devices，并用 adb -s <device> shell getprop ro.build.version.release 确认设备链路；
+2. 检查设备网络（Tailscale/局域网）与 Appium 的 adbExecTimeout 配置；
+3. Appium 服务已在运行，无需重启服务或修改监听地址。
+12-22 09:46:41 [E]_init_driver:492 - 初始化 Appium Remote Driver 失败:
+[Appium 会话诊断] Appium 服务器已响应 (http://192.168.8.103:4723)，但会话创建/命令失败: Message: An unknown server-side error occurred while processing the command. Original error: Unable to find an active device or emulator with OS 10. The following are available: emulator-5554 (13)
+Stacktrace:
+UnknownError: An unknown server-side error occurred while processing the command. Original error: Unable to find an active device or emulator with OS 10. The following are available: emulator-5554 (13)
+    at getResponseForW3CError (/usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/errors.js:1145:9)
+    at asyncHandler (/usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:485:57)
+
+【原因排查】
+Appium 服务本身可达（HTTP 层正常），失败发生在设备/ADB 链路或会话初始化阶段：
+1. 设备/ADB 命令超时（例如 adb shell getprop 超过 adbExecTimeout）或设备离线；
+2. UiAutomator2 服务未就绪 / 会话被占用。
+
+【排查建议】
+1. 在终端执行: adb devices，并用 adb -s <device> shell getprop ro.build.version.release 确认设备链路；
+2. 检查设备网络（Tailscale/局域网）与 Appium 的 adbExecTimeout 配置；
+3. Appium 服务已在运行，无需重启服务或修改监听地址。
+12-22 09:46:46 [E]_init_driver:492 - 初始化 Appium Remote Driver 失败:
+[Appium 会话诊断] Appium 服务器已响应 (http://192.168.8.103:4723)，但会话创建/命令失败: Message: An unknown server-side error occurred while processing the command. Original error: Unable to find an active device or emulator with OS 10. The following are available: emulator-5554 (13)
+Stacktrace:
+UnknownError: An unknown server-side error occurred while processing the command. Original error: Unable to find an active device or emulator with OS 10. The following are available: emulator-5554 (13)
+    at getResponseForW3CError (/usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/errors.js:1145:9)
+    at asyncHandler (/usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:485:57)
+
+【原因排查】
+Appium 服务本身可达（HTTP 层正常），失败发生在设备/ADB 链路或会话初始化阶段：
+1. 设备/ADB 命令超时（例如 adb shell getprop 超过 adbExecTimeout）或设备离线；
+2. UiAutomator2 服务未就绪 / 会话被占用。
+
+【排查建议】
+1. 在终端执行: adb devices，并用 adb -s <device> shell getprop ro.build.version.release 确认设备链路；
+2. 检查设备网络（Tailscale/局域网）与 Appium 的 adbExecTimeout 配置；
+3. Appium 服务已在运行，无需重启服务或修改监听地址。
+12-22 09:47:01 [I]_on_driver_reinit:527 - Driver reinitialized and propagated to subscribers
+12-22 09:47:04 [I]_is_old_song:352 - Release date unknown for Skate Bruno Mars/Anderson .Paak/Silk Sonic An Evening With Silk Sonic (Clean), accepting song
+12-22 09:47:04 [I]send_playing_message:134 - Hidden "Skate - Bruno Mars/Anderson .Paak/Silk Sonic • An Evening With Silk Sonic (Clean)"
+=== END ===

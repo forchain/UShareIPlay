@@ -1,0 +1,9 @@
+w1:p1 | ./appium.sh | /home/tony/github.com/forchain/UShareIPlay
+w1:p5 | watch adb devices | /home/tony/github.com/forchain/logs
+w1:p3 | tail -f ../logs/chat.log | /home/tony/github.com/forchain/UShareIPlay
+w1:pB | ./run.sh | /home/tony/github.com/forchain/UShareIPlay
+w1:p6 | sqlite_web ./data/soul_bot.db --host 0.0.0.0 --port 8888 --password | /home/tony/github.com/forchain/UShareIPlay
+w1:p9 | tony@ubuntu-24:~/github.com/forchain/UShareIPlay | /home/tony/github.com/forchain/UShareIPlay
+w1:pA | tony@ubuntu-24:~/github.com/forchain/UShareIPlay | /home/tony/github.com/forchain/UShareIPlay
+w1:pC | tony@ubuntu-24:~/github.com/forchain/logs | /home/tony/github.com/forchain/logs
+w2:p1 | tony@ubuntu-24:~/github.com/forchain/ChainerTrader | /home/tony/github.com/forchain/ChainerTrader
