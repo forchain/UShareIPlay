@@ -1,0 +1,33 @@
+=== LOCAL GIT ===
+8f8d442dd61e9781306484707a6a48e5852c5e26
+run71-fix
+8f8d442 docs: 归档 run71 修复报告
+81e2e7f docs: 对齐 ADR-0014 OpenSpec 任务进度（run71）
+99e3e1f feat(appium): configure ADB endpoint and add transport recovery watchdog (#616)
+99e3e1f_is_ancestor_of_HEAD=yes
+--- diff --stat 99e3e1f..HEAD ---
+ docs/patrol/run71-fix-report.md                    | 172 +++++++++++++++++++++
+ .../adb-endpoint-and-transport-recovery/tasks.md   |  42 ++---
+ 2 files changed, 193 insertions(+), 21 deletions(-)
+--- diff --name-status 99e3e1f..HEAD ---
+A	docs/patrol/run71-fix-report.md
+M	openspec/changes/adb-endpoint-and-transport-recovery/tasks.md
+=== GH AUTH ===
+github.com
+  ✓ Logged in to github.com account OutlierChainer (keyring)
+  - Active account: true
+  - Git operations protocol: https
+  - Token: gho_************************************
+  - Token scopes: 'gist', 'read:org', 'repo', 'workflow'
+
+  ✓ Logged in to github.com account forchain (keyring)
+=== PR 617 ===
+{"baseRefName":"main","closingIssuesReferences":[{"id":"I_kwDONVAxq88AAAABqrsj8g","number":610,"repository":{"id":"R_kgDONVAxqw","name":"UShareIPlay","owner":{"id":"MDQ6VXNlcjIyODMzMTY2","login":"forchain"}},"url":"https://github.com/forchain/UShareIPlay/issues/610"}],"files":[{"path":"docs/patrol/run71-fix-report.md","additions":172,"deletions":0,"changeType":"ADDED"},{"path":"openspec/changes/adb-endpoint-and-transport-recovery/tasks.md","additions":21,"deletions":21,"changeType":"MODIFIED"}],"headRefName":"run71-fix","isDraft":false,"mergeable":"MERGEABLE","number":617,"state":"OPEN","title":"docs: 对齐 ADR-0014 OpenSpec 任务进度并归档 run71 修复报告","url":"https://github.com/forchain/UShareIPlay/pull/617"}
+=== PR 616 ===
+{"files":[{"path":"GLOSSARY.md","additions":12,"deletions":0,"changeType":"MODIFIED"},{"path":"appium.sh","additions":257,"deletions":2,"changeType":"MODIFIED"},{"path":"config.yaml","additions":13,"deletions":0,"changeType":"MODIFIED"},{"path":"docs/adr/0014-adb-endpoint-ownership-and-transport-recovery.md","additions":41,"deletions":0,"changeType":"ADDED"},{"path":"docs/config.md","additions":7,"deletions":2,"changeType":"MODIFIED"},{"path":"openspec/changes/adb-endpoint-and-transport-recovery/.openspec.yaml","additions":2,"deletions":0,"changeType":"ADDED"},{"path":"openspec/changes/adb-endpoint-and-transport-recovery/design.md","additions":288,"deletions":0,"changeType":"ADDED"},{"path":"openspec/changes/adb-endpoint-and-transport-recovery/proposal.md","additions":58,"deletions":0,"changeType":"ADDED"},{"path":"openspec/changes/adb-endpoint-and-transport-recovery/specs/adb-endpoint-ownership/spec.md","additions":57,"deletions":0,"changeType":"ADDED"},{"path":"openspec/changes/adb-endpoint-and-transport-recovery/specs/transport-recovery/spec.md","additions":82,"deletions":0,"changeType":"ADDED"},{"path":"openspec/changes/adb-endpoint-and-transport-recovery/tasks.md","additions":59,"deletions":0,"changeType":"ADDED"},{"path":"tests/test_appium_script.py","additions":364,"deletions":0,"changeType":"ADDED"}],"mergeCommit":{"oid":"99e3e1f3d9248917cdfbff43659af874b3af82ad"},"mergedAt":"2026-12-21T16:12:11Z","number":616,"state":"MERGED","title":"feat(appium): configure ADB endpoint and add transport recovery watchdog","url":"https://github.com/forchain/UShareIPlay/pull/616"}
+=== ISSUE 615 ===
+{"number":615,"state":"OPEN","title":"[run71] 真机破坏性验收 + squash 合并 + 远端部署","url":"https://github.com/forchain/UShareIPlay/issues/615"}
+=== ISSUE LIST OPEN ===
+[{"labels":[{"id":"LA_kwDONVAxq88AAAAB0QafvA","name":"enhancement","description":"New feature or request","color":"a2eeef"},{"id":"LA_kwDONVAxq88AAAACpyZ9ZA","name":"ready-for-agent","description":"Fully specified, ready for an AFK agent","color":"0E8A16"}],"number":615,"title":"[run71] 真机破坏性验收 + squash 合并 + 远端部署"},{"labels":[{"id":"LA_kwDONVAxq88AAAACpyZ9ZA","name":"ready-for-agent","description":"Fully specified, ready for an AFK agent","color":"0E8A16"}],"number":610,"title":"[run71] ADB 端点配置化 + 传输层自动恢复（ADR-0014）"}]
+=== OPEN PR LIST ===
+[{"number":617,"state":"OPEN","title":"docs: 对齐 ADR-0014 OpenSpec 任务进度并归档 run71 修复报告"}]

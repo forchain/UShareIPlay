@@ -1,0 +1,35 @@
+=== RUN71_ACCEPT_DETAIL ===
+MINI_WINDOW 09:45:30..09:49:30:
+  state.ready count: 73
+  state.snapshot count: 73
+  state.ready top gaps:
+    gap=30.00s 2026-12-22T09:46:32+08:00 -> 2026-12-22T09:47:02+08:00
+    gap=2.00s 2026-12-22T09:47:56+08:00 -> 2026-12-22T09:47:58+08:00
+    gap=2.00s 2026-12-22T09:47:53+08:00 -> 2026-12-22T09:47:55+08:00
+    gap=2.00s 2026-12-22T09:47:51+08:00 -> 2026-12-22T09:47:53+08:00
+  interesting events:
+    ["2026-12-22T09:46:33+08:00", "INFO", "driver.reinit.start", {"trigger_method": "get_page_source", "op": "read"}]
+    ["2026-12-22T09:46:35+08:00", "ERROR", "driver.reinit.error", {"trigger_method": "get_page_source", "op": "read", "duration_ms": 2336, "error": "Message: An unknown server-side error occurred while processing the command. Original error: Unable to find an active de"}]
+    ["2026-12-22T09:46:35+08:00", "ERROR", "recovery.failed", {"op": "read", "blocked_s": 0.015, "method": "get_page_source", "elapsed_s": 2.352, "error": "Message: 'GET /session/57135723-f312-4cbd-a2cf-e4040ac7108e/source' cannot be proxied to UiAutomator2 server because the"}]
+    ["2026-12-22T09:46:35+08:00", "WARNING", "driver.reinit.start", {"trigger_method": "get_page_source", "op": "read"}]
+    ["2026-12-22T09:46:37+08:00", "ERROR", "driver.reinit.error", {"trigger_method": "get_page_source", "op": "read", "duration_ms": 2184, "error": "Message: An unknown server-side error occurred while processing the command. Original error: Unable to find an active de"}]
+    ["2026-12-22T09:46:37+08:00", "ERROR", "recovery.failed", {"op": "read", "blocked_s": 0.01, "method": "get_page_source", "elapsed_s": 2.194, "error": "Message: A session is either terminated or not started\nStacktrace:\nNoSuchDriverError: A session is either terminated or "}]
+    ["2026-12-22T09:46:38+08:00", "WARNING", "driver.reinit.start", {"trigger_method": "get_page_source", "op": "read"}]
+    ["2026-12-22T09:46:41+08:00", "ERROR", "driver.reinit.error", {"trigger_method": "get_page_source", "op": "read", "duration_ms": 3103, "error": "Message: An unknown server-side error occurred while processing the command. Original error: Unable to find an active de"}]
+    ["2026-12-22T09:46:41+08:00", "ERROR", "recovery.failed", {"op": "read", "blocked_s": 0.007, "method": "get_page_source", "elapsed_s": 3.109, "error": "Message: A session is either terminated or not started\nStacktrace:\nNoSuchDriverError: A session is either terminated or "}]
+    ["2026-12-22T09:46:42+08:00", "WARNING", "driver.reinit.start", {"trigger_method": "get_page_source", "op": "read"}]
+    ["2026-12-22T09:46:46+08:00", "ERROR", "driver.reinit.error", {"trigger_method": "get_page_source", "op": "read", "duration_ms": 4139, "error": "Message: An unknown server-side error occurred while processing the command. Original error: Unable to find an active de"}]
+    ["2026-12-22T09:46:46+08:00", "ERROR", "recovery.failed", {"op": "read", "blocked_s": 0.007, "method": "get_page_source", "elapsed_s": 4.146, "error": "Message: A session is either terminated or not started\nStacktrace:\nNoSuchDriverError: A session is either terminated or "}]
+    ["2026-12-22T09:46:47+08:00", "WARNING", "driver.reinit.start", {"trigger_method": "get_page_source", "op": "read"}]
+    ["2026-12-22T09:47:01+08:00", "INFO", "driver.reinit.ok", {"trigger_method": "get_page_source", "op": "read", "duration_ms": 14103}]
+    ["2026-12-22T09:47:01+08:00", "INFO", "recovery.reinitialized", {"op": "read", "blocked_s": 0.006, "retry": true, "method": "get_page_source", "elapsed_s": 14.109}]
+    ["2026-12-22T09:47:01+08:00", "INFO", "recovery.retry", {"op": "read", "method": "get_page_source"}]
+MAIN_LOG 09:46:30..09:47:12:
+12-22 09:46:35 [E]_init_driver:492 - 初始化 Appium Remote Driver 失败:
+12-22 09:46:37 [E]_init_driver:492 - 初始化 Appium Remote Driver 失败:
+12-22 09:46:41 [E]_init_driver:492 - 初始化 Appium Remote Driver 失败:
+12-22 09:46:46 [E]_init_driver:492 - 初始化 Appium Remote Driver 失败:
+12-22 09:47:01 [I]_on_driver_reinit:527 - Driver reinitialized and propagated to subscribers
+12-22 09:47:04 [I]_is_old_song:352 - Release date unknown for Skate Bruno Mars/Anderson .Paak/Silk Sonic An Evening With Silk Sonic (Clean), accepting song
+12-22 09:47:04 [I]send_playing_message:134 - Hidden "Skate - Bruno Mars/Anderson .Paak/Silk Sonic • An Evening With Silk Sonic (Clean)"
+=== END ===

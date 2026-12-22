@@ -1,0 +1,18 @@
+=== Appium panel w1:p1 (./appium.sh) recent-unwrapped captured 2026-12-22 09:46:58 CST (594 lines available) ===
+--- watchdog lines (grep adb-watchdog) ---
+483:[adb-watchdog] repair start: endpoint=goldens-galaxy-note9.tail70818.ts.net:5555 state=missing
+484:[adb-watchdog] repair ok: endpoint=goldens-galaxy-note9.tail70818.ts.net:5555 elapsed=0s
+--- context lines 478..490 ---
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:328:13)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:346:12)
+[57135723][HTTP] <-- DELETE /session/57135723-f312-4cbd-a2cf-e4040ac7108e 404 2 ms - 2521
+[adb-watchdog] repair start: endpoint=goldens-galaxy-note9.tail70818.ts.net:5555 state=missing
+[adb-watchdog] repair ok: endpoint=goldens-galaxy-note9.tail70818.ts.net:5555 elapsed=0s
+[HTTP] Request idempotency key: fdf8f68c-75bc-4240-92cb-5de75da1aa1b
+[HTTP] --> POST /session {"capabilities":{"firstMatch":[{}],"alwaysMatch":{"platformName":"Android","appium:platformVersion":"10","appium:deviceName":"goldens-galaxy-note9.tail70818.ts.net:5555","appium:automationName":"UiAutomator2","appium:noReset":true,"appium:adbExecTimeout":60000,"appium:appPackage":"cn.soulapp.android","appium:appActivity":".component.startup.main.MainActivity"}}}
+[AppiumDriver@0c5b] Calling AppiumDriver.createSession() with args: [null,null,{"firstMatch":[{}],"alwaysMatch":{"platformName":"Android","appium:platformVersion":"10","appium:deviceName":"goldens-galaxy-note9.tail70818.ts.net:5555","appium:automationName":"UiAutomator2","appium:noReset":true,"appium:adbExecTimeout":60000,"appium:appPackage":"cn.soulapp.android","appium:appActivity":".component.st
+[AppiumDriver@0c5b] Event 'newSessionRequested' logged at 1797904012312 (09:46:52 GMT+0800 (China Standard Time))
+[Appium] Attempting to find matching driver for automationName 'UiAutomator2' and platformName 'Android'
+[Appium] The 'uiautomator2' driver was installed and matched caps.

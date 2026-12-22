@@ -1,0 +1,45 @@
+=== PANE w1:p1 (./appium.sh) recent-unwrapped 60 @ 2026-12-22 09:44:42 CST ===
+[57135723][AndroidUiautomator2Driver@d71e] Responding to client with driver.execute() result: "MEDIA SESSION SERVICE (dumpsys media_session)\n\n5 sessions listeners.\nGlobal priority session is com.android.server.telecom/HeadsetMediaButton (userId=0)\n  HeadsetMediaButton com.android.server.telecom/HeadsetMediaButton (userId=0)\n    ownerPid=866, ownerUid=1000, userId=0\n    package=com.android.server.telecom\n    launchIntent=null\n    mediaButtonReceiver=null\n    active=false\n    flags=65537\n    rating type=0\n    controllers: 0\n    state=null\n    audioAttrs=AudioAttributes: usage=USAGE_VOICE_COMMUNICATION content=CONTENT_TYPE_SPEECH flags=0x800 tags= bundle=null\n    volumeType=1, controlType=2, max=0, current=0\n    metadata: null\n    queueTitle=null, size=0\nUser Records:\nRecord for full_user=0, profile_user=10, profile_user=150\n  Volume key long-press listener: null\n  Volume key long-press listener package: \n  Media key listener: null\n  Media key listener package: \n  Callback: android.media.session.ICallback$Stub$Proxy@6a9de49\n  Last MediaButtonReceiver: PendingIntent{7853d45: Pe...
+[57135723][HTTP] <-- POST /session/57135723-f312-4cbd-a2cf-e4040ac7108e/execute/sync 200 90 ms - 12630
+[57135723][HTTP] --> GET /session/57135723-f312-4cbd-a2cf-e4040ac7108e/source {}
+[57135723][AndroidUiautomator2Driver@d71e] Driver proxy active, passing request on via HTTP proxy
+[57135723][AndroidUiautomator2Driver@d71e] Matched '/session/57135723-f312-4cbd-a2cf-e4040ac7108e/source' to command name 'getPageSource'
+[57135723][AndroidUiautomator2Driver@d71e] Proxying [GET /session/57135723-f312-4cbd-a2cf-e4040ac7108e/source] to [GET http://127.0.0.1:8200/session/bc7e0791-d80f-49b9-8868-3145a1119af7/source] with no body
+[57135723][AndroidUiautomator2Driver@d71e] Got response with status 200: {"sessionId":"bc7e0791-d80f-49b9-8868-3145a1119af7","value":"<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>\r\n<hierarchy index=\"0\" class=\"hierarchy\" rotation=\"0\" width=\"720\" height=\"1480\">\r\n  <android.widget.FrameLayout index=\"0\" package=\"cn.soulapp.android\" class=\"android.widget.FrameLayout\" text=\"\" checkable=\"false\" checked=\"false\" clickable=\"false\" enabled=\"true\" focusable=\"false\" focused=\"false\" long-clickable=\"false\" password=\"false\" scrollable=\"false\" selected=\"false\" bounds=\"[0,0][720,1480]\" displayed=\"true\">\r\n    <android.widget.FrameLayout index=\"0\" package=\"cn.soulapp.android\" class=\"android.widget.FrameLayout\" text=\"\" resource-id=\"cn.soulapp.android:id/swipe\" checkable=\"false\" checked=\"false\" clickable=\"false\" enabled=\"true\" focusable=\"false\" focused=\"false\" long-clickable=\"false\" password=\"false\" scrollable=\"false\" selected=\"false\" bounds=\"[0,0][720,1480]\" displayed=\"true\">\r\n      <android.widget.Linear...
+[57135723][AndroidUiautomator2Driver@d71e] Replacing sessionId bc7e0791-d80f-49b9-8868-3145a1119af7 with 57135723-f312-4cbd-a2cf-e4040ac7108e
+[57135723][HTTP] <-- GET /session/57135723-f312-4cbd-a2cf-e4040ac7108e/source 200 430 ms - 87320
+[57135723][HTTP] --> POST /session/57135723-f312-4cbd-a2cf-e4040ac7108e/execute/sync {"script":"mobile: shell","args":[{"command":"dumpsys media_session"}]}
+[57135723][AndroidUiautomator2Driver@d71e] Calling AppiumDriver.execute() with args: ["mobile: shell",[{"command":"dumpsys media_session"}],"57135723-f312-4cbd-a2cf-e4040ac7108e"]
+[57135723][AndroidUiautomator2Driver@d71e] Executing native command 'mobile: shell'
+[57135723][AndroidUiautomator2Driver@d71e] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net\:5555 shell 'dumpsys media_session''
+[57135723][AndroidUiautomator2Driver@d71e] Responding to client with driver.execute() result: "MEDIA SESSION SERVICE (dumpsys media_session)\n\n5 sessions listeners.\nGlobal priority session is com.android.server.telecom/HeadsetMediaButton (userId=0)\n  HeadsetMediaButton com.android.server.telecom/HeadsetMediaButton (userId=0)\n    ownerPid=866, ownerUid=1000, userId=0\n    package=com.android.server.telecom\n    launchIntent=null\n    mediaButtonReceiver=null\n    active=false\n    flags=65537\n    rating type=0\n    controllers: 0\n    state=null\n    audioAttrs=AudioAttributes: usage=USAGE_VOICE_COMMUNICATION content=CONTENT_TYPE_SPEECH flags=0x800 tags= bundle=null\n    volumeType=1, controlType=2, max=0, current=0\n    metadata: null\n    queueTitle=null, size=0\nUser Records:\nRecord for full_user=0, profile_user=10, profile_user=150\n  Volume key long-press listener: null\n  Volume key long-press listener package: \n  Media key listener: null\n  Media key listener package: \n  Callback: android.media.session.ICallback$Stub$Proxy@6a9de49\n  Last MediaButtonReceiver: PendingIntent{7853d45: Pe...
+[57135723][HTTP] <-- POST /session/57135723-f312-4cbd-a2cf-e4040ac7108e/execute/sync 200 85 ms - 12630=== PANE w1:p1 visible @ 2026-12-22 09:44:42 CST ===
+ut\" text=\"\" resource-id=\"cn.soulapp.android:id/swipe\" checkable=\"false\" checked=\"false\
+" clickable=\"false\" enabled=\"true\" focusable=\"false\" focused=\"false\" long-clickable=\"f
+alse\" password=\"false\" scrollable=\"false\" selected=\"false\" bounds=\"[0,0][720,1480]\" di
+splayed=\"true\">\r\n      <android.widget.Linear...
+[57135723][AndroidUiautomator2Driver@d71e] Replacing sessionId bc7e0791-d80f-49b9-8868-3145a111
+9af7 with 57135723-f312-4cbd-a2cf-e4040ac7108e
+[57135723][HTTP] <-- GET /session/57135723-f312-4cbd-a2cf-e4040ac7108e/source 200 430 ms - 8732
+0
+[57135723][HTTP] --> POST /session/57135723-f312-4cbd-a2cf-e4040ac7108e/execute/sync {"script":
+"mobile: shell","args":[{"command":"dumpsys media_session"}]}
+[57135723][AndroidUiautomator2Driver@d71e] Calling AppiumDriver.execute() with args: ["mobile:
+shell",[{"command":"dumpsys media_session"}],"57135723-f312-4cbd-a2cf-e4040ac7108e"]
+[57135723][AndroidUiautomator2Driver@d71e] Executing native command 'mobile: shell'
+[57135723][AndroidUiautomator2Driver@d71e] Running '/home/tony/Android/Sdk/platform-tools/adb -
+P 5037 -s goldens-galaxy-note9.tail70818.ts.net\:5555 shell 'dumpsys media_session''
+[57135723][AndroidUiautomator2Driver@d71e] Responding to client with driver.execute() result: "
+MEDIA SESSION SERVICE (dumpsys media_session)\n\n5 sessions listeners.\nGlobal priority session
+ is com.android.server.telecom/HeadsetMediaButton (userId=0)\n  HeadsetMediaButton com.android.
+server.telecom/HeadsetMediaButton (userId=0)\n    ownerPid=866, ownerUid=1000, userId=0\n    pa
+ckage=com.android.server.telecom\n    launchIntent=null\n    mediaButtonReceiver=null\n    acti
+ve=false\n    flags=65537\n    rating type=0\n    controllers: 0\n    state=null\n    audioAttr
+s=AudioAttributes: usage=USAGE_VOICE_COMMUNICATION content=CONTENT_TYPE_SPEECH flags=0x800 tags
+= bundle=null\n    volumeType=1, controlType=2, max=0, current=0\n    metadata: null\n    queue
+Title=null, size=0\nUser Records:\nRecord for full_user=0, profile_user=10, profile_user=150\n
+ Volume key long-press listener: null\n  Volume key long-press listener package: \n  Media key
+listener: null\n  Media key listener package: \n  Callback: android.media.session.ICallback$Stu
+b$Proxy@6a9de49\n  Last MediaButtonReceiver: PendingIntent{7853d45: Pe...
+[57135723][HTTP] <-- POST /session/57135723-f312-4cbd-a2cf-e4040ac7108e/execute/sync 200 85 ms
+- 12630

@@ -1,0 +1,595 @@
+[57135723][AndroidUiautomator2Driver@d71e] Responding to client with driver.execute() result: "MEDIA SESSION SERVICE (dumpsys media_session)\n\n5 sessions listeners.\nGlobal priority session is com.android.server.telecom/HeadsetMediaButton (userId=0)\n  HeadsetMediaButton com.android.server.telecom/HeadsetMediaButton (userId=0)\n    ownerPid=866, ownerUid=1000, userId=0\n    package=com.android.server.telecom\n    launchIntent=null\n    mediaButtonReceiver=null\n    active=false\n    flags=65537\n    rating type=0\n    controllers: 0\n    state=null\n    audioAttrs=AudioAttributes: usage=USAGE_VOICE_COMMUNICATION content=CONTENT_TYPE_SPEECH flags=0x800 tags= bundle=null\n    volumeType=1, controlType=2, max=0, current=0\n    metadata: null\n    queueTitle=null, size=0\nUser Records:\nRecord for full_user=0, profile_user=10, profile_user=150\n  Volume key long-press listener: null\n  Volume key long-press listener package: \n  Media key listener: null\n  Media key listener package: \n  Callback: android.media.session.ICallback$Stub$Proxy@6a9de49\n  Last MediaButtonReceiver: PendingIntent{7853d45: Pe...
+[57135723][HTTP] <-- POST /session/57135723-f312-4cbd-a2cf-e4040ac7108e/execute/sync 200 85 ms - 12630
+[57135723][HTTP] --> GET /session/57135723-f312-4cbd-a2cf-e4040ac7108e/source {}
+[57135723][AndroidUiautomator2Driver@d71e] Driver proxy active, passing request on via HTTP proxy
+[57135723][AndroidUiautomator2Driver@d71e] Matched '/session/57135723-f312-4cbd-a2cf-e4040ac7108e/source' to command name 'getPageSource'
+[57135723][AndroidUiautomator2Driver@d71e] Proxying [GET /session/57135723-f312-4cbd-a2cf-e4040ac7108e/source] to [GET http://127.0.0.1:8200/session/bc7e0791-d80f-49b9-8868-3145a1119af7/source] with no body
+[57135723][AndroidUiautomator2Driver@d71e] Got response with status 200: {"sessionId":"bc7e0791-d80f-49b9-8868-3145a1119af7","value":"<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>\r\n<hierarchy index=\"0\" class=\"hierarchy\" rotation=\"0\" width=\"720\" height=\"1480\">\r\n  <android.widget.FrameLayout index=\"0\" package=\"cn.soulapp.android\" class=\"android.widget.FrameLayout\" text=\"\" checkable=\"false\" checked=\"false\" clickable=\"false\" enabled=\"true\" focusable=\"false\" focused=\"false\" long-clickable=\"false\" password=\"false\" scrollable=\"false\" selected=\"false\" bounds=\"[0,0][720,1480]\" displayed=\"true\">\r\n    <android.widget.FrameLayout index=\"0\" package=\"cn.soulapp.android\" class=\"android.widget.FrameLayout\" text=\"\" resource-id=\"cn.soulapp.android:id/swipe\" checkable=\"false\" checked=\"false\" clickable=\"false\" enabled=\"true\" focusable=\"false\" focused=\"false\" long-clickable=\"false\" password=\"false\" scrollable=\"false\" selected=\"false\" bounds=\"[0,0][720,1480]\" displayed=\"true\">\r\n      <android.widget.Linear...
+[57135723][AndroidUiautomator2Driver@d71e] Replacing sessionId bc7e0791-d80f-49b9-8868-3145a1119af7 with 57135723-f312-4cbd-a2cf-e4040ac7108e
+[57135723][HTTP] <-- GET /session/57135723-f312-4cbd-a2cf-e4040ac7108e/source 200 620 ms - 89800
+[57135723][HTTP] --> POST /session/57135723-f312-4cbd-a2cf-e4040ac7108e/execute/sync {"script":"mobile: shell","args":[{"command":"dumpsys media_session"}]}
+[57135723][AndroidUiautomator2Driver@d71e] Calling AppiumDriver.execute() with args: ["mobile: shell",[{"command":"dumpsys media_session"}],"57135723-f312-4cbd-a2cf-e4040ac7108e"]
+[57135723][AndroidUiautomator2Driver@d71e] Executing native command 'mobile: shell'
+[57135723][AndroidUiautomator2Driver@d71e] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net\:5555 shell 'dumpsys media_session''
+[57135723][AndroidUiautomator2Driver@d71e] Responding to client with driver.execute() result: "MEDIA SESSION SERVICE (dumpsys media_session)\n\n5 sessions listeners.\nGlobal priority session is com.android.server.telecom/HeadsetMediaButton (userId=0)\n  HeadsetMediaButton com.android.server.telecom/HeadsetMediaButton (userId=0)\n    ownerPid=866, ownerUid=1000, userId=0\n    package=com.android.server.telecom\n    launchIntent=null\n    mediaButtonReceiver=null\n    active=false\n    flags=65537\n    rating type=0\n    controllers: 0\n    state=null\n    audioAttrs=AudioAttributes: usage=USAGE_VOICE_COMMUNICATION content=CONTENT_TYPE_SPEECH flags=0x800 tags= bundle=null\n    volumeType=1, controlType=2, max=0, current=0\n    metadata: null\n    queueTitle=null, size=0\nUser Records:\nRecord for full_user=0, profile_user=10, profile_user=150\n  Volume key long-press listener: null\n  Volume key long-press listener package: \n  Media key listener: null\n  Media key listener package: \n  Callback: android.media.session.ICallback$Stub$Proxy@6a9de49\n  Last MediaButtonReceiver: PendingIntent{7853d45: Pe...
+[57135723][HTTP] <-- POST /session/57135723-f312-4cbd-a2cf-e4040ac7108e/execute/sync 200 89 ms - 12630
+[57135723][HTTP] --> GET /session/57135723-f312-4cbd-a2cf-e4040ac7108e/source {}
+[57135723][AndroidUiautomator2Driver@d71e] Driver proxy active, passing request on via HTTP proxy
+[57135723][AndroidUiautomator2Driver@d71e] Matched '/session/57135723-f312-4cbd-a2cf-e4040ac7108e/source' to command name 'getPageSource'
+[57135723][AndroidUiautomator2Driver@d71e] Proxying [GET /session/57135723-f312-4cbd-a2cf-e4040ac7108e/source] to [GET http://127.0.0.1:8200/session/bc7e0791-d80f-49b9-8868-3145a1119af7/source] with no body
+[57135723][AndroidUiautomator2Driver@d71e] Got response with status 200: {"sessionId":"bc7e0791-d80f-49b9-8868-3145a1119af7","value":"<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>\r\n<hierarchy index=\"0\" class=\"hierarchy\" rotation=\"0\" width=\"720\" height=\"1480\">\r\n  <android.widget.FrameLayout index=\"0\" package=\"cn.soulapp.android\" class=\"android.widget.FrameLayout\" text=\"\" checkable=\"false\" checked=\"false\" clickable=\"false\" enabled=\"true\" focusable=\"false\" focused=\"false\" long-clickable=\"false\" password=\"false\" scrollable=\"false\" selected=\"false\" bounds=\"[0,0][720,1480]\" displayed=\"true\">\r\n    <android.widget.FrameLayout index=\"0\" package=\"cn.soulapp.android\" class=\"android.widget.FrameLayout\" text=\"\" resource-id=\"cn.soulapp.android:id/swipe\" checkable=\"false\" checked=\"false\" clickable=\"false\" enabled=\"true\" focusable=\"false\" focused=\"false\" long-clickable=\"false\" password=\"false\" scrollable=\"false\" selected=\"false\" bounds=\"[0,0][720,1480]\" displayed=\"true\">\r\n      <android.widget.Linear...
+[57135723][AndroidUiautomator2Driver@d71e] Replacing sessionId bc7e0791-d80f-49b9-8868-3145a1119af7 with 57135723-f312-4cbd-a2cf-e4040ac7108e
+[57135723][HTTP] <-- GET /session/57135723-f312-4cbd-a2cf-e4040ac7108e/source 200 492 ms - 89341
+[57135723][HTTP] --> POST /session/57135723-f312-4cbd-a2cf-e4040ac7108e/execute/sync {"script":"mobile: shell","args":[{"command":"dumpsys media_session"}]}
+[57135723][AndroidUiautomator2Driver@d71e] Calling AppiumDriver.execute() with args: ["mobile: shell",[{"command":"dumpsys media_session"}],"57135723-f312-4cbd-a2cf-e4040ac7108e"]
+[57135723][AndroidUiautomator2Driver@d71e] Executing native command 'mobile: shell'
+[57135723][AndroidUiautomator2Driver@d71e] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net\:5555 shell 'dumpsys media_session''
+[57135723][AndroidUiautomator2Driver@d71e] Responding to client with driver.execute() result: "MEDIA SESSION SERVICE (dumpsys media_session)\n\n5 sessions listeners.\nGlobal priority session is com.android.server.telecom/HeadsetMediaButton (userId=0)\n  HeadsetMediaButton com.android.server.telecom/HeadsetMediaButton (userId=0)\n    ownerPid=866, ownerUid=1000, userId=0\n    package=com.android.server.telecom\n    launchIntent=null\n    mediaButtonReceiver=null\n    active=false\n    flags=65537\n    rating type=0\n    controllers: 0\n    state=null\n    audioAttrs=AudioAttributes: usage=USAGE_VOICE_COMMUNICATION content=CONTENT_TYPE_SPEECH flags=0x800 tags= bundle=null\n    volumeType=1, controlType=2, max=0, current=0\n    metadata: null\n    queueTitle=null, size=0\nUser Records:\nRecord for full_user=0, profile_user=10, profile_user=150\n  Volume key long-press listener: null\n  Volume key long-press listener package: \n  Media key listener: null\n  Media key listener package: \n  Callback: android.media.session.ICallback$Stub$Proxy@6a9de49\n  Last MediaButtonReceiver: PendingIntent{7853d45: Pe...
+[57135723][HTTP] <-- POST /session/57135723-f312-4cbd-a2cf-e4040ac7108e/execute/sync 200 109 ms - 12630
+[57135723][AndroidUiautomator2Driver@d71e] [Instrumentation] io.appium.uiautomator2.server.test.AppiumUiAutomator2Server:
+[57135723][Logcat] Logcat terminated with code 255, signal null
+[57135723][AndroidUiautomator2Driver@d71e] [Instrumentation] The process has exited with code 255, signal null
+[57135723][HTTP] --> GET /session/57135723-f312-4cbd-a2cf-e4040ac7108e/source {}
+[57135723][AndroidUiautomator2Driver@d71e] Driver proxy active, passing request on via HTTP proxy
+[57135723][HTTP] <-- GET /session/57135723-f312-4cbd-a2cf-e4040ac7108e/source 400 12 ms - 2077
+[57135723][HTTP] --> DELETE /session/57135723-f312-4cbd-a2cf-e4040ac7108e {}
+[57135723][AndroidUiautomator2Driver@d71e] Calling AppiumDriver.deleteSession() with args: ["57135723-f312-4cbd-a2cf-e4040ac7108e"]
+[57135723][AppiumDriver@0c5b] Event 'quitSessionRequested' logged at 1797903993105 (09:46:33 GMT+0800 (China Standard Time))
+[57135723][AppiumDriver@0c5b] Removing session 57135723-f312-4cbd-a2cf-e4040ac7108e from our master session list
+[57135723][AndroidUiautomator2Driver@d71e] Deleting UiAutomator2 session
+[57135723][AndroidUiautomator2Driver@d71e] Deleting UiAutomator2 server session
+[57135723][AndroidUiautomator2Driver@d71e] Did not get confirmation UiAutomator2 deleteSession worked; Error was: UnknownError: An unknown server-side error occurred while processing the command. Original error: 'DELETE /' cannot be proxied to UiAutomator2 server because the instrumentation process is not running (probably crashed). Check the server log and/or the logcat output for more details
+[57135723][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell dumpsys activity services io.appium.settings/.recorder.RecorderService'
+[57135723][ADB] Removing forwarded port socket connection: 8200
+[57135723][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 forward --remove tcp:8200'
+[57135723][ADB] Error sending command, reconnecting device and retrying: forward,--remove,tcp:8200
+[57135723][ADB] Trying to find connected Android devices
+[57135723][ADB] Getting connected devices
+[57135723][ADB] Connected devices: [{"udid":"emulator-5554","state":"device"}]
+[57135723][AndroidUiautomator2Driver@d71e] Unable to remove system port forward: Error executing adbExec. Original error: 'Command '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net\:5555 forward --remove tcp\:8200' exited with code 1'; Command output: adb: error: device 'goldens-galaxy-note9.tail70818.ts.net:5555' not found
+
+[57135723][AndroidUiautomator2Driver@d71e] Restoring hidden api policy to the device default configuration
+[57135723][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net\:5555 shell 'settings delete global hidden_api_policy_pre_p_apps;settings delete global hidden_api_policy_p_apps;settings delete global hidden_api_policy''
+[57135723][AppiumDriver@0c5b] Had trouble ending session 57135723-f312-4cbd-a2cf-e4040ac7108e: Error executing adbExec. Original error: 'Command '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net\:5555 shell 'settings delete global hidden_api_policy_pre_p_apps;settings delete global hidden_api_policy_p_apps;settings delete global hidden_api_policy'' exited with code 1'; Command output: adb: device 'goldens-galaxy-note9.tail70818.ts.net:5555' not found
+
+[57135723][AppiumDriver@0c5b] Event 'quitSessionFinished' logged at 1797903994209 (09:46:34 GMT+0800 (China Standard Time))
+[57135723][AppiumDriver@0c5b] Encountered internal error running command: Error: Error executing adbExec. Original error: 'Command '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net\:5555 shell 'settings delete global hidden_api_policy_pre_p_apps;settings delete global hidden_api_policy_p_apps;settings delete global hidden_api_policy'' exited with code 1'; Command output: adb: device 'goldens-galaxy-note9.tail70818.ts.net:5555' not found
+
+    at ChildProcess.<anonymous> (/home/tony/.appium/node_modules/appium-uiautomator2-driver/node_modules/teen_process/lib/exec.js:110:19)
+    at ChildProcess.emit (node:events:509:28)
+    at maybeClose (node:internal/child_process:1124:16)
+    at Process.ChildProcess._handle.onexit (node:internal/child_process:306:5)
+[57135723][HTTP] <-- DELETE /session/57135723-f312-4cbd-a2cf-e4040ac7108e 500 1114 ms - 1308
+[HTTP] Request idempotency key: af054ab0-aed4-4b85-a992-d57ed9322fa4
+[HTTP] --> POST /session {"capabilities":{"firstMatch":[{}],"alwaysMatch":{"platformName":"Android","appium:platformVersion":"10","appium:deviceName":"goldens-galaxy-note9.tail70818.ts.net:5555","appium:automationName":"UiAutomator2","appium:noReset":true,"appium:adbExecTimeout":60000,"appium:appPackage":"cn.soulapp.android","appium:appActivity":".component.startup.main.MainActivity"}}}
+[AppiumDriver@0c5b] Calling AppiumDriver.createSession() with args: [null,null,{"firstMatch":[{}],"alwaysMatch":{"platformName":"Android","appium:platformVersion":"10","appium:deviceName":"goldens-galaxy-note9.tail70818.ts.net:5555","appium:automationName":"UiAutomator2","appium:noReset":true,"appium:adbExecTimeout":60000,"appium:appPackage":"cn.soulapp.android","appium:appActivity":".component.startup.main.MainActivity"}}]
+[AppiumDriver@0c5b] Event 'newSessionRequested' logged at 1797903995244 (09:46:35 GMT+0800 (China Standard Time))
+[Appium] Attempting to find matching driver for automationName 'UiAutomator2' and platformName 'Android'
+[Appium] The 'uiautomator2' driver was installed and matched caps.
+[Appium] Will require it at /home/tony/.appium/node_modules/appium-uiautomator2-driver
+[Appium] Requiring driver at /home/tony/.appium/node_modules/appium-uiautomator2-driver/build/index.js
+[AppiumDriver@0c5b] Appium v2.13.1 creating new AndroidUiautomator2Driver (v3.9.3) session
+[AppiumDriver@0c5b] Checking BaseDriver versions for Appium and AndroidUiautomator2Driver
+[AppiumDriver@0c5b] Appium's BaseDriver version is 9.13.1
+[AppiumDriver@0c5b] AndroidUiautomator2Driver's BaseDriver version is 9.13.1
+[AppiumDriver@0c5b] Explicitly enabling use of insecure features:
+[AppiumDriver@0c5b]     *:adb_shell
+[AppiumDriver@0c5b]     *:chromedriver_autodownload
+[AndroidUiautomator2Driver@027c]
+[AndroidUiautomator2Driver@027c] Creating session with W3C capabilities: {
+  "alwaysMatch": {
+    "platformName": "Android",
+    "appium:platformVersion": "10",
+    "appium:deviceName": "goldens-galaxy-note9.tail70818.ts.net:5555",
+    "appium:automationName": "UiAutomator2",
+    "appium:noReset": true,
+    "appium:adbExecTimeout": 60000,
+    "appium:appPackage": "cn.soulapp.android",
+    "appium:appActivity": ".component.startup.main.MainActivity"
+  },
+  "firstMatch": [
+    {}
+  ]
+}
+[5da418d9][AndroidUiautomator2Driver@027c] Session created with session id: 5da418d9-17da-4fd9-8996-e00821933980
+[5da418d9][ADB] Using 'adb' from '/home/tony/Android/Sdk/platform-tools/adb'
+[5da418d9][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 start-server'
+[5da418d9][AndroidUiautomator2Driver@027c] Retrieving device list
+[5da418d9][ADB] Trying to find connected Android devices
+[5da418d9][ADB] Getting connected devices
+[5da418d9][ADB] Connected devices: [{"udid":"emulator-5554","state":"device"}]
+[5da418d9][AndroidUiautomator2Driver@027c] Looking for a device with Android '10.0.0'
+[5da418d9][ADB] Setting device id to emulator-5554
+[5da418d9][ADB] Getting device platform version
+[5da418d9][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s emulator-5554 shell getprop ro.build.version.release'
+[5da418d9][ADB] Current device property 'ro.build.version.release': 13
+[5da418d9][AndroidUiautomator2Driver@027c] [
+  'Unable to find an active device or emulator with OS 10. The following are available: emulator-5554 (13)'
+]
+[5da418d9][AndroidUiautomator2Driver@027c] Deleting UiAutomator2 session
+[5da418d9][AppiumDriver@0c5b] Event 'newSessionStarted' logged at 1797903995430 (09:46:35 GMT+0800 (China Standard Time))
+[5da418d9][AppiumDriver@0c5b] Encountered internal error running command: Error: Unable to find an active device or emulator with OS 10. The following are available: emulator-5554 (13)
+    at Object.errorWithException (/usr/local/lib/node_modules/appium/node_modules/@appium/support/lib/logging.js:41:45)
+    at Object.errorAndThrow (/usr/local/lib/node_modules/appium/node_modules/@appium/support/lib/logging.js:44:18)
+    at AndroidUiautomator2Driver.getDeviceInfoFromCaps (/home/tony/.appium/node_modules/appium-uiautomator2-driver/node_modules/appium-android-driver/lib/commands/device/common.js:115:24)
+    at AndroidUiautomator2Driver.createSession (/home/tony/.appium/node_modules/appium-uiautomator2-driver/lib/driver.ts:365:30)
+    at AppiumDriver.createSession (/usr/local/lib/node_modules/appium/lib/appium.js:740:35)
+[5da418d9][HTTP] <-- POST /session 500 192 ms - 706
+[57135723][HTTP] --> GET /session/57135723-f312-4cbd-a2cf-e4040ac7108e/source {}
+[57135723][AppiumDriver@0c5b] Encountered internal error running command: NoSuchDriverError: A session is either terminated or not started
+    at asyncHandler (/usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:309:15)
+    at /usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:512:15
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/route.js:149:13)
+    at Route.dispatch (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/route.js:119:3)
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:284:15
+    at param (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:365:14)
+    at param (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:376:14)
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:421:3)
+    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:280:10)
+    at logger (/usr/local/lib/node_modules/appium/node_modules/morgan/index.js:144:5)
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:328:13)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:346:12)
+    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:280:10)
+    at jsonParser (/usr/local/lib/node_modules/appium/node_modules/body-parser/lib/types/json.js:113:7)
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:328:13)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:346:12)
+[57135723][HTTP] <-- GET /session/57135723-f312-4cbd-a2cf-e4040ac7108e/source 404 5 ms - 2521
+[57135723][HTTP] --> DELETE /session/57135723-f312-4cbd-a2cf-e4040ac7108e {}
+[57135723][AppiumDriver@0c5b] Encountered internal error running command: NoSuchDriverError: A session is either terminated or not started
+    at asyncHandler (/usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:309:15)
+    at /usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:512:15
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/route.js:149:13)
+    at Route.dispatch (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/route.js:119:3)
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:284:15
+    at param (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:365:14)
+    at param (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:376:14)
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:421:3)
+    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:280:10)
+    at logger (/usr/local/lib/node_modules/appium/node_modules/morgan/index.js:144:5)
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:328:13)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:346:12)
+    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:280:10)
+    at jsonParser (/usr/local/lib/node_modules/appium/node_modules/body-parser/lib/types/json.js:113:7)
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:328:13)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:346:12)
+[57135723][HTTP] <-- DELETE /session/57135723-f312-4cbd-a2cf-e4040ac7108e 404 4 ms - 2521
+[HTTP] Request idempotency key: cdf8d649-fb72-4783-9a5a-4508b9014dd3
+[HTTP] --> POST /session {"capabilities":{"firstMatch":[{}],"alwaysMatch":{"platformName":"Android","appium:platformVersion":"10","appium:deviceName":"goldens-galaxy-note9.tail70818.ts.net:5555","appium:automationName":"UiAutomator2","appium:noReset":true,"appium:adbExecTimeout":60000,"appium:appPackage":"cn.soulapp.android","appium:appActivity":".component.startup.main.MainActivity"}}}
+[AppiumDriver@0c5b] Calling AppiumDriver.createSession() with args: [null,null,{"firstMatch":[{}],"alwaysMatch":{"platformName":"Android","appium:platformVersion":"10","appium:deviceName":"goldens-galaxy-note9.tail70818.ts.net:5555","appium:automationName":"UiAutomator2","appium:noReset":true,"appium:adbExecTimeout":60000,"appium:appPackage":"cn.soulapp.android","appium:appActivity":".component.startup.main.MainActivity"}}]
+[AppiumDriver@0c5b] Event 'newSessionRequested' logged at 1797903997671 (09:46:37 GMT+0800 (China Standard Time))
+[Appium] Attempting to find matching driver for automationName 'UiAutomator2' and platformName 'Android'
+[Appium] The 'uiautomator2' driver was installed and matched caps.
+[Appium] Will require it at /home/tony/.appium/node_modules/appium-uiautomator2-driver
+[Appium] Requiring driver at /home/tony/.appium/node_modules/appium-uiautomator2-driver/build/index.js
+[AppiumDriver@0c5b] Appium v2.13.1 creating new AndroidUiautomator2Driver (v3.9.3) session
+[AppiumDriver@0c5b] Checking BaseDriver versions for Appium and AndroidUiautomator2Driver
+[AppiumDriver@0c5b] Appium's BaseDriver version is 9.13.1
+[AppiumDriver@0c5b] AndroidUiautomator2Driver's BaseDriver version is 9.13.1
+[AppiumDriver@0c5b] Explicitly enabling use of insecure features:
+[AppiumDriver@0c5b]     *:adb_shell
+[AppiumDriver@0c5b]     *:chromedriver_autodownload
+[AndroidUiautomator2Driver@a403]
+[AndroidUiautomator2Driver@a403] Creating session with W3C capabilities: {
+  "alwaysMatch": {
+    "platformName": "Android",
+    "appium:platformVersion": "10",
+    "appium:deviceName": "goldens-galaxy-note9.tail70818.ts.net:5555",
+    "appium:automationName": "UiAutomator2",
+    "appium:noReset": true,
+    "appium:adbExecTimeout": 60000,
+    "appium:appPackage": "cn.soulapp.android",
+    "appium:appActivity": ".component.startup.main.MainActivity"
+  },
+  "firstMatch": [
+    {}
+  ]
+}
+[e2fae9b0][AndroidUiautomator2Driver@a403] Session created with session id: e2fae9b0-b794-4f64-8573-4263be2933f4
+[e2fae9b0][ADB] Using 'adb' from '/home/tony/Android/Sdk/platform-tools/adb'
+[e2fae9b0][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 start-server'
+[e2fae9b0][AndroidUiautomator2Driver@a403] Retrieving device list
+[e2fae9b0][ADB] Trying to find connected Android devices
+[e2fae9b0][ADB] Getting connected devices
+[e2fae9b0][ADB] Connected devices: [{"udid":"emulator-5554","state":"device"}]
+[e2fae9b0][AndroidUiautomator2Driver@a403] Looking for a device with Android '10.0.0'
+[e2fae9b0][ADB] Setting device id to emulator-5554
+[e2fae9b0][ADB] Getting device platform version
+[e2fae9b0][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s emulator-5554 shell getprop ro.build.version.release'
+[e2fae9b0][ADB] Current device property 'ro.build.version.release': 13
+[e2fae9b0][AndroidUiautomator2Driver@a403] [
+  'Unable to find an active device or emulator with OS 10. The following are available: emulator-5554 (13)'
+]
+[e2fae9b0][AndroidUiautomator2Driver@a403] Deleting UiAutomator2 session
+[e2fae9b0][AppiumDriver@0c5b] Event 'newSessionStarted' logged at 1797903997829 (09:46:37 GMT+0800 (China Standard Time))
+[e2fae9b0][AppiumDriver@0c5b] Encountered internal error running command: Error: Unable to find an active device or emulator with OS 10. The following are available: emulator-5554 (13)
+    at Object.errorWithException (/usr/local/lib/node_modules/appium/node_modules/@appium/support/lib/logging.js:41:45)
+    at Object.errorAndThrow (/usr/local/lib/node_modules/appium/node_modules/@appium/support/lib/logging.js:44:18)
+    at AndroidUiautomator2Driver.getDeviceInfoFromCaps (/home/tony/.appium/node_modules/appium-uiautomator2-driver/node_modules/appium-android-driver/lib/commands/device/common.js:115:24)
+    at AndroidUiautomator2Driver.createSession (/home/tony/.appium/node_modules/appium-uiautomator2-driver/lib/driver.ts:365:30)
+    at AppiumDriver.createSession (/usr/local/lib/node_modules/appium/lib/appium.js:740:35)
+[e2fae9b0][HTTP] <-- POST /session 500 161 ms - 706
+[57135723][HTTP] --> GET /session/57135723-f312-4cbd-a2cf-e4040ac7108e/source {}
+[57135723][AppiumDriver@0c5b] Encountered internal error running command: NoSuchDriverError: A session is either terminated or not started
+    at asyncHandler (/usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:309:15)
+    at /usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:512:15
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/route.js:149:13)
+    at Route.dispatch (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/route.js:119:3)
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:284:15
+    at param (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:365:14)
+    at param (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:376:14)
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:421:3)
+    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:280:10)
+    at logger (/usr/local/lib/node_modules/appium/node_modules/morgan/index.js:144:5)
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:328:13)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:346:12)
+    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:280:10)
+    at jsonParser (/usr/local/lib/node_modules/appium/node_modules/body-parser/lib/types/json.js:113:7)
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:328:13)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:346:12)
+[57135723][HTTP] <-- GET /session/57135723-f312-4cbd-a2cf-e4040ac7108e/source 404 2 ms - 2521
+[57135723][HTTP] --> DELETE /session/57135723-f312-4cbd-a2cf-e4040ac7108e {}
+[57135723][AppiumDriver@0c5b] Encountered internal error running command: NoSuchDriverError: A session is either terminated or not started
+    at asyncHandler (/usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:309:15)
+    at /usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:512:15
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/route.js:149:13)
+    at Route.dispatch (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/route.js:119:3)
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:284:15
+    at param (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:365:14)
+    at param (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:376:14)
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:421:3)
+    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:280:10)
+    at logger (/usr/local/lib/node_modules/appium/node_modules/morgan/index.js:144:5)
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:328:13)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:346:12)
+    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:280:10)
+    at jsonParser (/usr/local/lib/node_modules/appium/node_modules/body-parser/lib/types/json.js:113:7)
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:328:13)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:346:12)
+[57135723][HTTP] <-- DELETE /session/57135723-f312-4cbd-a2cf-e4040ac7108e 404 2 ms - 2521
+[HTTP] Request idempotency key: d00a552c-a582-4aba-ac21-139a13f7db24
+[HTTP] --> POST /session {"capabilities":{"firstMatch":[{}],"alwaysMatch":{"platformName":"Android","appium:platformVersion":"10","appium:deviceName":"goldens-galaxy-note9.tail70818.ts.net:5555","appium:automationName":"UiAutomator2","appium:noReset":true,"appium:adbExecTimeout":60000,"appium:appPackage":"cn.soulapp.android","appium:appActivity":".component.startup.main.MainActivity"}}}
+[AppiumDriver@0c5b] Calling AppiumDriver.createSession() with args: [null,null,{"firstMatch":[{}],"alwaysMatch":{"platformName":"Android","appium:platformVersion":"10","appium:deviceName":"goldens-galaxy-note9.tail70818.ts.net:5555","appium:automationName":"UiAutomator2","appium:noReset":true,"appium:adbExecTimeout":60000,"appium:appPackage":"cn.soulapp.android","appium:appActivity":".component.startup.main.MainActivity"}}]
+[AppiumDriver@0c5b] Event 'newSessionRequested' logged at 1797904001858 (09:46:41 GMT+0800 (China Standard Time))
+[Appium] Attempting to find matching driver for automationName 'UiAutomator2' and platformName 'Android'
+[Appium] The 'uiautomator2' driver was installed and matched caps.
+[Appium] Will require it at /home/tony/.appium/node_modules/appium-uiautomator2-driver
+[Appium] Requiring driver at /home/tony/.appium/node_modules/appium-uiautomator2-driver/build/index.js
+[AppiumDriver@0c5b] Appium v2.13.1 creating new AndroidUiautomator2Driver (v3.9.3) session
+[AppiumDriver@0c5b] Checking BaseDriver versions for Appium and AndroidUiautomator2Driver
+[AppiumDriver@0c5b] Appium's BaseDriver version is 9.13.1
+[AppiumDriver@0c5b] AndroidUiautomator2Driver's BaseDriver version is 9.13.1
+[AppiumDriver@0c5b] Explicitly enabling use of insecure features:
+[AppiumDriver@0c5b]     *:adb_shell
+[AppiumDriver@0c5b]     *:chromedriver_autodownload
+[AndroidUiautomator2Driver@ad04]
+[AndroidUiautomator2Driver@ad04] Creating session with W3C capabilities: {
+  "alwaysMatch": {
+    "platformName": "Android",
+    "appium:platformVersion": "10",
+    "appium:deviceName": "goldens-galaxy-note9.tail70818.ts.net:5555",
+    "appium:automationName": "UiAutomator2",
+    "appium:noReset": true,
+    "appium:adbExecTimeout": 60000,
+    "appium:appPackage": "cn.soulapp.android",
+    "appium:appActivity": ".component.startup.main.MainActivity"
+  },
+  "firstMatch": [
+    {}
+  ]
+}
+[216cf418][AndroidUiautomator2Driver@ad04] Session created with session id: 216cf418-c421-4b66-87e1-5e3af8010ff8
+[216cf418][ADB] Using 'adb' from '/home/tony/Android/Sdk/platform-tools/adb'
+[216cf418][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 start-server'
+[216cf418][AndroidUiautomator2Driver@ad04] Retrieving device list
+[216cf418][ADB] Trying to find connected Android devices
+[216cf418][ADB] Getting connected devices
+[216cf418][ADB] Connected devices: [{"udid":"emulator-5554","state":"device"}]
+[216cf418][AndroidUiautomator2Driver@ad04] Looking for a device with Android '10.0.0'
+[216cf418][ADB] Setting device id to emulator-5554
+[216cf418][ADB] Getting device platform version
+[216cf418][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s emulator-5554 shell getprop ro.build.version.release'
+[216cf418][ADB] Current device property 'ro.build.version.release': 13
+[216cf418][AndroidUiautomator2Driver@ad04] [
+  'Unable to find an active device or emulator with OS 10. The following are available: emulator-5554 (13)'
+]
+[216cf418][AndroidUiautomator2Driver@ad04] Deleting UiAutomator2 session
+[216cf418][AppiumDriver@0c5b] Event 'newSessionStarted' logged at 1797904001943 (09:46:41 GMT+0800 (China Standard Time))
+[216cf418][AppiumDriver@0c5b] Encountered internal error running command: Error: Unable to find an active device or emulator with OS 10. The following are available: emulator-5554 (13)
+    at Object.errorWithException (/usr/local/lib/node_modules/appium/node_modules/@appium/support/lib/logging.js:41:45)
+    at Object.errorAndThrow (/usr/local/lib/node_modules/appium/node_modules/@appium/support/lib/logging.js:44:18)
+    at AndroidUiautomator2Driver.getDeviceInfoFromCaps (/home/tony/.appium/node_modules/appium-uiautomator2-driver/node_modules/appium-android-driver/lib/commands/device/common.js:115:24)
+    at AndroidUiautomator2Driver.createSession (/home/tony/.appium/node_modules/appium-uiautomator2-driver/lib/driver.ts:365:30)
+    at AppiumDriver.createSession (/usr/local/lib/node_modules/appium/lib/appium.js:740:35)
+[216cf418][HTTP] <-- POST /session 500 87 ms - 706
+[57135723][HTTP] --> GET /session/57135723-f312-4cbd-a2cf-e4040ac7108e/source {}
+[57135723][AppiumDriver@0c5b] Encountered internal error running command: NoSuchDriverError: A session is either terminated or not started
+    at asyncHandler (/usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:309:15)
+    at /usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:512:15
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/route.js:149:13)
+    at Route.dispatch (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/route.js:119:3)
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:284:15
+    at param (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:365:14)
+    at param (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:376:14)
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:421:3)
+    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:280:10)
+    at logger (/usr/local/lib/node_modules/appium/node_modules/morgan/index.js:144:5)
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:328:13)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:346:12)
+    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:280:10)
+    at jsonParser (/usr/local/lib/node_modules/appium/node_modules/body-parser/lib/types/json.js:113:7)
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:328:13)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:346:12)
+[57135723][HTTP] <-- GET /session/57135723-f312-4cbd-a2cf-e4040ac7108e/source 404 2 ms - 2521
+[57135723][HTTP] --> DELETE /session/57135723-f312-4cbd-a2cf-e4040ac7108e {}
+[57135723][AppiumDriver@0c5b] Encountered internal error running command: NoSuchDriverError: A session is either terminated or not started
+    at asyncHandler (/usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:309:15)
+    at /usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:512:15
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/route.js:149:13)
+    at Route.dispatch (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/route.js:119:3)
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:284:15
+    at param (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:365:14)
+    at param (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:376:14)
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:421:3)
+    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:280:10)
+    at logger (/usr/local/lib/node_modules/appium/node_modules/morgan/index.js:144:5)
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:328:13)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:346:12)
+    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:280:10)
+    at jsonParser (/usr/local/lib/node_modules/appium/node_modules/body-parser/lib/types/json.js:113:7)
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:328:13)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:346:12)
+[57135723][HTTP] <-- DELETE /session/57135723-f312-4cbd-a2cf-e4040ac7108e 404 2 ms - 2521
+[HTTP] Request idempotency key: ac22a795-322c-4b6b-8599-339ec9aee4c6
+[HTTP] --> POST /session {"capabilities":{"firstMatch":[{}],"alwaysMatch":{"platformName":"Android","appium:platformVersion":"10","appium:deviceName":"goldens-galaxy-note9.tail70818.ts.net:5555","appium:automationName":"UiAutomator2","appium:noReset":true,"appium:adbExecTimeout":60000,"appium:appPackage":"cn.soulapp.android","appium:appActivity":".component.startup.main.MainActivity"}}}
+[AppiumDriver@0c5b] Calling AppiumDriver.createSession() with args: [null,null,{"firstMatch":[{}],"alwaysMatch":{"platformName":"Android","appium:platformVersion":"10","appium:deviceName":"goldens-galaxy-note9.tail70818.ts.net:5555","appium:automationName":"UiAutomator2","appium:noReset":true,"appium:adbExecTimeout":60000,"appium:appPackage":"cn.soulapp.android","appium:appActivity":".component.startup.main.MainActivity"}}]
+[AppiumDriver@0c5b] Event 'newSessionRequested' logged at 1797904006167 (09:46:46 GMT+0800 (China Standard Time))
+[Appium] Attempting to find matching driver for automationName 'UiAutomator2' and platformName 'Android'
+[Appium] The 'uiautomator2' driver was installed and matched caps.
+[Appium] Will require it at /home/tony/.appium/node_modules/appium-uiautomator2-driver
+[Appium] Requiring driver at /home/tony/.appium/node_modules/appium-uiautomator2-driver/build/index.js
+[AppiumDriver@0c5b] Appium v2.13.1 creating new AndroidUiautomator2Driver (v3.9.3) session
+[AppiumDriver@0c5b] Checking BaseDriver versions for Appium and AndroidUiautomator2Driver
+[AppiumDriver@0c5b] Appium's BaseDriver version is 9.13.1
+[AppiumDriver@0c5b] AndroidUiautomator2Driver's BaseDriver version is 9.13.1
+[AppiumDriver@0c5b] Explicitly enabling use of insecure features:
+[AppiumDriver@0c5b]     *:adb_shell
+[AppiumDriver@0c5b]     *:chromedriver_autodownload
+[AndroidUiautomator2Driver@f24a]
+[AndroidUiautomator2Driver@f24a] Creating session with W3C capabilities: {
+  "alwaysMatch": {
+    "platformName": "Android",
+    "appium:platformVersion": "10",
+    "appium:deviceName": "goldens-galaxy-note9.tail70818.ts.net:5555",
+    "appium:automationName": "UiAutomator2",
+    "appium:noReset": true,
+    "appium:adbExecTimeout": 60000,
+    "appium:appPackage": "cn.soulapp.android",
+    "appium:appActivity": ".component.startup.main.MainActivity"
+  },
+  "firstMatch": [
+    {}
+  ]
+}
+[e61de46c][AndroidUiautomator2Driver@f24a] Session created with session id: e61de46c-4381-4547-8cc7-d4111c8e48ed
+[e61de46c][ADB] Using 'adb' from '/home/tony/Android/Sdk/platform-tools/adb'
+[e61de46c][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 start-server'
+[e61de46c][AndroidUiautomator2Driver@f24a] Retrieving device list
+[e61de46c][ADB] Trying to find connected Android devices
+[e61de46c][ADB] Getting connected devices
+[e61de46c][ADB] Connected devices: [{"udid":"emulator-5554","state":"device"}]
+[e61de46c][AndroidUiautomator2Driver@f24a] Looking for a device with Android '10.0.0'
+[e61de46c][ADB] Setting device id to emulator-5554
+[e61de46c][ADB] Getting device platform version
+[e61de46c][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s emulator-5554 shell getprop ro.build.version.release'
+[e61de46c][ADB] Current device property 'ro.build.version.release': 13
+[e61de46c][AndroidUiautomator2Driver@f24a] [
+  'Unable to find an active device or emulator with OS 10. The following are available: emulator-5554 (13)'
+]
+[e61de46c][AndroidUiautomator2Driver@f24a] Deleting UiAutomator2 session
+[e61de46c][AppiumDriver@0c5b] Event 'newSessionStarted' logged at 1797904006289 (09:46:46 GMT+0800 (China Standard Time))
+[e61de46c][AppiumDriver@0c5b] Encountered internal error running command: Error: Unable to find an active device or emulator with OS 10. The following are available: emulator-5554 (13)
+    at Object.errorWithException (/usr/local/lib/node_modules/appium/node_modules/@appium/support/lib/logging.js:41:45)
+    at Object.errorAndThrow (/usr/local/lib/node_modules/appium/node_modules/@appium/support/lib/logging.js:44:18)
+    at AndroidUiautomator2Driver.getDeviceInfoFromCaps (/home/tony/.appium/node_modules/appium-uiautomator2-driver/node_modules/appium-android-driver/lib/commands/device/common.js:115:24)
+    at AndroidUiautomator2Driver.createSession (/home/tony/.appium/node_modules/appium-uiautomator2-driver/lib/driver.ts:365:30)
+    at AppiumDriver.createSession (/usr/local/lib/node_modules/appium/lib/appium.js:740:35)
+[e61de46c][HTTP] <-- POST /session 500 125 ms - 706
+[57135723][HTTP] --> GET /session/57135723-f312-4cbd-a2cf-e4040ac7108e/source {}
+[57135723][AppiumDriver@0c5b] Encountered internal error running command: NoSuchDriverError: A session is either terminated or not started
+    at asyncHandler (/usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:309:15)
+    at /usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:512:15
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/route.js:149:13)
+    at Route.dispatch (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/route.js:119:3)
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:284:15
+    at param (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:365:14)
+    at param (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:376:14)
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:421:3)
+    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:280:10)
+    at logger (/usr/local/lib/node_modules/appium/node_modules/morgan/index.js:144:5)
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:328:13)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:346:12)
+    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:280:10)
+    at jsonParser (/usr/local/lib/node_modules/appium/node_modules/body-parser/lib/types/json.js:113:7)
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:328:13)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:346:12)
+[57135723][HTTP] <-- GET /session/57135723-f312-4cbd-a2cf-e4040ac7108e/source 404 2 ms - 2521
+[57135723][HTTP] --> DELETE /session/57135723-f312-4cbd-a2cf-e4040ac7108e {}
+[57135723][AppiumDriver@0c5b] Encountered internal error running command: NoSuchDriverError: A session is either terminated or not started
+    at asyncHandler (/usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:309:15)
+    at /usr/local/lib/node_modules/appium/node_modules/@appium/base-driver/lib/protocol/protocol.js:512:15
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/route.js:149:13)
+    at Route.dispatch (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/route.js:119:3)
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:284:15
+    at param (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:365:14)
+    at param (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:376:14)
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:421:3)
+    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:280:10)
+    at logger (/usr/local/lib/node_modules/appium/node_modules/morgan/index.js:144:5)
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:328:13)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:346:12)
+    at next (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:280:10)
+    at jsonParser (/usr/local/lib/node_modules/appium/node_modules/body-parser/lib/types/json.js:113:7)
+    at Layer.handle [as handle_request] (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/layer.js:95:5)
+    at trim_prefix (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:328:13)
+    at /usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:286:9
+    at router.process_params (/usr/local/lib/node_modules/appium/node_modules/express/lib/router/index.js:346:12)
+[57135723][HTTP] <-- DELETE /session/57135723-f312-4cbd-a2cf-e4040ac7108e 404 2 ms - 2521
+[adb-watchdog] repair start: endpoint=goldens-galaxy-note9.tail70818.ts.net:5555 state=missing
+[adb-watchdog] repair ok: endpoint=goldens-galaxy-note9.tail70818.ts.net:5555 elapsed=0s
+[HTTP] Request idempotency key: fdf8f68c-75bc-4240-92cb-5de75da1aa1b
+[HTTP] --> POST /session {"capabilities":{"firstMatch":[{}],"alwaysMatch":{"platformName":"Android","appium:platformVersion":"10","appium:deviceName":"goldens-galaxy-note9.tail70818.ts.net:5555","appium:automationName":"UiAutomator2","appium:noReset":true,"appium:adbExecTimeout":60000,"appium:appPackage":"cn.soulapp.android","appium:appActivity":".component.startup.main.MainActivity"}}}
+[AppiumDriver@0c5b] Calling AppiumDriver.createSession() with args: [null,null,{"firstMatch":[{}],"alwaysMatch":{"platformName":"Android","appium:platformVersion":"10","appium:deviceName":"goldens-galaxy-note9.tail70818.ts.net:5555","appium:automationName":"UiAutomator2","appium:noReset":true,"appium:adbExecTimeout":60000,"appium:appPackage":"cn.soulapp.android","appium:appActivity":".component.startup.main.MainActivity"}}]
+[AppiumDriver@0c5b] Event 'newSessionRequested' logged at 1797904012312 (09:46:52 GMT+0800 (China Standard Time))
+[Appium] Attempting to find matching driver for automationName 'UiAutomator2' and platformName 'Android'
+[Appium] The 'uiautomator2' driver was installed and matched caps.
+[Appium] Will require it at /home/tony/.appium/node_modules/appium-uiautomator2-driver
+[Appium] Requiring driver at /home/tony/.appium/node_modules/appium-uiautomator2-driver/build/index.js
+[AppiumDriver@0c5b] Appium v2.13.1 creating new AndroidUiautomator2Driver (v3.9.3) session
+[AppiumDriver@0c5b] Checking BaseDriver versions for Appium and AndroidUiautomator2Driver
+[AppiumDriver@0c5b] Appium's BaseDriver version is 9.13.1
+[AppiumDriver@0c5b] AndroidUiautomator2Driver's BaseDriver version is 9.13.1
+[AppiumDriver@0c5b] Explicitly enabling use of insecure features:
+[AppiumDriver@0c5b]     *:adb_shell
+[AppiumDriver@0c5b]     *:chromedriver_autodownload
+[AndroidUiautomator2Driver@d5de]
+[AndroidUiautomator2Driver@d5de] Creating session with W3C capabilities: {
+  "alwaysMatch": {
+    "platformName": "Android",
+    "appium:platformVersion": "10",
+    "appium:deviceName": "goldens-galaxy-note9.tail70818.ts.net:5555",
+    "appium:automationName": "UiAutomator2",
+    "appium:noReset": true,
+    "appium:adbExecTimeout": 60000,
+    "appium:appPackage": "cn.soulapp.android",
+    "appium:appActivity": ".component.startup.main.MainActivity"
+  },
+  "firstMatch": [
+    {}
+  ]
+}
+[d7b0a885][AndroidUiautomator2Driver@d5de] Session created with session id: d7b0a885-36fd-4551-b4a2-97201e7dae18
+[d7b0a885][ADB] Using 'adb' from '/home/tony/Android/Sdk/platform-tools/adb'
+[d7b0a885][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 start-server'
+[d7b0a885][AndroidUiautomator2Driver@d5de] Retrieving device list
+[d7b0a885][ADB] Trying to find connected Android devices
+[d7b0a885][ADB] Getting connected devices
+[d7b0a885][ADB] Connected devices: [{"udid":"emulator-5554","state":"device"},{"udid":"goldens-galaxy-note9.tail70818.ts.net:5555","state":"device"}]
+[d7b0a885][AndroidUiautomator2Driver@d5de] Looking for a device with Android '10.0.0'
+[d7b0a885][ADB] Setting device id to emulator-5554
+[d7b0a885][ADB] Getting device platform version
+[d7b0a885][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s emulator-5554 shell getprop ro.build.version.release'
+[d7b0a885][ADB] Current device property 'ro.build.version.release': 13
+[d7b0a885][ADB] Setting device id to goldens-galaxy-note9.tail70818.ts.net:5555
+[d7b0a885][ADB] Getting device platform version
+[d7b0a885][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell getprop ro.build.version.release'
+[d7b0a885][ADB] Current device property 'ro.build.version.release': 10
+[d7b0a885][AndroidUiautomator2Driver@d5de] Using device: goldens-galaxy-note9.tail70818.ts.net:5555
+[d7b0a885][ADB] Using 'adb' from '/home/tony/Android/Sdk/platform-tools/adb'
+[d7b0a885][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 start-server'
+[d7b0a885][ADB] Setting device id to goldens-galaxy-note9.tail70818.ts.net:5555
+[d7b0a885][AndroidUiautomator2Driver@d5de] Starting 'cn.soulapp.android' directly on the device
+[d7b0a885][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell getprop ro.build.version.sdk'
+[d7b0a885][ADB] Current device property 'ro.build.version.sdk': 29
+[d7b0a885][ADB] Getting device platform version
+[d7b0a885][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell getprop ro.build.version.release'
+[d7b0a885][ADB] Current device property 'ro.build.version.release': 10
+[d7b0a885][ADB] Device API level: 29
+[d7b0a885][AndroidUiautomator2Driver@d5de] Relaxing hidden api policy
+[d7b0a885][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net\:5555 shell 'settings put global hidden_api_policy_pre_p_apps 1;settings put global hidden_api_policy_p_apps 1;settings put global hidden_api_policy 1''
+[d7b0a885][AndroidUiautomator2Driver@d5de] No app sent in, not parsing package/activity
+[d7b0a885][AndroidUiautomator2Driver@d5de] Pushing settings apk to the device...
+[d7b0a885][ADB] Getting package info for 'io.appium.settings'
+[d7b0a885][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell dumpsys package io.appium.settings'
+[d7b0a885][ADB] Using 'aapt2' from '/home/tony/Android/Sdk/build-tools/36.0.0-rc1/aapt2'
+[d7b0a885][ADB] Reading package manifest: '/home/tony/Android/Sdk/build-tools/36.0.0-rc1/aapt2 dump badging /home/tony/.appium/node_modules/appium-uiautomator2-driver/node_modules/io.appium.settings/apks/settings_apk-debug.apk'
+[d7b0a885][ADB] The version code of the installed 'io.appium.settings' is greater than the application version code (190 > 109)
+[d7b0a885][ADB] There is no need to downgrade 'io.appium.settings'
+[d7b0a885][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell dumpsys activity services io.appium.settings'
+[d7b0a885][AndroidUiautomator2Driver@d5de] io.appium.settings is already running. There is no need to reset its permissions.
+[d7b0a885][Logcat] Starting logs capture with command: /home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net\:5555 logcat -v threadtime
+[d7b0a885][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell appops set io.appium.settings android:mock_location allow'
+[d7b0a885][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net\:5555 shell "[ -e '/data/local/tmp/mock_apps.json' ] && echo __PASS__"'
+[d7b0a885][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell cat /data/local/tmp/mock_apps.json'
+[d7b0a885][AndroidUiautomator2Driver@d5de] Forwarding UiAutomator2 Server port 6790 to local port 8200
+[d7b0a885][ADB] Forwarding system: 8200 to device: 6790
+[d7b0a885][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 forward tcp:8200 tcp:6790'
+[d7b0a885][ADB] Getting package info for 'io.appium.uiautomator2.server'
+[d7b0a885][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell dumpsys package io.appium.uiautomator2.server'
+[d7b0a885][ADB] Getting install status for io.appium.uiautomator2.server.test
+[d7b0a885][AndroidUiautomator2Driver@d5de] No app capability. Assuming it is already on the device
+[d7b0a885][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell cmd package list packages'
+[d7b0a885][ADB] Reading package manifest: '/home/tony/Android/Sdk/build-tools/36.0.0-rc1/aapt2 dump badging /home/tony/.appium/node_modules/appium-uiautomator2-driver/node_modules/appium-uiautomator2-server/apks/appium-uiautomator2-server-v7.1.7.apk'
+[d7b0a885][ADB] 'io.appium.uiautomator2.server.test' is installed
+[d7b0a885][ADB] The version name of the installed 'io.appium.uiautomator2.server' is greater or equal to the application version name ('7.1.7' >= '7.1.7')
+[d7b0a885][AndroidUiautomator2Driver@d5de] Server packages status: [{"installState":"sameVersionInstalled","appPath":"/home/tony/.appium/node_modules/appium-uiautomator2-driver/node_modules/appium-uiautomator2-server/apks/appium-uiautomator2-server-v7.1.7.apk","appId":"io.appium.uiautomator2.server"},{"installState":"sameVersionInstalled","appPath":"/home/tony/.appium/node_modules/appium-uiautomator2-driver/node_modules/appium-uiautomator2-server/apks/appium-uiautomator2-server-debug-androidTest.apk","appId":"io.appium.uiautomator2.server.test"}]
+[d7b0a885][AndroidUiautomator2Driver@d5de] Server packages are not going to be (re)installed
+[d7b0a885][AndroidUiautomator2Driver@d5de] Waiting up to 30000ms for services to be available
+[d7b0a885][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell pm list instrumentation'
+[d7b0a885][AndroidUiautomator2Driver@d5de] Instrumentation target 'io.appium.uiautomator2.server.test/androidx.test.runner.AndroidJUnitRunner' is available
+[d7b0a885][ADB] Adding packages ["io.appium.settings","io.appium.uiautomator2.server","io.appium.uiautomator2.server.test"] to Doze whitelist
+[d7b0a885][ADB] Got the following command chunks to execute: [["dumpsys","deviceidle","whitelist","+io.appium.settings",";","dumpsys","deviceidle","whitelist","+io.appium.uiautomator2.server",";","dumpsys","deviceidle","whitelist","+io.appium.uiautomator2.server.test",";"]]
+[d7b0a885][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell dumpsys deviceidle whitelist +io.appium.settings ; dumpsys deviceidle whitelist +io.appium.uiautomator2.server ; dumpsys deviceidle whitelist +io.appium.uiautomator2.server.test ;'
+[d7b0a885][AndroidUiautomator2Driver@d5de] Performing shallow cleanup of automation leftovers
+[d7b0a885][AndroidUiautomator2Driver@d5de] The following obsolete sessions are still running: ["bc7e0791-d80f-49b9-8868-3145a1119af7"]
+[d7b0a885][AndroidUiautomator2Driver@d5de] Cleaning up 1 obsolete session
+[d7b0a885][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell am force-stop io.appium.uiautomator2.server'
+[d7b0a885][ADB] Running '/home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell am force-stop io.appium.uiautomator2.server.test'
+[d7b0a885][AndroidUiautomator2Driver@d5de] Starting UIAutomator2 server 7.1.7
+[d7b0a885][AndroidUiautomator2Driver@d5de] Using UIAutomator2 server from '/home/tony/.appium/node_modules/appium-uiautomator2-driver/node_modules/appium-uiautomator2-server/apks/appium-uiautomator2-server-v7.1.7.apk' and test from '/home/tony/.appium/node_modules/appium-uiautomator2-driver/node_modules/appium-uiautomator2-server/apks/appium-uiautomator2-server-debug-androidTest.apk'
+[d7b0a885][AndroidUiautomator2Driver@d5de] Waiting up to 30000ms for UiAutomator2 to be online...
+[d7b0a885][ADB] Creating ADB subprocess with args: ["-P","5037","-s","goldens-galaxy-note9.tail70818.ts.net:5555","shell","am","instrument","-w","-e","disableAnalytics","true","io.appium.uiautomator2.server.test/androidx.test.runner.AndroidJUnitRunner"]
+[d7b0a885][AndroidUiautomator2Driver@d5de] Matched '/status' to command name 'getStatus'
+[d7b0a885][AndroidUiautomator2Driver@d5de] Proxying [GET /status] to [GET http://127.0.0.1:8200/status] with no body
+[d7b0a885][AndroidUiautomator2Driver@d5de] socket hang up
+[d7b0a885][AndroidUiautomator2Driver@d5de] Matched '/status' to command name 'getStatus'
+[d7b0a885][AndroidUiautomator2Driver@d5de] Proxying [GET /status] to [GET http://127.0.0.1:8200/status] with no body
+[d7b0a885][AndroidUiautomator2Driver@d5de] socket hang up
+[d7b0a885][AndroidUiautomator2Driver@d5de] Matched '/status' to command name 'getStatus'
+[d7b0a885][AndroidUiautomator2Driver@d5de] Proxying [GET /status] to [GET http://127.0.0.1:8200/status] with no body
+[d7b0a885][AndroidUiautomator2Driver@d5de] socket hang up

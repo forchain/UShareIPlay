@@ -1,0 +1,27 @@
+2026-12-22 09:46:32.023 CST SCENARIO_START epoch=1797903991.999575346 host=ubuntu-24
+2026-12-22 09:46:32.041 CST CONFIG_LOCAL_LINE43=  name: "goldens-galaxy-note9.tail70818.ts.net:5555"
+2026-12-22 09:46:32.079 CST PRE_ADB_BEGIN
+List of devices attached
+emulator-5554          device product:lineage_waydroid_x86_64 model:WayDroid_x86_64_Device device:waydroid_x86_64 transport_id:1
+goldens-galaxy-note9.tail70818.ts.net:5555 device product:crownltexx model:SM_N960F device:crownlte transport_id:58
+2026-12-22 09:46:32.086 CST PRE_ADB_END
+2026-12-22 09:46:32.148 CST PRE_PHONE_TRANSPORT_COUNT=1
+2026-12-22 09:46:32.330 CST EMU_PRE_PROBE rc=0 out=ok ms=165
+2026-12-22 09:46:32.340 CST T0=2026-12-22 09:46:32.334 CST EPOCH0=1797903992.337443106
+2026-12-22 09:46:32.378 CST DISCONNECT_DONE rc=0 out=disconnected goldens-galaxy-note9.tail70818.ts.net:5555 at=2026-12-22 09:46:32.371 CST epoch=1797903992.375286834
+2026-12-22 09:46:32.400 CST POST_DISC_ADB_BEGIN
+List of devices attached
+emulator-5554          device product:lineage_waydroid_x86_64 model:WayDroid_x86_64_Device device:waydroid_x86_64 transport_id:1
+2026-12-22 09:46:32.404 CST POST_DISC_ADB_END
+2026-12-22 09:46:32.510 CST PHONE_STATE_CHANGE i=1 state=absent at=2026-12-22 09:46:32.411
+2026-12-22 09:46:49.304 CST PHONE_STATE_CHANGE i=17 state=device at=2026-12-22 09:46:49.275
+2026-12-22 09:46:49.405 CST T1=2026-12-22 09:46:49.399 CST EPOCH1=1797904009.397168207 DELTA_S=17.06 GET_STATE=device PROBE_OUT=ok PROBE_RC=0
+2026-12-22 09:46:49.408 CST POLL_FINISHED found=1 emu_missing_count=0 emu_probes=4 emu_probe_fail=0
+2026-12-22 09:46:49.428 CST FINAL_ADB_BEGIN
+List of devices attached
+emulator-5554          device product:lineage_waydroid_x86_64 model:WayDroid_x86_64_Device device:waydroid_x86_64 transport_id:1
+goldens-galaxy-note9.tail70818.ts.net:5555 device product:crownltexx model:SM_N960F device:crownlte transport_id:60
+2026-12-22 09:46:49.431 CST FINAL_ADB_END
+2026-12-22 09:46:49.508 CST FINAL_PROBE[emulator-5554] rc=0 out=ok ms=69
+2026-12-22 09:46:49.590 CST FINAL_PROBE[goldens-galaxy-note9.tail70818.ts.net:5555] rc=0 out=ok ms=73
+2026-12-22 09:46:49.600 CST SCENARIO_END status=RECOVERED total_s=17.26 epoch=1797904009.593828324

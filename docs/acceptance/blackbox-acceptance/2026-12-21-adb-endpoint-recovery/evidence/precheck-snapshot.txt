@@ -1,0 +1,143 @@
+=== RUN71_ACCEPT_SNAPSHOT_V1 ===
+TS_START: 2026-12-22 09:45:22 CST EPOCH: 1797903922.615 HOST: ubuntu-24
+--- GIT ---
+HEAD: 99e3e1f3d9248917cdfbff43659af874b3af82ad
+BRANCH: main
+TAG_AT_HEAD: ''
+ORIGIN_MAIN: 99e3e1f3d9248917cdfbff43659af874b3af82ad
+GIT_STATUS_RC: 0
+?? 200
+?? 260
+?? 300
+--- CONFIG ---
+config.local.yaml:41-44:
+device:
+  #name: "10.147.18.245:5555"
+  name: "goldens-galaxy-note9.tail70818.ts.net:5555"
+config.yaml:726-745:
+device:
+  # ADB 端点（host:port）。这是端点的唯一事实来源：
+  # appium.sh 用它建立/维护 adb 传输，AppContainer 用它作为 deviceName capability。
+  # 机器级差异放 config.local.yaml（同一份 config.local.yaml 在 worktree 间是链接共享的）。
+  #  name: "554b4e4745413498"
+  name: "192.168.8.151:5555"
+  platform_name: "Android"
+  platform_version: "10"
+  automation_name: "UiAutomator2"
+  no_reset: true
+
+  # 传输层恢复（Transport Recovery）：adb 链路断掉后的自动重连策略。
+  # 详见 docs/adr/0014-adb-endpoint-ownership-and-transport-recovery.md
+  reconnect:
+    enabled: true
+    interval_seconds: 30        # 探测间隔
+    probe_timeout_seconds: 15   # 单次探活（真实设备往返）的上界
+    connect_timeout_seconds: 15 # 单次 adb connect 的上界
+    verify_timeout_seconds: 30  # connect 后等待状态回到 device 的上界
+    failure_threshold: 2        # 连续 N 次探活失败才动手（抑制抖动误伤）
+EFFECTIVE_DEVICE_NAME: goldens-galaxy-note9.tail70818.ts.net:5555
+APPIUM_SH_SHA256_16: 7def062c5811fcd8
+config.local.yaml_STAT: 2312 bytes mtime 2026-12-21 23:57:30
+room_state.json_STAT: 27 bytes sha256_16 71a68c27510a17cc content {"expected_party_id": null}
+--- PROCESSES ---
+ 133784 4183315 Tue Dec 22 00:12:28 2026 bash ./run.sh
+ 133811  133784 Tue Dec 22 00:12:29 2026 uv run ushareiplay
+ 133814  133811 Tue Dec 22 00:12:29 2026 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+ 134280 4183306 Tue Dec 22 00:13:50 2026 /bin/bash ./appium.sh
+ 134341  134280 Tue Dec 22 00:14:05 2026 /bin/bash ./appium.sh
+ 134342  134280 Tue Dec 22 00:14:05 2026 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+ 136198  134342 Tue Dec 22 00:20:12 2026 /home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 logcat -v threadtime
+ 136235  134342 Tue Dec 22 00:20:14 2026 /home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell am instrument -w -e disableAnalytics true io.appium.uiautomator2.server.test/androidx.test.runner.AndroidJUnitRunner
+ 341990  134341 Tue Dec 22 09:45:17 2026 sleep 30
+--- APPIUM_STATUS ---
+HTTP: 200
+BODY: {"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+--- ADB ---
+ADB_DEVICES_RC: 0
+List of devices attached
+emulator-5554          device product:lineage_waydroid_x86_64 model:WayDroid_x86_64_Device device:waydroid_x86_64 transport_id:1
+goldens-galaxy-note9.tail70818.ts.net:5555 device product:crownltexx model:SM_N960F device:crownlte transport_id:58
+ADB_SERIALS: ['emulator-5554', 'goldens-galaxy-note9.tail70818.ts.net:5555']
+GET_STATE[emulator-5554]: rc=0 out='device' err=''
+PROBE[emulator-5554]: rc=0 ms=30 out='ok' err=''
+GET_STATE[goldens-galaxy-note9.tail70818.ts.net:5555]: rc=0 out='device' err=''
+PROBE[goldens-galaxy-note9.tail70818.ts.net:5555]: rc=0 ms=68 out='ok' err=''
+--- MAIN_LOG ---
+MAIN_LOG_STAT: lines=2156 bytes=199547 mtime=2026-12-22 09:43:15 first=12-22 00:20:23 last=12-22 09:43:15
+MAIN_LOG_LEVELS: {"C": 23, "D": 803, "E": 1, "I": 1207, "NONE": 119, "W": 3}
+MAIN_LOG_TRACEBACK_LINES: 0
+MAIN_LOG_MARKERS: {"Application stopped": 0, "Cannot seat": 0, "Error accompanying user": 0, "Failed to accompany user": 0, "HTTP 500": 0, "HTTPConnectionPool": 0, "Loaded 33 timers": 2, "No occupant for seat": 1, "Playback failed": 0, "Playback started": 9, "Radar page did not become ready": 0, "Read timed out": 0, "SessionNotCreatedException": 0, "Timer manager started": 1, "TogglePaused": 0, "Traceback (most recent call last)": 0, "Unable to create a new session": 0, "adb-watchdog": 0, "adb_repair": 0, "bounded_connection": 0, "driver.reinit": 0, "driver.request_timeout": 0, "failed on first attempt": 0, "logger 设置完成": 2, "paused by !stop": 0, "probe failed": 0, "radar_timeout_page_source.xml": 0, "radio_radar_timeout": 0, "recovery.": 0, "repair failed": 0, "repair ok": 0, "repair start": 0, "state.ready": 0, "toggle_paused": 0, "座位桌位节点持续被界面重绘": 0, "退避后就地重找再读": 0}
+W/E_LINES_TOTAL: 4
+WE: 12-22 08:29:19 [W]_handle_occupied_seat:1288 - No occupant for seat 10
+WE: 12-22 09:25:27 [E]_handle_occupied_seat:1306 - Souler 𝐎𝐫𝐞𝐨.！🍪 is already in seat 10
+WE: 12-22 09:25:39 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 1.5 seconds
+WE: 12-22 09:25:49 [W]wait_for_element_clickable:114 - Clickable element close_button_1:cn.soulapp.android:id/iv_close not found within 1.5 seconds
+--- EVENTS ---
+LATEST_RUN_DIR: 20261222-002012-de498bfc
+RUN_DIR_FILES: ['events.jsonl', 'status.json']
+EVENTS_STAT: lines=56905 bytes=12652592 mtime=2026-12-22 09:45:21 first=2026-12-22T00:20:12+08:00 last=2026-12-22T09:45:23+08:00
+EVENT_LEVELS: {"INFO": 56905}
+EVENT_COUNTS: {"app.start": 1, "automation.post_party_create.signal": 18900, "command.dispatch": 26, "command.received": 26, "command.result": 26, "driver.init.ok": 1, "driver.init.start": 1, "message.dispatch.screen": 24, "message.dispatch.suppressed": 52, "queue.drain.end": 20, "queue.drain.start": 20, "state.ready": 18900, "state.snapshot": 18908}
+STATE_READY: n=18900 max_gap_s=137.00 gt30=24 gt90=2 gt300=0 last_ts=2026-12-22T09:45:23+08:00
+DISPATCH_SCREEN: n=24 sent_true=24
+NON_INFO_EVENTS(n<=25): []
+RARE_EVENTS(n<=90):
+   ["2026-12-22T00:20:12+08:00", "INFO", "app.start", {}]
+   ["2026-12-22T00:20:12+08:00", "INFO", "driver.init.start", {}]
+   ["2026-12-22T00:20:20+08:00", "INFO", "driver.init.ok", {}]
+   ["2026-12-22T00:22:00+08:00", "INFO", "command.result", {"error": "User Macaron has no empty adjacent seat", "success": false}]
+   ["2026-12-22T01:01:02+08:00", "INFO", "command.result", {"error": null, "success": true}]
+   ["2026-12-22T01:01:03+08:00", "INFO", "command.result", {"error": null, "success": true}]
+   ["2026-12-22T01:02:28+08:00", "INFO", "command.result", {"error": null, "success": true}]
+   ["2026-12-22T02:00:02+08:00", "INFO", "command.result", {"error": null, "success": true}]
+   ["2026-12-22T02:00:51+08:00", "INFO", "command.result", {"error": null, "success": true}]
+   ["2026-12-22T03:01:04+08:00", "INFO", "command.result", {"error": null, "success": true}]
+   ["2026-12-22T04:00:02+08:00", "INFO", "command.result", {"error": null, "success": true}]
+   ["2026-12-22T04:00:42+08:00", "INFO", "command.result", {"error": null, "success": true}]
+   ["2026-12-22T05:00:01+08:00", "INFO", "command.result", {"error": null, "success": true}]
+   ["2026-12-22T05:00:36+08:00", "INFO", "command.result", {"error": null, "success": true}]
+   ["2026-12-22T06:00:40+08:00", "INFO", "command.result", {"error": null, "success": true}]
+   ["2026-12-22T07:00:45+08:00", "INFO", "command.result", {"error": null, "success": true}]
+   ["2026-12-22T08:00:47+08:00", "INFO", "command.result", {"error": null, "success": true}]
+   ["2026-12-22T08:29:35+08:00", "INFO", "command.result", {"error": null, "success": true}]
+   ["2026-12-22T08:29:41+08:00", "INFO", "command.result", {"error": "你已经是管理员了", "success": false}]
+   ["2026-12-22T08:29:56+08:00", "INFO", "command.result", {"error": "User 𝐎𝐫𝐞𝐨.！🍪 has no empty adjacent seat", "success": false}]
+   ["2026-12-22T09:00:01+08:00", "INFO", "command.result", {"error": null, "success": true}]
+   ["2026-12-22T09:00:12+08:00", "INFO", "command.result", {"error": null, "success": true}]
+   ["2026-12-22T09:00:52+08:00", "INFO", "command.result", {"error": null, "success": true}]
+   ["2026-12-22T09:17:17+08:00", "INFO", "command.result", {"error": "User Macaron has no empty adjacent seat", "success": false}]
+   ["2026-12-22T09:24:52+08:00", "INFO", "command.result", {"error": "User Macaron has no empty adjacent seat", "success": false}]
+   ["2026-12-22T09:25:29+08:00", "INFO", "command.result", {"error": null, "success": true}]
+   ["2026-12-22T09:25:42+08:00", "INFO", "command.result", {"error": null, "success": true}]
+   ["2026-12-22T09:25:51+08:00", "INFO", "command.result", {"error": null, "success": true}]
+   ["2026-12-22T09:26:10+08:00", "INFO", "command.result", {"error": "User 𝐎𝐫𝐞𝐨.！🍪 has no empty adjacent seat", "success": false}]
+STATUS_JSON:
+{
+  "foreground_app": "Soul",
+  "soul_ui_state": "InChatReady",
+  "qqmusic_ui_state": "Unknown",
+  "anchors": [
+    "message_content",
+    "input_box_entry"
+  ],
+  "pipeline": {
+    "ui_lock": "unlocked",
+    "queue_size": 0
+  },
+  "business": {
+    "party_id_current": "FM15321640",
+    "party_id_target": "FM15321640",
+    "timers_running": true,
+    "playback_info_summary": null
+  },
+  "schema_version": 1,
+  "run_id": "20261222-002012-de498bfc",
+  "ts": "2026-12-22T09:45:23+08:00"
+}
+
+--- CHAT_LOG ---
+CHAT_LOG_STAT: lines=255 bytes=18644 mtime=2026-12-22 09:40:05
+CHAT_LOG_LAST: 快去看看>>
+--- END ---
+TS_END: 2026-12-22 09:45:23 CST EPOCH: 1797903923.528
+=== RUN71_ACCEPT_SNAPSHOT_END ===
