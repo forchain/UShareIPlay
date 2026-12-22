@@ -1,0 +1,43 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.3, pytest-9.0.2, pluggy-1.6.0 -- /Volumes/Data/github.com/forchain/UShareIPlay/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /Volumes/Data/orca/workspaces/UShareIPlay/fix-cjk-console-backspace
+configfile: pyproject.toml
+plugins: anyio-4.12.1, asyncio-1.3.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 32 items
+
+tests/test_console_input_backspace.py::test_console_input_cjk_backspace_deletes_whole_character_in_pty[command_prompt] PASSED [  3%]
+tests/test_console_input_backspace.py::test_console_input_cjk_backspace_deletes_whole_character_in_pty[direct_input] PASSED [  6%]
+tests/test_console_input_backspace.py::test_console_input_cjk_backspace_deletes_whole_character_in_pty[console_mode_prompt] PASSED [  9%]
+tests/test_console_input_backspace.py::test_console_input_survives_missing_readline_module PASSED [ 12%]
+tests/test_console_command_priority.py::test_event_manager_yields_batch_when_console_input_pending PASSED [ 15%]
+tests/test_console_command_priority.py::test_event_manager_yields_before_first_event_when_input_already_pending PASSED [ 18%]
+tests/test_console_command_priority.py::test_react_to_page_does_not_press_back_when_yielding_for_operator_input PASSED [ 21%]
+tests/test_console_command_priority.py::test_runtime_input_pipeline_has_pending_input PASSED [ 25%]
+tests/test_console_command_priority.py::test_route_pending_input_moves_without_dropping PASSED [ 28%]
+tests/test_console_command_priority.py::test_runtime_queue_drainer_operator_commands_first PASSED [ 31%]
+tests/test_console_command_priority.py::test_runtime_queue_drainer_keeps_fifo_within_same_source PASSED [ 34%]
+tests/test_console_command_priority.py::test_runtime_queue_drainer_defers_batch_command_when_input_pending PASSED [ 37%]
+tests/test_console_log_muter.py::test_console_log_muter_filter_record PASSED [ 40%]
+tests/test_console_log_muter.py::test_console_log_muter_allows_critical_even_when_muted PASSED [ 43%]
+tests/test_console_log_muter.py::test_console_log_muter_context PASSED   [ 46%]
+tests/test_console_log_muter.py::test_app_handler_console_handler_has_muter_filter PASSED [ 50%]
+tests/test_console_log_muter.py::test_file_log_continues_when_console_is_muted PASSED [ 53%]
+tests/test_console_log_muter.py::test_console_input_flow_empty_enter_then_command PASSED [ 56%]
+tests/test_console_log_muter.py::test_console_input_flow_direct_command_without_enter PASSED [ 59%]
+tests/test_console_log_muter.py::test_console_input_flow_cancel_with_empty_enter PASSED [ 62%]
+tests/test_console_log_muter.py::test_console_input_handles_unicode_decode_error_without_crashing PASSED [ 65%]
+tests/test_console_log_muter.py::test_console_input_handles_unicode_decode_error_in_command_prompt PASSED [ 68%]
+tests/test_console_log_muter.py::test_console_input_reconfigures_sys_stdin PASSED [ 71%]
+tests/test_console_reload_command.py::test_reload_command_triggers_the_reload_and_echoes_the_result PASSED [ 75%]
+tests/test_console_reload_command.py::test_reload_is_consumed_and_never_reaches_the_public_screen PASSED [ 78%]
+tests/test_console_reload_command.py::test_reload_is_refused_for_a_non_admin PASSED [ 81%]
+tests/test_console_reload_command.py::test_reload_is_allowed_for_a_configured_admin PASSED [ 84%]
+tests/test_console_reload_command.py::test_reload_is_allowed_for_the_room_owner PASSED [ 87%]
+tests/test_console_reload_command.py::test_reload_with_extra_arguments_replies_with_usage_and_does_not_reload PASSED [ 90%]
+tests/test_console_reload_command.py::test_reload_usage_line_states_that_only_loaded_modules_are_refreshed PASSED [ 93%]
+tests/test_console_reload_command.py::test_reload_reports_unavailable_when_no_reload_capability_is_injected PASSED [ 96%]
+tests/test_console_reload_command.py::test_reload_works_while_the_pipeline_is_paused PASSED [100%]
+
+============================== 32 passed in 1.38s ==============================

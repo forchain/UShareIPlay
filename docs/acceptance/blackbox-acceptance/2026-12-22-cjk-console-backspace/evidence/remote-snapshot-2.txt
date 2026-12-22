@@ -1,0 +1,51 @@
+=== SNAPSHOT_2_START === 2026-12-22T15:07:42.233717+08:00
+HOST: tony@192.168.8.103 (herdr machine ushare-play-103, pane w1:p9, read-only)
+INTERVAL_SINCE_SNAPSHOT_1: 7m14s (433.8s >= 300s required)
+HEAD: 2fac9ac0 | TAG: v0.358.3
+BRANCH: main
+PIDS:
+133784 bash ./run.sh
+133811 uv run ushareiplay
+133814 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+134280 /bin/bash ./appium.sh
+134341 /bin/bash ./appium.sh
+134342 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+331827 io.appium.settings
+343223 /home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell am instrument -w -e disableAnalytics true io.appium.uiautomator2.server.test/androidx.test.runner.AndroidJUnitRunner
+APPIUM_HTTP: 200 {"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+ADB_DEVICES:
+List of devices attached
+emulator-5554   device
+goldens-galaxy-note9.tail70818.ts.net:5555      device
+LATEST_RUN_DIR: artifacts/20261222-002012-de498bfc
+STATUS_JSON: {
+  "foreground_app": "Soul",
+  "soul_ui_state": "InChatReady",
+  "qqmusic_ui_state": "Unknown",
+  "anchors": [
+    "message_content",
+    "input_box_entry"
+  ],
+  "pipeline": {
+    "ui_lock": "unlocked",
+    "queue_size": 0
+  },
+  "business": {
+    "party_id_current": "FM15321640",
+    "party_id_target": "FM15321640",
+    "timers_running": true,
+    "playback_info_summary": null
+  },
+  "schema_version": 1,
+  "run_id": "20261222-002012-de498bfc",
+  "ts": "2026-12-22T15:07:41+08:00"
+}
+LOG_PATH: ../logs/UShareIPlay.log SIZE: 474239
+LOG_TAIL_2000: W=4 E=2 C=16 TB=0
+LOG_TAIL_LAST3:
+12-22 15:01:56 [I]dispatch_intake:389 - Own message skipped, not dispatched: souler[Joyer]说：标题已更新为: 红心雷达
+12-22 15:03:25 [I]send_playing_message:134 - Hidden "Three Little Birds (Bob Marley: One Love - Music Inspired By The Film) - Kacey Musgraves • Three Little Birds (Bob Marley: One Love - Music Inspired By The Film) 2024-01-26"
+12-22 15:07:17 [I]send_playing_message:134 - Hidden "Sunny - Laura Fygi • Jazz Love 2016-10-21"
+EVENTS_NON_INFO: artifacts/20261222-002012-de498bfc/events.jsonl {'ERROR': 8, 'WARNING': 4}
+EVENTS_NON_INFO_TOP: [(('ERROR', 'driver.reinit.error'), 4), (('ERROR', 'recovery.failed'), 4), (('WARNING', 'driver.reinit.start'), 4)]
+=== SNAPSHOT_2_END ===

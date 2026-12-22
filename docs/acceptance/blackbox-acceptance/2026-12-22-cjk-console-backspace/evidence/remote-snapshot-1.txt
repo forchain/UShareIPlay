@@ -1,0 +1,49 @@
+=== SNAPSHOT_1_START === 2026-12-22T15:00:28.427514+08:00
+HOST: tony@192.168.8.103 (herdr machine ushare-play-103, pane w1:p9, read-only)
+HEAD: 2fac9ac0 | TAG: v0.358.3
+BRANCH: main
+PIDS:
+133784 bash ./run.sh
+133811 uv run ushareiplay
+133814 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+134280 /bin/bash ./appium.sh
+134341 /bin/bash ./appium.sh
+134342 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+331827 io.appium.settings
+343223 /home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell am instrument -w -e disableAnalytics true io.appium.uiautomator2.server.test/androidx.test.runner.AndroidJUnitRunner
+APPIUM_HTTP: 200 {"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+ADB_DEVICES:
+List of devices attached
+emulator-5554   device
+goldens-galaxy-note9.tail70818.ts.net:5555      device
+LATEST_RUN_DIR: artifacts/20261222-002012-de498bfc
+STATUS_JSON: {
+  "foreground_app": "Soul",
+  "soul_ui_state": "InChatReady",
+  "qqmusic_ui_state": "Unknown",
+  "anchors": [
+    "message_content",
+    "input_box_entry"
+  ],
+  "pipeline": {
+    "ui_lock": "unlocked",
+    "queue_size": 1
+  },
+  "business": {
+    "party_id_current": "FM15321640",
+    "party_id_target": "FM15321640",
+    "timers_running": true,
+    "playback_info_summary": null
+  },
+  "schema_version": 1,
+  "run_id": "20261222-002012-de498bfc",
+  "ts": "2026-12-22T15:00:02+08:00"
+}
+LOG_PATH: ../logs/UShareIPlay.log SIZE: 469549
+LOG_TAIL_COUNTS (grep WARNING|ERROR|Traceback on last 2000 lines; note log uses [W]/[E] tags so Snapshot 2 checks both): 0
+LOG_TAIL_LAST3:
+12-22 15:00:23 [D]wait_for_element:59 - Found  element: playlist_item_container
+12-22 15:00:27 [I]get_playlist_info:630 - Found 7 songs in playlist
+12-22 15:00:27 [D]press_back:75 - Pressed back button
+EVENTS_NON_INFO: artifacts/20261222-002012-de498bfc/events.jsonl {'ERROR': 8, 'WARNING': 4}
+=== SNAPSHOT_1_END ===
