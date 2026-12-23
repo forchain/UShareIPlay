@@ -1,0 +1,50 @@
+# Independent Red-Green Probe Evidence — run74
+
+执行时间：`2026-12-23 16:33+08:00`
+方法：通过 `git show 7519b33:...` 动态加载未修复版本与 HEAD `6519fa6` 对比，独立于 `tests/test_radio_seam.py`。
+
+## 未修复版本（`7519b33`，模拟真机 `guess_topic` 命中自身）
+
+```text
+[FAIL] A1_A2_primary: raw='猜你喜欢-沉浸刷歌' -> room='猜你喜欢-沉浸刷歌' (exp '猜你喜欢'), topic='猜你喜欢' (exp '沉浸刷歌')
+[FAIL] A1_A2_alt: raw='猜你喜欢-私藏好歌' -> room='猜你喜欢-私藏好歌' (exp '猜你喜欢'), topic='猜你喜欢' (exp '私藏好歌')
+[FAIL] A1_A2_space_sep: raw='猜你喜欢 - 沉浸刷歌' -> room='猜你喜欢 - 沉浸刷歌' (exp '猜你喜欢'), topic='猜你喜欢' (exp '沉浸刷歌')
+[FAIL] A3_lofi: raw='Lo-Fi 夜行电台' -> room='Lo-Fi 夜行电台' (exp 'Lo-Fi 夜行电台'), topic='Lo' (exp None)
+[FAIL] A3_rb: raw='R&B 电台' -> room='R&B 电台' (exp 'R&B 电台'), topic='R&B 电台' (exp None)
+[FAIL] A3_jayz: raw='Jay-Z 精选电台' -> room='Jay-Z 精选电台' (exp 'Jay-Z 精选电台'), topic='Jay' (exp None)
+[FAIL] A4_no_sep: raw='猜你喜欢' -> room='猜你喜欢' (exp '猜你喜欢'), topic='猜你喜欢' (exp None)
+[FAIL] A4_empty_tail: raw='猜你喜欢-' -> room='猜你喜欢-' (exp '猜你喜欢-'), topic='猜你喜欢' (exp None)
+[FAIL] A4_blank: raw='   ' -> room='   ' (exp ''), topic=None (exp None)
+[PASS] A4_none: raw=None -> room='' (exp ''), topic=None (exp None)
+UNFIXED SUMMARY: 1/10 passed, 9 failed
+```
+
+## 已修复版本（`6519fa6`，`_split_guess_radio_channel`）
+
+```text
+[PASS] A1_A2_primary: raw='猜你喜欢-沉浸刷歌' -> room='猜你喜欢' (exp '猜你喜欢'), topic='沉浸刷歌' (exp '沉浸刷歌')
+[PASS] A1_A2_alt: raw='猜你喜欢-私藏好歌' -> room='猜你喜欢' (exp '猜你喜欢'), topic='私藏好歌' (exp '私藏好歌')
+[PASS] A1_A2_space_sep: raw='猜你喜欢 - 沉浸刷歌' -> room='猜你喜欢' (exp '猜你喜欢'), topic='沉浸刷歌' (exp '沉浸刷歌')
+[PASS] A3_lofi: raw='Lo-Fi 夜行电台' -> room='Lo-Fi 夜行电台' (exp 'Lo-Fi 夜行电台'), topic=None (exp None)
+[PASS] A3_rb: raw='R&B 电台' -> room='R&B 电台' (exp 'R&B 电台'), topic=None (exp None)
+[PASS] A3_jayz: raw='Jay-Z 精选电台' -> room='Jay-Z 精选电台' (exp 'Jay-Z 精选电台'), topic=None (exp None)
+[PASS] A4_no_sep: raw='猜你喜欢' -> room='猜你喜欢' (exp '猜你喜欢'), topic=None (exp None)
+[PASS] A4_empty_tail: raw='猜你喜欢-' -> room='猜你喜欢-' (exp '猜你喜欢-'), topic=None (exp None)
+[PASS] A4_blank: raw='   ' -> room='' (exp ''), topic=None (exp None)
+[PASS] A4_none: raw=None -> room='' (exp ''), topic=None (exp None)
+FIXED SUMMARY: 10/10 passed, 0 failed
+```
+
+## 已修复版本（`6519fa6`，`_guess_radio_trigger` + `_guess_radio_collect` 兜底路径）
+
+```text
+[PASS] A1_A2: room='猜你喜欢' topic='沉浸刷歌' song='沉浸刷歌' playlist='猜你喜欢' logs=[('INFO', '已进入猜你喜欢电台: 猜你喜欢 (话题: 沉浸刷歌)')]
+[PASS] A4_fallback: room='猜你喜欢' topic='晴天' song='晴天' playlist='猜你喜欢' logs=[('INFO', '已进入猜你喜欢电台: 猜你喜欢'), ('INFO', '猜你喜欢频道名未包含场景切点 (猜你喜欢)，话题兜底取队列首行歌名: 晴天')]
+[PASS] A3_lofi: room='Lo-Fi 夜行电台' topic='Midnight City' song='Midnight City' playlist='Lo-Fi 夜行电台' logs=[('INFO', '已进入猜你喜欢电台: Lo-Fi 夜行电台'), ('INFO', '猜你喜欢频道名未包含场景切点 (Lo-Fi 夜行电台)，话题兜底取队列首行歌名: Midnight City')]
+[PASS] A3_rb: room='R&B 电台' topic='Blinding Lights' song='Blinding Lights' playlist='R&B 电台' logs=[('INFO', '已进入猜你喜欢电台: R&B 电台'), ('INFO', '猜你喜欢频道名未包含场景切点 (R&B 电台)，话题兜底取队列首行歌名: Blinding Lights')]
+```
+
+## 定向回归测试（A5）
+
+- `.venv/bin/pytest -q tests/test_radio_seam.py` → `41 passed in 0.75s`
+- `.venv/bin/pytest -q tests/ -k "radio or topic"` → `134 passed, 3266 deselected in 3.19s`

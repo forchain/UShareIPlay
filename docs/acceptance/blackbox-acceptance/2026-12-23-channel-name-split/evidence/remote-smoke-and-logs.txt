@@ -1,0 +1,58 @@
+# Remote Evidence & Smoke Test — ushare-play-103 (run74)
+
+采集时间：`2026-12-23T16:32:24+08:00` ~ `2026-12-23T16:33:04+08:00`
+远端脚本：`/tmp/run74_accept_baseline.sh` → `.out`、`/tmp/run74_accept_status.sh` → `.out`、`/tmp/run74_accept_events.sh` → `.out`（未覆盖历史 `/tmp/run5x_*`–`run73_*`）。
+
+## 1. 远端版本与进程
+
+- `HEAD`: `8c066ab6` (`main`) — **PR #622 尚未合并与部署**
+- `git status -sb`: `## main...origin/main` + 原有遗留 `?? 200` / `?? 260` / `?? 300`（未触碰）
+- PIDs：
+  - `134280` / `134341`: `/bin/bash ./appium.sh`（运行 1-16:18:33）
+  - `662260`: `bash ./run.sh`（运行 16:06:07）
+  - `662290`: `uv run ushareiplay`
+  - `662293`: `.venv/bin/python3 .venv/bin/ushareiplay`
+
+## 2. 改前真机实证（`2026-12-23 16:00` 自然触发 `radio_16: /radio guess`）
+
+```text
+4548:12-23 16:00:00 [I]_timer_loop:126 - Triggering timer radio_16 at 2026-12-23 16:00:00.181777
+4549:12-23 16:00:00 [I]_trigger_timer:141 - Timer radio_16 triggered: /radio guess
+4550:12-23 16:00:00 [I]_trigger_timer:143 - Timer message added to queue: /radio guess
+4551:12-23 16:00:00 [I]_trigger_timer:149 - Timer radio_16 scheduled for next day: 2026-12-24 16:00:00
+4552:12-23 16:00:01 [I]send_screen_message:63 - Silent command suppressed screen message: [16:00:01] radio ... @Timer
+4558:12-23 16:00:08 [I]_guess_radio_trigger:809 - 已进入猜你喜欢电台: 猜你喜欢-沉浸刷歌
+4564:12-23 16:00:26 [I]current_playlist_name:80 - Playlist name set to: 猜你喜欢-沉浸刷歌
+4568:12-23 16:00:27 [I]execute:386 - Playback started: mode=radio, song=猜你喜欢, requester=Timer
+4587:12-23 16:00:37 [I]send_message:206 - Entered message (attempt 1): Updating topic to 猜你喜欢
+4589:12-23 16:00:40 [I]dispatch_intake:389 - Own message skipped, not dispatched: souler[Joyer]说：Updating topic to 猜你喜欢
+4601:12-23 16:01:43 [I]_title_after_success:216 - Updated current title to: 猜你喜欢-沉浸刷歌
+```
+
+`events.jsonl` line 93370 (`2026-12-23T16:13:44+08:00`):
+```text
+{"schema_version": 1, "ts": "2026-12-23T16:13:44+08:00", "level": "INFO", "event": "command.result", "run_id": "20261223-002618-ed8e4114", "ctx": {"prefix": "info", "success": true, "deferred": false, "error": null, "response": "播放模式: 随机播放\n[电台] 猜你喜欢-沉浸刷歌 (by Timer)\n6人: Joyer(11号), Macaron(12号), Outlier(管理, 9号), Tate(5号), 大福(6号), 𝐎𝐫𝐞𝐨.！🍪(管理, 10号)\n00:26, 15小时47分钟\n派对推荐: 关闭\n定时器: 运行中，共 33 个\nMaybe (可能) - 공소원 • 스며들다 (沁入) • 2011-07-06 @Tate", "response_len": 207, "silent": false}}
+```
+
+说明：因远端仍运行未修复提交 `8c066ab6`（任务禁止 `git pull`/重启/改远端配置），且 16:00 已自然执行 `/radio guess` 并停留在 `[电台] 猜你喜欢-沉浸刷歌`（房间在线 6 人），**未再次向 `w1:pB` 重复注入 `/radio guess`**，避免打断听歌并重复触发未修复代码。
+
+## 3. 冒烟测试清单（全部 PASS）
+
+| 检查项 | 实测值 | 结论 |
+|---|---|---|
+| 服务存活 | `appium.sh` + `run.sh` + `ushareiplay` 稳定运行（16h+） | **PASS** |
+| `status.json` 收敛 | `Soul / InChatReady`, `ui_lock: unlocked`, `queue_size: 0`, `FM15321640`, `timers_running: true` (`16:33:04+08:00`) | **PASS** |
+| Appium `/status` | HTTP 200, `ready: true`, version `2.13.1` | **PASS** |
+| `adb devices` | `emulator-5554 device`, `goldens-galaxy-note9.tail70818.ts.net:5555 device` | **PASS** |
+| 主日志健康 | `UShareIPlay.log` (4965 lines, 442671 B): `W=0 E=0 C=0 TB=0` | **PASS** |
+| `events.jsonl` 非 INFO | `95344` 行全为 `INFO`（`{'INFO': 95344}`），零非 INFO | **PASS** |
+| 整点 Timer | `radio_16` 准点 `16:00:00.181777` 触发，已排期 `2026-12-24 16:00:00` | **PASS** |
+| 房名/话题可读回 | 可读（`Updated current title to: 猜你喜欢-沉浸刷歌` / `Updating topic to 猜你喜欢`） | **PASS** |
+
+## 4. 扫描统计（未全量 glob `artifacts/2026*`，流式读取）
+
+- 扫描目录：`artifacts/20261223-002618-ed8e4114/events.jsonl`（单文件）
+- 总字节数：`21,195,259` B（`95,344` 行）
+- 耗时：`1.335s`
+- `maxrss`：`12,212 KB`
+- 另单读 `status.json` (489 B) 与 `data/room_state.json` (27 B)；baseline 脚本耗时 `275ms`，`maxrss=11,752 KB`。
