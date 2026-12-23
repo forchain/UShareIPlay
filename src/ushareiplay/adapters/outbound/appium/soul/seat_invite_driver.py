@@ -55,22 +55,18 @@ class SeatInviteDriver(SeatInvitePort):
     def _finder(self):
         return getattr(self.handler, "element_finder", None) if self.handler else None
 
-    def _child_text(self, row, element_key: str) -> str:
-        finder = self._finder
-        if finder is None or row is None:
-            return ""
-        try:
-            element = finder.find_child_element(row, element_key, log_failure=False)
-        except TypeError:
-            try:
-                element = finder.find_child_element(row, element_key)
-            except Exception:
-                return ""
-        except Exception:
-            return ""
+    def _element_text(self, element) -> str:
         if element is None:
             return ""
         return (getattr(element, "text", "") or "").strip()
+
+    def _child_text(self, row, element_key: str) -> str:
+        element = self._child_element(row, element_key)
+        try:
+            return self._element_text(element)
+        except Exception as e:
+            self.logger.debug(f"读取邀请入座弹窗节点文案失败 ({element_key}): {e}")
+            return ""
 
     def _child_element(self, row, element_key: str):
         finder = self._finder
@@ -115,9 +111,15 @@ class SeatInviteDriver(SeatInvitePort):
     def _build_rows(self, raw_rows) -> list:
         rows = []
         for row in raw_rows or []:
-            name = self._child_text(row, self.NAME_KEY)
-            operation_element = self._child_element(row, self.OPERATION_KEY)
-            operation = (getattr(operation_element, "text", "") or "").strip()
+            try:
+                name = self._element_text(self._child_element(row, self.NAME_KEY))
+                operation_element = self._child_element(row, self.OPERATION_KEY)
+                operation = self._element_text(operation_element)
+            except Exception as e:
+                # 弹窗列表是 RecyclerView：读行途中行被重绘/回收会抛 StaleElementReferenceException，
+                # 单行失效跳过即可，不影响其余行。
+                self.logger.debug(f"跳过已失效的邀请入座弹窗行: {e}")
+                continue
             rows.append(
                 SeatInviteRow(
                     name=name,

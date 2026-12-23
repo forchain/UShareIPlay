@@ -11,6 +11,7 @@
 from unittest.mock import MagicMock
 
 import pytest
+from selenium.common.exceptions import StaleElementReferenceException
 
 from tests.seat_fixtures import ClickableNode, FakeElementFinder, soul_elements
 
@@ -518,3 +519,44 @@ def test_driver_without_a_handler_degrades_gracefully():
 
 async def test_find_row_without_a_handler_is_none():
     assert await SeatInviteDriver(None).find_row("Alice") is None
+
+
+class StaleTextNode:
+    """读取 text 时抛 StaleElementReferenceException（模拟 RecyclerView 节点失效）。"""
+
+    @property
+    def text(self):
+        raise StaleElementReferenceException(
+            "Cached elements 'By.id: cn.soulapp.android:id/userContainer' do not exist in DOM anymore"
+        )
+
+
+class StaleTextRow(InviteRow):
+    def __init__(self, stale_field, elements=None):
+        super().__init__("Ghost", "邀请", elements)
+        if stale_field == "name":
+            self.name_node = StaleTextNode()
+        else:
+            self.operation_node = StaleTextNode()
+        self.children = {
+            self.elements[NAME_KEY]: self.name_node,
+            self.elements[OPERATION_KEY]: self.operation_node,
+        }
+
+
+@pytest.mark.parametrize("stale_field", ["name", "operation"])
+async def test_read_rows_and_find_row_skip_rows_whose_text_turns_stale(stale_field):
+    """读行时子节点 text 触发 StaleElementReferenceException：跳过该行，不得抛给调用方。"""
+    driver = SeatInviteDriver(
+        make_invite_handler(
+            pages=[[StaleTextRow(stale_field), InviteRow("Alice", "邀请")]]
+        )
+    )
+
+    rows = driver.read_rows()
+    found = await driver.find_row("Alice")
+
+    assert [row.name for row in rows] == ["Alice"]
+    assert found is not None
+    assert found.name == "Alice"
+
