@@ -28,6 +28,7 @@ from ushareiplay.modules.playback.domain import (
     ACCOMPANIMENT_DISABLED_ERROR,
     NO_PLAYING_MUSIC_ACCOMPANIMENT_ERROR,
     PLAY_MODE_NAMES,
+    TOPIC_SEPARATOR,
     AccompanimentOutcome,
     LyricsOutcome,
     PlaybackMode,
@@ -36,6 +37,7 @@ from ushareiplay.modules.playback.domain import (
     PlaybackOutcome,
     PlaybackRequest,
     PlaybackTrack,
+    primary_topic,
 )
 from ushareiplay.adapters.outbound.appium.qq_music.player_page import (
     ACCOMPANIMENT_MENU_CONTAINER_KEY,
@@ -62,6 +64,8 @@ RADAR_ROOM_TITLE = "O Radio"
 RADIO_DEFAULT_CHANNEL = "collection"
 RADIO_HEALING_ROOM_NAME = "音乐疗愈"
 RADIO_RADAR_ROOM_NAME = "O Radio"
+# 与 config.yaml 中 guess_title 的 starts-with(@text, "猜你喜欢") 前缀一致。
+RADIO_GUESS_CHANNEL_PREFIX = "猜你喜欢"
 
 # 疗愈在首页 tab 条上的名字与把它滑进视口所需的横滑次数上限。
 RADIO_HEALING_TAB_LABEL = "疗愈"
@@ -243,6 +247,37 @@ def _restore_home(session: _PlaybackSession) -> None:
     if not session.took_over:
         return
     session.handler.navigate_to_home()
+
+
+def _split_guess_radio_channel(raw_title: Optional[str]) -> tuple[str, Optional[str]]:
+    """将猜你喜欢电台卡片标题拆成 ``(房名, 话题)``（纯函数）。
+
+    与 ``primary_topic()`` 保持一致：通用分隔符是带空格的 ``TOPIC_SEPARATOR``
+    （``" - "``），头为房名、尾为话题；裸 ``-`` 可能是频道名/歌名本身
+    （如 ``Lo-Fi 夜行电台``、``R&B 电台``），不得无脑按裸 ``-`` 拆分。
+
+    已知特例：QQ 音乐猜你喜欢卡片将频道名与场景名拼在同一个 TextView 中
+    （真机证据：``猜你喜欢-沉浸刷歌``，且 ``guess_topic`` 的 XPath
+    ``../android.widget.TextView`` 命中自身），仅当文本以 ``config.yaml``
+    锁定的已知前缀 ``"猜你喜欢-"`` 开头时才按该前缀拆出场景名。
+
+    拿不到可靠切点时返回 ``(原样频道名, None)``，由调用方按 playlist 口径
+    从队列首行 ``歌名 - 歌手`` 兜底提取话题。
+    """
+    text = (raw_title or "").strip()
+    if not text:
+        return "", None
+    if TOPIC_SEPARATOR in text:
+        head, tail = text.split(TOPIC_SEPARATOR, 1)
+        head, tail = head.strip(), tail.strip()
+        if head and tail:
+            return head, tail
+    known_prefix = f"{RADIO_GUESS_CHANNEL_PREFIX}-"
+    if text.startswith(known_prefix):
+        scene = text[len(known_prefix):].strip()
+        if scene:
+            return RADIO_GUESS_CHANNEL_PREFIX, scene
+    return text, None
 
 
 def _stay_on_player_page(session: _PlaybackSession) -> None:
@@ -800,21 +835,31 @@ class QQMusicUIDriver(MusicUIDriverPort):
         if not title_element or not topic_element:
             return "Failed to locate guess like radio elements"
         session.title_element = title_element
-        session.room_title = title_element.text or ""
-        session.topic = self._radio_subtitle_topic(topic_element.text)
+        # 真机上 guess_topic 的 ../android.widget.TextView 命中 guess_title 自身；
+        # 房名与场景话题统一从 title_element 文本经纯函数拆分，不再走裸 `-` 副标题拆法。
+        session.room_title, session.topic = _split_guess_radio_channel(title_element.text)
         return None
 
     def _guess_radio_trigger(self, session: _PlaybackSession) -> Optional[str]:
         session.title_element.click()
-        self.logger.info(f"已进入猜你喜欢电台: {session.room_title}")
+        detail = f" (话题: {session.topic})" if session.topic else ""
+        self.logger.info(f"已进入猜你喜欢电台: {session.room_title}{detail}")
         return None
 
     def _guess_radio_collect(self, session: _PlaybackSession) -> PlaybackOutcome:
-        playlist_text, _ = self._read_queue(session.room_title)
+        playlist_text, first_line = self._read_queue(session.room_title)
+        topic = session.topic
+        if not topic:
+            topic = primary_topic(first_line)
+            if topic:
+                self.logger.info(
+                    f"猜你喜欢频道名未包含场景切点 ({session.room_title})，"
+                    f"话题兜底取队列首行歌名: {topic}"
+                )
         return PlaybackOutcome.started(
-            PlaybackTrack(song=session.topic or ""),
+            PlaybackTrack(song=topic or ""),
             title=session.room_title,
-            topic=session.topic,
+            topic=topic,
             playlist=session.room_title,
             extra={"playlist": playlist_text},
         )

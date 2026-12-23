@@ -886,29 +886,87 @@ def test_collection_reads_the_station_name_from_the_qq_music_handler(music_manag
     assert outcome.playlist == "每周甄选"
 
 
-def test_radio_subtitles_keep_their_own_hyphen_convention(music_manager):
+def test_radio_subtitles_keep_their_own_hyphen_convention():
     """电台卡片副标题按裸 `-` 拆，与队列行的 `" - "` 约定刻意不同。
 
     `Lo-Fi` 里的裸连字符是歌名的一部分：在队列行约定下它必须原样保留，在电台
     副标题约定下它却是「题材 - 年代」的分隔符。两套约定各有道理，
     `PlaylistSession.primary_topic` 的 docstring 也警告过别混用，因此这里
-    钉住电台自己的拆法，防止有人顺手「统一」成那一个。
+    钉住 `_radio_subtitle_topic` 自己的拆法，防止有人顺手「统一」成那一个。
     """
+    from ushareiplay.adapters.outbound.appium.qq_music.qq_music_ui_driver import (
+        QQMusicUIDriver,
+    )
+
+    topic = QQMusicUIDriver._radio_subtitle_topic("Lo-Fi 夜行")
+
+    assert topic == "Lo"
+    assert topic != primary_topic("Lo-Fi 夜行")
+    assert primary_topic("Lo-Fi 夜行 - 歌手甲") == "Lo-Fi 夜行"
+
+
+@pytest.mark.parametrize(
+    ("raw_title", "expected"),
+    [
+        ("猜你喜欢-沉浸刷歌", ("猜你喜欢", "沉浸刷歌")),
+        ("猜你喜欢 - 沉浸刷歌", ("猜你喜欢", "沉浸刷歌")),
+        ("猜你喜欢-Lo-Fi", ("猜你喜欢", "Lo-Fi")),
+        ("Lo-Fi 夜行电台", ("Lo-Fi 夜行电台", None)),
+        ("R&B 电台", ("R&B 电台", None)),
+        ("每日猜你喜欢", ("每日猜你喜欢", None)),
+        ("猜你喜欢-", ("猜你喜欢-", None)),
+        ("  ", ("", None)),
+    ],
+)
+def test_split_guess_radio_channel(raw_title, expected):
+    """猜你喜欢频道名拆分：已知前缀与 `" - "` 可拆，裸 `-` 不误切。"""
+    from ushareiplay.adapters.outbound.appium.qq_music.qq_music_ui_driver import (
+        _split_guess_radio_channel,
+    )
+
+    assert _split_guess_radio_channel(raw_title) == expected
+
+
+def test_guess_channel_splits_known_prefix_when_topic_echoes_title(music_manager):
+    """真机场景：guess_topic 命中 guess_title 自身时，仍拆出房名与场景话题 (#621)。"""
     actions = []
     driver, _ = _driver(
         {
-            "guess_title": _FakeElement("guess_title", "每日猜你喜欢", actions),
-            "guess_topic": _FakeElement("guess_topic", "Lo-Fi 夜行", actions),
+            "guess_title": _FakeElement("guess_title", "猜你喜欢-沉浸刷歌", actions),
+            "guess_topic": _FakeElement("guess_topic", "猜你喜欢-沉浸刷歌", actions),
         },
         actions,
-        queue="Lo-Fi 夜行 - 歌手甲",
+        queue="Last Night Part 2 - VIP\nCarousel - Cannons",
     )
 
     outcome = driver.start_playback(_radio("guess"))
 
-    assert outcome.topic == "Lo"
-    assert outcome.topic != primary_topic("Lo-Fi 夜行")
-    assert primary_topic(outcome.extra["playlist"]) == "Lo-Fi 夜行"
+    assert outcome.ok
+    assert outcome.title == "猜你喜欢"
+    assert outcome.topic == "沉浸刷歌"
+    assert outcome.playlist == "猜你喜欢"
+
+
+def test_guess_channel_keeps_hyphenated_name_and_falls_back_to_queue_head(music_manager):
+    """频道名含裸 `-` 或无可靠切点时保留完整房名，话题兜底取队列首行歌名 (#621)。"""
+    actions = []
+    driver, handler = _driver(
+        {
+            "guess_title": _FakeElement("guess_title", "Lo-Fi 夜行电台", actions),
+            "guess_topic": _FakeElement("guess_topic", "Lo-Fi 夜行电台", actions),
+        },
+        actions,
+        queue="Lo-Fi 夜行 - 歌手甲\n另一首 - 歌手乙",
+    )
+
+    outcome = driver.start_playback(_radio("guess"))
+
+    assert outcome.ok
+    assert outcome.title == "Lo-Fi 夜行电台"
+    assert outcome.topic == "Lo-Fi 夜行"
+    assert outcome.playlist == "Lo-Fi 夜行电台"
+    info_logs = [str(call.args[0]) for call in handler.logger.info.call_args_list]
+    assert any("话题兜底取队列首行歌名: Lo-Fi 夜行" in msg for msg in info_logs)
 
 
 def test_collection_leaves_the_home_page_when_the_station_is_already_playing(
