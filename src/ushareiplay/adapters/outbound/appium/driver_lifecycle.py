@@ -28,6 +28,9 @@ from typing import Any, Callable, Iterable
 # 同一运行窗口内重复触发 reinit 的判定窗口（秒）。
 REINIT_REPEAT_WINDOW_SECONDS = 600.0
 
+# 连续 reinit 失败时指数退避上限（秒），避免长停机期间锁定 ~25s 高频重试。
+REINIT_MAX_BACKOFF_SECONDS = 120.0
+
 # 失效 driver 的 quit() 上限（秒）：旧会话已读超时后，再等满一个
 # http_timeout 只会把恢复链拖长；超出上限后本地放弃，交给 Appium 回收。
 REINIT_QUIT_TIMEOUT_SECONDS = 5.0
@@ -46,6 +49,7 @@ class DriverLifecycle:
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
         recovery_delay: float = 1.0,
+        max_backoff: float = REINIT_MAX_BACKOFF_SECONDS,
         quit_timeout: float = REINIT_QUIT_TIMEOUT_SECONDS,
     ):
         self._factory = factory
@@ -55,11 +59,13 @@ class DriverLifecycle:
         self._sleep = sleep
         self._clock = clock
         self._recovery_delay = recovery_delay
+        self._max_backoff = max_backoff
         self._quit_timeout = quit_timeout
         self._driver = None
         self._subscribers: list[Any] = []
         self._reentry = False
         self._recent_reinits: list[float] = []
+        self._consecutive_failures = 0
 
     @property
     def driver(self):
@@ -77,6 +83,7 @@ class DriverLifecycle:
         if self._settings and self._driver is not None:
             self._driver.update_settings(self._settings)
         self._propagate(self._driver)
+        self._consecutive_failures = 0
         if self._obs is not None:
             self._obs.emit("driver.init.ok")
         return self._driver
@@ -113,6 +120,7 @@ class DriverLifecycle:
 
         Repeated reinits within ``REINIT_REPEAT_WINDOW_SECONDS`` are logged at
         WARNING level and back off linearly (``recovery_delay * attempt_index``);
+        consecutive failures back off exponentially up to ``max_backoff``;
         the first reinit in a window keeps the base delay.
         """
         if self._reentry:
@@ -140,11 +148,17 @@ class DriverLifecycle:
                     ctx=dict(ctx),
                 )
             self._quit_bounded(self._driver)
-            self._sleep(self._recovery_delay * attempt_index)
+            delay = (
+                min(self._recovery_delay * (2 ** self._consecutive_failures), self._max_backoff)
+                if self._consecutive_failures > 0
+                else self._recovery_delay * attempt_index
+            )
+            self._sleep(delay)
             self._driver = self._factory()
             if self._settings and self._driver is not None:
                 self._driver.update_settings(self._settings)
             self._propagate(self._driver)
+            self._consecutive_failures = 0
             if self._on_reinit is not None:
                 try:
                     self._on_reinit(self._driver)
@@ -160,6 +174,7 @@ class DriverLifecycle:
                 )
             return True
         except Exception as e:
+            self._consecutive_failures += 1
             if self._obs is not None:
                 self._obs.emit(
                     "driver.reinit.error",

@@ -51,6 +51,8 @@ def _controller(appium_host, appium_port, **appium_extra):
     })
     controller.logger = None
     controller._network_bridge = None
+    controller._last_init_error_sig = None
+    controller._suppressed_init_errors = 0
     return controller
 
 

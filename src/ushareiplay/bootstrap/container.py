@@ -219,6 +219,8 @@ class AppContainer:
             obs=self.obs,
         )
         self._network_bridge = None
+        self._last_init_error_sig: Optional[str] = None
+        self._suppressed_init_errors: int = 0
         # 构造不做设备 I/O：驱动与应用启动在 start_up() 里显式调用。
         self._driver_started = False
         self._services_wired = False
@@ -431,6 +433,25 @@ class AppContainer:
             print(f"通过Appium启动应用时发生错误: {str(e)}")
             raise
 
+    def _log_init_driver_failure(self, label: str, detail: str) -> None:
+        first_line = detail.splitlines()[0] if detail else ""
+        sig = f"{label}:{first_line}"
+        if sig == self._last_init_error_sig:
+            self._suppressed_init_errors += 1
+            return
+        if self._suppressed_init_errors > 0:
+            msg = "Appium 初始化失败签名变更（前一失败已抑制重复日志 %d 次）"
+            if self.logger:
+                self.logger.info(msg, self._suppressed_init_errors)
+            else:
+                print(msg % self._suppressed_init_errors)
+        self._last_init_error_sig = sig
+        self._suppressed_init_errors = 0
+        if self.logger:
+            self.logger.error(f"{label}:\n%s", detail)
+        else:
+            print(f"{label}:\n{detail}")
+
     def _init_driver(self):
         options = AppiumOptions()
         device = self.config.section("device")
@@ -470,10 +491,7 @@ class AppContainer:
                 if new_bridge:
                     self._network_bridge = new_bridge
         except Exception as e:
-            if self.logger:
-                self.logger.error("Appium 连接检测失败:\n%s", str(e))
-            else:
-                print(f"Appium 连接检测失败:\n{str(e)}")
+            self._log_init_driver_failure("Appium 连接检测失败", str(e))
             raise
 
         http_timeout = float(appium.value("http_timeout", APPIUM_HTTP_TIMEOUT_SECONDS))
@@ -488,11 +506,16 @@ class AppContainer:
             driver = webdriver.Remote(command_executor=command_executor, options=options)
         except Exception as e:
             diag = diagnose_connection_error(final_host, final_port, e)
-            if self.logger:
-                self.logger.error("初始化 Appium Remote Driver 失败:\n%s", diag)
-            else:
-                print(f"初始化 Appium Remote Driver 失败:\n{diag}")
+            self._log_init_driver_failure("初始化 Appium Remote Driver 失败", diag)
             raise
+        if self._suppressed_init_errors > 0:
+            msg = "Appium 连接已恢复（期间抑制重复失败日志 %d 次）"
+            if self.logger:
+                self.logger.info(msg, self._suppressed_init_errors)
+            else:
+                print(msg % self._suppressed_init_errors)
+        self._last_init_error_sig = None
+        self._suppressed_init_errors = 0
         # directConnect 可能把执行器换回无超时的 RemoteConnection，这里重新套上界
         _apply_http_timeout(driver, http_timeout)
         driver.update_settings({
