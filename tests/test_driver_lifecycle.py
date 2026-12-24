@@ -267,3 +267,42 @@ def test_reinitialize_bounds_a_hanging_old_driver_quit():
     assert lifecycle.driver is new
     assert elapsed < 0.5
     assert [event for event, _ in events if event == "driver.reinit.ok"] == ["driver.reinit.ok"]
+
+
+def test_consecutive_reinitialize_failures_back_off_exponentially_with_cap():
+    """连续 reinit 失败须指数退避并设上限，避免在 600s 滑窗下锁定 ~25s 无限重试。"""
+    from ushareiplay.adapters.outbound.appium.driver_lifecycle import (
+        REINIT_MAX_BACKOFF_SECONDS,
+    )
+
+    sleeps = []
+    should_fail = [True]
+
+    def factory():
+        if should_fail[0]:
+            raise RuntimeError("Connection refused")
+        return SimpleNamespace(update_settings=lambda _s: None)
+
+    now = [0.0]
+    lifecycle = DriverLifecycle(
+        factory=factory,
+        obs=None,
+        sleep=sleeps.append,
+        clock=lambda: now[0],
+        recovery_delay=1.0,
+    )
+
+    for _ in range(9):
+        now[0] += 10.0
+        assert lifecycle.reinitialize(trigger_method="get_page_source", op="read") is False
+
+    assert sleeps == [1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0, 120.0, 120.0]
+    assert max(sleeps) == REINIT_MAX_BACKOFF_SECONDS
+
+    # 恢复成功后连续失败计数清零，下一次重连回到基础延迟。
+    should_fail[0] = False
+    now[0] += 10.0
+    assert lifecycle.reinitialize(trigger_method="get_page_source", op="read") is True
+    now[0] += 2000.0
+    assert lifecycle.reinitialize(trigger_method="get_page_source", op="read") is True
+    assert sleeps[-1] == 1.0

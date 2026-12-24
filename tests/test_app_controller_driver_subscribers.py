@@ -415,3 +415,101 @@ def test_monitor_loop_assembles_the_runtime_pipeline_and_obeys_pause(monkeypatch
     assert built[0].drains == 3
     assert passes == [(1, False), (2, True), (3, True)]
     assert processed == [True]
+
+
+def test_init_driver_deduplicates_repeated_failure_logs_and_summarizes_on_recovery(monkeypatch):
+    """连续相同失败签名仅首条打印完整 ERROR 模板，签名变化或恢复时再输出摘要。"""
+    controller = AppContainer.__new__(AppContainer)
+    controller.logger = FakeLogger()
+    controller.obs = FakeObserver()
+    controller.config = ConfigView(
+        {
+            "device": {
+                "platform_name": "Android",
+                "platform_version": "10",
+                "name": "127.0.0.1:5555",
+                "automation_name": "UiAutomator2",
+                "no_reset": True,
+            },
+            "soul": {
+                "package_name": "cn.soulapp.android",
+                "chat_activity": ".Main",
+            },
+            "appium": {
+                "host": "127.0.0.1",
+                "port": 4723,
+            },
+        }
+    )
+    controller._network_bridge = None
+    controller._last_init_error_sig = None
+    controller._suppressed_init_errors = 0
+
+    diag_refused = (
+        "[网络连接诊断] 无法连接到 Appium 服务器 (http://127.0.0.1:4723): Connection refused\n\n"
+        "【排查建议】\n1. 确认服务\n2. curl\n3. 防火墙"
+    )
+    mode = ["refused"]
+
+    def fake_ensure_endpoint(host, port):
+        if mode[0] == "refused":
+            raise ConnectionError(diag_refused)
+        return host, port, None
+
+    def fake_remote(command_executor, options):
+        if mode[0] == "session":
+            raise RuntimeError("Unable to find an active device")
+        return FakeDriver("recovered")
+
+    monkeypatch.setattr(
+        "ushareiplay.bootstrap.container.ensure_appium_endpoint",
+        fake_ensure_endpoint,
+    )
+    monkeypatch.setattr(
+        "ushareiplay.bootstrap.container.webdriver.Remote",
+        fake_remote,
+    )
+    monkeypatch.setattr(
+        "ushareiplay.bootstrap.container.diagnose_connection_error",
+        lambda host, port, exc: f"[Appium 会话诊断] {exc}\n\n【排查建议】\n1. adb devices",
+    )
+    monkeypatch.setattr(
+        "ushareiplay.bootstrap.container._apply_http_timeout",
+        lambda _driver, _timeout: None,
+    )
+
+    # 3 次相同 Connection refused：仅第 1 次打印 ERROR
+    for _ in range(3):
+        with pytest.raises(ConnectionError):
+            controller._init_driver()
+
+    errors = [m for m in controller.logger.messages if m[0] == "error"]
+    infos = [m for m in controller.logger.messages if m[0] == "info"]
+    assert len(errors) == 1
+    assert "Appium 连接检测失败" in errors[0][1][0]
+    assert len(infos) == 0
+
+    # 失败签名切换为会话错误：先输出 1 条抑制摘要，再打印 1 条新 ERROR
+    mode[0] = "session"
+    with pytest.raises(RuntimeError, match="Unable to find an active device"):
+        controller._init_driver()
+    with pytest.raises(RuntimeError, match="Unable to find an active device"):
+        controller._init_driver()
+
+    errors = [m for m in controller.logger.messages if m[0] == "error"]
+    infos = [m for m in controller.logger.messages if m[0] == "info"]
+    assert len(errors) == 2
+    assert "初始化 Appium Remote Driver 失败" in errors[1][1][0]
+    assert len(infos) == 1
+    assert infos[0][1][1] == 2
+
+    # 恢复成功：输出抑制摘要并重置状态
+    mode[0] = "ok"
+    driver = controller._init_driver()
+    assert driver.name == "recovered"
+    infos = [m for m in controller.logger.messages if m[0] == "info"]
+    assert len(infos) == 2
+    assert "已恢复" in infos[1][1][0]
+    assert infos[1][1][1] == 1
+    assert controller._last_init_error_sig is None
+    assert controller._suppressed_init_errors == 0
