@@ -1,0 +1,75 @@
+=== RUN75 ACCEPT SNAPSHOT: snap2 @ 2026-12-24T09:47:45+08:00 ===
+GIT_HEAD: 3081bc5ab72950b6a63ccbd7117f0fb38df09c11
+GIT_STATUS_SHORT:
+?? 200
+?? 260
+?? 300
+PROCS_SHAREPLAY:
+1114429 bash ./run.sh
+1114463 uv run ushareiplay
+1114466 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+PROCS_APPIUM:
+1354236 bash ./appium.sh
+1354252 bash ./appium.sh
+1354254 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+APPIUM_STATUS:
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+HTTP=200
+ADB_DEVICES:
+List of devices attached
+emulator-5554          device product:lineage_waydroid_x86_64 model:WayDroid_x86_64_Device device:waydroid_x86_64 transport_id:1
+goldens-galaxy-note9.tail70818.ts.net:5555 device product:crownltexx model:SM_N960F device:crownlte transport_id:62
+ROOT_STATUS_EXISTS: False
+RUN_STATUS_PATH: /home/tony/github.com/forchain/UShareIPlay/artifacts/20261223-212900-1f3d8d2d/status.json
+RUN_STATUS_JSON:
+{
+  "foreground_app": "Soul",
+  "soul_ui_state": "InChatReady",
+  "qqmusic_ui_state": "Unknown",
+  "anchors": [
+    "message_content",
+    "input_box_entry"
+  ],
+  "pipeline": {
+    "ui_lock": "unlocked",
+    "queue_size": 0
+  },
+  "business": {
+    "party_id_current": "FM15321640",
+    "party_id_target": "FM15321640",
+    "timers_running": true,
+    "playback_info_summary": null
+  },
+  "schema_version": 1,
+  "run_id": "20261223-212900-1f3d8d2d",
+  "ts": "2026-12-24T09:47:45+08:00"
+}
+MAIN_LOG_PATH: /home/tony/github.com/forchain/logs/UShareIPlay.log
+MAIN_LOG_BYTES: 669018
+MAIN_LOG_LINES: 8475
+MAIN_LOG_LAST_TS: 12-24 09:47:03
+MAIN_LOG_COUNTS: {"D": 1916, "I": 2389, "W": 72, "E": 516, "C": 81, "TB": 2}
+INIT_DRIVER_ERR_TOTAL: 510 (474=500, 492=10)
+INIT_DRIVER_ERR_AFTER_12-24_09:18:17: 0
+INIT_DRIVER_FIRST5_TS: ['12-24 05:49:14', '12-24 05:49:16', '12-24 05:49:20', '12-24 05:49:24', '12-24 05:49:29']
+INIT_DRIVER_LAST5_TS: ['12-24 09:16:04', '12-24 09:16:30', '12-24 09:16:54', '12-24 09:17:19', '12-24 09:17:43']
+APPLICATION_STOPPED: 0
+LOGGER_SETUP: 2
+EVENTS_PATH: /home/tony/github.com/forchain/UShareIPlay/artifacts/20261223-212900-1f3d8d2d/events.jsonl
+EVENTS_BYTES: 11514045
+EVENTS_LINES: 50068
+EVENTS_LAST_TS: 2026-12-24T09:47:45+08:00
+EVENTS_LEVELS: {"INFO": 48038, "ERROR": 1020, "WARNING": 1010}
+EVENTS_NON_INFO: {"driver.reinit.error": 510, "recovery.failed": 510, "driver.reinit.start": 510, "driver.request_timeout": 500}
+EVENTS_NON_INFO_AFTER_091817: 0
+CHAT_LOG_BYTES: 18954
+SCAN_STATS: dirs_scanned=1 bytes_events=11514045 elapsed_s=0.709 maxrss_kb=13180
+
+=== UI_LOCK_BALANCE_SNAP2 ===
+chat_backfill: acq=56 rel=56
+command: acq=65 rel=65
+event: acq=74 rel=74
+seat_auto_invite: acq=28 rel=28
+seat_check: acq=13 rel=13
+seat_expansion: acq=22 rel=22
+seat_inspect: acq=12 rel=12

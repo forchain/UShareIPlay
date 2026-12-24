@@ -1,0 +1,86 @@
+=== RUN75 ACCEPT SNAPSHOT: snap1 @ 2026-12-24T09:42:12.166970+08:00 ===
+PWD: /home/tony/github.com/forchain/UShareIPlay
+GIT_HEAD: 3081bc5ab72950b6a63ccbd7117f0fb38df09c11
+GIT_LOG1: 3081bc5a fix(seat): 跳过邀请入座弹窗中读 text 时已失效的行 (#623)
+GIT_TAG_HEAD:
+GIT_STATUS_SHORT:
+?? 200
+?? 260
+?? 300
+PROCS_SHAREPLAY:
+1114429 bash ./run.sh
+1114463 uv run ushareiplay
+1114466 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+PROCS_APPIUM:
+1354236 bash ./appium.sh
+1354252 bash ./appium.sh
+1354254 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+APPIUM_STATUS:
+{"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+HTTP=200
+ADB_DEVICES:
+List of devices attached
+emulator-5554          device product:lineage_waydroid_x86_64 model:WayDroid_x86_64_Device device:waydroid_x86_64 transport_id:1
+goldens-galaxy-note9.tail70818.ts.net:5555 device product:crownltexx model:SM_N960F device:crownlte transport_id:62
+ROOT_STATUS_EXISTS: False
+RUN_STATUS_PATH: /home/tony/github.com/forchain/UShareIPlay/artifacts/20261223-212900-1f3d8d2d/status.json
+RUN_STATUS_JSON:
+{
+  "foreground_app": "Soul",
+  "soul_ui_state": "InChatReady",
+  "qqmusic_ui_state": "Unknown",
+  "anchors": [
+    "message_content",
+    "input_box_entry"
+  ],
+  "pipeline": {
+    "ui_lock": "unlocked",
+    "queue_size": 0
+  },
+  "business": {
+    "party_id_current": "FM15321640",
+    "party_id_target": "FM15321640",
+    "timers_running": true,
+    "playback_info_summary": null
+  },
+  "schema_version": 1,
+  "run_id": "20261223-212900-1f3d8d2d",
+  "ts": "2026-12-24T09:42:10+08:00"
+}
+MAIN_LOG_PATH: /home/tony/github.com/forchain/logs/UShareIPlay.log
+MAIN_LOG_BYTES: 663051
+MAIN_LOG_LINES: 8412
+MAIN_LOG_LAST_TS: 12-24 09:41:32
+MAIN_LOG_COUNTS: {"D": 1884, "I": 2362, "W": 72, "E": 516, "C": 79, "TB": 2}
+INIT_DRIVER_ERR_TOTAL: 510 (474=500, 492=10)
+INIT_DRIVER_ERR_AFTER_12-24_09:18:17: 0
+INIT_DRIVER_FIRST5_TS: ['12-24 05:49:14', '12-24 05:49:16', '12-24 05:49:20', '12-24 05:49:24', '12-24 05:49:29']
+INIT_DRIVER_LAST5_TS: ['12-24 09:16:04', '12-24 09:16:30', '12-24 09:16:54', '12-24 09:17:19', '12-24 09:17:43']
+APPLICATION_STOPPED: 0
+LOGGER_SETUP: 2
+MAIN_LOG_TAIL10:
+12-24 09:41:28 [C]_console_input:178 - /skip
+12-24 09:41:29 [I]_route_text:461 - console message added to queue: /skip
+12-24 09:41:29 [I]send_screen_message:63 - Silent command suppressed screen message: [09:41:29] skip ... @Joyer
+12-24 09:41:29 [D]acquire:95 - [ui_lock] acquired: command:skip
+12-24 09:41:29 [I]skip_song:207 - Attempting to skip current song
+12-24 09:41:29 [I]skip_song:213 - Skipped 距离高考85天 (下雨声) by 颜云飞
+12-24 09:41:29 [D]acquire:101 - [ui_lock] released: command:skip
+12-24 09:41:29 [I]send_screen_message:63 - Silent command suppressed screen message: Skipped 距离高考85天 (下雨声) by 颜云飞 @Joyer
+12-24 09:41:29 [I]execute_command_messages:439 - 1/1 commands processed
+12-24 09:41:32 [I]send_playing_message:134 - Hidden "睡眠音乐 放松大脑 舒缓解压 - 轻音时光 • 助眠纯音乐 催眠曲轻音乐钢琴曲 大自然白噪音 睡眠音乐 2025-10-22"
+EVENTS_PATH: /home/tony/github.com/forchain/UShareIPlay/artifacts/20261223-212900-1f3d8d2d/events.jsonl
+EVENTS_BYTES: 11395986
+EVENTS_LINES: 49540
+EVENTS_LAST_TS: 2026-12-24T09:42:12+08:00
+EVENTS_LEVELS: {"INFO": 47510, "ERROR": 1020, "WARNING": 1010}
+EVENTS_NON_INFO: {"driver.reinit.error": 510, "recovery.failed": 510, "driver.reinit.start": 510, "driver.request_timeout": 500}
+EVENTS_NON_INFO_AFTER_091817: 0
+CHAT_LOG_BYTES: 18502
+CHAT_LOG_TAIL5:
+12-24 09:39:06 [C] 你的兄弟 Outlier进来啦～
+12-24 09:40:13 [C] souler[𝐎𝐫𝐞𝐨.！🍪]说：@我 你是不是有什么危险了
+12-24 09:40:17 [I] souler[Joyer]说：[智能] 没有，糖糖同学，小可爱目前一切正常，没有遇到危险。让你担心了，我会好好的，也会留意好状态。你呢，是遇到什么情况了吗？
+12-24 09:41:10 [I] 【幸运响叮当】恭喜爱吃桃桃吖🍑使用1枚木铲铲，刮出价值47607Soul币奖励，圣诞惊喜已送达！
+快去看看》
+SCAN_STATS: dirs_scanned=1 bytes_events=11395986 elapsed_s=0.744 maxrss_kb=13268

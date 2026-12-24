@@ -1,0 +1,19 @@
+=== TARGETED PYTEST REGRESSION (98991c9) ===
+Command: uv run pytest tests/test_driver_lifecycle.py tests/test_app_controller_driver_subscribers.py tests/test_app_controller_bridge_reuse.py tests/test_appium_script.py -v
+Result: 47 passed in 5.03s (exit 0)
+
+=== OFFLINE OUTAGE BACKOFF DIFFERENTIAL PROBE (12437s = 3h27m) ===
+OUTAGE_SIM_FIXED: duration_s=12476.0 attempts=109 max_backoff=120.0
+OUTAGE_SIM_FIXED_FIRST10: [1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0, 120.0, 120.0, 120.0]
+OUTAGE_SIM_FIXED_LAST10: [120.0, 120.0, 120.0, 120.0, 120.0, 120.0, 120.0, 120.0, 120.0, 120.0]
+OUTAGE_SIM_BASE: duration_s=12446.0 attempts=506
+OUTAGE_SIM_BASE_FIRST10: [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0]
+OUTAGE_SIM_BASE_LAST10: [24.0, 24.0, 24.0, 24.0, 24.0, 24.0, 24.0, 24.0, 24.0, 24.0]
+REDUCTION_PCT: 78.5%
+RECOVERY_RESET_CHECK: consecutive_failures=0 last_sleep=120.0
+
+=== OFFLINE LOG DEDUPLICATION PROBE (500 identical failures + signature switch) ===
+LOG_DEDUP_500_PLUS_SWITCH: total_events=3 error_count=2 info_count=1
+  [ERROR] Appium 连接检测失败:
+  [INFO] Appium 初始化失败签名变更（前一失败已抑制重复日志 499 次）
+  [ERROR] 初始化 Appium Remote Driver 失败:
