@@ -54,10 +54,11 @@ async def run_app():
             await app.shutdown()
 
 
-async def main():
+async def main() -> int:
     run_count = 0
     unavailable_since = None
     backoff = RESTART_BACKOFF_SECONDS
+    exit_code = 1
     while run_count <= 9:
         try:
             res = await run_app()
@@ -86,6 +87,7 @@ async def main():
         backoff = RESTART_BACKOFF_SECONDS
         if res:
             print("[main]App stopped by user, exit.")
+            exit_code = 0
             break
         run_count += 1
         print(f"[main]App restarting... {run_count}")
@@ -93,6 +95,7 @@ async def main():
         print("[main]App error too many times, exit.")
 
     await close_db()
+    return exit_code
 
 
 def run():
@@ -101,7 +104,7 @@ def run():
             sys.stdin.reconfigure(errors="replace")
         except Exception:
             pass
-    asyncio.run(main())
+    sys.exit(asyncio.run(main()))
 
 
 if __name__ == "__main__":

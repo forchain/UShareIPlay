@@ -78,8 +78,9 @@ def test_service_unavailable_gives_up_after_the_window(monkeypatch, capsys):
 
     monkeypatch.setattr(app_main, "run_app", _failing_run_app)
 
-    asyncio.run(app_main.main())
+    exit_code = asyncio.run(app_main.main())
 
+    assert exit_code == 1
     assert "unavailable" in capsys.readouterr().out
 
 
@@ -116,10 +117,26 @@ def test_a_crash_loop_still_gives_up(monkeypatch, capsys):
 
     monkeypatch.setattr(app_main, "run_app", _crashing_run_app)
 
-    asyncio.run(app_main.main())
+    exit_code = asyncio.run(app_main.main())
 
+    assert exit_code == 1
     assert len(calls) == 10
     assert "too many times" in capsys.readouterr().out
+
+
+def test_user_stop_returns_exit_code_zero(monkeypatch, capsys):
+    """用户主动停服返回 0，供 run.sh 区分手动停服与异常退出。"""
+    _silence_db(monkeypatch)
+
+    async def _user_stop():
+        return True
+
+    monkeypatch.setattr(app_main, "run_app", _user_stop)
+
+    exit_code = asyncio.run(app_main.main())
+
+    assert exit_code == 0
+    assert "stopped by user" in capsys.readouterr().out
 
 
 def test_startup_failure_is_reported_as_service_unavailable(monkeypatch):

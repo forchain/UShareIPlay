@@ -222,6 +222,59 @@ watchdog_loop() {
 # ---------------------------------------------------------------------------
 WATCHDOG_PID=""
 
+cleanup_watchdog() {
+    if [[ -n "$WATCHDOG_PID" ]]; then
+        pkill -P "$WATCHDOG_PID" 2>/dev/null || true
+        kill "$WATCHDOG_PID" 2>/dev/null || true
+        wait "$WATCHDOG_PID" 2>/dev/null || true
+        WATCHDOG_PID=""
+    fi
+}
+
+run_appium_supervised() {
+    local restart_delay="${APPIUM_RESTART_DELAY:-5}"
+    local max_restart_delay="${APPIUM_MAX_RESTART_DELAY:-60}"
+    local healthy_uptime="${APPIUM_HEALTHY_UPTIME:-60}"
+    local current_delay="$restart_delay"
+    local stop_requested=0
+
+    trap 'stop_requested=1; cleanup_watchdog' INT TERM
+
+    while true; do
+        local start_ts="$SECONDS"
+        local exit_code=0
+        appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload || exit_code=$?
+
+        if (( stop_requested == 1 )); then
+            cleanup_watchdog
+            return "$exit_code"
+        fi
+
+        if (( exit_code == 0 )); then
+            cleanup_watchdog
+            return 0
+        fi
+
+        local uptime="$((SECONDS - start_ts))"
+        if (( uptime >= healthy_uptime )); then
+            current_delay="$restart_delay"
+        fi
+
+        echo "[appium.sh] appium 异常退出 (exit_code=${exit_code}, uptime=${uptime}s)，${current_delay}s 后自动重启..."
+        sleep "$current_delay"
+
+        if (( stop_requested == 1 )); then
+            cleanup_watchdog
+            return 143
+        fi
+
+        current_delay=$((current_delay * 2))
+        if (( current_delay > max_restart_delay )); then
+            current_delay="$max_restart_delay"
+        fi
+    done
+}
+
 main() {
     read_device_config || return $?
 
@@ -230,14 +283,7 @@ main() {
         echo "[adb-watchdog] initial connect failed: endpoint=${DEVICE_ENDPOINT} (continuing)"
     fi
 
-    cleanup() {
-        if [[ -n "$WATCHDOG_PID" ]]; then
-            pkill -P "$WATCHDOG_PID" 2>/dev/null || true
-            kill "$WATCHDOG_PID" 2>/dev/null || true
-            wait "$WATCHDOG_PID" 2>/dev/null || true
-        fi
-    }
-    trap cleanup EXIT INT TERM
+    trap cleanup_watchdog EXIT
 
     if [[ "$RECONNECT_ENABLED" == "true" ]]; then
         watchdog_loop \
@@ -250,7 +296,7 @@ main() {
         WATCHDOG_PID=$!
     fi
 
-    appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+    run_appium_supervised
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then

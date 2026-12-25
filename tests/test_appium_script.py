@@ -362,3 +362,77 @@ exit 0
     assert two_fail.returncode == 0
     calls_two = sb["log"].read_text(encoding="utf-8").splitlines()
     assert calls_two.count("adb disconnect 10.0.0.2:5555") == 1
+
+
+# -- T8: appium supervisor restarts on crash and stops on TERM ----------------
+def test_appium_supervisor_restarts_after_nonzero_exit(tmp_path: Path):
+    counter = tmp_path / "count.txt"
+    counter.write_text("0", encoding="utf-8")
+    fake_appium = f"""#!/bin/bash
+n=$(( $(cat "{counter}") + 1 ))
+echo "$n" > "{counter}"
+echo "appium #$n $*" >> "$CALL_LOG"
+if [[ "$n" -eq 1 ]]; then
+    exit 1
+fi
+exit 0
+"""
+    sb = _make_sandbox(tmp_path, fake_appium=fake_appium)
+    env = dict(sb["env"])
+    env["APPIUM_RESTART_DELAY"] = "0"
+    env["APPIUM_MAX_RESTART_DELAY"] = "0"
+
+    proc = subprocess.run(
+        ["bash", "-c", "source ./appium.sh && run_appium_supervised"],
+        cwd=str(tmp_path),
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=5,
+    )
+
+    assert proc.returncode == 0, proc.stderr
+    assert counter.read_text(encoding="utf-8").strip() == "2"
+    assert "exit_code=1" in proc.stdout
+
+
+def test_appium_supervisor_stops_on_sigterm(tmp_path: Path):
+    import signal
+    import time
+
+    started = tmp_path / "started"
+    counter = tmp_path / "count.txt"
+    counter.write_text("0", encoding="utf-8")
+    fake_appium = f"""#!/bin/bash
+n=$(( $(cat "{counter}") + 1 ))
+echo "$n" > "{counter}"
+touch "{started}"
+trap 'exit 143' TERM
+sleep 30
+"""
+    sb = _make_sandbox(tmp_path, fake_appium=fake_appium)
+    env = dict(sb["env"])
+    env["APPIUM_RESTART_DELAY"] = "0"
+    env["APPIUM_MAX_RESTART_DELAY"] = "0"
+
+    proc = subprocess.Popen(
+        ["bash", "-c", "source ./appium.sh && run_appium_supervised"],
+        cwd=str(tmp_path),
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        start_new_session=True,
+    )
+    deadline = time.monotonic() + 5
+    while not started.exists() and time.monotonic() < deadline:
+        time.sleep(0.05)
+    assert started.exists()
+
+    import os
+
+    os.killpg(proc.pid, signal.SIGTERM)
+    stdout, _ = proc.communicate(timeout=5)
+    assert proc.returncode == 143
+    assert counter.read_text(encoding="utf-8").strip() == "1"
+    assert "自动重启" not in stdout
