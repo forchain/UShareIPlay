@@ -417,6 +417,51 @@ except Exception:
   log "前置检查完成。"
 }
 
+run_supervised() {
+  local restart_delay="${USHAREIPLAY_RESTART_DELAY:-5}"
+  local max_restart_delay="${USHAREIPLAY_MAX_RESTART_DELAY:-60}"
+  local healthy_uptime="${USHAREIPLAY_HEALTHY_UPTIME:-60}"
+  local current_delay="${restart_delay}"
+  local stop_requested=0
+
+  trap 'stop_requested=1; stop_bridge' TERM
+  # Use a non-empty INT handler so bash waits for the foreground child without
+  # inheriting SIG_IGN into Python (Ctrl+C must still reach ushareiplay).
+  trap ':' INT
+
+  while true; do
+    local start_ts="${SECONDS}"
+    local exit_code=0
+    uv run ushareiplay "$@" || exit_code=$?
+
+    if [[ "${stop_requested}" -eq 1 ]]; then
+      exit 143
+    fi
+
+    # 0: 用户主动停服（Ctrl+C 两次）; 2: 配置错误（fail-fast，不空转重启）
+    if [[ "${exit_code}" -eq 0 || "${exit_code}" -eq 2 ]]; then
+      exit "${exit_code}"
+    fi
+
+    local uptime="$((SECONDS - start_ts))"
+    if (( uptime >= healthy_uptime )); then
+      current_delay="${restart_delay}"
+    fi
+
+    log "检测到 ushareiplay 异常退出 (exit_code=${exit_code}, uptime=${uptime}s)，${current_delay}s 后自动重启..."
+    sleep "${current_delay}"
+
+    if [[ "${stop_requested}" -eq 1 ]]; then
+      exit 143
+    fi
+
+    current_delay=$(( current_delay * 2 ))
+    if (( current_delay > max_restart_delay )); then
+      current_delay="${max_restart_delay}"
+    fi
+  done
+}
+
 main() {
   ensure_config
   ensure_environment
@@ -430,9 +475,7 @@ main() {
   preflight_checks
 
   mkdir -p "${ROOT_DIR}/logs"
-  uv run ushareiplay "$@"
-  local exit_code=$?
-  exit ${exit_code}
+  run_supervised "$@"
 }
 
 # 仅在直接执行时运行 main()；被 `source` 时只加载函数，供测试调用
