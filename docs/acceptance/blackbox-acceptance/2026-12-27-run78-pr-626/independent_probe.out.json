@@ -1,0 +1,60 @@
+{
+  "overall_passed": true,
+  "results": [
+    {
+      "name": "probe_a_control_no_close",
+      "iterations": 10,
+      "watchdogs_before": 0,
+      "watchdogs_while_unclosed": 10,
+      "watchdogs_after_cleanup": 0,
+      "leaked_when_unclosed": 10,
+      "passed": true
+    },
+    {
+      "name": "probe_b_repeated_500_close",
+      "iterations": 25,
+      "watchdogs_before": 0,
+      "watchdogs_after": 0,
+      "watchdog_delta": 0,
+      "fds_before": 8,
+      "fds_after": 8,
+      "fd_delta": 0,
+      "maxrss_before": 55918592,
+      "maxrss_after": 55918592,
+      "passed": true
+    },
+    {
+      "name": "probe_c_idempotent_close",
+      "errors": [],
+      "watchdogs_before": 0,
+      "watchdogs_after": 0,
+      "passed": true
+    },
+    {
+      "name": "probe_d_apply_http_timeout_reuse_and_replace",
+      "plain_closed_count": 1,
+      "is_bounded_a": true,
+      "reused_same": true,
+      "replaced_diff": true,
+      "watchdogs_before": 0,
+      "watchdogs_while_exec_b_live": 1,
+      "watchdogs_after_cleanup": 0,
+      "passed": true
+    },
+    {
+      "name": "probe_e_wall_clock_timeout",
+      "elapsed_seconds": 0.403,
+      "exception": "ReadTimeoutError: None: Read timed out. (wall-clock budget=0.4s)",
+      "watchdogs_before": 0,
+      "watchdogs_after": 0,
+      "passed": true
+    },
+    {
+      "name": "probe_f_connection_refused_close",
+      "iterations": 15,
+      "watchdog_delta": 0,
+      "fd_delta": 0,
+      "passed": true
+    }
+  ]
+}
