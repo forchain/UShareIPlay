@@ -182,12 +182,18 @@ def _apply_http_timeout(driver, timeout_seconds: float) -> None:
     the existing single recovery retry.
     """
     executor = driver.command_executor
+    if (
+        isinstance(executor, BoundedAppiumConnection)
+        and executor._request_timeout == float(timeout_seconds)
+    ):
+        return
     driver.command_executor = BoundedAppiumConnection(
         executor._url,
         keep_alive=executor.keep_alive,
         init_args_for_pool_manager=_bounded_http_pool_args(timeout_seconds),
         request_timeout=timeout_seconds,
     )
+    executor.close()
 
 
 class AppContainer:
@@ -505,6 +511,7 @@ class AppContainer:
         try:
             driver = webdriver.Remote(command_executor=command_executor, options=options)
         except Exception as e:
+            command_executor.close()
             diag = diagnose_connection_error(final_host, final_port, e)
             self._log_init_driver_failure("初始化 Appium Remote Driver 失败", diag)
             raise

@@ -25,6 +25,7 @@ class _RequestWatchdog:
         self._deadline: float | None = None
         self._sockets: list[socket.socket] = []
         self._timed_out = False
+        self._stopped = False
         self._thread = threading.Thread(
             target=self._run,
             name="appium-request-watchdog",
@@ -34,6 +35,8 @@ class _RequestWatchdog:
 
     def begin(self) -> None:
         with self._condition:
+            if self._stopped:
+                return
             self._active = True
             self._deadline = time.monotonic() + self._timeout
             self._sockets = []
@@ -48,11 +51,23 @@ class _RequestWatchdog:
             self._timed_out = False
             self._condition.notify()
 
+    def stop(self) -> None:
+        with self._condition:
+            if self._stopped:
+                return
+            self._stopped = True
+            self._active = False
+            self._deadline = None
+            self._sockets = []
+            self._condition.notify()
+        if threading.current_thread() is not self._thread:
+            self._thread.join()
+
     def register(self, sock) -> None:
         if sock is None:
             return
         with self._condition:
-            if not self._active or sock in self._sockets:
+            if self._stopped or not self._active or sock in self._sockets:
                 return
             self._sockets.append(sock)
             timed_out = self._timed_out
@@ -66,8 +81,10 @@ class _RequestWatchdog:
     def _run(self) -> None:
         while True:
             with self._condition:
-                while self._deadline is None:
+                while self._deadline is None and not self._stopped:
                     self._condition.wait()
+                if self._stopped:
+                    return
                 remaining = self._deadline - time.monotonic()
                 if remaining > 0:
                     self._condition.wait(remaining)
@@ -176,3 +193,7 @@ class BoundedAppiumConnection(AppiumConnection):
         finally:
             self._watchdog.end()
         return result
+
+    def close(self) -> None:
+        self._watchdog.stop()
+        super().close()
