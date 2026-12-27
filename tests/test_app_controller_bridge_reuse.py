@@ -26,6 +26,9 @@ class FakeExecutor:
         self._url = "http://127.0.0.1:4723"
         self.keep_alive = True
 
+    def close(self):
+        pass
+
 
 class FakeDriver:
     def __init__(self):
