@@ -31,6 +31,23 @@ class _DummyLogger:
         pass
 
 
+class _RecordingLogger:
+    def __init__(self):
+        self.records: list[tuple[str, str]] = []
+
+    def info(self, message, *args, **kwargs):
+        self.records.append(("info", str(message)))
+
+    def debug(self, message, *args, **kwargs):
+        self.records.append(("debug", str(message)))
+
+    def warning(self, message, *args, **kwargs):
+        self.records.append(("warning", str(message)))
+
+    def error(self, message, *args, **kwargs):
+        self.records.append(("error", str(message)))
+
+
 def _use_cases(clock, repository=None, message_queue=None):
     queue = message_queue or MessageQueue()
     return TimerUseCases(
@@ -44,7 +61,7 @@ def _use_cases(clock, repository=None, message_queue=None):
 @pytest.mark.asyncio
 async def test_timer_manager_pause_prevents_trigger():
     queue = MessageQueue()
-    clock = FakeClock(NOW)
+    clock = _YieldingClock(NOW)
     repository = InMemoryTimerRepository()
     use_cases = _use_cases(clock, repository, queue)
 
@@ -52,27 +69,30 @@ async def test_timer_manager_pause_prevents_trigger():
         key="test_pause", message=":play 晴天", target_time="10", repeat=False
     )
 
-    # Pause timer manager
-    use_cases.pause()
-    assert use_cases.is_paused() is True
+    await use_cases.start()
+    try:
+        # Pause timer manager
+        use_cases.pause()
+        assert use_cases.is_paused() is True
 
-    # Attempt to trigger directly while paused
-    await use_cases.fire_timer("test_pause")
+        # Attempt to trigger directly while paused
+        await use_cases.fire_timer("test_pause")
 
-    # MessageQueue must remain empty
-    assert await queue.get_all_messages() == {}
+        # MessageQueue must remain empty
+        assert await queue.get_all_messages() == {}
 
-    # Resume timer manager
-    await use_cases.resume()
-    assert use_cases.is_paused() is False
+        # Resume timer manager
+        await use_cases.resume()
+        assert use_cases.is_paused() is False
 
-    # Now trigger works
-    await use_cases.fire_timer("test_pause")
-    messages = await queue.get_all_messages()
-    assert len(messages) == 1
-    assert next(iter(messages.values())).content == ":play 晴天"
-
-    await queue.clear_queue()
+        # Now trigger works
+        await use_cases.fire_timer("test_pause")
+        messages = await queue.get_all_messages()
+        assert len(messages) == 1
+        assert next(iter(messages.values())).content == ":play 晴天"
+    finally:
+        await use_cases.stop()
+        await queue.clear_queue()
 
 
 @pytest.mark.asyncio
@@ -102,7 +122,7 @@ async def test_timer_loop_skips_triggering_while_paused():
 
 @pytest.mark.asyncio
 async def test_timer_manager_resume_skips_expired_repeat_timers():
-    clock = FakeClock(NOW)
+    clock = _YieldingClock(NOW)
     repository = InMemoryTimerRepository()
     use_cases = _use_cases(clock, repository)
 
@@ -112,18 +132,21 @@ async def test_timer_manager_resume_skips_expired_repeat_timers():
         target_time="19:00",
         repeat=True,
     )
-    # 两天后才恢复：暂停期间的重复任务已积压。
-    clock.advance(2 * 24 * 3600)
+    await use_cases.start()
+    try:
+        use_cases.pause()
+        assert use_cases.is_paused() is True
+        # 两天后才恢复：暂停期间的重复任务已积压。
+        clock.advance(2 * 24 * 3600)
 
-    use_cases.pause()
-    assert use_cases.is_paused() is True
+        # Resume should reschedule the repeat timer to the future
+        await use_cases.resume()
+        assert use_cases.is_paused() is False
 
-    # Resume should reschedule the repeat timer to the future
-    await use_cases.resume()
-    assert use_cases.is_paused() is False
-
-    assert use_cases.get_timer("theme_home").next_trigger > clock.now()
-    assert (await repository.get_by_key("theme_home")).next_trigger > clock.now()
+        assert use_cases.get_timer("theme_home").next_trigger > clock.now()
+        assert (await repository.get_by_key("theme_home")).next_trigger > clock.now()
+    finally:
+        await use_cases.stop()
 
 
 class _YieldingClock(FakeClock):
@@ -141,6 +164,40 @@ class _YieldingClock(FakeClock):
 async def _wait_for_scans(clock: _YieldingClock, count: int) -> None:
     while clock.scans < count:
         await asyncio.sleep(0)
+
+
+@pytest.mark.asyncio
+async def test_timer_manager_resume_after_stop_does_not_claim_resumed():
+    """run80-N2: stop() 后调用 resume() 不得自动拉起循环、不得谎报已恢复，须给出 /timer start 指引。"""
+    clock = _YieldingClock(NOW)
+    repository = InMemoryTimerRepository()
+    logger = _RecordingLogger()
+    use_cases = TimerUseCases(
+        repository=repository,
+        clock=clock,
+        sink=RecordingTimerMessageSink(),
+        logger=logger,
+    )
+
+    await use_cases.create_timer(
+        key="radio_16",
+        message="/radio start",
+        target_time="16:00",
+        repeat=True,
+    )
+    await use_cases.start()
+    await _wait_for_scans(clock, 1)
+    await use_cases.stop()
+
+    clock.advance(6 * 3600)  # 18:00：已跨过 16:00，但定时器处于已停止状态
+    logger.records.clear()
+
+    await use_cases.resume()
+
+    assert use_cases.is_running() is False
+    assert not any("Timer manager resumed" in msg for _lvl, msg in logger.records)
+    assert any(lvl == "warning" and "/timer start" in msg for lvl, msg in logger.records)
+    assert use_cases.get_timer("radio_16").next_trigger <= clock.now()
 
 
 @pytest.mark.asyncio

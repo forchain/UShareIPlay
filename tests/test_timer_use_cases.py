@@ -157,22 +157,34 @@ async def test_repeat_fire_advances_past_missed_days(timer_env):
     assert sink.messages[0]["content"] == "daily hello"
 
 
-async def test_pause_blocks_delivery_and_resume_reschedules_expired_repeats(timer_env):
-    use_cases, repository, clock, sink = timer_env
+async def test_pause_blocks_delivery_and_resume_reschedules_expired_repeats():
+    import asyncio
+
+    class _YieldingClock(FakeClock):
+        async def sleep(self, seconds):
+            await asyncio.sleep(0)
+
+    clock = _YieldingClock(NOW)
+    repository = InMemoryTimerRepository()
+    sink = RecordingTimerMessageSink()
+    use_cases = TimerUseCases(repository=repository, clock=clock, sink=sink)
     await use_cases.create_timer(
         message="night", target_time="19:00", repeat=True, key="night"
     )
-    clock.advance(2 * 24 * 3600)
+    await use_cases.start()
+    try:
+        use_cases.pause()
+        assert use_cases.is_paused() is True
+        clock.advance(2 * 24 * 3600)
+        await use_cases.fire_timer("night")
+        assert sink.messages == []
 
-    use_cases.pause()
-    assert use_cases.is_paused() is True
-    await use_cases.fire_timer("night")
-    assert sink.messages == []
+        await use_cases.resume()
 
-    await use_cases.resume()
-
-    assert use_cases.is_paused() is False
-    assert (await repository.get_by_key("night")).next_trigger > clock.now()
+        assert use_cases.is_paused() is False
+        assert (await repository.get_by_key("night")).next_trigger > clock.now()
+    finally:
+        await use_cases.stop()
 
 
 async def test_remove_and_fire_unknown_timer(timer_env):
