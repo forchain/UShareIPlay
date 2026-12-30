@@ -1,0 +1,112 @@
+{
+  "overall_passed": true,
+  "results": [
+    {
+      "id": "AC-001",
+      "passed": true,
+      "checks": {
+        "added": true,
+        "running_after_stop_is_false": true,
+        "not_auto_restarted": true,
+        "no_false_resumed_log": true,
+        "warns_with_timer_start": true,
+        "expired_repeat_not_advanced": true,
+        "no_sink_messages": true
+      },
+      "observed": {
+        "running_after_stop": false,
+        "running_after_resume": false,
+        "status_line_after_resume": "定时器: 已停止，共 1 个",
+        "before_next_trigger": "2026-12-29T10:05:00",
+        "after_next_trigger": "2026-12-29T10:05:00",
+        "sink_messages": [],
+        "logs": [
+          {
+            "level": "WARNING",
+            "message": "Timer manager is stopped and was not resumed; run /timer start to restart the timer loop"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AC-002",
+      "passed": true,
+      "checks": {
+        "added": true,
+        "paused_after_pause_is_true": true,
+        "no_fire_while_paused": true,
+        "running_after_resume_is_true": true,
+        "paused_after_resume_is_false": true,
+        "no_stopped_warning": true,
+        "has_resumed_info": true,
+        "fires_after_resume": true
+      },
+      "observed": {
+        "paused_after_pause": true,
+        "fired_while_paused": [],
+        "running_after_resume": true,
+        "paused_after_resume": false,
+        "fired_after_resume": [
+          {
+            "content": "resume-fires",
+            "nickname": "Timer",
+            "sleep_exempt": true
+          }
+        ],
+        "logs": [
+          {
+            "level": "INFO",
+            "message": "Timer manager resumed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AC-003",
+      "passed": true,
+      "checks": {
+        "added": true,
+        "running_after_stop_is_false": true,
+        "running_after_start_is_true": true,
+        "fires_after_restart": true
+      },
+      "observed": {
+        "running_after_stop": false,
+        "running_after_start": true,
+        "fired_after_start": [
+          {
+            "content": "restarted-ok",
+            "nickname": "Timer",
+            "sleep_exempt": true
+          }
+        ],
+        "logs": [
+          {
+            "level": "INFO",
+            "message": "Timer manager started"
+          },
+          {
+            "level": "INFO",
+            "message": "Triggering timer restart_1001 at 2026-12-29 10:02:00"
+          },
+          {
+            "level": "INFO",
+            "message": "Timer restart_1001 triggered: restarted-ok"
+          },
+          {
+            "level": "INFO",
+            "message": "Timer message added to queue: restarted-ok"
+          },
+          {
+            "level": "INFO",
+            "message": "Timer restart_1001 completed and deleted"
+          },
+          {
+            "level": "INFO",
+            "message": "Timer manager stopped"
+          }
+        ]
+      }
+    }
+  ]
+}

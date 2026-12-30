@@ -1,0 +1,61 @@
+Remote host: ushare-play-103 (pane w1:p9, read-only)
+Captured at: 2026-12-29T11:38:26+08:00
+
+## GIT_HEAD
+fc306100
+v0.365.1
+## APPIUM
+{
+  "http": 200,
+  "ready": true,
+  "build": {
+    "version": "2.13.1"
+  }
+}
+## PROCS
+3092013 4183315  1-17:37:12 bash ./run.sh
+3092043 3092040  1-17:37:11 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+## BUSINESS_PID
+{
+  "pid": 3092043
+}
+## STATUS_JSON
+{
+  "path": "artifacts/20261227-180115-ae3004d8/status.json",
+  "mtime": "2026-12-29T11:38:25.228828",
+  "age_sec": 1.39,
+  "data": {
+    "foreground_app": "Soul",
+    "soul_ui_state": "InChatReady",
+    "qqmusic_ui_state": "Unknown",
+    "anchors": [
+      "message_content",
+      "input_box_entry"
+    ],
+    "pipeline": {
+      "ui_lock": "unlocked",
+      "queue_size": 0
+    },
+    "business": {
+      "party_id_current": "FM15321640",
+      "party_id_target": "FM15321640",
+      "timers_running": false,
+      "playback_info_summary": null
+    },
+    "schema_version": 1,
+    "run_id": "20261227-180115-ae3004d8",
+    "ts": "2026-12-29T11:38:25+08:00"
+  }
+}
+## LOG_SCAN
+{
+  "path": "../logs/UShareIPlay.log",
+  "total_lines": 17968,
+  "last_line": "12-29 11:37:45 [I]execute_command_messages:439 - 1/1 commands processed",
+  "after_0907_count": 2006,
+  "error_count": 0,
+  "errors": [],
+  "app_stopped_count": 0,
+  "traceback_count": 0
+}
+## DONE_AC_REMOTE

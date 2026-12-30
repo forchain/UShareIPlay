@@ -1,0 +1,41 @@
+Remote host: ushare-play-103 (pane w1:p9, read-only)
+Script: /tmp/run80_accept_remote.py --sample (3 samples, 62s interval)
+Output file: /tmp/run80_ac005.out
+Business PID: 3092043 (/home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay)
+Remote HEAD: fc306100 (v0.365.1)
+
+## AC005_SAMPLES
+[
+  {
+    "ts": "2026-12-29T11:38:39",
+    "pid": 3092043,
+    "Threads": 7,
+    "TOTAL_FD": 13,
+    "SOCK_FD": 3,
+    "VmRSS_kB": 129436
+  },
+  {
+    "ts": "2026-12-29T11:39:41",
+    "pid": 3092043,
+    "Threads": 7,
+    "TOTAL_FD": 13,
+    "SOCK_FD": 3,
+    "VmRSS_kB": 129436
+  },
+  {
+    "ts": "2026-12-29T11:40:43",
+    "pid": 3092043,
+    "Threads": 7,
+    "TOTAL_FD": 13,
+    "SOCK_FD": 3,
+    "VmRSS_kB": 129436
+  }
+]
+
+Deltas across 124s window (11:38:39 -> 11:40:43):
+- Threads: 0 (7 -> 7 -> 7)
+- TOTAL_FD: 0 (13 -> 13 -> 13)
+- SOCK_FD: 0 (3 -> 3 -> 3)
+- VmRSS_kB: 0 (129436 -> 129436 -> 129436)
+
+Note vs 09:07 snapshot baseline (VmRSS=123,560 kB): +5,876 kB over ~2.5h; completely flat within the 3-sample acceptance window.
