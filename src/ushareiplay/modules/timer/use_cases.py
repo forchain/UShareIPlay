@@ -61,6 +61,11 @@ class TimerUseCases:
 
     async def resume(self) -> None:
         """恢复定时器检查与触发，并跳过暂停期间积压的重复定时器"""
+        if not self._running:
+            self._logger.warning(
+                "Timer manager is stopped and was not resumed; run /timer start to restart the timer loop"
+            )
+            return
         self._paused = False
         await self._skip_expired_repeat_timers()
         self._logger.info("Timer manager resumed")
