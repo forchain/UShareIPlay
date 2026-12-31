@@ -475,3 +475,33 @@ async def test_occupied_seat_screen_message_waits_for_avatar_card_to_close(monke
     assert screen_events == [
         {"message_len": len(message), "sent": True} for message in expected_messages
     ]
+
+
+@pytest.mark.asyncio
+async def test_occupied_seat_same_user_logs_info_not_error(monkeypatch):
+    """run81 DEF-81-2：用户已在自己的预订座位上属正常幂等态，应记 INFO 而非 ERROR。"""
+    dom = _SeatCardDom()
+    handler = _ScreenSendCardHandler([_desk() for _ in range(6)], dom)
+
+    controller = AppContainer.__new__(AppContainer)
+    controller.ui_lock = asyncio.Lock()
+    controller.logger = None
+    handler.controller = controller
+
+    monkeypatch.setattr(seat_check_module.asyncio, "sleep", AsyncMock())
+
+    infos = []
+    errors = []
+    handler.logger = SimpleNamespace(
+        info=lambda message: infos.append(message),
+        warning=lambda message: None,
+        error=lambda message: errors.append(message),
+    )
+    manager = _manager(handler, RecordingSeatUI(handler))
+
+    await manager.check_user_specific_seat("Bob", 1)
+
+    assert dom.seat_off_clicked is False
+    assert dom.card_attached is False
+    assert errors == []
+    assert any("Souler Bob is already in seat 1" in msg for msg in infos)

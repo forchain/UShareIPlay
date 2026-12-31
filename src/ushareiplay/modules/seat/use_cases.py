@@ -1303,7 +1303,7 @@ class SeatService:
                 self.logger.error(f"No souler name found for seat {seat_number}")
                 screen_message = f"Failed to verify occupant on seat {seat_number}"
             elif souler_name_text == username:
-                self.logger.error(f"Souler {username} is already in seat {seat_number}")
+                self.logger.info(f"Souler {username} is already in seat {seat_number}, skipping")
             else:
                 user = await self._users.get_by_username(username)
                 souler = await self._users.get_by_username(souler_name_text)

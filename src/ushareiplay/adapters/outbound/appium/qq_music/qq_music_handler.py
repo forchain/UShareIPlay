@@ -322,6 +322,15 @@ class QQMusicHandler(AppHandler):
         if key == 'home_nav':
             search_entry = self.element_finder.wait_for_element('search_entry', timeout=20)
             if not search_entry:
+                # 底部常驻 home_nav 在非首页 tab 或首页已下滑时也会命中；先点它切回首页/回顶再查。
+                home_nav = self.element_finder.wait_for_element_clickable('home_nav', timeout=5)
+                if home_nav:
+                    home_nav.click()
+                    self.logger.info("Clicked home_nav to reveal QQ Music search entry")
+                    search_entry = self.element_finder.wait_for_element(
+                        'search_entry', timeout=5, quiet=True
+                    )
+            if not search_entry:
                 # 首页没直接露出「搜索入口」时，先点搜索框进搜索页再试一次：
                 # run61 21:00 两次重试都走同一条 20s 等待，超时前从未换过入口。
                 search_box = self.element_finder.wait_for_element_clickable('search_box', timeout=5)

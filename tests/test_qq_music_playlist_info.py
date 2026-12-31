@@ -414,6 +414,50 @@ def test_query_music_opens_the_search_page_when_home_has_no_search_entry():
     assert search_entry.clicks == 1
 
 
+def test_query_music_clicks_home_nav_when_search_entry_missing():
+    """run81 DEF-81-1：底部常驻 home_nav 命中但搜索入口未露出时，先点击 home_nav 切回首页/回顶再查。"""
+    handler = QQMusicHandler.__new__(QQMusicHandler)
+    handler.logger = _Logger()
+    handler.key_actions = SimpleNamespace(
+        switch_to_app=lambda: True,
+        set_clipboard_text=lambda text: None,
+        paste_text=lambda: None,
+    )
+    handler.navigator = SimpleNamespace(
+        navigate_to_element=lambda target, stops: ("home_nav", None)
+    )
+
+    calls = []
+    home_nav = _Element("home_nav")
+    search_entry = _Element("search_entry")
+    search_box = _Element("search_box")
+
+    def wait_for_element(key, timeout=10, quiet=False):
+        calls.append((key, timeout, quiet))
+        if key == "search_entry":
+            return search_entry if home_nav.clicks >= 1 else None
+        return None
+
+    def wait_for_element_clickable(key, timeout=10):
+        if key == "home_nav":
+            return home_nav
+        if key == "search_box":
+            return search_box
+        return None
+
+    handler.element_finder = SimpleNamespace(
+        wait_for_element=wait_for_element,
+        wait_for_element_clickable=wait_for_element_clickable,
+    )
+
+    assert handler.query_music("周杰伦") == "home_nav"
+    assert ("search_entry", 20, False) in calls
+    assert ("search_entry", 5, True) in calls
+    assert home_nav.clicks == 1
+    assert search_entry.clicks == 1
+    assert search_box.clicks == 1
+
+
 class _StaleItem:
     """读文本时行句柄已被 RecyclerView 重绘顶掉（真机整点歌单刷新现场）。"""
 
