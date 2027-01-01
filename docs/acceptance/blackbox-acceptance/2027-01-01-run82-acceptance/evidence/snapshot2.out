@@ -1,0 +1,100 @@
+=== SNAPSHOT_2 TIME: 2027-01-01T09:20:01.937708+08:00 ===
+
+--- GIT ---
+HEAD: 95249d44786f07ade0d07a58599c82c08a19893b
+STATUS:
+?? 200
+?? 260
+?? 300
+
+--- PROCESSES ---
+306912 4183315 Wed Dec 30 11:59:43 2026  1-21:20:17 S+    0.0  0.0 bash ./run.sh
+ 331827 2069012 Thu Dec 10 16:20:34 2026 21-16:59:26 Sl    0.0  0.5 io.appium.settings
+ 691194 3090364 Thu Dec 31 06:10:07 2026  1-03:09:53 Sl+   4.4  2.8 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+ 764417  306912 Thu Dec 31 09:32:06 2026    23:47:54 Sl+   0.0  0.2 uv run ushareiplay
+ 764420  764417 Thu Dec 31 09:32:06 2026    23:47:54 Sl+   2.8  1.4 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+1072431  691194 Fri Jan  1 00:00:45 2027    09:19:15 Sl+   0.0  0.0 /home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell am instrument -w -e disab
+leAnalytics true io.appium.uiautomator2.server.test/androidx.test.runner.AndroidJUnitRunner
+3090364 4183306 Sun Dec 27 17:56:05 2026  4-15:23:55 S+    0.0  0.0 /bin/bash ./appium.sh
+3090374 3090364 Sun Dec 27 17:56:05 2026  4-15:23:55 S+    0.0  0.0 /bin/bash ./appium.sh
+
+--- PROC_RESOURCES ---
+{"pid": 306912, "threads": "1", "total_fd": 4, "sock_fd": 0, "vmrss": "4232 kB"}
+{"pid": 331827, "threads": "25", "total_fd": -1, "sock_fd": -1, "vmrss": "42272 kB"}
+{"pid": 691194, "threads": "11", "total_fd": 32, "sock_fd": 9, "vmrss": "228960 kB"}
+{"pid": 764417, "threads": "2", "total_fd": 10, "sock_fd": 3, "vmrss": "17284 kB"}
+{"pid": 764420, "threads": "7", "total_fd": 13, "sock_fd": 3, "vmrss": "115260 kB"}
+{"pid": 1072431, "threads": "2", "total_fd": 4, "sock_fd": 4, "vmrss": "5076 kB"}
+{"pid": 3090364, "threads": "1", "total_fd": 4, "sock_fd": 0, "vmrss": "3652 kB"}
+{"pid": 3090374, "threads": "1", "total_fd": 3, "sock_fd": 0, "vmrss": "2556 kB"}
+
+--- APPIUM_STATUS ---
+HTTP 200: {"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+
+--- ADB ---
+List of devices attached
+emulator-5554          device product:lineage_waydroid_x86_64 model:WayDroid_x86_64_Device device:waydroid_x86_64 transport_id:1
+goldens-galaxy-note9.tail70818.ts.net:5555 device product:crownltexx model:SM_N960F device:crownlte transport_id:92
+
+--- TAILSCALE ---
+100.82.196.24    goldens-galaxy-note9              outliertony@  android  active; direct [2409:8a55:1092:c9d4:88ce:7ee7:f9d8:d74d]:54472, tx 518086364 rx 7286701416
+
+--- STATUS_JSON (/home/tony/github.com/forchain/UShareIPlay/artifacts/20261231-093208-8badd391/status.json) ---
+{
+  "foreground_app": "Soul",
+  "soul_ui_state": "InChatReady",
+  "qqmusic_ui_state": "Unknown",
+  "anchors": [
+    "message_content",
+    "input_box_entry"
+  ],
+  "pipeline": {
+    "ui_lock": "unlocked",
+    "queue_size": 0
+  },
+  "business": {
+    "party_id_current": "FM15321640",
+    "party_id_target": "FM15321640",
+    "timers_running": true,
+    "playback_info_summary": null
+  },
+  "schema_version": 1,
+  "run_id": "20261231-093208-8badd391",
+  "ts": "2027-01-01T09:20:00+08:00"
+}
+
+--- ACCEPT_WINDOW_LOG (after line 13564) ---
+FILE_SIZE=1236352 TOTAL_LINES=13647 NEW_LINES=83
+LEVELS: {"C": 2, "D": 20, "I": 52}
+TRACEBACK=0 APP_STOPPED=0 LOGGER_INIT=0
+DEF81_1_HOME_NAV=0 SEARCH_NOT_FOUND=0
+DEF81_2_ERR=0 DEF81_2_INFO=0
+OBS82_1=0 OBS81_3=0 OBS81_2=0 OBS81_1_CONN=0 OBS81_1_NO_DEV=0
+TIMERS_TRIGGERED=0
+
+--- ACCEPT_WINDOW_WE_LINES ---
+<none>
+
+--- ACCEPT_WINDOW_BIZ_SAMPLES ---
+01-01 09:17:57 [I]skip_song:213 - Skipped One Man's Dream by Yanni
+01-01 09:17:57 [I]handle_song_quality_check:414 - Skipped low quality song: One Man's Dream
+01-01 09:18:00 [I]send_playing_message:134 - Hidden "牛车上的阳光 - 萤火虫乐队 • 夏天来了 2003-04-22"
+
+--- NEW_LINES_HEAD_5 ---
+01-01 09:15:34 [I]_request_full_scan:641 - Visible seat band changed while seat identity is unknown (no numeric seat label anchor); triggering full rescan.
+01-01 09:15:34 [D]acquire:95 - [ui_lock] acquired: seat_expansion
+01-01 09:15:35 [I]expand:369 - Expanded seat panel
+01-01 09:15:44 [I]scroll_to_row:521 - Scrolled seat panel to row 1 for desk 1
+01-01 09:15:54 [I]scroll_to_row:521 - Scrolled seat panel to row 3 for desk 5
+
+--- NEW_LINES_TAIL_10 ---
+01-01 09:18:43 [I]_collect_online_user_names:95 - Detected no_more_data, stop scrolling online users.
+01-01 09:18:43 [D]wait_for_element_clickable:111 - Found clickable element: online_users_close
+01-01 09:18:44 [D]wait_for_element_disappear:142 - Element online_users_close disappeared dynamically
+01-01 09:18:44 [I]_ensure_closed:734 - [online_drawer] 在线用户抽屉已关闭
+01-01 09:18:44 [C]update_online_users:234 - User left: Outlier
+01-01 09:18:44 [I]update_online_users:245 - Updated online users list: 3 users
+01-01 09:18:44 [I]update_online_users:246 - Online users: Chainer, Joyer, Macaron
+01-01 09:18:44 [D]acquire:101 - [ui_lock] released: event:refresh_online_users
+01-01 09:18:44 [I]user_count:114 - User count updated: 4 -> 3
+01-01 09:18:44 [I]_log_info:338 - User leave skipped for 'Outlier': avatars still online: {'Chainer', 'Joyer'}

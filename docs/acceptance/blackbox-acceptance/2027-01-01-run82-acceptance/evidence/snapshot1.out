@@ -1,0 +1,138 @@
+=== SNAPSHOT_1 TIME: 2027-01-01T09:14:01.710845+08:00 ===
+
+--- GIT ---
+HEAD: 95249d44786f07ade0d07a58599c82c08a19893b
+ORIGIN_MAIN: 95249d44786f07ade0d07a58599c82c08a19893b
+LOG1:
+95249d44786f07ade0d07a58599c82c08a19893b
+2026-12-31 09:31:28 +0800
+fix(run81): click home_nav on missing search_entry and downgrade self-seat log (#628)
+TAGS_AT_HEAD: <empty>
+STATUS:
+?? 200
+?? 260
+?? 300
+
+--- PROCESSES ---
+306912 4183315 Wed Dec 30 11:59:43 2026  1-21:14:18 S+    0.0  0.0 bash ./run.sh
+ 331827 2069012 Thu Dec 10 16:20:34 2026 21-16:53:27 Sl    0.0  0.5 io.appium.settings
+ 691194 3090364 Thu Dec 31 06:10:07 2026  1-03:03:54 Sl+   4.4  2.8 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+ 764417  306912 Thu Dec 31 09:32:06 2026    23:41:55 Sl+   0.0  0.2 uv run ushareiplay
+ 764420  764417 Thu Dec 31 09:32:06 2026    23:41:55 Sl+   2.8  1.4 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+1072431  691194 Fri Jan  1 00:00:45 2027    09:13:16 Sl+   0.0  0.0 /home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell am instrument -w -e disab
+leAnalytics true io.appium.uiautomator2.server.test/androidx.test.runner.AndroidJUnitRunner
+3090364 4183306 Sun Dec 27 17:56:05 2026  4-15:17:56 S+    0.0  0.0 /bin/bash ./appium.sh
+3090374 3090364 Sun Dec 27 17:56:05 2026  4-15:17:56 S+    0.0  0.0 /bin/bash ./appium.sh
+
+--- PROC_RESOURCES ---
+{"pid": 306912, "threads": "1", "total_fd": 4, "sock_fd": 0, "vmrss": "4232 kB"}
+{"pid": 331827, "threads": "25", "total_fd": -1, "sock_fd": -1, "vmrss": "42304 kB"}
+{"pid": 691194, "threads": "11", "total_fd": 32, "sock_fd": 9, "vmrss": "229932 kB"}
+{"pid": 764417, "threads": "2", "total_fd": 10, "sock_fd": 3, "vmrss": "17284 kB"}
+{"pid": 764420, "threads": "7", "total_fd": 13, "sock_fd": 3, "vmrss": "115180 kB"}
+{"pid": 1072431, "threads": "2", "total_fd": 4, "sock_fd": 4, "vmrss": "5076 kB"}
+{"pid": 3090364, "threads": "1", "total_fd": 4, "sock_fd": 0, "vmrss": "3652 kB"}
+{"pid": 3090374, "threads": "1", "total_fd": 3, "sock_fd": 0, "vmrss": "2556 kB"}
+
+--- APPIUM_STATUS ---
+HTTP 200: {"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+
+--- ADB ---
+List of devices attached
+emulator-5554          device product:lineage_waydroid_x86_64 model:WayDroid_x86_64_Device device:waydroid_x86_64 transport_id:1
+goldens-galaxy-note9.tail70818.ts.net:5555 device product:crownltexx model:SM_N960F device:crownlte transport_id:92
+
+--- TAILSCALE ---
+100.82.196.24    goldens-galaxy-note9              outliertony@  android  active; direct [2409:8a55:1092:c9d4:88ce:7ee7:f9d8:d74d]:54472, tx 515696056 rx 7262040820
+
+--- ARTIFACTS_LATEST ---
+20261231-093208-8badd391
+20261230-115945-6240e0f5
+20261230-091734-1a9446f9
+20261230-084645-74d64c3b
+20261227-180115-ae3004d8
+STATUS_JSON_PATH: /home/tony/github.com/forchain/UShareIPlay/artifacts/20261231-093208-8badd391/status.json
+{
+  "foreground_app": "Soul",
+  "soul_ui_state": "InChatReady",
+  "qqmusic_ui_state": "Unknown",
+  "anchors": [
+    "message_content",
+    "input_box_entry"
+  ],
+  "pipeline": {
+    "ui_lock": "unlocked",
+    "queue_size": 0
+  },
+  "business": {
+    "party_id_current": "FM15321640",
+    "party_id_target": "FM15321640",
+    "timers_running": true,
+    "playback_info_summary": null
+  },
+  "schema_version": 1,
+  "run_id": "20261231-093208-8badd391",
+  "ts": "2027-01-01T09:14:03+08:00"
+}
+
+--- LOG_ANCHORS ---
+FILE=/home/tony/github.com/forchain/logs/UShareIPlay_2026-12-31_09-32-01.log SIZE=827627 LINES=9214
+FILE=/home/tony/github.com/forchain/logs/UShareIPlay.log SIZE=1229227 LINES=13564
+
+--- CURRENT_LOG_HEAD_5 ---
+12-31 09:32:19 [D]__init__:24 - AppHandler logger 设置完成: SoulHandler
+12-31 09:32:19 [D]__init__:31 - AppHandler.__init__ 完成: SoulHandler
+12-31 09:32:19 [D]__init__:15 - SoulHandler AppHandler 初始化完成
+12-31 09:32:19 [D]__init__:20 - SoulHandler.__init__ 完成
+12-31 09:32:19 [D]__init__:24 - AppHandler logger 设置完成: QQMusicHandler
+
+--- CURRENT_LOG_TAIL_10 ---
+01-01 09:10:51 [D]_scan_missed_history:640 - last_chat=哇塞，恭喜“半糖茉莉”在Soul星游乐场抽中价值52199Soul币的幸运大奖-一生所爱(信物)，解锁一枚幸运勋章！
+速去沾沾喜气>>
+01-01 09:10:51 [D]wait_for_element_clickable:111 - Found clickable element: message_list
+01-01 09:10:54 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+01-01 09:10:55 [D]wait_for_element_clickable:111 - Found clickable element: input_box
+01-01 09:10:55 [I]ensure_chat_window_closed:53 - Chat window is open, attempting to close it
+01-01 09:10:56 [D]click_element_at:145 - Clicked element at position (335, 490)
+01-01 09:10:56 [D]wait_for_element_disappear:142 - Element input_box disappeared dynamically
+01-01 09:10:56 [I]ensure_chat_window_closed:66 - Chat window closed successfully via click outside
+01-01 09:10:56 [D]acquire:101 - [ui_lock] released: chat_backfill
+
+--- WINDOW_SUMMARY (from 2026-12-31 09:03:47 to now) ---
+LEVELS: {"C": 156, "D": 6506, "E": 4, "I": 6235, "W": 110}
+TRACEBACK=0 APP_STOPPED=0 LOGGER_INIT=2
+DEF81_1_HOME_NAV_COUNT=1 SEARCH_NOT_FOUND=0
+DEF81_1_SAMPLE (UShareIPlay.log:4573):
+  12-31 11:55:36 [W]wait_for_element:66 - Element search_entry:com.tencent.qqmusic:id/sub_edit_text not found within 20 seconds
+  12-31 11:55:37 [D]wait_for_element_clickable:111 - Found clickable element: home_nav
+  12-31 11:55:37 [I]query_music:329 - Clicked home_nav to reveal QQ Music search entry
+  12-31 11:55:37 [D]wait_for_element:59 - Found  element: search_entry
+  12-31 11:55:38 [D]wait_for_element_clickable:111 - Found clickable element: search_box
+  12-31 11:55:40 [I]query_music:356 - Clicked search box
+DEF81_2_ERR_COUNT=0 DEF81_2_INFO_COUNT=4
+  DEF81_2_INFO: 12-31 14:18:38 [I]_handle_occupied_seat:1306 - Souler 𝐎𝐫𝐞𝐨.！🍪 is already in seat 10, skipping
+  DEF81_2_INFO: 12-31 17:27:06 [I]_handle_occupied_seat:1306 - Souler Outlier is already in seat 9, skipping
+  DEF81_2_INFO: 12-31 19:46:08 [I]_handle_occupied_seat:1306 - Souler 𝐎𝐫𝐞𝐨.！🍪 is already in seat 10, skipping
+  DEF81_2_INFO: 12-31 20:03:55 [I]_handle_occupied_seat:1306 - Souler 𝐎𝐫𝐞𝐨.！🍪 is already in seat 10, skipping
+OBS82_1_RELEASE_DATE_FAIL=18 OK_INFO=23
+  FIRST: 12-31 15:14:08 [W]ensure_release_date:329 - Failed to query song release date for 爱与不爱之间 回音哥 回音Echo: HTTP Error 500: Internal Server Error
+  LAST:  12-31 22:41:49 [W]ensure_release_date:329 - Failed to query song release date for 无名氏 MC 张天赋 无名氏: HTTP Error 500: Internal Server Error
+  OK_SAMPLE: 01-01 07:42:38 [I]_is_old_song:352 - Release date unknown for Você E Eu Sylvia Telles Bossa, Balanço, Balada, accepting song
+OBS81_3_SCROLL_MAX=19
+  FIRST: 12-31 09:52:42 [W]sweep:553 - scroll_container_until_element: 达到最大滑动次数，未找到目标元素:message_content
+  LAST:  01-01 00:35:21 [W]sweep:553 - scroll_container_until_element: 达到最大滑动次数，未找到目标元素:message_content
+OBS81_2_NO_OCCUPANT=13
+  FIRST: 12-31 09:26:38 [W]_handle_occupied_seat:1288 - No occupant for seat 10
+  LAST:  01-01 08:48:10 [W]_handle_occupied_seat:1288 - No occupant for seat 9
+OBS81_1_CONN_REFUSED=0 NO_ACTIVE_DEVICE=0
+TIMERS_COUNT=80
+  TIMER: 01-01 07:00:00 [I]_trigger_timer:154 - Timer playlist_7 scheduled for next day: 2027-01-02 07:00:00
+  TIMER: 01-01 08:00:01 [I]_trigger_timer:146 - Timer playlist_8 triggered: /playlist Jazz 官方
+  TIMER: 01-01 08:00:01 [I]_trigger_timer:148 - Timer message added to queue: /playlist Jazz 官方
+  TIMER: 01-01 08:00:01 [I]_trigger_timer:154 - Timer playlist_8 scheduled for next day: 2027-01-02 08:00:00
+  TIMER: 01-01 09:00:00 [I]_trigger_timer:146 - Timer keyword_9 triggered: /keyword run 舒缓
+  TIMER: 01-01 09:00:00 [I]_trigger_timer:148 - Timer message added to queue: /keyword run 舒缓
+  TIMER: 01-01 09:00:00 [I]_trigger_timer:154 - Timer keyword_9 scheduled for next day: 2027-01-02 09:00:00
+  TIMER: 01-01 09:00:00 [I]_trigger_timer:146 - Timer theme_morning triggered: /theme 听歌
+  TIMER: 01-01 09:00:00 [I]_trigger_timer:148 - Timer message added to queue: /theme 听歌
+  TIMER: 01-01 09:00:00 [I]_trigger_timer:154 - Timer theme_morning scheduled for next day: 2027-01-02 09:00:00
