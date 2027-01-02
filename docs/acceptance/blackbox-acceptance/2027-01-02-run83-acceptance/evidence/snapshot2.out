@@ -1,0 +1,77 @@
+=== SNAPSHOT 2 META ===
+snapshot_ts=2027-01-02 09:20:24 CST
+s1_ts=2027-01-02 09:14:44 CST
+elapsed_seconds=340
+s1_baseline_lines=20355
+
+=== PROCESSES ===
+ 306912 4183315 Wed Dec 30 11:59:43 2026  2-21:20:40  4204 bash ./run.sh
+ 764417  306912 Thu Dec 31 09:32:06 2026  1-23:48:17 17840 uv run ushareiplay
+ 764420  764417 Thu Dec 31 09:32:06 2026  1-23:48:17 117016 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+1668915 3090364 Sat Jan  2 03:26:53 2027    05:53:30 264524 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+1671832 1668915 Sat Jan  2 03:36:02 2027    05:44:21  5096 /home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 logcat -v threadtime
+1671858 1668915 Sat Jan  2 03:36:04 2027    05:44:19  5084 /home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell am instrument -w -e disableAnalytics true io.appium.uiautomator2.server.test/androidx.test.runner.AndroidJUnitRunner
+3090364 4183306 Sun Dec 27 17:56:05 2026  5-15:24:18  3624 /bin/bash ./appium.sh
+3090374 3090364 Sun Dec 27 17:56:05 2026  5-15:24:18  2556 /bin/bash ./appium.sh
+
+=== PROC METRICS ===
+{"pid": 764420, "Name": "ushareiplay", "State": "S (sleeping)", "VmSize": "656428 kB", "VmRSS": "117016 kB", "Threads": "7", "TOTAL_FD": 13, "SOCK_FD": 3}
+{"pid": 1668915, "Name": "MainThread", "State": "S (sleeping)", "VmSize": "1739724 kB", "VmRSS": "264524 kB", "Threads": "11", "TOTAL_FD": 32, "SOCK_FD": 9}
+
+=== APPIUM STATUS ===
+HTTP 200 {"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+
+=== ADB DEVICES ===
+List of devices attached
+emulator-5554          device product:lineage_waydroid_x86_64 model:WayDroid_x86_64_Device device:waydroid_x86_64 transport_id:1
+goldens-galaxy-note9.tail70818.ts.net:5555 device product:crownltexx model:SM_N960F device:crownlte transport_id:97
+
+=== TAILSCALE STATUS ===
+100.82.196.24    goldens-galaxy-note9              outliertony@  android  active; direct [2409:8a55:1092:c9d4:52f:65c0:625a:c08a]:54472, tx 91631492 rx 1488969340  
+
+=== STATUS.JSON ===
+{
+  "foreground_app": "Soul",
+  "soul_ui_state": "InChatReady",
+  "qqmusic_ui_state": "Unknown",
+  "anchors": [
+    "message_content",
+    "input_box_entry"
+  ],
+  "pipeline": {
+    "ui_lock": "unlocked",
+    "queue_size": 0
+  },
+  "business": {
+    "party_id_current": "FM15321640",
+    "party_id_target": "FM15321640",
+    "timers_running": true,
+    "playback_info_summary": null
+  },
+  "schema_version": 1,
+  "run_id": "20261231-093208-8badd391",
+  "ts": "2027-01-02T09:20:23+08:00"
+}
+
+=== ACCEPTANCE WINDOW LOG DELTA (UShareIPlay.log > L20355) ===
+main_log_total_lines=20356
+new_lines_count=1
+levels={"D": 0, "I": 1, "W": 0, "E": 0, "C": 0, "OTHER": 0}
+traceback_cnt=0
+app_stopped_cnt=0
+logger_cnt=0
+home_nav_pr628=0
+search_not_found=0
+already_seat_E=0
+already_seat_I=0
+OBS-82-1_rel_500=0
+OBS-81-3_scroll_max=0
+OBS-81-2_no_occ_W=0
+OBS-81-1_conn_ref=0
+OBS-81-1_no_dev=0
+timer_triggers=0
+
+=== ACCEPT WINDOW W/E LINES ===
+
+=== ACCEPT WINDOW BUSINESS INFO SAMPLES ===
+  L20356: 01-02 09:17:00 [I]send_playing_message:134 - Hidden "Debussy - Rêverie - L. 68 (德彪西 - 梦幻曲，L. 68) • Menahem Pressler, Clair de lune 2020-04-28"

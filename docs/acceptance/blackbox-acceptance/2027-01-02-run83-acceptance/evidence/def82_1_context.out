@@ -1,0 +1,28 @@
+=== EXACT PR #628 MARKER SEARCH (UShareIPlay.log, full file) ===
+Command: grep -n 'reveal QQ Music' /home/tony/github.com/forchain/logs/UShareIPlay.log
+4573:12-31 11:55:37 [I]query_music:329 - Clicked home_nav to reveal QQ Music search entry
+
+=== CONTEXT L4571-L4579 ===
+12-31 11:55:36 [W]wait_for_element:66 - Element search_entry:com.tencent.qqmusic:id/sub_edit_text not found within 20 seconds
+12-31 11:55:37 [D]wait_for_element_clickable:111 - Found clickable element: home_nav
+12-31 11:55:37 [I]query_music:329 - Clicked home_nav to reveal QQ Music search entry
+12-31 11:55:37 [D]wait_for_element:59 - Found  element: search_entry
+12-31 11:55:38 [D]wait_for_element_clickable:111 - Found clickable element: search_box
+12-31 11:55:40 [I]query_music:356 - Clicked search box
+12-31 11:55:40 [D]set_clipboard_text:115 - Copied '追风筝的孩子 live 张敬轩' to clipboard
+12-31 11:55:40 [D]paste_text:121 - Pressed paste key
+12-31 11:55:42 [D]wait_for_element:59 - Found  element: list_title
+
+=== GENERIC home_nav COUNT (navigate_to_element:105, NOT PR #628 fallback) ===
+Command: grep -c 'home_nav' /home/tony/github.com/forchain/logs/UShareIPlay.log
+82
+Sample at 01-01 19:16:24:
+17125-01-01 19:16:20 [D]press_back:75 - Pressed back button
+17126-01-01 19:16:20 [D]navigate_to_element:58 - 导航尝试 1/10
+17127:01-01 19:16:24 [I]navigate_to_element:105 - 已回到首页: home_nav，无法继续返回
+17128-01-01 19:16:28 [D]wait_for_element:59 - Found  element: search_entry
+17129-01-01 19:16:31 [D]wait_for_element_clickable:111 - Found clickable element: search_box
+
+=== SEARCH ENTRY NOT FOUND COUNT (UShareIPlay.log, full file) ===
+Command: grep -c 'Search entry not found' /home/tony/github.com/forchain/logs/UShareIPlay.log
+0

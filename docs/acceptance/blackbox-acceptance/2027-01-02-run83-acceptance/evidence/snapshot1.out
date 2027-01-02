@@ -1,0 +1,134 @@
+=== SNAPSHOT 1 META ===
+snapshot_ts=2027-01-02 09:14:44 CST
+window_24h_start=2027-01-01 09:14:44 CST
+window_24h_end=2027-01-02 09:14:44 CST
+
+=== GIT CONSISTENCY ===
+HEAD=95249d44786f07ade0d07a58599c82c08a19893b
+HEAD_SHORT=95249d44
+ORIGIN_MAIN=95249d44786f07ade0d07a58599c82c08a19893b
+BRANCH=main
+LOG_1=95249d44 fix(run81): click home_nav on missing search_entry and downgrade self-seat log (#628)
+TAGS_AT_HEAD=''
+STATUS_SHORT:
+?? 200
+?? 260
+?? 300
+
+=== PROCESSES ===
+ 306912 4183315 Wed Dec 30 11:59:43 2026  2-21:15:00  4204 bash ./run.sh
+ 764417  306912 Thu Dec 31 09:32:06 2026  1-23:42:37 17840 uv run ushareiplay
+ 764420  764417 Thu Dec 31 09:32:06 2026  1-23:42:37 117016 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/python3 /home/tony/github.com/forchain/UShareIPlay/.venv/bin/ushareiplay
+1668915 3090364 Sat Jan  2 03:26:53 2027    05:47:50 261996 node /usr/local/bin/appium --allow-insecure=*:adb_shell,*:chromedriver_autodownload
+1671832 1668915 Sat Jan  2 03:36:02 2027    05:38:41  5096 /home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 logcat -v threadtime
+1671858 1668915 Sat Jan  2 03:36:04 2027    05:38:39  5084 /home/tony/Android/Sdk/platform-tools/adb -P 5037 -s goldens-galaxy-note9.tail70818.ts.net:5555 shell am instrument -w -e disableAnalytics true io.appium.uiautomator2.server.test/androidx.test.runner.AndroidJUnitRunner
+3090364 4183306 Sun Dec 27 17:56:05 2026  5-15:18:38  3624 /bin/bash ./appium.sh
+3090374 3090364 Sun Dec 27 17:56:05 2026  5-15:18:38  2556 /bin/bash ./appium.sh
+
+=== PROC METRICS ===
+{"pid": 764420, "Name": "ushareiplay", "State": "S (sleeping)", "VmSize": "656428 kB", "VmRSS": "117016 kB", "Threads": "7", "TOTAL_FD": 13, "SOCK_FD": 3}
+{"pid": 1668915, "Name": "MainThread", "State": "S (sleeping)", "VmSize": "1737204 kB", "VmRSS": "261996 kB", "Threads": "11", "TOTAL_FD": 32, "SOCK_FD": 9}
+
+=== APPIUM STATUS ===
+HTTP 200 {"value":{"ready":true,"message":"The server is ready to accept new connections","build":{"version":"2.13.1"}}}
+
+=== ADB DEVICES ===
+List of devices attached
+emulator-5554          device product:lineage_waydroid_x86_64 model:WayDroid_x86_64_Device device:waydroid_x86_64 transport_id:1
+goldens-galaxy-note9.tail70818.ts.net:5555 device product:crownltexx model:SM_N960F device:crownlte transport_id:97
+
+=== TAILSCALE STATUS ===
+100.82.196.24    goldens-galaxy-note9              outliertony@  android  active; direct [2409:8a55:1092:c9d4:52f:65c0:625a:c08a]:54472, tx 90405208 rx 1466909880  
+
+=== LATEST ARTIFACTS & STATUS.JSON ===
+latest_3_artifact_dirs=["20261231-093208-8badd391", "20261230-115945-6240e0f5", "20261230-091734-1a9446f9"]
+status_path=/home/tony/github.com/forchain/UShareIPlay/artifacts/20261231-093208-8badd391/status.json
+{
+  "foreground_app": "Soul",
+  "soul_ui_state": "InChatReady",
+  "qqmusic_ui_state": "Unknown",
+  "anchors": [
+    "message_content",
+    "input_box_entry"
+  ],
+  "pipeline": {
+    "ui_lock": "unlocked",
+    "queue_size": 0
+  },
+  "business": {
+    "party_id_current": "FM15321640",
+    "party_id_target": "FM15321640",
+    "timers_running": true,
+    "playback_info_summary": null
+  },
+  "schema_version": 1,
+  "run_id": "20261231-093208-8badd391",
+  "ts": "2027-01-02T09:14:43+08:00"
+}
+
+=== LOG FILE BOUNDARIES ===
+UShareIPlay_2026-12-31_09-32-01.log: bytes=827627 mtime=2026-12-31 09:32:01 total_lines=9214 first_ts=2026-12-30 11:59:54 last_ts=2026-12-31 09:32:01
+UShareIPlay.log: bytes=1836413 mtime=2027-01-02 09:11:46 total_lines=20355 first_ts=2026-12-31 09:32:19 last_ts=2027-01-02 09:11:46
+
+=== MAIN LOG FULL-FILE CHECK (STARTUP ONLY) ===
+main_log_total_lines=20355
+logger_setup_full_file=2
+  L1: 12-31 09:32:19 [D]__init__:24 - AppHandler logger 设置完成: SoulHandler
+  L5: 12-31 09:32:19 [D]__init__:24 - AppHandler logger 设置完成: QQMusicHandler
+
+=== 24H WINDOW SCAN (UShareIPlay.log ONLY) ===
+win_lines=6791
+win_first_ts=2027-01-01 09:15:34
+win_last_ts=2027-01-02 09:11:46
+levels={"D": 2685, "I": 3503, "W": 44, "E": 10, "C": 71, "OTHER": 478}
+traceback_cnt=0
+app_stopped_cnt=0
+logger_win_cnt=0
+
+=== DEF-82-1 (home_nav) ===
+home_nav_hits=0
+search_entry_not_found=0
+
+=== DEF-82-2 (already_in_seat) ===
+already_seat_E=0
+already_seat_I=3
+  I L13893: 01-01 10:27:07 [I]_handle_occupied_seat:1306 - Souler 𝐎𝐫𝐞𝐨.！🍪 is already in seat 10, skipping
+  I L14196: 01-01 10:57:15 [I]_handle_occupied_seat:1306 - Souler 𝐎𝐫𝐞𝐨.！🍪 is already in seat 10, skipping
+  I L18482: 01-01 23:29:19 [I]_handle_occupied_seat:1306 - Souler 𝐎𝐫𝐞𝐨.！🍪 is already in seat 10, skipping
+
+=== OBSERVATIONS ===
+OBS-82-1_release_date_500=7
+  first=L15485: 01-01 16:06:29 [W]ensure_release_date:329 - Failed to query song release date for 하얀 눈이 내리면 (下雪) 简美妍 (간미연) Refreshing: HTTP Error 500: Internal Server Error
+  last=L17646: 01-01 21:38:00 [W]ensure_release_date:329 - Failed to query song release date for 会呼吸的痛 梁静茹 崇拜: HTTP Error 500: Internal Server Error
+OBS-82-1_release_date_ok_marker=0
+OBS-81-3_scroll_max=4
+OBS-81-2_no_occupant_W=7
+OBS-81-1_conn_refused=2
+  CR L18616: [网络连接诊断] 无法连接到 Appium 服务器 (http://192.168.8.103:4723): [Errno 111] Connection refused
+  CR L19172: [网络连接诊断] 无法连接到 Appium 服务器 (http://192.168.8.103:4723): [Errno 111] Connection refused
+OBS-81-1_no_active_device=8
+  NAD L18599: [Appium 会话诊断] Appium 服务器已响应 (http://192.168.8.103:4723)，但会话创建/命令失败: Message: An unknown server-side error occurred while processing the command. Original error: Unable to find an active device or emulator with OS 10. The following are available: emulator-5554 (13)
+  NAD L18601: UnknownError: An unknown server-side error occurred while processing the command. Original error: Unable to find an active device or emulator with OS 10. The following are available: emulator-5554 (13)
+  NAD L18623: [Appium 会话诊断] Appium 服务器已响应 (http://192.168.8.103:4723)，但会话创建/命令失败: Message: An unknown server-side error occurred while processing the command. Original error: Unable to find an active device or emulator with OS 10. The following are available: emulator-5554 (13)
+  NAD L18625: UnknownError: An unknown server-side error occurred while processing the command. Original error: Unable to find an active device or emulator with OS 10. The following are available: emulator-5554 (13)
+  NAD L19155: [Appium 会话诊断] Appium 服务器已响应 (http://192.168.8.103:4723)，但会话创建/命令失败: Message: An unknown server-side error occurred while processing the command. Original error: Unable to find an active device or emulator with OS 10. The following are available: emulator-5554 (13)
+  NAD L19157: UnknownError: An unknown server-side error occurred while processing the command. Original error: Unable to find an active device or emulator with OS 10. The following are available: emulator-5554 (13)
+  NAD L19179: [Appium 会话诊断] Appium 服务器已响应 (http://192.168.8.103:4723)，但会话创建/命令失败: Message: An unknown server-side error occurred while processing the command. Original error: Unable to find an active device or emulator with OS 10. The following are available: emulator-5554 (13)
+  NAD L19181: UnknownError: An unknown server-side error occurred while processing the command. Original error: Unable to find an active device or emulator with OS 10. The following are available: emulator-5554 (13)
+
+=== TIMERS (24H) ===
+timer_triggers=87
+  first=L13700: 01-01 10:00:01 [I]_trigger_timer:146 - Timer playlist_10 triggered: /playlist 官方 R&B
+  last=L20236: 01-02 09:00:01 [I]_trigger_timer:154 - Timer theme_morning scheduled for next day: 2027-01-03 09:00:00
+  STATE L18660: 01-01 23:58:18 [I]pause:60 - Timer manager paused
+  STATE L18667: 01-02 01:12:12 [I]resume:71 - Timer manager resumed
+
+=== TAIL SAMPLES ===
+  L20348: 01-02 09:10:28 [I]update:63 - 标题更新成功: 打盹时分
+  L20349: 01-02 09:10:28 [D]wait_for_element_clickable:111 - Found clickable element: input_box_entry
+  L20350: 01-02 09:10:29 [D]wait_for_element_clickable:111 - Found clickable element: input_box
+  L20351: 01-02 09:10:30 [I]send_message:206 - Entered message (attempt 1): 标题已更新为: 打盹时分
+  L20352: 01-02 09:10:30 [D]wait_for_element_clickable:111 - Found clickable element: button_send
+  L20353: 01-02 09:10:32 [I]dispatch_intake:389 - Own message skipped, not dispatched: souler[Joyer]说：标题已更新为: 打盹时分
+  L20354: 01-02 09:10:33 [I]send_playing_message:134 - Hidden "三个人的时光 - 吴欣叡 • 轩辕剑三外传 天之痕 音乐故事集「三個人的時光」 2001-02-01"
+  L20355: 01-02 09:11:46 [I]send_playing_message:134 - Hidden "虹 - 手嶌葵 (てしま あおい) • 虹 2008-06-04"
